@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import {
+  DimRiaSearchAdapter,
   PlusHouseSearchAdapter,
   RemaxEuropeSearchAdapter,
   REMAX_EUROPE_MCP_ENDPOINT,
@@ -8,6 +9,7 @@ import {
   searchInParallel,
   selectBestCandidate,
 } from '../../modules/search';
+import type { PropertySearchAdapter } from '../../modules/search/types';
 import { normalizeCandidate, persistNormalizationResult } from '../../modules/normalizer';
 import { createPropertyMemoryClient } from '../../modules/storage/supabase';
 import { renderPropertyHtml } from '../../modules/renderer';
@@ -22,8 +24,18 @@ async function main(): Promise<void> {
     endpoint: REMAX_EUROPE_MCP_ENDPOINT,
   });
 
+  const adapters: PropertySearchAdapter[] = [
+    new PlusHouseSearchAdapter(),
+    new RemaxEuropeSearchAdapter(remaxMcp),
+  ];
+
+  const dimRiaApiKey = process.env.DIM_RIA_API_KEY?.trim();
+  if (dimRiaApiKey) {
+    adapters.push(new DimRiaSearchAdapter({ apiKey: dimRiaApiKey }));
+  }
+
   const { candidates, failures } = await searchInParallel(
-    [new PlusHouseSearchAdapter(), new RemaxEuropeSearchAdapter(remaxMcp)],
+    adapters,
     {
       searchRunId,
       country,
@@ -31,7 +43,7 @@ async function main(): Promise<void> {
       offerType: 'Sale',
       listingType: 'Residential',
       limit,
-      language: 'en',
+      language: country.toLowerCase().includes('ukraine') ? 'uk' : 'en',
     },
   );
 
@@ -59,6 +71,7 @@ async function main(): Promise<void> {
 
   console.log(JSON.stringify({
     query: { country, city, limit },
+    enabledAdapters: adapters.map((adapter) => adapter.id),
     searchRunId,
     candidateCount: candidates.length,
     failures,
