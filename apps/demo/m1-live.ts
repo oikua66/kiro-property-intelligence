@@ -1,4 +1,5 @@
 import {
+  DimRiaSearchAdapter,
   PlusHouseSearchAdapter,
   RemaxEuropeSearchAdapter,
   REMAX_EUROPE_MCP_ENDPOINT,
@@ -6,6 +7,7 @@ import {
   searchInParallel,
   selectBestCandidate,
 } from '../../modules/search';
+import type { PropertySearchAdapter } from '../../modules/search/types';
 
 async function main(): Promise<void> {
   const country = process.env.SEARCH_COUNTRY ?? 'Croatia';
@@ -16,10 +18,15 @@ async function main(): Promise<void> {
     endpoint: REMAX_EUROPE_MCP_ENDPOINT,
   });
 
-  const adapters = [
+  const adapters: PropertySearchAdapter[] = [
     new PlusHouseSearchAdapter(),
     new RemaxEuropeSearchAdapter(remaxMcp),
   ];
+
+  const dimRiaApiKey = process.env.DIM_RIA_API_KEY?.trim();
+  if (dimRiaApiKey) {
+    adapters.push(new DimRiaSearchAdapter({ apiKey: dimRiaApiKey }));
+  }
 
   const result = await searchInParallel(adapters, {
     searchRunId: `live-${Date.now()}`,
@@ -28,13 +35,14 @@ async function main(): Promise<void> {
     offerType: 'Sale',
     listingType: 'Residential',
     limit,
-    language: 'en',
+    language: country.toLowerCase().includes('ukraine') ? 'uk' : 'en',
   });
 
   const selected = selectBestCandidate(result.candidates);
 
   console.log(JSON.stringify({
     query: { country, city, limit },
+    enabledAdapters: adapters.map((adapter) => adapter.id),
     candidateCount: result.candidates.length,
     failures: result.failures,
     selectedCandidateId: selected?.candidate_id ?? null,
