@@ -43,3 +43,21 @@ test('parallel search keeps successful candidates when another adapter fails', a
   assert.equal(result.candidates[0].candidate_id, 'good:1');
   assert.deepEqual(result.failures, [{ adapter: 'bad', error: 'source unavailable' }]);
 });
+
+test('Russia is rejected before any source adapter is called', async () => {
+  let called = false;
+  const adapter: PropertySearchAdapter = {
+    id: 'should-not-run',
+    displayName: 'Should not run',
+    async search() {
+      called = true;
+      return [];
+    },
+  };
+
+  await assert.rejects(
+    () => searchInParallel([adapter], { searchRunId: 'blocked-ru', country: 'RU' }),
+    /Russia is excluded/,
+  );
+  assert.equal(called, false);
+});
