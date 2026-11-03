@@ -14,5 +14,5 @@
 - [x] Feed selected live-source candidate path through M2 → M3 → M9 in the live P0 harness.
 - [ ] Run live PlusHouse search from a runtime with outbound network access.
 - [ ] Run live REMAX MCP search and record evidence.
-- [ ] Run live DIM.RIA search and record evidence.
+- [x] Run live DIM.RIA search and record evidence.
 - [ ] Execute the full live P0 path with a real candidate and record the persisted/rendered result.
