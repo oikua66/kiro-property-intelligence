@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { searchInParallel } from '../../../modules/search';
+import type { PropertySearchAdapter } from '../../../modules/search/types';
+
+const goodAdapter: PropertySearchAdapter = {
+  id: 'good',
+  displayName: 'Good',
+  async search() {
+    return [{
+      schema_version: '0.1',
+      candidate_id: 'good:1',
+      source: {
+        source_type: 'fixture',
+        source_name: 'Good source',
+        source_url: 'https://example.test/1',
+        external_listing_id: '1',
+      },
+      retrieved_at: '2026-11-03T10:00:00.000Z',
+      raw: {},
+      search_score: 0.5,
+      duplicate_hints: [],
+      attachments: [],
+    }];
+  },
+};
+
+const badAdapter: PropertySearchAdapter = {
+  id: 'bad',
+  displayName: 'Bad',
+  async search() {
+    throw new Error('source unavailable');
+  },
+};
+
+test('parallel search keeps successful candidates when another adapter fails', async () => {
+  const result = await searchInParallel(
+    [goodAdapter, badAdapter],
+    { searchRunId: 'parallel-1' },
+  );
+
+  assert.equal(result.candidates.length, 1);
+  assert.equal(result.candidates[0].candidate_id, 'good:1');
+  assert.deepEqual(result.failures, [{ adapter: 'bad', error: 'source unavailable' }]);
+});
