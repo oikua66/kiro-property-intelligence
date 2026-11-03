@@ -7,5 +7,8 @@
     "test": "echo \"tests not wired yet\"",
     "lint": "echo \"lint not wired yet\"",
     "smoke": "echo \"P0 smoke test not wired yet\""
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.57.4"
   }
 }
