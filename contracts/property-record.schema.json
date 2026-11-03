@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/contracts/property-record-v0.1.schema.json",
+  "title": "PropertyRecord v0.1",
+  "type": "object",
+  "required": ["schema_version", "property_id", "status", "sources", "data_quality"],
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "property_id": { "type": "string", "minLength": 1 },
+    "status": { "type": "string" },
+    "created_at": { "type": ["string", "null"], "format": "date-time" },
+    "updated_at": { "type": ["string", "null"], "format": "date-time" },
+    "sources": { "type": "array", "items": { "type": "object" } },
+    "location": { "type": ["object", "null"] },
+    "property": { "type": ["object", "null"] },
+    "price": { "type": ["object", "null"] },
+    "description": { "type": ["object", "null"] },
+    "features": { "type": "array", "items": { "type": "object" } },
+    "systems": { "type": ["object", "null"] },
+    "media": { "type": "array", "items": { "type": "object" } },
+    "contacts": { "type": "array", "items": { "type": "object" } },
+    "inspections": { "type": "array", "items": { "type": "object" } },
+    "observations": { "type": "array", "items": { "type": "object" } },
+    "recommendations": { "type": "array", "items": { "type": "object" } },
+    "estimated_works": { "type": "array", "items": { "type": "object" } },
+    "risks": { "type": "array", "items": { "type": "object" } },
+    "legal_reviews": { "type": "array", "items": { "type": "object" } },
+    "linked_cases": { "type": "array", "items": { "type": "string" } },
+    "history": { "type": "array", "items": { "type": "object" } },
+    "data_quality": {
+      "type": "object",
+      "required": ["conflicts"],
+      "properties": {
+        "completeness": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "confidence": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "conflicts": { "type": "array", "items": { "type": "object" } }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}
