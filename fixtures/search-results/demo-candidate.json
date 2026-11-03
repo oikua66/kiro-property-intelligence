@@ -1,14 +1,16 @@
 {
   "schema_version": "0.1",
   "candidate_id": "demo-futog-001",
-  "source": {
-    "source_type": "fixture",
-    "source_name": "Kiroween Demo Source",
-    "source_url": "https://example.local/property/demo-futog-001",
-    "external_listing_id": "DEMO-001"
-  },
+  "search_run_id": "demo-search-001",
+  "source_id": "fixture:kiroween-demo-source",
+  "source_type": "fixture",
+  "source_name": "Kiroween Demo Source",
+  "source_url": "https://example.local/property/demo-futog-001",
+  "external_listing_id": "DEMO-001",
   "retrieved_at": "2026-11-03T08:00:00.000Z",
-  "raw": {
+  "source_language": "en",
+  "country_hint": "RS",
+  "raw_payload": {
     "location": {
       "country": "RS",
       "city": "Novi Sad",
@@ -34,7 +36,16 @@
     "contacts": [],
     "unmapped_note": "This field intentionally demonstrates raw-source retention."
   },
+  "media_refs": [],
+  "contact_hints": [],
+  "search_match": {
+    "reason": "deterministic demo fixture"
+  },
   "search_score": 0.91,
-  "duplicate_hints": [],
-  "attachments": []
+  "duplicate_group_id": null,
+  "duplicate_confidence": null,
+  "adapter_metadata": {
+    "adapter": "fixture"
+  },
+  "warnings": []
 }
