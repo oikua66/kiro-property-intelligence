@@ -23,7 +23,7 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - M2→M3 bridge added: `IntakeNormalizationResult` is converted to PropertyRecord v0.1 and persisted only through `PropertyMemoryRepository`.
 - Deterministic fixture `demo-futog-001` added for the P0 flow.
 - M2 Kiro spec added: requirements, design, tasks, acceptance.
-- Live M2→M3 smoke path persisted `candidate:demo-futog-001` and verified 1 snapshot, 1 event and 1 preserved source payload.
+- Live M2→M3 smoke path persisted `candidate:demo-futog-001` and verified 1 snapshot, 1 event and 1 preserved source record.
 - M9 renderer implemented as a read-only deterministic HTML module over canonical M0 records.
 - Renderer surfaces location/property/price/description, features, risks, observations, recommendations, source provenance and retained conflicts.
 - Renderer HTML-escapes all data and remains independent from Supabase/source adapters.
@@ -48,3 +48,11 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Live P0 uses a unique record id per run to avoid collisions on repeated demos and records source failures without discarding successful source results.
 - Added `npm run demo:p0:live` and extended the P0 Kiro spec with explicit deterministic/offline and live-source execution modes.
 - Live external P0 execution is still not claimed as passed from the current sandbox because outbound network access is unavailable here.
+- DIM.RIA API access became available and the secret was stored in Vercel Environment Variables rather than committed to Git.
+- Added the official `DimRiaSearchAdapter` using `developers.ria.com/dom/states`, `/cities/:stateId`, `/search` and `/info/:id` with the API key supplied only at runtime.
+- DIM.RIA v0.1 deliberately limits its generic Residential mapping to sale apartments until additional RIA category/operation mappings are explicitly verified.
+- Added deterministic DIM.RIA tests covering Kyiv resolution, search parameters, detail mapping, media URLs and zero-call behavior for non-Ukraine searches.
+- Added `.gitignore` for local environment files and documented only a placeholder `DIM_RIA_API_KEY` in `.env.example`; the real key is not present in repository history.
+- Live M1 and P0 harnesses now enable DIM.RIA automatically when `DIM_RIA_API_KEY` exists and leave it inactive otherwise.
+- Added a Vercel `/api/search` route for a minimal live DIM.RIA smoke query without exposing the API key. Production Git deployments for the DIM.RIA integration are reaching Vercel `READY` state.
+- A direct live call from the current tool environment is still not claimed as passed: the container cannot resolve outbound hosts, and the Vercel connector currently cannot bypass/read the deployment due connection authorization. The remaining task is an external live request against `/api/search` followed by the full persisted/rendered P0 run.
