@@ -1,0 +1,40 @@
+{
+  "schema_version": "0.1",
+  "candidate_id": "demo-futog-001",
+  "source": {
+    "source_type": "fixture",
+    "source_name": "Kiroween Demo Source",
+    "source_url": "https://example.local/property/demo-futog-001",
+    "external_listing_id": "DEMO-001"
+  },
+  "retrieved_at": "2026-11-03T08:00:00.000Z",
+  "raw": {
+    "location": {
+      "country": "RS",
+      "city": "Novi Sad",
+      "settlement": "Futog"
+    },
+    "property": {
+      "type": "house",
+      "area_m2": 128,
+      "rooms": 4
+    },
+    "price": {
+      "amount": 145000,
+      "currency": "EUR"
+    },
+    "description": {
+      "original": "Demo property for the deterministic hackathon flow."
+    },
+    "features": [
+      { "name": "yard" },
+      { "name": "garage" }
+    ],
+    "media": [],
+    "contacts": [],
+    "unmapped_note": "This field intentionally demonstrates raw-source retention."
+  },
+  "search_score": 0.91,
+  "duplicate_hints": [],
+  "attachments": []
+}
