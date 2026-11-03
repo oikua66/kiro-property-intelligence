@@ -19,3 +19,8 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - M3 migrations mirrored into repository.
 - M3 Kiro spec added: requirements, design, tasks, acceptance.
 - Live smoke verification persisted a demo property and confirmed one snapshot plus one `property.created` event.
+- M2 normalizer implemented as a source-neutral module with explicit provenance, missing-field reporting and warnings for unmapped raw data.
+- M2→M3 bridge added: `IntakeNormalizationResult` is converted to PropertyRecord v0.1 and persisted only through `PropertyMemoryRepository`.
+- Deterministic fixture `demo-futog-001` added for the P0 flow.
+- M2 Kiro spec added: requirements, design, tasks, acceptance.
+- Live M2→M3 smoke path persisted `candidate:demo-futog-001` and verified 1 snapshot, 1 event and 1 preserved source payload.
