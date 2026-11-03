@@ -11,10 +11,21 @@ export type { StreamableHttpMcpClientOptions } from './mcp-http';
 import type { SearchCandidateEnvelope } from '../normalizer/types';
 import type { PropertySearchAdapter, PropertySearchQuery } from './types';
 
+const BLOCKED_COUNTRY_TOKENS = new Set(['ru', 'rus', 'russia', 'russian federation', 'россия']);
+
+function assertAllowedQuery(query: PropertySearchQuery): void {
+  const country = query.country?.trim().toLowerCase();
+  if (country && BLOCKED_COUNTRY_TOKENS.has(country)) {
+    throw new Error('Russia is excluded from this project and cannot be queried.');
+  }
+}
+
 export async function searchInParallel(
   adapters: PropertySearchAdapter[],
   query: PropertySearchQuery,
 ): Promise<{ candidates: SearchCandidateEnvelope[]; failures: { adapter: string; error: string }[] }> {
+  assertAllowedQuery(query);
+
   const settled = await Promise.allSettled(adapters.map(async (adapter) => ({
     adapter: adapter.id,
     candidates: await adapter.search(query),
