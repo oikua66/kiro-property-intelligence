@@ -30,3 +30,10 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - M9 Kiro spec added: requirements, design, tasks, acceptance.
 - P0 demo entry point added: fixture → normalize → persist → read back → render HTML.
 - TypeScript/tsx project wiring added with `npm run demo:p0` and `npm run smoke`.
+- M1 source adapter layer added with `PropertySearchAdapter` and concurrent search orchestration.
+- PlusHouse adapter added against the documented public REST `/api/listings` endpoint; no auth required by the provider docs.
+- REMAX Europe adapter boundary added for the documented public read-only MCP connector at `https://listings.remax.eu/mcp` using `search_listings`.
+- DIM.RIA marked pending API access; no fake credentials or unofficial scraping path added.
+- Repository M1 and M2 JSON schemas/types reconciled with the frozen Drive contracts before extending live-source work.
+- Russia explicitly excluded from adapters, fixtures and demo scenarios.
+- Live source smoke remains pending because the current execution sandbox does not provide outbound network access; deterministic adapters and source contracts are committed without pretending a live call passed.
