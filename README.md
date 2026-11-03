@@ -14,12 +14,31 @@ A modular AI property intelligence platform that combines property discovery, he
 - Legal output is preliminary screening only; no legal advice.
 - Inspection output is preliminary observation only; no certified engineering conclusion.
 - Settlement in MVP is synthetic only; no real payments, escrow or KYC/AML.
+- Russia is explicitly excluded from search adapters, fixtures and demos.
 
 ## P0 flow
 
 `Search → Normalize → Verify → Store → Render`
 
 Kiro Crew coordinates the workflow using specialist agents.
+
+## M1 live sources
+
+- **PlusHouse** — public Balkan property REST API, no authentication required.
+- **REMAX Europe Listings** — public read-only MCP connector, no authentication required.
+- **DIM.RIA** — official Ukraine API adapter planned; API access request is pending.
+
+M1 adapters emit only `SearchCandidateEnvelope v0.1`; they do not write Property Memory directly. Parallel search keeps successful results even if another source fails.
+
+## Local checks
+
+```bash
+npm test
+npm run demo:m1:live
+npm run demo:p0
+```
+
+`demo:m1:live` defaults to Croatia / Split and can be changed with `SEARCH_COUNTRY`, `SEARCH_CITY` and `SEARCH_LIMIT` environment variables.
 
 ## Planned modules
 
