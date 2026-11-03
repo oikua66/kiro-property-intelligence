@@ -9,7 +9,7 @@ function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
-test('PlusHouse adapter maps public REST results into SearchCandidateEnvelope', async () => {
+test('PlusHouse adapter maps public REST results into frozen SearchCandidateEnvelope', async () => {
   const requests: string[] = [];
   const fetchMock: typeof fetch = async (input) => {
     requests.push(String(input));
@@ -50,12 +50,13 @@ test('PlusHouse adapter maps public REST results into SearchCandidateEnvelope', 
   assert.equal(results.length, 1);
   const candidate = results[0];
   assert.equal(candidate.candidate_id, 'plushouse:ph-123');
-  assert.equal(candidate.source.source_name, 'PlusHouse');
-  assert.equal(candidate.source.external_listing_id, 'ph-123');
-  assert.equal((candidate.raw.location as Record<string, unknown>).country, 'HR');
-  assert.equal((candidate.raw.price as Record<string, unknown>).amount, 210000);
-  assert.equal((candidate.raw.property as Record<string, unknown>).area_m2, 74);
-  assert.equal(candidate.attachments?.length, 1);
+  assert.equal(candidate.search_run_id, 'run-plus-1');
+  assert.equal(candidate.source_name, 'PlusHouse');
+  assert.equal(candidate.external_listing_id, 'ph-123');
+  assert.equal((candidate.raw_payload.location as Record<string, unknown>).country, 'HR');
+  assert.equal((candidate.raw_payload.price as Record<string, unknown>).amount, 210000);
+  assert.equal((candidate.raw_payload.property as Record<string, unknown>).area_m2, 74);
+  assert.equal(candidate.media_refs.length, 1);
 
   const calledUrl = new URL(requests[0]);
   assert.equal(calledUrl.pathname, '/api/listings');
