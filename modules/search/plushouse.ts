@@ -44,7 +44,11 @@ function extractListings(payload: unknown): Record<string, unknown>[] {
   return [];
 }
 
-function mapListing(listing: Record<string, unknown>, searchRunId: string, retrievedAt: string): SearchCandidateEnvelope {
+function mapListing(
+  listing: Record<string, unknown>,
+  query: PropertySearchQuery,
+  retrievedAt: string,
+): SearchCandidateEnvelope {
   const id = firstString(listing, 'id', '_id', 'listingId', 'slug') ?? crypto.randomUUID();
   const country = firstString(listing, 'country', 'countryCode');
   const city = firstString(listing, 'city', 'municipality');
@@ -56,27 +60,31 @@ function mapListing(listing: Record<string, unknown>, searchRunId: string, retri
   const bathrooms = firstNumber(listing, 'bathrooms', 'bathroomCount');
   const title = firstString(listing, 'title', 'name');
   const description = firstString(listing, 'description', 'summary');
-  const listingType = firstString(listing, 'listingType', 'offerType', 'transactionType');
+  const transactionType = firstString(listing, 'listingType', 'offerType', 'transactionType');
   const category = firstString(listing, 'category', 'propertyType', 'type');
   const sourceUrl = firstString(listing, 'url', 'listingUrl', 'publicUrl') ?? `${BASE_URL}/api/listings/${encodeURIComponent(id)}`;
   const images = asArray(listing.images ?? listing.photos ?? listing.media)
     .map((item) => typeof item === 'string' ? { url: item } : asRecord(item));
+  const contacts = asArray(listing.contacts ?? listing.agents ?? listing.agency)
+    .map((item) => typeof item === 'string' ? { value: item } : asRecord(item));
 
   return {
     schema_version: '0.1',
     candidate_id: `plushouse:${id}`,
-    source: {
-      source_type: 'public_rest_api',
-      source_name: 'PlusHouse',
-      source_url: sourceUrl,
-      external_listing_id: id,
-    },
+    search_run_id: query.searchRunId,
+    source_id: 'plushouse',
+    source_type: 'public_rest_api',
+    source_name: 'PlusHouse',
+    source_url: sourceUrl,
+    external_listing_id: id,
     retrieved_at: retrievedAt,
-    raw: {
+    source_language: null,
+    country_hint: country ?? query.country ?? null,
+    raw_payload: {
       location: country || city ? { country, city } : null,
       property: {
         type: category,
-        listing_type: listingType,
+        transaction_type: transactionType,
         area_m2: area,
         rooms,
         bedrooms,
@@ -87,13 +95,25 @@ function mapListing(listing: Record<string, unknown>, searchRunId: string, retri
       features: asArray(listing.features).map((item) => typeof item === 'string' ? { name: item } : asRecord(item)),
       systems: null,
       media: images,
-      contacts: [],
+      contacts,
       source_raw: listing,
-      search_run_id: searchRunId,
+    },
+    media_refs: images,
+    contact_hints: contacts,
+    search_match: {
+      country: query.country ?? null,
+      city: query.city ?? null,
+      offer_type: query.offerType ?? null,
     },
     search_score: null,
-    duplicate_hints: [],
-    attachments: images,
+    duplicate_group_id: null,
+    duplicate_confidence: null,
+    adapter_metadata: {
+      endpoint: '/api/listings',
+      public_read: true,
+      max_limit: 60,
+    },
+    warnings: [],
   };
 }
 
@@ -108,7 +128,6 @@ export class PlusHouseSearchAdapter implements PropertySearchAdapter {
     params.set('limit', String(Math.min(Math.max(query.limit ?? 20, 1), 60)));
     if (query.country) params.set('country', query.country);
     if (query.city) params.set('city', query.city);
-    if (query.listingType) params.set('category', query.listingType);
     if (query.offerType) params.set('listingType', query.offerType);
     if (query.minPrice != null) params.set('minPrice', String(query.minPrice));
     if (query.maxPrice != null) params.set('maxPrice', String(query.maxPrice));
@@ -124,6 +143,6 @@ export class PlusHouseSearchAdapter implements PropertySearchAdapter {
 
     const payload: unknown = await response.json();
     const retrievedAt = new Date().toISOString();
-    return extractListings(payload).map((listing) => mapListing(listing, query.searchRunId, retrievedAt));
+    return extractListings(payload).map((listing) => mapListing(listing, query, retrievedAt));
   }
 }
