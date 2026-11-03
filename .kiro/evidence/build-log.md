@@ -24,3 +24,9 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Deterministic fixture `demo-futog-001` added for the P0 flow.
 - M2 Kiro spec added: requirements, design, tasks, acceptance.
 - Live M2→M3 smoke path persisted `candidate:demo-futog-001` and verified 1 snapshot, 1 event and 1 preserved source payload.
+- M9 renderer implemented as a read-only deterministic HTML module over canonical M0 records.
+- Renderer surfaces location/property/price/description, features, risks, observations, recommendations, source provenance and retained conflicts.
+- Renderer HTML-escapes all data and remains independent from Supabase/source adapters.
+- M9 Kiro spec added: requirements, design, tasks, acceptance.
+- P0 demo entry point added: fixture → normalize → persist → read back → render HTML.
+- TypeScript/tsx project wiring added with `npm run demo:p0` and `npm run smoke`.
