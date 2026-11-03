@@ -30,7 +30,7 @@ export function renderPropertyHtml(record: PropertyRecord, options: RenderOption
   const quality = (record.data_quality ?? {}) as Record<string, unknown>;
   const sources = Array.isArray(record.sources) ? record.sources : [];
   const conflicts = Array.isArray(quality.conflicts) ? quality.conflicts : [];
-  const title = options.title ?? [property?.type, location?.city, location?.address].filter(Boolean).join(' · ') || `Property ${propertyId}`;
+  const title = options.title ?? ([property?.type, location?.city, location?.address].filter(Boolean).join(' · ') || `Property ${propertyId}`);
 
   const html = `<!doctype html>
 <html lang="${esc(options.locale ?? 'en')}">
