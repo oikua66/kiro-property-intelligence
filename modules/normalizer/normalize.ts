@@ -23,8 +23,9 @@ function claim(
   return {
     field_path: fieldPath,
     value,
-    source_name: candidate.source.source_name,
-    source_url: candidate.source.source_url ?? null,
+    source_id: candidate.source_id,
+    source_name: candidate.source_name,
+    source_url: candidate.source_url ?? null,
     retrieved_at: candidate.retrieved_at,
   };
 }
@@ -36,15 +37,16 @@ export function normalizeCandidate(
     throw new Error(`Unsupported SearchCandidateEnvelope version: ${candidate.schema_version}`);
   }
   if (!candidate.candidate_id) throw new Error('candidate_id is required');
-  if (!candidate.source?.source_type || !candidate.source?.source_name) {
-    throw new Error('source_type and source_name are required');
+  if (!candidate.search_run_id) throw new Error('search_run_id is required');
+  if (!candidate.source_id || !candidate.source_type || !candidate.source_name) {
+    throw new Error('source_id, source_type and source_name are required');
   }
 
-  const raw = candidate.raw ?? {};
+  const raw = candidate.raw_payload ?? {};
   const propertyPatch: Record<string, unknown> = {};
   const sourceClaims: SourceClaim[] = [];
   const missingFields: string[] = [];
-  const warnings: string[] = [];
+  const warnings: string[] = [...candidate.warnings];
 
   for (const field of CANONICAL_FIELDS) {
     if (Object.prototype.hasOwnProperty.call(raw, field) && raw[field] != null) {
@@ -55,16 +57,15 @@ export function normalizeCandidate(
     }
   }
 
-  const passthroughSource = {
-    source_type: candidate.source.source_type,
-    source_name: candidate.source.source_name,
-    source_url: candidate.source.source_url ?? null,
-    external_listing_id: candidate.source.external_listing_id ?? null,
+  propertyPatch.sources = [{
+    source_id: candidate.source_id,
+    source_type: candidate.source_type,
+    source_name: candidate.source_name,
+    source_url: candidate.source_url ?? null,
+    external_listing_id: candidate.external_listing_id ?? null,
     retrieved_at: candidate.retrieved_at,
     candidate_id: candidate.candidate_id,
-  };
-
-  propertyPatch.sources = [passthroughSource];
+  }];
 
   const knownKeys = new Set<string>(CANONICAL_FIELDS);
   for (const key of Object.keys(raw)) {
@@ -82,12 +83,35 @@ export function normalizeCandidate(
 
   return {
     schema_version: '0.1',
-    candidate_id: candidate.candidate_id,
-    property_patch: propertyPatch,
+    intake_id: `intake:${candidate.candidate_id}`,
+    candidate_ids: [candidate.candidate_id],
+    property_match: {
+      status: 'new_candidate',
+      duplicate_group_id: candidate.duplicate_group_id ?? null,
+      duplicate_confidence: candidate.duplicate_confidence ?? null,
+    },
+    matched_property_id: null,
+    property_record_patch: propertyPatch,
     source_claims: sourceClaims,
+    provenance_links: sourceClaims.map((item) => ({
+      field_path: item.field_path,
+      source_id: item.source_id,
+      source_url: item.source_url ?? null,
+    })),
     missing_fields: missingFields,
     conflicts: [],
-    warnings,
-    confidence: searchConfidence ?? completeness,
+    observations: [],
+    normalization_warnings: warnings,
+    confidence_summary: {
+      overall: searchConfidence ?? completeness,
+      completeness,
+      search_score: searchConfidence,
+    },
+    media_patch: candidate.media_refs,
+    contacts_patch: candidate.contact_hints,
+    suggested_followups: missingFields.map((field) => ({
+      type: 'missing_field',
+      field_path: field,
+    })),
   };
 }
