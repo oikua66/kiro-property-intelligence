@@ -3,26 +3,40 @@
   "$id": "https://example.local/contracts/search-candidate-v0.1.schema.json",
   "title": "SearchCandidateEnvelope v0.1",
   "type": "object",
-  "required": ["schema_version", "candidate_id", "source", "retrieved_at", "raw"],
+  "required": [
+    "schema_version",
+    "candidate_id",
+    "search_run_id",
+    "source_id",
+    "source_type",
+    "source_name",
+    "retrieved_at",
+    "raw_payload",
+    "media_refs",
+    "contact_hints",
+    "warnings"
+  ],
   "properties": {
     "schema_version": { "const": "0.1" },
     "candidate_id": { "type": "string", "minLength": 1 },
-    "source": {
-      "type": "object",
-      "required": ["source_type", "source_name"],
-      "properties": {
-        "source_type": { "type": "string" },
-        "source_name": { "type": "string" },
-        "source_url": { "type": ["string", "null"] },
-        "external_listing_id": { "type": ["string", "null"] }
-      },
-      "additionalProperties": true
-    },
+    "search_run_id": { "type": "string", "minLength": 1 },
+    "source_id": { "type": "string", "minLength": 1 },
+    "source_type": { "type": "string", "minLength": 1 },
+    "source_name": { "type": "string", "minLength": 1 },
+    "source_url": { "type": ["string", "null"] },
+    "external_listing_id": { "type": ["string", "null"] },
     "retrieved_at": { "type": "string", "format": "date-time" },
-    "raw": { "type": "object" },
-    "search_score": { "type": ["number", "null"] },
-    "duplicate_hints": { "type": "array", "items": { "type": "object" } },
-    "attachments": { "type": "array", "items": { "type": "object" } }
+    "source_language": { "type": ["string", "null"] },
+    "country_hint": { "type": ["string", "null"] },
+    "raw_payload": { "type": "object" },
+    "media_refs": { "type": "array", "items": { "type": "object" } },
+    "contact_hints": { "type": "array", "items": { "type": "object" } },
+    "search_match": { "type": ["object", "null"] },
+    "search_score": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+    "duplicate_group_id": { "type": ["string", "null"] },
+    "duplicate_confidence": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+    "adapter_metadata": { "type": "object" },
+    "warnings": { "type": "array", "items": { "type": "string" } }
   },
   "additionalProperties": false
 }
