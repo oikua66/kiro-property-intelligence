@@ -51,7 +51,11 @@ function numberValue(record: Record<string, unknown>, ...keys: string[]): number
   return null;
 }
 
-function mapListing(listing: Record<string, unknown>, searchRunId: string, retrievedAt: string): SearchCandidateEnvelope {
+function mapListing(
+  listing: Record<string, unknown>,
+  query: PropertySearchQuery,
+  retrievedAt: string,
+): SearchCandidateEnvelope {
   const id = stringValue(listing, 'id', 'listingId', 'listing_id') ?? crypto.randomUUID();
   const country = stringValue(listing, 'country', 'countryName');
   const city = stringValue(listing, 'city', 'locality');
@@ -65,23 +69,29 @@ function mapListing(listing: Record<string, unknown>, searchRunId: string, retri
   const description = stringValue(listing, 'description', 'summary');
   const listingType = stringValue(listing, 'listingType', 'listing_type');
   const offerType = stringValue(listing, 'offerType', 'offer_type');
-  const sourceUrl = stringValue(listing, 'url', 'listingUrl', 'listing_url') ?? `https://remax.eu/`;
+  const sourceUrl = stringValue(listing, 'url', 'listingUrl', 'listing_url') ?? 'https://remax.eu/';
   const mediaSource = listing.images ?? listing.listingImages ?? listing.photos ?? [];
   const media = Array.isArray(mediaSource)
     ? mediaSource.map((item) => typeof item === 'string' ? { url: item } : asRecord(item))
     : [];
+  const contactsSource = listing.contacts ?? listing.agent ?? listing.agents ?? [];
+  const contacts = Array.isArray(contactsSource)
+    ? contactsSource.map((item) => typeof item === 'string' ? { value: item } : asRecord(item))
+    : Object.keys(asRecord(contactsSource)).length ? [asRecord(contactsSource)] : [];
 
   return {
     schema_version: '0.1',
     candidate_id: `remax-europe:${id}`,
-    source: {
-      source_type: 'public_mcp_connector',
-      source_name: 'REMAX Europe Listings',
-      source_url: sourceUrl,
-      external_listing_id: id,
-    },
+    search_run_id: query.searchRunId,
+    source_id: 'remax-europe',
+    source_type: 'public_mcp_connector',
+    source_name: 'REMAX Europe Listings',
+    source_url: sourceUrl,
+    external_listing_id: id,
     retrieved_at: retrievedAt,
-    raw: {
+    source_language: query.language ?? null,
+    country_hint: country ?? query.country ?? null,
+    raw_payload: {
       location: country || city ? { country, city } : null,
       property: {
         type: listingType,
@@ -96,13 +106,27 @@ function mapListing(listing: Record<string, unknown>, searchRunId: string, retri
       features: [],
       systems: null,
       media,
-      contacts: [],
+      contacts,
       source_raw: listing,
-      search_run_id: searchRunId,
+    },
+    media_refs: media,
+    contact_hints: contacts,
+    search_match: {
+      country: query.country ?? null,
+      city: query.city ?? null,
+      offer_type: query.offerType ?? null,
+      listing_type: query.listingType ?? null,
     },
     search_score: null,
-    duplicate_hints: [],
-    attachments: media,
+    duplicate_group_id: null,
+    duplicate_confidence: null,
+    adapter_metadata: {
+      connector: 'MCP',
+      endpoint: REMAX_EUROPE_MCP_ENDPOINT,
+      tool: 'search_listings',
+      public_read: true,
+    },
+    warnings: [],
   };
 }
 
@@ -128,7 +152,7 @@ export class RemaxEuropeSearchAdapter implements PropertySearchAdapter {
 
     const payload = await this.mcp.callTool('search_listings', args);
     const retrievedAt = new Date().toISOString();
-    return extractListings(payload).map((listing) => mapListing(listing, query.searchRunId, retrievedAt));
+    return extractListings(payload).map((listing) => mapListing(listing, query, retrievedAt));
   }
 }
 
