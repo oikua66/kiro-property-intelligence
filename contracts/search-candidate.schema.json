@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/contracts/search-candidate-v0.1.schema.json",
+  "title": "SearchCandidateEnvelope v0.1",
+  "type": "object",
+  "required": ["schema_version", "candidate_id", "source", "retrieved_at", "raw"],
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "candidate_id": { "type": "string", "minLength": 1 },
+    "source": {
+      "type": "object",
+      "required": ["source_type", "source_name"],
+      "properties": {
+        "source_type": { "type": "string" },
+        "source_name": { "type": "string" },
+        "source_url": { "type": ["string", "null"] },
+        "external_listing_id": { "type": ["string", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "retrieved_at": { "type": "string", "format": "date-time" },
+    "raw": { "type": "object" },
+    "search_score": { "type": ["number", "null"] },
+    "duplicate_hints": { "type": "array", "items": { "type": "object" } },
+    "attachments": { "type": "array", "items": { "type": "object" } }
+  },
+  "additionalProperties": false
+}
