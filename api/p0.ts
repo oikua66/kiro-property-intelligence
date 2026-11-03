@@ -67,7 +67,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       return;
     }
 
-    const page = renderPropertyHtml(record, { includeRawJson: true });
+    const page = renderPropertyHtml(record, { includeRawJson: false, locale: 'uk' });
     res.statusCode = 200;
     res.setHeader('content-type', 'text/html; charset=utf-8');
     res.setHeader('x-property-id', propertyId);
