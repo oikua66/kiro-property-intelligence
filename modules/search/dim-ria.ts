@@ -95,7 +95,7 @@ function mapDetail(
   const propertyType = stringValue(detail, 'realty_type_name');
   const transactionType = stringValue(detail, 'advert_type_name');
   const description = stringValue(detail, 'description_uk', 'description');
-  const title = stringValue(detail, 'title', 'advert_title');
+  const title = stringValue(detail, 'title');
   const images = extractPhotos(detail);
   const user = asRecord(detail.user);
   const contacts = Object.keys(user).length ? [user] : [];
