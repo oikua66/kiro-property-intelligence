@@ -10,7 +10,8 @@
     "lint": "npm run typecheck",
     "smoke": "tsx apps/demo/p0-demo.ts",
     "demo:p0": "tsx apps/demo/p0-demo.ts",
-    "demo:m1:live": "tsx apps/demo/m1-live.ts"
+    "demo:m1:live": "tsx apps/demo/m1-live.ts",
+    "demo:p0:live": "tsx apps/demo/p0-live.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4"
