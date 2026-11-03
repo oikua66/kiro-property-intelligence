@@ -5,7 +5,8 @@
   "description": "Kiroween 2026 modular property intelligence platform",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "npm run typecheck",
+    "test": "npm run typecheck && npm run test:m1",
+    "test:m1": "tsx --test tests/modules/search/*.test.ts",
     "lint": "npm run typecheck",
     "smoke": "tsx apps/demo/p0-demo.ts",
     "demo:p0": "tsx apps/demo/p0-demo.ts"
