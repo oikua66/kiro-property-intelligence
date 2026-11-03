@@ -2,10 +2,16 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { StreamableHttpMcpClient } from '../../../modules/search/mcp-http';
 
-function jsonRpc(result: unknown, id = 1, headers: HeadersInit = {}): Response {
+function jsonRpc(
+  result: unknown,
+  id: number | string | null = 1,
+  headers: HeadersInit = {},
+): Response {
+  const responseHeaders = new Headers(headers);
+  responseHeaders.set('content-type', 'application/json');
   return new Response(JSON.stringify({ jsonrpc: '2.0', id, result }), {
     status: 200,
-    headers: { 'content-type': 'application/json', ...headers },
+    headers: responseHeaders,
   });
 }
 
@@ -52,7 +58,7 @@ test('MCP HTTP client falls back to legacy initialize/session flow', async () =>
         protocolVersion: '2025-11-25',
         capabilities: { tools: {} },
         serverInfo: { name: 'legacy-test', version: '1' },
-      }, body.id, { 'mcp-session-id': 'session-123' });
+      }, body.id ?? 2, { 'mcp-session-id': 'session-123' });
     }
 
     if (body.method === 'notifications/initialized') {
@@ -63,7 +69,10 @@ test('MCP HTTP client falls back to legacy initialize/session flow', async () =>
       const headers = new Headers(init?.headers);
       assert.equal(headers.get('Mcp-Session-Id'), 'session-123');
       assert.equal(headers.get('MCP-Protocol-Version'), '2025-11-25');
-      return jsonRpc({ content: [{ type: 'text', text: '{"listings":[]}' }] }, body.id);
+      return jsonRpc(
+        { content: [{ type: 'text', text: '{"listings":[]}' }] },
+        body.id ?? 3,
+      );
     }
 
     throw new Error(`Unexpected method ${body.method}`);
