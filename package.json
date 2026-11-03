@@ -4,11 +4,18 @@
   "private": true,
   "description": "Kiroween 2026 modular property intelligence platform",
   "scripts": {
-    "test": "echo \"tests not wired yet\"",
-    "lint": "echo \"lint not wired yet\"",
-    "smoke": "echo \"P0 smoke test not wired yet\""
+    "typecheck": "tsc --noEmit",
+    "test": "npm run typecheck",
+    "lint": "npm run typecheck",
+    "smoke": "tsx apps/demo/p0-demo.ts",
+    "demo:p0": "tsx apps/demo/p0-demo.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
   }
 }
