@@ -1,0 +1,11 @@
+{
+  "name": "kiro-property-intelligence",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kiroween 2026 modular property intelligence platform",
+  "scripts": {
+    "test": "echo \"tests not wired yet\"",
+    "lint": "echo \"lint not wired yet\"",
+    "smoke": "echo \"P0 smoke test not wired yet\""
+  }
+}
