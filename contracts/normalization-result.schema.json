@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/contracts/normalization-result-v0.1.schema.json",
+  "title": "IntakeNormalizationResult v0.1",
+  "type": "object",
+  "required": ["schema_version", "candidate_id", "property_patch", "source_claims", "missing_fields", "conflicts"],
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "candidate_id": { "type": "string", "minLength": 1 },
+    "property_patch": { "type": "object" },
+    "source_claims": { "type": "array", "items": { "type": "object" } },
+    "missing_fields": { "type": "array", "items": { "type": "string" } },
+    "conflicts": { "type": "array", "items": { "type": "object" } },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "confidence": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }
+  },
+  "additionalProperties": false
+}
