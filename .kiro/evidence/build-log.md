@@ -42,3 +42,9 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - MCP transport tests cover both modern stateless and legacy session paths without external network access.
 - Live M1 harness added at `apps/demo/m1-live.ts`; it runs PlusHouse and REMAX Europe in parallel and defaults to Croatia / Split.
 - `npm test` now runs TypeScript validation plus the deterministic M1 test suite; `npm run demo:m1:live` is wired for the first real network smoke in an environment with outbound internet.
+- Fixed stale M1 demo/tests that still referenced the pre-freeze nested candidate shape; all M1 fixtures/tests now target the flat frozen SearchCandidateEnvelope v0.1 contract.
+- Added deterministic M1 candidate selection using source completeness/search score with stable candidate-id tie breaking.
+- Added `apps/demo/p0-live.ts`: live PlusHouse/REMAX search → deterministic candidate selection → M2 normalization → M3 persistence/read-back → M9 HTML render.
+- Live P0 uses a unique record id per run to avoid collisions on repeated demos and records source failures without discarding successful source results.
+- Added `npm run demo:p0:live` and extended the P0 Kiro spec with explicit deterministic/offline and live-source execution modes.
+- Live external P0 execution is still not claimed as passed from the current sandbox because outbound network access is unavailable here.
