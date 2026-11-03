@@ -37,3 +37,8 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Repository M1 and M2 JSON schemas/types reconciled with the frozen Drive contracts before extending live-source work.
 - Russia explicitly excluded from adapters, fixtures and demo scenarios.
 - Live source smoke remains pending because the current execution sandbox does not provide outbound network access; deterministic adapters and source contracts are committed without pretending a live call passed.
+- Deterministic M1 tests added for PlusHouse mapping/errors, REMAX MCP mapping/text payloads, parallel source failure isolation and the Russia query block.
+- A provider-neutral Streamable HTTP MCP client was added. It prefers the current MCP `2026-07-28` stateless request format and falls back to `2025-11-25` initialize/session behavior for older servers.
+- MCP transport tests cover both modern stateless and legacy session paths without external network access.
+- Live M1 harness added at `apps/demo/m1-live.ts`; it runs PlusHouse and REMAX Europe in parallel and defaults to Croatia / Split.
+- `npm test` now runs TypeScript validation plus the deterministic M1 test suite; `npm run demo:m1:live` is wired for the first real network smoke in an environment with outbound internet.
