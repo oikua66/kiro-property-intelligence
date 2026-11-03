@@ -1,8 +1,4 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { DimRiaSearchAdapter } from '../modules/search/dim-ria';
-import { normalizeCandidate, persistNormalizationResult } from '../modules/normalizer';
-import { createPropertyMemoryClient } from '../modules/storage/supabase';
-import { renderPropertyHtml } from '../modules/renderer';
 
 function sendJson(res: ServerResponse, status: number, body: unknown): void {
   res.statusCode = status;
@@ -36,6 +32,13 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   }
 
   try {
+    const [{ DimRiaSearchAdapter }, normalizer, storage, renderer] = await Promise.all([
+      import('../modules/search/dim-ria'),
+      import('../modules/normalizer'),
+      import('../modules/storage/supabase'),
+      import('../modules/renderer'),
+    ]);
+
     const searchRunId = `api-p0-${Date.now()}`;
     const adapter = new DimRiaSearchAdapter({ apiKey, maxDetails: 1 });
     const candidates = await adapter.search({
@@ -54,10 +57,10 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       return;
     }
 
-    const normalized = normalizeCandidate(selected);
-    const repository = createPropertyMemoryClient();
+    const normalized = normalizer.normalizeCandidate(selected);
+    const repository = storage.createPropertyMemoryClient(supabaseUrl, serviceKey);
     const propertyRecordId = `live:${searchRunId}:${selected.candidate_id}`;
-    const propertyId = await persistNormalizationResult(repository, selected, normalized, {
+    const propertyId = await normalizer.persistNormalizationResult(repository, selected, normalized, {
       propertyRecordId,
     });
 
@@ -67,15 +70,16 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       return;
     }
 
-    const page = renderPropertyHtml(record, { includeRawJson: true });
+    const page = renderer.renderPropertyHtml(record, { includeRawJson: true });
     res.statusCode = 200;
     res.setHeader('content-type', 'text/html; charset=utf-8');
     res.setHeader('x-property-id', propertyId);
     res.setHeader('x-source', 'DIM.RIA');
     res.end(page.html);
   } catch (error) {
-    sendJson(res, 502, {
-      error: error instanceof Error ? error.message : String(error),
-    });
+    const details = error instanceof Error
+      ? { name: error.name, message: error.message, stack: error.stack }
+      : { message: String(error) };
+    sendJson(res, 502, { error: 'P0 runtime failed', details });
   }
 }
