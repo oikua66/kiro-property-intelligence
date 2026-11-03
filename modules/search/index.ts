@@ -1,6 +1,12 @@
 export { PlusHouseSearchAdapter } from './plushouse';
 export { RemaxEuropeSearchAdapter, REMAX_EUROPE_MCP_ENDPOINT } from './remax-europe';
-export type { McpToolCaller, PropertySearchAdapter, PropertySearchQuery } from './types';
+export { StreamableHttpMcpClient } from './mcp-http';
+export type {
+  McpToolCaller,
+  PropertySearchAdapter,
+  PropertySearchQuery,
+} from './types';
+export type { StreamableHttpMcpClientOptions } from './mcp-http';
 
 import type { SearchCandidateEnvelope } from '../normalizer/types';
 import type { PropertySearchAdapter, PropertySearchQuery } from './types';
