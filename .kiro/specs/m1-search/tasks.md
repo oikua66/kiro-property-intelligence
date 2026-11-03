@@ -6,10 +6,13 @@
 - [x] Add REMAX Europe public MCP adapter boundary.
 - [x] Reconcile repository SearchCandidateEnvelope with frozen Drive contract.
 - [x] Reconcile M2 result contract and bridge so P0 remains compatible.
-- [ ] Add deterministic mapping tests for PlusHouse fixture payloads.
-- [ ] Add deterministic mapping tests for REMAX MCP fixture payloads.
-- [ ] Wire a concrete MCP transport/client for REMAX in the demo runtime.
+- [x] Add deterministic mapping tests for PlusHouse fixture payloads.
+- [x] Add deterministic mapping tests for REMAX MCP fixture payloads.
+- [x] Wire a concrete MCP transport/client for REMAX in the demo runtime.
+- [x] Add DIM.RIA official API adapter after API access approval.
+- [x] Add deterministic DIM.RIA mapping test and Vercel API smoke route.
+- [x] Feed selected live-source candidate path through M2 → M3 → M9 in the live P0 harness.
 - [ ] Run live PlusHouse search from a runtime with outbound network access.
 - [ ] Run live REMAX MCP search and record evidence.
-- [ ] Add DIM.RIA adapter after API access is approved.
-- [ ] Feed selected live candidate through M2 → M3 → M9.
+- [ ] Run live DIM.RIA search and record evidence.
+- [ ] Execute the full live P0 path with a real candidate and record the persisted/rendered result.
