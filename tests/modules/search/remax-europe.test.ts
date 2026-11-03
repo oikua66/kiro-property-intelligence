@@ -3,7 +3,7 @@ import test from 'node:test';
 import { RemaxEuropeSearchAdapter } from '../../../modules/search/remax-europe';
 import type { McpToolCaller } from '../../../modules/search/types';
 
-test('REMAX Europe adapter maps MCP tool output into SearchCandidateEnvelope', async () => {
+test('REMAX Europe adapter maps MCP output into frozen SearchCandidateEnvelope', async () => {
   const calls: { name: string; args: Record<string, unknown> }[] = [];
   const mcp: McpToolCaller = {
     async callTool(name, args) {
@@ -59,12 +59,13 @@ test('REMAX Europe adapter maps MCP tool output into SearchCandidateEnvelope', a
   assert.equal(results.length, 1);
   const candidate = results[0];
   assert.equal(candidate.candidate_id, 'remax-europe:445566');
-  assert.equal(candidate.source.source_name, 'REMAX Europe Listings');
-  assert.equal(candidate.source.external_listing_id, '445566');
-  assert.equal((candidate.raw.location as Record<string, unknown>).country, 'Italy');
-  assert.equal((candidate.raw.price as Record<string, unknown>).amount, 390000);
-  assert.equal((candidate.raw.property as Record<string, unknown>).area_m2, 96);
-  assert.equal(candidate.attachments?.length, 1);
+  assert.equal(candidate.search_run_id, 'run-remax-1');
+  assert.equal(candidate.source_name, 'REMAX Europe Listings');
+  assert.equal(candidate.external_listing_id, '445566');
+  assert.equal((candidate.raw_payload.location as Record<string, unknown>).country, 'Italy');
+  assert.equal((candidate.raw_payload.price as Record<string, unknown>).amount, 390000);
+  assert.equal((candidate.raw_payload.property as Record<string, unknown>).area_m2, 96);
+  assert.equal(candidate.media_refs.length, 1);
 });
 
 test('REMAX Europe adapter accepts MCP text content containing JSON', async () => {
@@ -87,4 +88,5 @@ test('REMAX Europe adapter accepts MCP text content containing JSON', async () =
   const results = await adapter.search({ searchRunId: 'run-remax-text', country: 'Spain' });
   assert.equal(results.length, 1);
   assert.equal(results[0].candidate_id, 'remax-europe:7');
+  assert.equal(results[0].source_id, 'remax-europe');
 });
