@@ -1,5 +1,7 @@
 export { PlusHouseSearchAdapter } from './plushouse';
 export { RemaxEuropeSearchAdapter, REMAX_EUROPE_MCP_ENDPOINT } from './remax-europe';
+export { DimRiaSearchAdapter } from './dim-ria';
+export type { DimRiaAdapterOptions } from './dim-ria';
 export { StreamableHttpMcpClient } from './mcp-http';
 export { candidateSelectionScore, selectBestCandidate } from './select';
 export type {
