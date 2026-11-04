@@ -57,3 +57,13 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Added a Vercel `/api/search` route for a minimal live DIM.RIA smoke query without exposing the API key. Production Git deployments for the DIM.RIA integration are reaching Vercel `READY` state.
 - Live DIM.RIA smoke PASSED via the production Vercel route for `country=Ukraine`, `city=Київ`, `limit=1`. The API returned one real listing: external id `35111739`, Kyiv / Dniprovskyi district, apartment, 101 m², 4 rooms, 27/32 floor, price 190000 USD-equivalent source currency marker `$`, 29 media items, with a valid DIM.RIA backlink.
 - The next live milestone is to pass a real returned candidate through M2 → M3 persistence → M9 rendering and record the resulting Property Record and HTML output.
+
+## 2026-11-04 — P1 M5 initial implementation
+
+- Verified P0 listing presentation reached production via user screenshot (Kyiv apartment page rendered after deployment activation). This is a user-observed check, not a remote test performed by ChatGPT.
+- Committed M5 source-neutral checklist contract and apartment/house/general deterministic generator, including safe non-certified visual inspection guidance.
+- Added M5 happy-path and unknown-type tests to npm test and created Kiro requirements/design/tasks for Inspector agent.
+- Added a mobile `/api/inspection` HTML checklist, browser-only draft state and JSON export. No public Supabase write endpoint was introduced.
+- Linked M9 property page to M5 preliminary inspection preview.
+- Pending: actual production UI verification, authenticated M3 inspection persistence, media evidence, M6 handoff. Vercel deployment verification through ChatGPT connector is blocked; do not claim these as PASS.
+- Kiro IDE agent execution itself is not remotely available through current connector; `.kiro` files are prepared for actual Kiro run.
