@@ -124,7 +124,7 @@ export function renderPropertyHtml(record: PropertyRecord, options: RenderOption
     '<section class="card"><h2>Дополнительные сведения</h2>' + itemsHtml(record.features) + '</section>',
     '</div><aside class="stack">',
     '<section class="card price-card"><div class="eyebrow">Предложение</div><div class="price-large">' + formatPrice(price) + '</div>',
-    '<div class="status">● Данные из ' + esc(sourceName) + '</div>' + external,
+    '<div class="status">● Данные из ' + esc(sourceName) + '</div>' + external + '<a class="button" href="/api/inspection?type=' + (value(property.type).toLowerCase().includes('квар') || value(property.type).toLowerCase().includes('apartment') ? 'apartment' : 'house') + '">Начать предварительный осмотр →</a>',
     '<p class="muted-note">Связь с продавцом, актуальность цены и доступность объекта уточняйте на сайте источника.</p></section>',
     '<section class="card"><h2>Качество данных</h2><div class="status">' + (inspected ? 'Отмечена проверка источником' : '● Не подтверждено выездным осмотром') + '</div>',
     '<div class="signal"><div class="meta-row"><span>Заполненность записи</span><strong>' + (pct == null ? '—' : String(pct) + '%') + '</strong></div><div class="bar"><span style="width:' + (pct ?? 0) + '%"></span></div></div>',
