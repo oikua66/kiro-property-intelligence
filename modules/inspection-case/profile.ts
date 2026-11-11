@@ -2,7 +2,7 @@ import { ValidationError, type ChecklistStatus, type Lang, type PropertyProfile 
 import type { PropertyRecord } from '../storage/types';
 
 const LANGS: Lang[] = ['ru', 'sr', 'en'];
-const STATUSES: ChecklistStatus[] = ['unchecked', 'ok', 'attention', 'not_accessible'];
+const STATUSES: ChecklistStatus[] = ['not_checked', 'ok', 'attention', 'not_applicable'];
 const TYPES = ['house', 'apartment', 'other'] as const;
 
 function str(v: unknown, field: string, max = 200, required = false): string | undefined {
@@ -40,7 +40,7 @@ export function parseChecklistStatus(v: unknown): ChecklistStatus {
 export function parseProfile(input: unknown, partial = false): PropertyProfile {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new ValidationError('profile must be an object');
   const o = input as Record<string, unknown>;
-  const allowed = ['country','region','city','address','type','floors','area_m2','plot_m2','year_built_claimed','rooms','heating','notes'];
+  const allowed = ['country','region','city','address','type','floors','area_m2','plot_m2','year_built_claimed','rooms','heating','roof_type','foundation_type','water_supply','sewage','electricity','notes'];
   for (const k of Object.keys(o)) if (!allowed.includes(k)) throw new ValidationError(`unknown profile field: ${k}`);
   const req = !partial;
   const out: Record<string, unknown> = {
@@ -54,6 +54,11 @@ export function parseProfile(input: unknown, partial = false): PropertyProfile {
     year_built_claimed: num(o.year_built_claimed, 'year_built_claimed', 1500, 2100, false, true),
     rooms: num(o.rooms, 'rooms', 1, 100, false, true),
     heating: str(o.heating, 'heating', 100),
+    roof_type: str(o.roof_type, 'roof_type', 100),
+    foundation_type: str(o.foundation_type, 'foundation_type', 100),
+    water_supply: str(o.water_supply, 'water_supply', 100),
+    sewage: str(o.sewage, 'sewage', 100),
+    electricity: str(o.electricity, 'electricity', 100),
     notes: str(o.notes, 'notes', 1000),
   };
   if (o.type !== undefined || req) {
@@ -61,6 +66,14 @@ export function parseProfile(input: unknown, partial = false): PropertyProfile {
     out.type = o.type;
   }
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined)) as unknown as PropertyProfile;
+}
+
+function systemsClaims(p: PropertyProfile): Record<string, string> | null {
+  const m: Record<string, string | undefined> = {
+    heating: p.heating, roof: p.roof_type, foundation: p.foundation_type, water: p.water_supply, sewage: p.sewage, electricity: p.electricity,
+  };
+  const out = Object.fromEntries(Object.entries(m).filter(([, v]) => v).map(([k, v]) => [k, `${v} (claimed)`]));
+  return Object.keys(out).length ? out : null; // unknown systems are left absent, never invented
 }
 
 /** Builds an M0 PropertyRecord v0.1 from a profile. Only declared top-level M0 keys are used. */
@@ -81,7 +94,7 @@ export function buildPropertyRecord(caseId: string, profile: PropertyProfile, no
       year_built_claimed: profile.year_built_claimed ?? null,
       rooms: profile.rooms ?? null,
     },
-    systems: profile.heating ? { heating: `${profile.heating} (claimed)` } : null,
+    systems: systemsClaims(profile),
     features: [],
     media: [],
     inspections: [],

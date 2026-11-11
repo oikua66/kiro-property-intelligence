@@ -50,6 +50,7 @@ function uuid(v: string | null, name: string): string {
 
 /**
  * Server API for Inspection Case. Fails closed: without CASE_API_TOKEN every call is refused.
+ * Auth: header x-case-token = server token (admin) OR the per-case access token returned at creation.
  *  POST   ?                       {profile, lang?}          create case
  *  GET    ?id=                                              read case aggregate
  *  PATCH  ?id=                    {profile, expected_version?}
@@ -61,51 +62,77 @@ function uuid(v: string | null, name: string): string {
 export function createCaseHandler(deps: CaseHandlerDeps) {
   return async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
     try {
-      const expected = deps.apiToken();
-      if (!expected) return send(res, 503, { error: 'API is not configured' });
+      const admin = deps.apiToken();
+      if (!admin) return send(res, 503, { error: 'API is not configured' });
       const header = req.headers['x-case-token'];
-      if (!tokenOk(Array.isArray(header) ? header[0] : header, expected)) return send(res, 401, { error: 'Unauthorized' });
+      const token = Array.isArray(header) ? header[0] : header;
+      if (!token) return send(res, 401, { error: 'Unauthorized' });
+      const isAdmin = tokenOk(token, admin);
 
       const url = new URL(req.url ?? '/', 'https://local.invalid');
       const action = url.searchParams.get('action');
       const method = req.method ?? 'GET';
-      const repo = deps.repo();
+
+      // A case-scoped token may only touch its own case. Foreign or unknown cases answer 404.
+      const authorize = async (ref: { caseId?: string; sessionId?: string; itemId?: string }): Promise<string> => {
+        const repo = deps.repo();
+        const caseId = ref.caseId ?? (await repo.caseIdOf(ref));
+        if (isAdmin) {
+          if (!caseId) throw new NotFoundError('not found');
+          return caseId;
+        }
+        if (!caseId || !(await repo.verifyAccess(caseId, token))) throw new NotFoundError('not found');
+        return caseId;
+      };
+
+      if (method === 'POST' && !action) {
+        if (!isAdmin) return send(res, 403, { error: 'Creating cases requires the server token' });
+        const body = await readJson(req);
+        const created = await deps.repo().createCase({ profile: body.profile as never, lang: parseLang(body.lang) });
+        return send(res, 201, created);
+      }
+      if (!isAdmin && !UUID.test(url.searchParams.get('id') ?? url.searchParams.get('session_id') ?? url.searchParams.get('item_id') ?? '')) {
+        return send(res, 401, { error: 'Unauthorized' });
+      }
 
       if (method === 'GET' && !action) {
-        const agg = await repo.getCase(uuid(url.searchParams.get('id'), 'id'));
+        const id = await authorize({ caseId: uuid(url.searchParams.get('id'), 'id') });
+        const agg = await deps.repo().getCase(id);
         return agg ? send(res, 200, agg) : send(res, 404, { error: 'Case not found' });
       }
-      if (method === 'POST' && !action) {
-        const body = await readJson(req);
-        const agg = await repo.createCase({ profile: body.profile as never, lang: parseLang(body.lang) });
-        return send(res, 201, agg);
-      }
       if (method === 'PATCH' && !action) {
+        const id = await authorize({ caseId: uuid(url.searchParams.get('id'), 'id') });
         const body = await readJson(req);
         const ev = body.expected_version;
         if (ev !== undefined && !Number.isInteger(ev)) throw new ValidationError('expected_version must be an integer');
-        const agg = await repo.updateProfile(uuid(url.searchParams.get('id'), 'id'), body.profile as never, ev as number | undefined);
-        return send(res, 200, agg);
+        return send(res, 200, await deps.repo().updateProfile(id, body.profile as never, ev as number | undefined));
       }
       if (method === 'POST' && action === 'session') {
+        const id = await authorize({ caseId: uuid(url.searchParams.get('id'), 'id') });
         const body = await readJson(req);
-        const s = await repo.startSession(uuid(url.searchParams.get('id'), 'id'), body.lang === undefined ? undefined : parseLang(body.lang));
+        const s = await deps.repo().startSession(id, body.lang === undefined ? undefined : parseLang(body.lang));
         return send(res, 201, s);
       }
       if (method === 'POST' && action === 'seed') {
-        return send(res, 201, await repo.seedChecklist(uuid(url.searchParams.get('session_id'), 'session_id')));
+        const sid = uuid(url.searchParams.get('session_id'), 'session_id');
+        await authorize({ sessionId: sid });
+        return send(res, 201, await deps.repo().seedChecklist(sid));
       }
       if (method === 'POST' && action === 'item') {
+        const sid = uuid(url.searchParams.get('session_id'), 'session_id');
+        await authorize({ sessionId: sid });
         const body = await readJson(req);
-        const item = await repo.addChecklistItem(uuid(url.searchParams.get('session_id'), 'session_id'), {
+        const item = await deps.repo().addChecklistItem(sid, {
           code: body.code as string, section: body.section as string, title: body.title as string,
           guidance: body.guidance as string | undefined,
         });
         return send(res, 201, item);
       }
       if (method === 'PATCH' && action === 'item') {
+        const iid = uuid(url.searchParams.get('item_id'), 'item_id');
+        await authorize({ itemId: iid });
         const body = await readJson(req);
-        const item = await repo.updateChecklistItem(uuid(url.searchParams.get('item_id'), 'item_id'), {
+        const item = await deps.repo().updateChecklistItem(iid, {
           status: body.status as never, comment: body.comment as string | undefined,
         });
         return send(res, 200, item);

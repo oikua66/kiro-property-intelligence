@@ -5,7 +5,9 @@ import type { PropertyRecord } from '../storage/types';
 export type Lang = 'ru' | 'sr' | 'en';
 export type CaseStatus = 'open' | 'in_inspection' | 'reported' | 'closed';
 export type SessionStatus = 'active' | 'completed' | 'abandoned';
-export type ChecklistStatus = 'unchecked' | 'ok' | 'attention' | 'not_accessible';
+export type ChecklistStatus = 'not_checked' | 'ok' | 'attention' | 'not_applicable';
+export type I18n = Record<Lang, string>;
+export type ChecklistBasis = 'claimed' | 'unknown' | 'general';
 
 export interface PropertyProfile {
   country: string;
@@ -19,6 +21,11 @@ export interface PropertyProfile {
   year_built_claimed?: number;
   rooms?: number;
   heating?: string;
+  roof_type?: string;
+  foundation_type?: string;
+  water_supply?: string;
+  sewage?: string;
+  electricity?: string;
   notes?: string;
 }
 
@@ -50,6 +57,10 @@ export interface CaseChecklistItem {
   section: string;
   title: string;
   guidance: string;
+  element: string;
+  titleI18n: I18n;
+  guidanceI18n: I18n;
+  basis: ChecklistBasis;
   sourceRule: string;
   status: ChecklistStatus;
   comment: string;
@@ -82,6 +93,8 @@ export interface CaseAggregate {
   events: CaseEvent[];
 }
 
+export type CreatedCase = CaseAggregate & { accessToken: string };
+
 export interface NewChecklistItem {
   code: string;
   section: string;
@@ -91,7 +104,10 @@ export interface NewChecklistItem {
 }
 
 export interface CaseRepository {
-  createCase(input: { profile: PropertyProfile; lang?: Lang }): Promise<CaseAggregate>;
+  createCase(input: { profile: PropertyProfile; lang?: Lang }): Promise<CreatedCase>;
+  /** True if `token` is the access token of this case. */
+  verifyAccess(caseId: string, token: string): Promise<boolean>;
+  caseIdOf(ref: { sessionId?: string; itemId?: string }): Promise<string | null>;
   getCase(caseId: string): Promise<CaseAggregate | null>;
   updateProfile(caseId: string, patch: Partial<PropertyProfile>, expectedVersion?: number): Promise<CaseAggregate>;
   startSession(caseId: string, lang?: Lang): Promise<InspectionSession>;

@@ -1,0 +1,100 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { writeFileSync } from 'node:fs';
+import type { AddressInfo } from 'node:net';
+import { JSDOM } from 'jsdom';
+import { assertTestBranch } from '../../../scripts/neon-guard';
+import { createNeonPool, NeonPropertyMemoryRepository } from '../../../modules/storage/neon';
+import { NeonCaseRepository, createCaseHandler } from '../../../modules/inspection-case';
+import { renderInspectionPage } from '../../../modules/inspection-case/ui';
+
+// Runs the real page script (jsdom) against the real API and the Neon TEST branch.
+// jsdom is not a visual browser: layout is covered by static CSS checks and the screenshot step in the K-004 report.
+const live = process.env.K002_DATABASE_URL && process.env.K002_CONFIRM_TEST_BRANCH === 'yes';
+const ADMIN = 'ui-test-server-token';
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+test('page flow: open demo house, mark items, comment, reload and resume, switch language', { skip: !live }, async () => {
+  const pool = createNeonPool(assertTestBranch(process.env.K002_DATABASE_URL), 4);
+  const repo = new NeonCaseRepository(pool, new NeonPropertyMemoryRepository(pool));
+  const api = createCaseHandler({ apiToken: () => ADMIN, repo: () => repo });
+  const server = createServer((req, res) => {
+    if (req.url?.startsWith('/api/case')) return void api(req, res);
+    res.setHeader('content-type', 'text/html; charset=utf-8');
+    res.end(renderInspectionPage());
+  });
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
+  let caseId: string | undefined;
+
+  const open = async (storage: string | null) => {
+    const dom = await JSDOM.fromURL(base, {
+      runScripts: 'dangerously', pretendToBeVisual: true,
+      beforeParse(w) {
+        (w as any).fetch = (u: string, o: RequestInit) => fetch(new URL(u, base), o);
+        w.alert = () => undefined;
+        w.scrollTo = () => undefined;
+        if (storage) w.localStorage.setItem('yle.v1', storage);
+      },
+    });
+    return dom;
+  };
+  const until = async (fn: () => boolean, ms = 120000, label = '') => {
+    const t = Date.now();
+    while (Date.now() - t < ms) { if (fn()) return; await sleep(200); }
+    throw new Error('timeout waiting for UI ' + label);
+  };
+
+  try {
+    const dom = await open(null);
+    const d = dom.window.document;
+    const input = d.querySelector('input[type=password]') as HTMLInputElement;
+    input.value = ADMIN; input.dispatchEvent(new dom.window.Event('input'));
+    [...d.querySelectorAll('button')].find((b) => b.textContent?.includes('демонстрационный'))!.click();
+    await until(() => d.querySelectorAll('.el').length > 0, 120000, 'elements after demo');
+    assert.ok(d.querySelectorAll('.el').length >= 8, 'elements listed');
+    assert.equal(d.querySelector('input[type=password]'), null, 'server token no longer on the page');
+    const stored = JSON.parse(dom.window.localStorage.getItem('yle.v1')!);
+    caseId = stored.caseId;
+    assert.ok(stored.token && stored.token !== ADMIN, 'only the case token is stored');
+    assert.doesNotMatch(dom.window.localStorage.getItem('yle.v1')!, new RegExp(ADMIN));
+
+    (d.querySelector('.el') as HTMLElement).click();
+    await until(() => d.querySelectorAll('.card').length > 0);
+    (d.querySelector('.card .st button[data-s=attention]') as HTMLElement).click();
+    await until(() => d.querySelector('.card .st button[data-s=attention]')?.getAttribute('aria-pressed') === 'true' && d.querySelector('.card .saved')?.textContent === 'Сохранено');
+    const ta = d.querySelector('.card textarea') as HTMLTextAreaElement;
+    ta.value = 'Пятно у угла, нужен специалист';
+    ta.dispatchEvent(new dom.window.Event('blur'));
+    await until(() => d.querySelector('.card .saved')?.textContent === 'Сохранено');
+    const firstTitle = d.querySelector('.card h3')!.textContent;
+    writeFileSync(`${process.env.KIROCREW_SCRATCH ?? '/tmp'}/ui-item.html`, '<!doctype html>' + d.documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>/g, ''));
+    const keep = dom.window.localStorage.getItem('yle.v1');
+    dom.window.close();
+
+    // "refresh": brand new page, only localStorage survives
+    const dom2 = await open(keep);
+    const d2 = dom2.window.document;
+    [...d2.querySelectorAll('button')].find((b) => b.textContent?.includes('Продолжить'))!.click();
+    await until(() => d2.querySelectorAll('.el').length > 0);
+    (d2.querySelector('.el') as HTMLElement).click();
+    await until(() => d2.querySelectorAll('.card').length > 0);
+    assert.equal(d2.querySelector('.card .st button[aria-pressed=true]')!.getAttribute('data-s'), 'attention');
+    assert.equal((d2.querySelector('.card textarea') as HTMLTextAreaElement).value, 'Пятно у угла, нужен специалист');
+    assert.equal(d2.querySelector('.card h3')!.textContent, firstTitle);
+    ([...d2.querySelectorAll('.langs button')].find((b) => b.textContent === 'SR') as HTMLElement).click();
+    assert.notEqual(d2.querySelector('.card h3')!.textContent, firstTitle, 'title switches language');
+    assert.equal(d2.documentElement.lang, 'sr');
+    assert.ok(d2.querySelector('.bubble'), 'engineer bubble present');
+    dom2.window.close();
+  } finally {
+    server.close();
+    if (caseId) {
+      const r = await pool.query('select property_id from public.inspection_cases where id = $1', [caseId]);
+      await pool.query('delete from public.inspection_cases where id = $1', [caseId]);
+      if (r.rows[0]) await pool.query('delete from public.properties where id = $1', [r.rows[0].property_id]);
+    }
+    await pool.end();
+  }
+});

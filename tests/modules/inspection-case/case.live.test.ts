@@ -7,85 +7,118 @@ import { createNeonPool, NeonPropertyMemoryRepository } from '../../../modules/s
 import { NeonCaseRepository, createCaseHandler } from '../../../modules/inspection-case';
 import { profile } from './profile.test';
 
-// Live scenario against the isolated Neon test branch only.
-//   node --env-file=.env.k002 ... with K002_CONFIRM_TEST_BRANCH=yes
+// Live scenarios against the isolated Neon test branch only (see scripts/neon-guard.ts).
 const live = process.env.K002_DATABASE_URL && process.env.K002_CONFIRM_TEST_BRANCH === 'yes';
+const ADMIN = 'test-server-token-not-a-secret';
 
-test('Inspection Case scenario through the server API on Neon test branch', { skip: !live }, async () => {
-  const pool = createNeonPool(assertTestBranch(process.env.K002_DATABASE_URL), 3);
+class FailingRepo extends NeonCaseRepository {
+  protected override async event(): Promise<void> { throw new Error('injected failure after property insert'); }
+}
+
+function start(repo: NeonCaseRepository) {
+  const server = createServer(createCaseHandler({ apiToken: () => ADMIN, repo: () => repo }));
+  return new Promise<{ base: string; close: () => void }>((resolve) =>
+    server.listen(0, '127.0.0.1', () => resolve({ base: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, close: () => server.close() })),
+  );
+}
+const caller = (base: string) => async (token: string | null, method: string, qs: string, body?: unknown) => {
+  const headers: Record<string, string> = { 'content-type': 'application/json' };
+  if (token) headers['x-case-token'] = token;
+  const r = await fetch(`${base}/${qs}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  return { status: r.status, json: (await r.json()) as any };
+};
+
+test('Guided inspection on Neon test branch: persistence, resume, profiles, access, atomicity', { skip: !live }, async () => {
+  const pool = createNeonPool(assertTestBranch(process.env.K002_DATABASE_URL), 4);
   const props = new NeonPropertyMemoryRepository(pool);
   const repo = new NeonCaseRepository(pool, props);
-  const token = 'test-token-not-a-secret';
-  const server = createServer(createCaseHandler({ apiToken: () => token, repo: () => repo }));
-  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
-  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  const call = async (method: string, qs: string, body?: unknown) => {
-    const r = await fetch(`${base}/${qs}`, { method, headers: { 'x-case-token': token, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
-    return { status: r.status, json: (await r.json()) as any };
-  };
-  let caseId: string | undefined;
-  let propertyId: string | undefined;
+  const srv = await start(repo);
+  const call = caller(srv.base);
+  const caseIds: string[] = [];
+  const countProps = async () => Number((await pool.query('select count(*) from public.properties')).rows[0].count);
   try {
-    // 1-2. create from the house profile, stored in Neon
-    const created = await call('POST', '', { profile, lang: 'ru' });
+    // --- create the Serbian house, session, adaptive checklist ---
+    const created = await call(ADMIN, 'POST', '', { profile, lang: 'ru' });
     assert.equal(created.status, 201);
-    caseId = created.json.case.id; propertyId = created.json.case.propertyId;
-    assert.equal(created.json.case.profile.area_m2, 160);
-    assert.equal(created.json.propertyRecord.property.floors, 2);
-    assert.equal(created.json.propertyRecord.location.country, 'Serbia');
-
-    // 3. session
-    const sess = await call('POST', `?id=${caseId}&action=session`, { lang: 'sr' });
-    assert.equal(sess.status, 201);
-    const sessionId = sess.json.id;
-
-    // 4. seeded + manual checklist item, update one
-    const seeded = await call('POST', `?action=seed&session_id=${sessionId}`);
+    const caseId: string = created.json.case.id;
+    const tokenA: string = created.json.accessToken;
+    caseIds.push(caseId);
+    assert.ok(tokenA && !JSON.stringify(created.json.case).includes('access_hash'));
+    const sessionId = (await call(tokenA, 'POST', `?id=${caseId}&action=session`, { lang: 'sr' })).json.id;
+    const seeded = await call(tokenA, 'POST', `?action=seed&session_id=${sessionId}`);
     assert.equal(seeded.status, 201);
-    assert.ok(seeded.json.length >= 10, 'house checklist seeded');
-    const manual = await call('POST', `?action=item&session_id=${sessionId}`, { code: 'basement-damp', section: 'Дом', title: 'Подвал: пятна влаги' });
-    assert.equal(manual.status, 201);
-    assert.equal((await call('POST', `?action=item&session_id=${sessionId}`, { code: 'basement-damp', section: 's', title: 't' })).status, 409);
-    const upd = await call('PATCH', `?action=item&item_id=${manual.json.id}`, { status: 'attention', comment: 'Observed stain near corner; recommended follow-up by a specialist.' });
-    assert.equal(upd.status, 200);
-    assert.equal((await call('PATCH', `?action=item&item_id=${manual.json.id}`, { status: 'bogus' })).status, 400);
+    assert.ok(seeded.json.length >= 20, `seeded ${seeded.json.length}`);
+    assert.ok(seeded.json.every((i: any) => i.status === 'not_checked'));
 
-    // profile update keeps history (M3 snapshot) and bumps version
-    const patched = await call('PATCH', `?id=${caseId}`, { profile: { area_m2: 142 }, expected_version: 1 });
-    assert.equal(patched.status, 200);
-    assert.equal(patched.json.case.version, 2);
-    assert.equal((await call('PATCH', `?id=${caseId}`, { profile: { area_m2: 150 }, expected_version: 1 })).status, 409);
+    // --- every item persisted in Neon with a status; comment on one ---
+    const cycle = ['ok', 'attention', 'not_applicable', 'ok'];
+    for (const [n, it] of seeded.json.entries()) {
+      const patch: any = { status: cycle[n % cycle.length] };
+      if (n === 1) patch.comment = 'Observed a stain near the corner; recommended follow-up with a specialist.';
+      assert.equal((await call(tokenA, 'PATCH', `?action=item&item_id=${it.id}`, patch)).status, 200);
+    }
+    assert.equal((await call(tokenA, 'PATCH', `?action=item&item_id=${seeded.json[0].id}`, { status: 'unchecked' })).status, 400, 'old vocabulary refused');
 
-    // 5-6. re-read, history and relations
-    const again = await call('GET', `?id=${caseId}`);
-    assert.equal(again.status, 200);
-    const a = again.json;
-    assert.equal(a.case.status, 'in_inspection');
-    assert.equal(a.case.profile.area_m2, 142);
-    assert.equal(a.propertyRecord.property.area_m2, 142);
-    assert.equal(a.sessions.length, 1);
-    assert.equal(a.sessions[0].id, sessionId);
-    const item = a.checklist.find((i: any) => i.code === 'basement-damp');
-    assert.equal(item.status, 'attention');
-    assert.equal(item.sessionId, sessionId);
-    assert.equal(item.caseId, caseId);
-    assert.ok(a.checklist.every((i: any) => i.sessionId === sessionId));
-    assert.deepEqual(a.events.map((e: any) => e.eventType).filter((t: string, i: number, arr: string[]) => arr.indexOf(t) === i),
-      ['case.created', 'session.started', 'checklist.seeded', 'checklist.item_added', 'checklist.item_updated', 'case.profile_updated']);
-    const upEv = a.events.find((e: any) => e.eventType === 'checklist.item_updated');
-    assert.equal(upEv.payload.from_status, 'unchecked');
-    assert.equal(upEv.payload.to_status, 'attention');
+    // --- "page refresh": brand-new handler + repository over a fresh pool, same stored token ---
+    const pool2 = createNeonPool(process.env.K002_DATABASE_URL, 2);
+    const srv2 = await start(new NeonCaseRepository(pool2, new NeonPropertyMemoryRepository(pool2)));
+    try {
+      const again = await caller(srv2.base)(tokenA, 'GET', `?id=${caseId}`);
+      assert.equal(again.status, 200);
+      const a = again.json;
+      assert.equal(a.sessions.filter((s: any) => s.status === 'active').length, 1);
+      assert.equal(a.checklist.length, seeded.json.length);
+      assert.ok(a.checklist.every((i: any) => i.sessionId === sessionId && i.caseId === caseId && i.status !== 'not_checked'));
+      assert.equal(a.checklist[1].comment.startsWith('Observed a stain'), true);
+      assert.equal(a.checklist[0].titleI18n.sr.length > 3, true);
+      assert.equal(a.checklist.find((i: any) => i.code === 'roof-cover').basis, 'unknown');
+      assert.equal(a.checklist.find((i: any) => i.code === 'heat-source').basis, 'claimed');
+      const updates = a.events.filter((e: any) => e.eventType === 'checklist.item_updated');
+      assert.equal(updates.length, seeded.json.length + 0, 'one history event per update');
+      assert.equal(a.propertyRecord.property.floors, 2);
+      assert.equal(a.propertyRecord.systems.roof, undefined, 'unknown roof not invented in M0 record');
+    } finally { srv2.close(); await pool2.end(); }
 
-    const snaps = await props.listSnapshots(propertyId!);
-    assert.equal(snaps.length, 2, 'M3 snapshot kept for old claim');
-    assert.ok(snaps.some((s) => (s.record as any).property.area_m2 === 160));
-    assert.equal((await props.listEvents(propertyId!)).length, 2);
+    // --- access control: foreign case, no token, wrong token, case token cannot create ---
+    const other = await call(ADMIN, 'POST', '', { profile: { ...profile, type: 'apartment', floors: 1, area_m2: 55 }, lang: 'en' });
+    const caseB: string = other.json.case.id; caseIds.push(caseB);
+    assert.equal((await call(tokenA, 'GET', `?id=${caseB}`)).status, 404, 'token A cannot open case B');
+    assert.equal((await call(null, 'GET', `?id=${caseA(caseId)}`)).status, 401);
+    assert.equal((await call('wrong', 'GET', `?id=${caseId}`)).status, 404);
+    assert.equal((await call(tokenA, 'POST', '', { profile })).status, 403);
+    const sessB = (await call(other.json.accessToken, 'POST', `?id=${caseB}&action=session`, {})).json.id;
+    assert.equal((await call(tokenA, 'POST', `?action=seed&session_id=${sessB}`)).status, 404, 'token A cannot seed B session');
+    assert.equal((await call(ADMIN, 'GET', `?id=${caseB}`)).status, 200, 'server token may read');
 
-    assert.equal((await call('GET', '?id=00000000-0000-4000-8000-000000000000')).status, 404);
+    // --- different profiles produce different checklists, stored per session ---
+    const seedB = (await call(other.json.accessToken, 'POST', `?action=seed&session_id=${sessB}`)).json;
+    assert.ok(seedB.length < seeded.json.length && seedB.length >= 10);
+    assert.ok(!seedB.some((i: any) => i.code.startsWith('roof')) && seedB.some((i: any) => i.code === 'apt-balcony'));
+
+    // --- atomic create: injected failure leaves no orphan property ---
+    const before = await countProps();
+    const bad = new FailingRepo(pool, props);
+    await assert.rejects(bad.createCase({ profile: profile as any }));
+    assert.equal(await countProps(), before, 'no orphan property after failed case creation');
+
+    // --- atomic profile update: version conflict leaves M3 history untouched ---
+    const propId = created.json.case.propertyId;
+    const snapsBefore = (await props.listSnapshots(propId)).length;
+    assert.equal((await call(tokenA, 'PATCH', `?id=${caseId}`, { profile: { area_m2: 142 }, expected_version: 99 })).status, 409);
+    assert.equal((await props.listSnapshots(propId)).length, snapsBefore);
+    assert.equal((await call(tokenA, 'PATCH', `?id=${caseId}`, { profile: { area_m2: 142 }, expected_version: 1 })).status, 200);
+    const snaps = await props.listSnapshots(propId);
+    assert.equal(snaps.length, snapsBefore + 1);
+    assert.ok(snaps.some((s) => (s.record as any).property.area_m2 === 160), 'old claim preserved in M3 history');
   } finally {
-    server.close();
-    if (caseId) await pool.query('delete from public.inspection_cases where id = $1', [caseId]);
-    if (propertyId) await pool.query('delete from public.properties where id = $1', [propertyId]);
+    srv.close();
+    for (const id of caseIds) {
+      const r = await pool.query('select property_id from public.inspection_cases where id = $1', [id]);
+      await pool.query('delete from public.inspection_cases where id = $1', [id]);
+      if (r.rows[0]) await pool.query('delete from public.properties where id = $1', [r.rows[0].property_id]);
+    }
     await pool.end();
   }
 });
+
+const caseA = (id: string) => id;

@@ -1,7 +1,7 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
-import { generateInspectionChecklist } from '../inspection';
-import type { PropertyMemoryRepository } from '../storage/repository';
+import type { NeonPropertyMemoryRepository } from '../storage/neon';
+import { RULES_VERSION, generateAdaptiveChecklist } from './checklist-rules';
 import { buildPropertyRecord, parseChecklistStatus, parseLang, parseProfile, patchPropertyRecord } from './profile';
 import {
   ConflictError,
@@ -11,6 +11,7 @@ import {
   type CaseChecklistItem,
   type CaseEvent,
   type CaseRepository,
+  type CreatedCase,
   type ChecklistStatus,
   type InspectionCase,
   type InspectionSession,
@@ -31,7 +32,8 @@ const mapSession = (r: any): InspectionSession => ({
 });
 const mapItem = (r: any): CaseChecklistItem => ({
   id: String(r.id), caseId: String(r.case_id), sessionId: String(r.session_id), code: String(r.code),
-  section: String(r.section), title: String(r.title), guidance: String(r.guidance), sourceRule: String(r.source_rule),
+  section: String(r.section), title: String(r.title), guidance: String(r.guidance), element: String(r.element),
+  titleI18n: r.title_i18n, guidanceI18n: r.guidance_i18n, basis: r.basis, sourceRule: String(r.source_rule),
   status: r.status, comment: String(r.comment), updatedAt: iso(r.updated_at),
 });
 const mapEvent = (r: any): CaseEvent => ({
@@ -41,26 +43,51 @@ const mapEvent = (r: any): CaseEvent => ({
 
 /** Inspection Case repository over Neon. Property data goes only through PropertyMemoryRepository (M3). */
 export class NeonCaseRepository implements CaseRepository {
-  constructor(private readonly pool: Pool, private readonly properties: PropertyMemoryRepository) {}
+  constructor(private readonly pool: Pool, private readonly properties: NeonPropertyMemoryRepository) {}
 
-  async createCase(input: { profile: PropertyProfile; lang?: Lang }): Promise<CaseAggregate> {
+  private static hash(token: string): string {
+    return createHash('sha256').update(token).digest('hex');
+  }
+
+  async createCase(input: { profile: PropertyProfile; lang?: Lang }): Promise<CreatedCase> {
     const profile = parseProfile(input.profile);
     const lang = parseLang(input.lang);
     const caseId = randomUUID();
-    const propertyId = await this.properties.create({
-      schemaVersion: '0.1',
-      record: buildPropertyRecord(caseId, profile),
-      sources: [{ sourceType: 'manual_intake', sourceName: 'Inspection Case profile', externalId: `case-${caseId}` }],
-      reason: 'inspection_case_created',
-    });
-    await this.tx(async (c) => {
+    const accessToken = randomBytes(24).toString('base64url');
+    // One transaction: property (M3 record + snapshot + event) and case rows commit together or not at all.
+    await this.properties.tx(async (c) => {
+      const propertyId = await this.properties.createIn(c, {
+        schemaVersion: '0.1',
+        record: buildPropertyRecord(caseId, profile),
+        sources: [{ sourceType: 'manual_intake', sourceName: 'Inspection Case profile', externalId: `case-${caseId}` }],
+        reason: 'inspection_case_created',
+      });
       await c.query(
-        'insert into public.inspection_cases(id, property_id, lang, profile) values ($1,$2,$3,$4::jsonb)',
-        [caseId, propertyId, lang, JSON.stringify(profile)],
+        'insert into public.inspection_cases(id, property_id, lang, profile, access_hash) values ($1,$2,$3,$4::jsonb,$5)',
+        [caseId, propertyId, lang, JSON.stringify(profile), NeonCaseRepository.hash(accessToken)],
       );
       await this.event(c, caseId, 'case.created', { property_id: propertyId, lang });
     });
-    return (await this.getCase(caseId))!;
+    return { ...(await this.getCase(caseId))!, accessToken };
+  }
+
+  async verifyAccess(caseId: string, token: string): Promise<boolean> {
+    const { rows } = await this.pool.query('select access_hash from public.inspection_cases where id = $1', [caseId]);
+    const stored = rows[0]?.access_hash as string | null | undefined;
+    if (!stored) return false;
+    const a = Buffer.from(stored), b = Buffer.from(NeonCaseRepository.hash(token));
+    return a.length === b.length && timingSafeEqual(a, b);
+  }
+
+  async caseIdOf(ref: { sessionId?: string; itemId?: string }): Promise<string | null> {
+    const q = ref.sessionId
+      ? ['select case_id from public.inspection_sessions where id = $1', ref.sessionId]
+      : ref.itemId
+        ? ['select case_id from public.case_checklist_items where id = $1', ref.itemId]
+        : null;
+    if (!q) return null;
+    const { rows } = await this.pool.query(q[0], [q[1]]);
+    return rows[0] ? String(rows[0].case_id) : null;
   }
 
   async getCase(caseId: string): Promise<CaseAggregate | null> {
@@ -77,22 +104,21 @@ export class NeonCaseRepository implements CaseRepository {
   }
 
   async updateProfile(caseId: string, patch: Partial<PropertyProfile>, expectedVersion?: number): Promise<CaseAggregate> {
-    const agg = await this.getCase(caseId);
-    if (!agg) throw new NotFoundError('case not found');
     parseProfile(patch, true);
-    const merged = parseProfile({ ...agg.case.profile, ...patch });
-    const version = expectedVersion ?? agg.case.version;
-    await this.tx(async (c) => {
-      const u = await c.query(
-        'update public.inspection_cases set profile = $2::jsonb, version = version + 1 where id = $1 and version = $3',
-        [caseId, JSON.stringify(merged), version],
-      );
-      if (!u.rowCount) throw new ConflictError('case was changed by someone else (version mismatch)');
+    await this.properties.tx(async (c) => {
+      const cur = await c.query('select * from public.inspection_cases where id = $1 for update', [caseId]);
+      if (!cur.rowCount) throw new NotFoundError('case not found');
+      const current = mapCase(cur.rows[0]);
+      const version = expectedVersion ?? current.version;
+      if (version !== current.version) throw new ConflictError('case was changed by someone else (version mismatch)');
+      const merged = parseProfile({ ...current.profile, ...patch });
+      await c.query('update public.inspection_cases set profile = $2::jsonb, version = version + 1 where id = $1', [caseId, JSON.stringify(merged)]);
       await this.event(c, caseId, 'case.profile_updated', { fields: Object.keys(patch), from_version: version });
+      // M3 keeps the previous record as a snapshot; old claims are never overwritten silently.
+      const old = await this.properties.getIn(c, current.propertyId);
+      const record = patchPropertyRecord(old ?? buildPropertyRecord(caseId, merged), merged);
+      await this.properties.updateIn(c, { propertyId: current.propertyId, schemaVersion: '0.1', record, reason: 'inspection_case_profile_updated' });
     });
-    // M3 keeps the old record as a snapshot; old claims are never overwritten silently.
-    const record = patchPropertyRecord(agg.propertyRecord ?? buildPropertyRecord(caseId, merged), merged);
-    await this.properties.update({ propertyId: agg.case.propertyId, schemaVersion: '0.1', record, reason: 'inspection_case_profile_updated' });
     return (await this.getCase(caseId))!;
   }
 
@@ -110,27 +136,26 @@ export class NeonCaseRepository implements CaseRepository {
 
   async seedChecklist(sessionId: string): Promise<CaseChecklistItem[]> {
     const sr = await this.pool.query(
-      'select s.case_id, c.property_id from public.inspection_sessions s join public.inspection_cases c on c.id = s.case_id where s.id = $1',
+      'select s.case_id, c.profile from public.inspection_sessions s join public.inspection_cases c on c.id = s.case_id where s.id = $1',
       [sessionId],
     );
     if (!sr.rowCount) throw new NotFoundError('session not found');
-    const record = await this.properties.get(String(sr.rows[0].property_id));
-    if (!record) throw new NotFoundError('property record not found');
-    const checklist = generateInspectionChecklist(record);
     const caseId = String(sr.rows[0].case_id);
+    const drafts = generateAdaptiveChecklist(sr.rows[0].profile as PropertyProfile);
+    // Bulk insert in one statement (one round trip) inside one transaction with its history event.
+    const payload = drafts.map((d) => ({ code: d.code, element: d.element, title: d.title, guidance: d.guidance, basis: d.basis }));
     return this.tx(async (c) => {
-      const out: CaseChecklistItem[] = [];
-      for (const it of checklist.items) {
-        const { rows } = await c.query(
-          `insert into public.case_checklist_items(case_id, session_id, code, section, title, guidance, source_rule)
-           values ($1,$2,$3,$4,$5,$6,'m5-template-v0.1')
-           on conflict (session_id, code) do nothing returning *`,
-          [caseId, sessionId, it.id, it.section, it.title, it.guidance],
-        );
-        if (rows[0]) out.push(mapItem(rows[0]));
-      }
-      await this.event(c, caseId, 'checklist.seeded', { session_id: sessionId, added: out.length });
-      return out;
+      const { rows } = await c.query(
+        `insert into public.case_checklist_items
+           (case_id, session_id, code, section, title, guidance, element, title_i18n, guidance_i18n, basis, source_rule)
+         select $1::uuid, $2::uuid, d.code, d.element, d.title->>'ru', d.guidance->>'ru', d.element, d.title, d.guidance, d.basis, $4
+           from jsonb_to_recordset($3::jsonb) as d(code text, element text, title jsonb, guidance jsonb, basis text)
+         on conflict (session_id, code) do nothing
+         returning *`,
+        [caseId, sessionId, JSON.stringify(payload), RULES_VERSION],
+      );
+      await this.event(c, caseId, 'checklist.seeded', { session_id: sessionId, added: rows.length, rules: RULES_VERSION });
+      return rows.map(mapItem);
     });
   }
 
@@ -164,23 +189,28 @@ export class NeonCaseRepository implements CaseRepository {
       throw new ValidationError('comment must be a string up to 3000 chars');
     }
     if (status === undefined && patch.comment === undefined) throw new ValidationError('nothing to update');
-    return this.tx(async (c) => {
-      const cur = await c.query('select * from public.case_checklist_items where id = $1 for update', [itemId]);
-      if (!cur.rowCount) throw new NotFoundError('checklist item not found');
-      const old = cur.rows[0];
-      const { rows } = await c.query(
-        'update public.case_checklist_items set status = $2, comment = $3 where id = $1 returning *',
-        [itemId, status ?? old.status, patch.comment ?? old.comment],
-      );
-      await this.event(c, String(old.case_id), 'checklist.item_updated', {
-        item_id: itemId, code: old.code, from_status: old.status, to_status: rows[0].status,
-        comment_changed: patch.comment !== undefined && patch.comment !== old.comment,
-      });
-      return mapItem(rows[0]);
-    });
+    // One statement = one network round trip: lock, update and history event commit atomically.
+    const { rows } = await this.pool.query(
+      `with old as (select * from public.case_checklist_items where id = $1 for update),
+            upd as (
+              update public.case_checklist_items i
+                 set status = coalesce($2, i.status), comment = coalesce($3, i.comment)
+                from old where i.id = old.id
+              returning i.*, old.status as old_status, old.comment as old_comment),
+            ev as (
+              insert into public.case_events(case_id, event_type, payload)
+              select case_id, 'checklist.item_updated',
+                     jsonb_build_object('item_id', id, 'code', code, 'from_status', old_status, 'to_status', status,
+                                        'comment_changed', comment is distinct from old_comment)
+                from upd)
+       select * from upd`,
+      [itemId, status ?? null, patch.comment ?? null],
+    );
+    if (!rows[0]) throw new NotFoundError('checklist item not found');
+    return mapItem(rows[0]);
   }
 
-  private async event(c: PoolClient, caseId: string, type: string, payload: Record<string, unknown>): Promise<void> {
+  protected async event(c: PoolClient, caseId: string, type: string, payload: Record<string, unknown>): Promise<void> {
     await c.query('insert into public.case_events(case_id, event_type, payload) values ($1,$2,$3::jsonb)', [caseId, type, JSON.stringify(payload)]);
   }
 

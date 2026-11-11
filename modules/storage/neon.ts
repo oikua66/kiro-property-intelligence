@@ -71,15 +71,24 @@ export class NeonPropertyMemoryRepository implements PropertyMemoryRepository {
   }
 
   async create(input: SavePropertyInput): Promise<PropertyId> {
-    return this.tx(async (c) => {
-      const { rows } = await c.query(
-        'insert into public.properties(schema_version, current_record) values ($1, $2::jsonb) returning id',
-        [input.schemaVersion, JSON.stringify(input.record)],
-      );
-      const id = String(rows[0].id);
-      await this.writeChildren(c, id, input, 'property.created', input.reason ?? 'initial_create');
-      return id;
-    });
+    return this.tx((c) => this.createIn(c, input));
+  }
+
+  /** Same as create(), but inside a caller-owned transaction (used by Inspection Case for atomic writes). */
+  async createIn(c: PoolClient, input: SavePropertyInput): Promise<PropertyId> {
+    const { rows } = await c.query(
+      'insert into public.properties(schema_version, current_record) values ($1, $2::jsonb) returning id',
+      [input.schemaVersion, JSON.stringify(input.record)],
+    );
+    const id = String(rows[0].id);
+    await this.writeChildren(c, id, input, 'property.created', input.reason ?? 'initial_create');
+    return id;
+  }
+
+  /** Read inside a caller-owned transaction. */
+  async getIn(c: PoolClient, propertyId: PropertyId): Promise<PropertyRecord | null> {
+    const { rows } = await c.query('select current_record from public.properties where id = $1', [propertyId]);
+    return rows.length ? (rows[0].current_record as PropertyRecord) : null;
   }
 
   async get(propertyId: PropertyId): Promise<PropertyRecord | null> {
@@ -91,15 +100,18 @@ export class NeonPropertyMemoryRepository implements PropertyMemoryRepository {
   }
 
   async update(input: UpdatePropertyInput): Promise<void> {
-    await this.tx(async (c) => {
-      const lock = await c.query('select 1 from public.properties where id = $1 for update', [input.propertyId]);
-      if (lock.rowCount === 0) throw new Error(`Property ${input.propertyId} not found`);
-      await c.query(
-        'update public.properties set schema_version = $2, current_record = $3::jsonb where id = $1',
-        [input.propertyId, input.schemaVersion, JSON.stringify(input.record)],
-      );
-      await this.writeChildren(c, input.propertyId, input, 'property.updated', input.reason ?? 'record_update');
-    });
+    await this.tx((c) => this.updateIn(c, input));
+  }
+
+  /** Same as update(), but inside a caller-owned transaction. */
+  async updateIn(c: PoolClient, input: UpdatePropertyInput): Promise<void> {
+    const lock = await c.query('select 1 from public.properties where id = $1 for update', [input.propertyId]);
+    if (lock.rowCount === 0) throw new Error(`Property ${input.propertyId} not found`);
+    await c.query(
+      'update public.properties set schema_version = $2, current_record = $3::jsonb where id = $1',
+      [input.propertyId, input.schemaVersion, JSON.stringify(input.record)],
+    );
+    await this.writeChildren(c, input.propertyId, input, 'property.updated', input.reason ?? 'record_update');
   }
 
   async listSnapshots(propertyId: PropertyId): Promise<PropertySnapshot[]> {
@@ -217,7 +229,7 @@ export class NeonPropertyMemoryRepository implements PropertyMemoryRepository {
     );
   }
 
-  private async tx<T>(fn: (c: PoolClient) => Promise<T>): Promise<T> {
+  async tx<T>(fn: (c: PoolClient) => Promise<T>): Promise<T> {
     const c = await this.pool.connect();
     try {
       await c.query('begin');

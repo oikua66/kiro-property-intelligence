@@ -1,0 +1,28 @@
+// Local demo server on 127.0.0.1 against the ISOLATED Neon test branch (guarded).
+// Run: npm run dev:demo   (reads .env.k002; optional CASE_API_TOKEN there, otherwise an ephemeral one is generated)
+import { createServer } from 'node:http';
+import { randomBytes } from 'node:crypto';
+import { createNeonPool, NeonPropertyMemoryRepository } from '../modules/storage/neon';
+import { NeonCaseRepository, createCaseHandler } from '../modules/inspection-case';
+import { renderInspectionPage } from '../modules/inspection-case/ui';
+import { assertTestBranch } from './neon-guard';
+
+const pool = createNeonPool(assertTestBranch(process.env.K002_DATABASE_URL), 3);
+const repo = new NeonCaseRepository(pool, new NeonPropertyMemoryRepository(pool));
+const token = process.env.CASE_API_TOKEN ?? randomBytes(12).toString('base64url');
+const api = createCaseHandler({ apiToken: () => token, repo: () => repo });
+const port = Number(process.env.PORT ?? 3010);
+
+createServer((req, res) => {
+  const path = new URL(req.url ?? '/', 'http://x').pathname;
+  if (path === '/api/case') return void api(req, res);
+  if (path === '/' || path === '/api/inspect') {
+    res.setHeader('content-type', 'text/html; charset=utf-8');
+    return void res.end(renderInspectionPage());
+  }
+  res.statusCode = 404;
+  res.end('not found');
+}).listen(port, '127.0.0.1', () => {
+  console.log(`Demo: http://127.0.0.1:${port}/  (test branch only)`);
+  console.log(process.env.CASE_API_TOKEN ? 'Server token: CASE_API_TOKEN from .env.k002' : `Ephemeral server token (this run only): ${token}`);
+});
