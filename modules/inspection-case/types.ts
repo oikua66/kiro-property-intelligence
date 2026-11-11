@@ -1,0 +1,105 @@
+// Inspection Case v0.1 — minimal entity schemas. Server-side only.
+// All outputs are preliminary observations, not certified engineering or legal conclusions.
+import type { PropertyRecord } from '../storage/types';
+
+export type Lang = 'ru' | 'sr' | 'en';
+export type CaseStatus = 'open' | 'in_inspection' | 'reported' | 'closed';
+export type SessionStatus = 'active' | 'completed' | 'abandoned';
+export type ChecklistStatus = 'unchecked' | 'ok' | 'attention' | 'not_accessible';
+
+export interface PropertyProfile {
+  country: string;
+  region?: string;
+  city?: string;
+  address?: string;
+  type: 'house' | 'apartment' | 'other';
+  floors: number;
+  area_m2: number;
+  plot_m2?: number;
+  year_built_claimed?: number;
+  rooms?: number;
+  heating?: string;
+  notes?: string;
+}
+
+export interface InspectionCase {
+  id: string;
+  propertyId: string; // public.properties.id (M3); the M0 record lives there
+  status: CaseStatus;
+  lang: Lang;
+  profile: PropertyProfile;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface InspectionSession {
+  id: string;
+  caseId: string;
+  status: SessionStatus;
+  lang: Lang;
+  startedAt: string;
+  endedAt: string | null;
+}
+
+export interface CaseChecklistItem {
+  id: string;
+  caseId: string;
+  sessionId: string;
+  code: string;
+  section: string;
+  title: string;
+  guidance: string;
+  sourceRule: string;
+  status: ChecklistStatus;
+  comment: string;
+  updatedAt: string;
+}
+
+export interface CaseEvent {
+  id: string;
+  caseId: string;
+  eventType: string;
+  payload: Record<string, unknown>;
+  createdAt: string;
+}
+
+// Structure only for later tasks (photos, AI, documents). No behaviour in K-003.
+export interface InspectionEvidence { id: string; caseId: string; itemId: string | null; kind: 'photo' | 'document' | 'audio'; storageKey: string; sha256: string | null; }
+export interface VisualObservation { id: string; caseId: string; evidenceId: string; observationText: string; confidence: number | null; aiGenerated: boolean; reviewedByUser: boolean; }
+export interface SellerQuestion { id: string; caseId: string; questionText: string; lang: Lang; }
+export interface SellerAnswer { id: string; caseId: string; questionId: string; answerText: string; source: 'typed' | 'voice' | 'document'; }
+export interface RenovationEstimate { id: string; caseId: string; scope: string; quantity: number | null; unit: string | null; assumptions: unknown[]; label: 'indicative'; }
+export interface CapturedDocument { id: string; caseId: string; evidenceId: string | null; docType: string; pages: number | null; }
+export interface ExpertReviewPackage { id: string; caseId: string; targetExpert: string | null; contents: Record<string, unknown>; }
+export interface InspectionReport { id: string; caseId: string; snapshotId: string | null; htmlStorageKey: string | null; pdfStorageKey: string | null; disclaimerVersion: string; }
+
+export interface CaseAggregate {
+  case: InspectionCase;
+  propertyRecord: PropertyRecord | null;
+  sessions: InspectionSession[];
+  checklist: CaseChecklistItem[];
+  events: CaseEvent[];
+}
+
+export interface NewChecklistItem {
+  code: string;
+  section: string;
+  title: string;
+  guidance?: string;
+  sourceRule?: string;
+}
+
+export interface CaseRepository {
+  createCase(input: { profile: PropertyProfile; lang?: Lang }): Promise<CaseAggregate>;
+  getCase(caseId: string): Promise<CaseAggregate | null>;
+  updateProfile(caseId: string, patch: Partial<PropertyProfile>, expectedVersion?: number): Promise<CaseAggregate>;
+  startSession(caseId: string, lang?: Lang): Promise<InspectionSession>;
+  seedChecklist(sessionId: string): Promise<CaseChecklistItem[]>;
+  addChecklistItem(sessionId: string, item: NewChecklistItem): Promise<CaseChecklistItem>;
+  updateChecklistItem(itemId: string, patch: { status?: ChecklistStatus; comment?: string }): Promise<CaseChecklistItem>;
+}
+
+export class ValidationError extends Error {}
+export class NotFoundError extends Error {}
+export class ConflictError extends Error {}

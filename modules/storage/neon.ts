@@ -20,10 +20,25 @@ import type {
 export function createNeonPropertyMemoryRepository(
   connectionString = process.env.DATABASE_URL,
 ): NeonPropertyMemoryRepository {
+  return new NeonPropertyMemoryRepository(createNeonPool(connectionString));
+}
+
+/**
+ * Pins TLS to full certificate + hostname verification (sslmode=verify-full).
+ * Never downgrades: any weaker sslmode in the URL is replaced, TLS is never disabled.
+ */
+export function withVerifiedTls(connectionString: string): string {
+  const url = new URL(connectionString);
+  url.searchParams.delete('uselibpqcompat');
+  url.searchParams.set('sslmode', 'verify-full');
+  return url.toString();
+}
+
+export function createNeonPool(connectionString = process.env.DATABASE_URL, max = 3): Pool {
   if (!connectionString) {
-    throw new Error('DATABASE_URL is required for Neon M3 storage');
+    throw new Error('DATABASE_URL is required for Neon storage');
   }
-  return new NeonPropertyMemoryRepository(new Pool({ connectionString, max: 3 }));
+  return new Pool({ connectionString: withVerifiedTls(connectionString), max });
 }
 
 export interface PropertySourceRow {

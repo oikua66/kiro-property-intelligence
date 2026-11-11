@@ -5,7 +5,7 @@
   "description": "Kiroween 2026 modular property intelligence platform",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "npm run typecheck && npm run test:m1 && npm run test:m3 && npm run test:m5",
+    "test": "npm run typecheck && npm run test:m1 && npm run test:m3 && npm run test:case && npm run test:m5",
     "test:m1": "tsx --test tests/modules/search/*.test.ts",
     "lint": "npm run typecheck",
     "smoke": "tsx apps/demo/p0-demo.ts",
@@ -13,7 +13,10 @@
     "demo:m1:live": "tsx apps/demo/m1-live.ts",
     "demo:p0:live": "tsx apps/demo/p0-live.ts",
     "test:m5": "tsx --test tests/modules/inspection/*.test.ts",
-    "test:m3": "tsx --test tests/modules/storage/*.test.ts"
+    "test:m3": "tsx --test tests/modules/storage/*.test.ts",
+    "test:case": "tsx --test tests/modules/inspection-case/*.test.ts",
+    "neon:test-migrate": "node --env-file=.env.k002 node_modules/.bin/tsx scripts/neon-test-migrate.ts --confirm-test-branch",
+    "test:live": "K002_CONFIRM_TEST_BRANCH=yes node --env-file=.env.k002 node_modules/.bin/tsx --test tests/modules/storage/*.test.ts tests/modules/inspection-case/*.test.ts"
   },
   "dependencies": {
     "@neon/config": "^1.11.3",

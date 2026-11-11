@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Pool } from 'pg';
-import { NeonPropertyMemoryRepository } from '../../../modules/storage/neon';
+import { NeonPropertyMemoryRepository, createNeonPool } from '../../../modules/storage/neon';
+import { assertTestBranch } from '../../../scripts/neon-guard';
 
 // Offline checks always run. The live test needs an isolated Neon TEST branch:
 //   K002_DATABASE_URL=<test branch url> K002_CONFIRM_TEST_BRANCH=yes
@@ -32,7 +32,7 @@ const url = process.env.K002_DATABASE_URL;
 const live = url && process.env.K002_CONFIRM_TEST_BRANCH === 'yes';
 
 test('live Neon test branch: create/read/update, 2 snapshots, 2 events, conflict kept', { skip: !live }, async () => {
-  const pool = new Pool({ connectionString: url, max: 2 });
+  const pool = createNeonPool(assertTestBranch(url), 2);
   const repo = new NeonPropertyMemoryRepository(pool);
   let id: string | undefined;
   try {
