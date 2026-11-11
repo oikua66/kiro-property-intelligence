@@ -1,4 +1,4 @@
-// Applies infra/database/neon/*.sql to the ISOLATED Neon test branch only.
+// Applies infra/database/neon/*.sql to the Neon `development` branch only (endpoint-guarded).
 // Usage: node --env-file=.env.k002 node_modules/.bin/tsx scripts/neon-test-migrate.ts --confirm-test-branch
 import { readdirSync, readFileSync } from 'node:fs';
 import { createNeonPool } from '../modules/storage/neon';

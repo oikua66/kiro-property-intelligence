@@ -1,4 +1,5 @@
-// Safety guard: writes are allowed only to the known Neon test-branch endpoint.
+// Safety guard: writes are allowed only to the Neon `development` branch endpoint (renamed from k002-test).
+// K002_* variable names are kept so the local, git-ignored .env.k002 secrets file does not change.
 export const TEST_ENDPOINT = process.env.K002_EXPECTED_ENDPOINT ?? 'ep-wispy-shadow-baejj19w';
 
 const endpointOf = (u: string): string => new URL(u).hostname.split('.')[0].replace(/-pooler$/, '');

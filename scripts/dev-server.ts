@@ -1,4 +1,4 @@
-// Local demo server on 127.0.0.1 against the ISOLATED Neon test branch (guarded).
+// Local demo server on 127.0.0.1 against the Neon `development` branch (guarded by endpoint).
 // Run: npm run dev:demo   (reads .env.k002; optional CASE_API_TOKEN there, otherwise an ephemeral one is generated)
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
@@ -23,6 +23,6 @@ createServer((req, res) => {
   res.statusCode = 404;
   res.end('not found');
 }).listen(port, '127.0.0.1', () => {
-  console.log(`Demo: http://127.0.0.1:${port}/  (test branch only)`);
+  console.log(`Demo: http://127.0.0.1:${port}/  (development branch only)`);
   console.log(process.env.CASE_API_TOKEN ? 'Server token: CASE_API_TOKEN from .env.k002' : `Ephemeral server token (this run only): ${token}`);
 });
