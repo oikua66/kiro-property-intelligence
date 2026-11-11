@@ -4,6 +4,7 @@ import { ELEMENTS, ENGINEER_PHRASES, generateAdaptiveChecklist } from '../../../
 import { renderInspectionPage } from '../../../modules/inspection-case/ui';
 import { parseProfile } from '../../../modules/inspection-case/profile';
 import { Script } from 'node:vm';
+import inspect from '../../../api/inspect';
 
 const house = parseProfile({ country: 'Serbia', type: 'house', floors: 2, area_m2: 160, plot_m2: 450, year_built_claimed: 1998, rooms: 6, heating: 'gas boiler', water_supply: 'city supply', sewage: 'city sewer' });
 
@@ -60,4 +61,19 @@ test('mobile page: viewport, tap targets, media query, valid script, no secrets'
   assert.doesNotThrow(() => new Script(scripts[0]));
   assert.doesNotMatch(html, /eval\(|document\.write|postgres(ql)?:\/\//);
   assert.doesNotMatch(html.split('id="boot">')[1].split('</script>')[0], /</, 'boot JSON is HTML-safe');
+});
+
+test('photo UI: camera + upload buttons, preview before sending, private viewer, CSP allows blob images only', () => {
+  const html = renderInspectionPage();
+  assert.match(html, /setAttribute\('capture','environment'\)/);
+  assert.match(html, /image\/jpeg,image\/png,image\/webp,image\/heic,image\/heif/);
+  assert.match(html, /class:'preview'/, 'preview step exists before sending');
+  assert.match(html, /x-case-token/);
+  assert.doesNotMatch(html, /blob\.vercel-storage|BLOB_READ_WRITE_TOKEN|BLOB_STORE_ID/, 'no storage details in the page');
+  const headers: Record<string, string> = {};
+  const res: any = { statusCode: 0, setHeader: (k: string, v: string) => { headers[k.toLowerCase()] = v; }, end: () => undefined };
+  inspect({ method: 'GET' } as any, res);
+  assert.match(headers['content-security-policy'], /img-src 'self' data: blob:/);
+  assert.match(headers['content-security-policy'], /connect-src 'self'/);
+  assert.doesNotMatch(headers['content-security-policy'], /https?:/, 'no external origins');
 });

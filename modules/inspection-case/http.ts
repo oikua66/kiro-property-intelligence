@@ -1,5 +1,5 @@
-import { timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { UUID_RE, tokenOk } from './auth';
 import { parseLang } from './profile';
 import { ConflictError, NotFoundError, ValidationError, type CaseRepository } from './types';
 
@@ -9,7 +9,7 @@ export interface CaseHandlerDeps {
 }
 
 const MAX_BODY = 64 * 1024;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID = UUID_RE;
 
 function send(res: ServerResponse, status: number, body: unknown): void {
   res.statusCode = status;
@@ -17,12 +17,6 @@ function send(res: ServerResponse, status: number, body: unknown): void {
   res.setHeader('cache-control', 'no-store');
   res.setHeader('x-content-type-options', 'nosniff');
   res.end(JSON.stringify(body));
-}
-
-function tokenOk(provided: string | undefined, expected: string): boolean {
-  if (!provided) return false;
-  const a = Buffer.from(provided), b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 async function readJson(req: IncomingMessage): Promise<Record<string, unknown>> {

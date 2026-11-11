@@ -76,7 +76,10 @@ export interface CaseEvent {
 }
 
 // Structure only for later tasks (photos, AI, documents). No behaviour in K-003.
-export interface InspectionEvidence { id: string; caseId: string; itemId: string | null; kind: 'photo' | 'document' | 'audio'; storageKey: string; sha256: string | null; }
+export interface InspectionEvidence {
+  id: string; caseId: string; itemId: string | null; kind: 'photo' | 'document' | 'audio';
+  mimeType: string | null; sizeBytes: number | null; sha256: string | null; capturedAt: string; status: 'pending' | 'stored' | 'deleted';
+} // storage keys are internal and never returned to clients
 export interface VisualObservation { id: string; caseId: string; evidenceId: string; observationText: string; confidence: number | null; aiGenerated: boolean; reviewedByUser: boolean; }
 export interface SellerQuestion { id: string; caseId: string; questionText: string; lang: Lang; }
 export interface SellerAnswer { id: string; caseId: string; questionId: string; answerText: string; source: 'typed' | 'voice' | 'document'; }
@@ -90,6 +93,7 @@ export interface CaseAggregate {
   propertyRecord: PropertyRecord | null;
   sessions: InspectionSession[];
   checklist: CaseChecklistItem[];
+  evidence: InspectionEvidence[];
   events: CaseEvent[];
 }
 
@@ -107,7 +111,7 @@ export interface CaseRepository {
   createCase(input: { profile: PropertyProfile; lang?: Lang }): Promise<CreatedCase>;
   /** True if `token` is the access token of this case. */
   verifyAccess(caseId: string, token: string): Promise<boolean>;
-  caseIdOf(ref: { sessionId?: string; itemId?: string }): Promise<string | null>;
+  caseIdOf(ref: { sessionId?: string; itemId?: string; evidenceId?: string }): Promise<string | null>;
   getCase(caseId: string): Promise<CaseAggregate | null>;
   updateProfile(caseId: string, patch: Partial<PropertyProfile>, expectedVersion?: number): Promise<CaseAggregate>;
   startSession(caseId: string, lang?: Lang): Promise<InspectionSession>;
@@ -119,3 +123,6 @@ export interface CaseRepository {
 export class ValidationError extends Error {}
 export class NotFoundError extends Error {}
 export class ConflictError extends Error {}
+export class PayloadTooLargeError extends Error {}
+export class UnsupportedMediaError extends Error {}
+export class StorageUnavailableError extends Error {}

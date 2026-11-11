@@ -176,6 +176,12 @@ export const ENGINEER_PHRASES: Record<string, I18n[]> = {
   comment: [
     L('Комментарий сохранён. Записи лучше памяти.', 'Komentar sačuvan. Beleške su bolje od pamćenja.', 'Comment saved. Notes beat memory.'),
   ],
+  photo: [
+    L('Фото сохранено. Я смотрю на него, но диагнозов не ставлю.', 'Fotografija je sačuvana. Gledam je, ali ne postavljam dijagnoze.', 'Photo saved. I am looking at it, but I do not diagnose.'),
+  ],
+  photo_deleted: [
+    L('Фото удалено. Ошибки бывают у всех, даже у инженеров.', 'Fotografija je obrisana. Greše svi, čak i inženjeri.', 'Photo deleted. Everyone slips, even engineers.'),
+  ],
   done: [
     L('Все пункты пройдены. Теперь вопросы продавцу и эксперту, я не заменяю инженера.', 'Sve stavke su prođene. Sad pitanja za prodavca i stručnjaka; ja ne menjam inženjera.', 'Every item done. Next: seller questions and a real expert. I do not replace an engineer.'),
   ],

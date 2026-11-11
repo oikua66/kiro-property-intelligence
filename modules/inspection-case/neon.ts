@@ -14,6 +14,7 @@ import {
   type CreatedCase,
   type ChecklistStatus,
   type InspectionCase,
+  type InspectionEvidence,
   type InspectionSession,
   type Lang,
   type NewChecklistItem,
@@ -35,6 +36,11 @@ const mapItem = (r: any): CaseChecklistItem => ({
   section: String(r.section), title: String(r.title), guidance: String(r.guidance), element: String(r.element),
   titleI18n: r.title_i18n, guidanceI18n: r.guidance_i18n, basis: r.basis, sourceRule: String(r.source_rule),
   status: r.status, comment: String(r.comment), updatedAt: iso(r.updated_at),
+});
+const mapEvidence = (r: any): InspectionEvidence => ({
+  id: String(r.id), caseId: String(r.case_id), itemId: r.item_id ? String(r.item_id) : null, kind: r.kind,
+  mimeType: r.mime_type, sizeBytes: r.size_bytes === null ? null : Number(r.size_bytes), sha256: r.sha256,
+  capturedAt: iso(r.captured_at), status: r.status,
 });
 const mapEvent = (r: any): CaseEvent => ({
   id: String(r.id), caseId: String(r.case_id), eventType: String(r.event_type),
@@ -79,12 +85,14 @@ export class NeonCaseRepository implements CaseRepository {
     return a.length === b.length && timingSafeEqual(a, b);
   }
 
-  async caseIdOf(ref: { sessionId?: string; itemId?: string }): Promise<string | null> {
+  async caseIdOf(ref: { sessionId?: string; itemId?: string; evidenceId?: string }): Promise<string | null> {
     const q = ref.sessionId
       ? ['select case_id from public.inspection_sessions where id = $1', ref.sessionId]
       : ref.itemId
         ? ['select case_id from public.case_checklist_items where id = $1', ref.itemId]
-        : null;
+        : ref.evidenceId
+          ? ['select case_id from public.inspection_evidence where id = $1', ref.evidenceId]
+          : null;
     if (!q) return null;
     const { rows } = await this.pool.query(q[0], [q[1]]);
     return rows[0] ? String(rows[0].case_id) : null;
@@ -94,13 +102,14 @@ export class NeonCaseRepository implements CaseRepository {
     const cr = await this.pool.query('select * from public.inspection_cases where id = $1', [caseId]);
     if (!cr.rowCount) return null;
     const c = mapCase(cr.rows[0]);
-    const [s, i, e, rec] = await Promise.all([
+    const [s, i, e, rec, ev] = await Promise.all([
       this.pool.query('select * from public.inspection_sessions where case_id = $1 order by started_at, id', [caseId]),
       this.pool.query('select * from public.case_checklist_items where case_id = $1 order by created_at, code', [caseId]),
       this.pool.query('select * from public.case_events where case_id = $1 order by created_at, id', [caseId]),
       this.properties.get(c.propertyId),
+      this.pool.query("select * from public.inspection_evidence where case_id = $1 and status = 'stored' order by captured_at, id", [caseId]),
     ]);
-    return { case: c, propertyRecord: rec, sessions: s.rows.map(mapSession), checklist: i.rows.map(mapItem), events: e.rows.map(mapEvent) };
+    return { case: c, propertyRecord: rec, sessions: s.rows.map(mapSession), checklist: i.rows.map(mapItem), evidence: ev.rows.map(mapEvidence), events: e.rows.map(mapEvent) };
   }
 
   async updateProfile(caseId: string, patch: Partial<PropertyProfile>, expectedVersion?: number): Promise<CaseAggregate> {

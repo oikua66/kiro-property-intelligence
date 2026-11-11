@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { createNeonPool, NeonPropertyMemoryRepository } from '../modules/storage/neon';
 import { NeonCaseRepository, createCaseHandler } from '../modules/inspection-case';
+import { EvidenceService, FileEvidenceStorage, NeonEvidenceRepository, createEvidenceHandler } from '../modules/inspection-case/evidence';
 import { renderInspectionPage } from '../modules/inspection-case/ui';
 import { assertTestBranch } from './neon-guard';
 
@@ -11,11 +12,18 @@ const pool = createNeonPool(assertTestBranch(process.env.K002_DATABASE_URL), 3);
 const repo = new NeonCaseRepository(pool, new NeonPropertyMemoryRepository(pool));
 const token = process.env.CASE_API_TOKEN ?? randomBytes(12).toString('base64url');
 const api = createCaseHandler({ apiToken: () => token, repo: () => repo });
+// Local photos live in a git-ignored folder on this machine (never on Vercel).
+const evidenceApi = createEvidenceHandler({
+  apiToken: () => token,
+  repo: () => repo,
+  service: () => new EvidenceService(new NeonEvidenceRepository(pool), new FileEvidenceStorage('.local-evidence')),
+});
 const port = Number(process.env.PORT ?? 3010);
 
 createServer((req, res) => {
   const path = new URL(req.url ?? '/', 'http://x').pathname;
   if (path === '/api/case') return void api(req, res);
+  if (path === '/api/evidence') return void evidenceApi(req, res);
   if (path === '/' || path === '/api/inspect') {
     res.setHeader('content-type', 'text/html; charset=utf-8');
     return void res.end(renderInspectionPage());
