@@ -5,20 +5,25 @@
   "description": "Kiroween 2026 modular property intelligence platform",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "npm run typecheck && npm run test:m1 && npm run test:m5",
+    "test": "npm run typecheck && npm run test:m1 && npm run test:m3 && npm run test:m5",
     "test:m1": "tsx --test tests/modules/search/*.test.ts",
     "lint": "npm run typecheck",
     "smoke": "tsx apps/demo/p0-demo.ts",
     "demo:p0": "tsx apps/demo/p0-demo.ts",
     "demo:m1:live": "tsx apps/demo/m1-live.ts",
     "demo:p0:live": "tsx apps/demo/p0-live.ts",
-    "test:m5": "tsx --test tests/modules/inspection/*.test.ts"
+    "test:m5": "tsx --test tests/modules/inspection/*.test.ts",
+    "test:m3": "tsx --test tests/modules/storage/*.test.ts"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.57.4"
+    "@neon/config": "^1.11.3",
+    "@neon/env": "^1.6.15",
+    "@supabase/supabase-js": "^2.57.4",
+    "pg": "8.23.1"
   },
   "devDependencies": {
     "@types/node": "^24.10.0",
+    "@types/pg": "8.23.1",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3"
   }

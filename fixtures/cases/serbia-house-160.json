@@ -1,0 +1,77 @@
+{
+  "_note": "FICTIONAL demo data for Your Little Engineer. Not a real property, person or listing.",
+  "record": {
+    "schema_version": "0.1",
+    "property_id": "demo-rs-house-160",
+    "status": "draft",
+    "sources": [
+      { "type": "manual_intake", "name": "Demo fixture", "note": "fictional" }
+    ],
+    "location": {
+      "country": "Serbia",
+      "region": "Šumadija",
+      "city": "Kragujevac",
+      "address": "Demo street 12 (fictional)"
+    },
+    "property": {
+      "type": "house",
+      "floors": 2,
+      "area_m2": 160,
+      "plot_m2": 450,
+      "year_built_claimed": 1998,
+      "rooms": 6
+    },
+    "price": { "amount": 135000, "currency": "EUR", "status": "asking_price_claimed_by_seller" },
+    "description": { "text": "Two-storey family house, claimed 160 m2, claimed renovated roof in 2015.", "language": "en" },
+    "features": [
+      { "name": "garage", "claimed": true },
+      { "name": "central_heating", "claimed": true, "note": "gas boiler, claimed by seller" }
+    ],
+    "systems": { "heating": "gas boiler (claimed)", "water": "city supply (claimed)", "sewage": "city sewer (claimed)" },
+    "media": [
+      { "id": "photo-facade-01", "kind": "photo", "note": "prepared demo photo placeholder" },
+      { "id": "photo-roof-edge-02", "kind": "photo", "note": "prepared demo photo placeholder" },
+      { "id": "photo-basement-wall-03", "kind": "photo", "note": "prepared demo photo placeholder" }
+    ],
+    "contacts": [],
+    "inspections": [],
+    "observations": [],
+    "recommendations": [],
+    "estimated_works": [],
+    "risks": [],
+    "legal_reviews": [],
+    "linked_cases": [],
+    "history": [],
+    "data_quality": { "completeness": 0.5, "confidence": 0.4, "conflicts": [] }
+  },
+  "sources": [
+    {
+      "sourceType": "manual_intake",
+      "sourceName": "Demo fixture",
+      "externalId": "demo-rs-house-160",
+      "rawPayload": { "fictional": true }
+    }
+  ],
+  "seller_answers_claimed": [
+    { "question": "Када је кров последњи пут поправљан?", "answer": "2015, радио мајстор, без папира." },
+    { "question": "Има ли влаге у подруму?", "answer": "Не, никада." },
+    { "question": "Укупна површина куће?", "answer": "160 m2 по катастру." }
+  ],
+  "documents_prepared": [
+    { "id": "doc-list-nepokretnosti", "type": "title_extract", "note": "fictional; claims 142 m2 built area" },
+    { "id": "doc-energy-cert", "type": "energy_certificate", "note": "fictional; missing" }
+  ],
+  "update_with_conflict": {
+    "record_patch": { "property": { "area_m2": 142 } },
+    "conflicts": [
+      {
+        "fieldPath": "property.area_m2",
+        "claims": [
+          { "value": 160, "source": "seller_answer", "kind": "claimed" },
+          { "value": 142, "source": "doc-list-nepokretnosti", "kind": "document" }
+        ]
+      }
+    ],
+    "reason": "document_area_differs_from_seller_claim"
+  }
+}
