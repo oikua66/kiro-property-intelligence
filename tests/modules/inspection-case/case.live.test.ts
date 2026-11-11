@@ -35,7 +35,9 @@ test('Guided inspection on Neon test branch: persistence, resume, profiles, acce
   const srv = await start(repo);
   const call = caller(srv.base);
   const caseIds: string[] = [];
-  const countProps = async () => Number((await pool.query('select count(*) from public.properties')).rows[0].count);
+  // Orphans = case-style properties without a case. Safe under parallel test files (other files never leave such rows).
+  const countProps = async () => Number((await pool.query(
+    "select count(*) from public.properties p where p.current_record->>'property_id' like 'case-%' and not exists (select 1 from public.inspection_cases c where c.property_id = p.id)")).rows[0].count);
   try {
     // --- create the Serbian house, session, adaptive checklist ---
     const created = await call(ADMIN, 'POST', '', { profile, lang: 'ru' });
@@ -99,7 +101,8 @@ test('Guided inspection on Neon test branch: persistence, resume, profiles, acce
     const before = await countProps();
     const bad = new FailingRepo(pool, props);
     await assert.rejects(bad.createCase({ profile: profile as any }));
-    assert.equal(await countProps(), before, 'no orphan property after failed case creation');
+    assert.equal(before, 0);
+    assert.equal(await countProps(), 0, 'no orphan property after failed case creation');
 
     // --- atomic profile update: version conflict leaves M3 history untouched ---
     const propId = created.json.case.propertyId;

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { EndpointBlockedError } from '../../../modules/storage/endpoint-guard';
 import { createCaseHandler } from '../../../modules/inspection-case/http';
 import type { CaseRepository } from '../../../modules/inspection-case/types';
 
@@ -61,4 +62,18 @@ test('API validates ids and bodies', async () => {
     assert.equal((await fetch(b, { method: 'POST', headers: h, body: '[1]' })).status, 400);
     assert.equal((await fetch(`${b}/?action=zzz`, { method: 'DELETE', headers: h })).status, 405);
   });
+});
+
+test('blocked database endpoint answers 503 with a clear message and no details', async () => {
+  const blocked = { createCase: async () => { throw new EndpointBlockedError('Production database endpoint is blocked'); } } as unknown as CaseRepository;
+  const server = createServer(createCaseHandler({ apiToken: () => 'admin-secret', repo: () => blocked }));
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+  try {
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const r = await fetch(base, { method: 'POST', headers: { 'x-case-token': 'admin-secret' }, body: JSON.stringify({ profile: {} }) });
+    assert.equal(r.status, 503);
+    const body = await r.text();
+    assert.match(body, /not allowed in this environment/);
+    assert.doesNotMatch(body, /ep-|production|neon/i);
+  } finally { server.close(); }
 });

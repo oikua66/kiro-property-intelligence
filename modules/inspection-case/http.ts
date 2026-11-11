@@ -142,6 +142,10 @@ export function createCaseHandler(deps: CaseHandlerDeps) {
       if (e instanceof ValidationError) return send(res, 400, { error: e.message });
       if (e instanceof NotFoundError) return send(res, 404, { error: e.message });
       if (e instanceof ConflictError) return send(res, 409, { error: e.message });
+      if (e instanceof Error && e.name === 'EndpointBlockedError') {
+        console.error('case api blocked: database endpoint not approved');
+        return send(res, 503, { error: 'Database endpoint is not allowed in this environment' });
+      }
       console.error('case api error:', e instanceof Error ? e.name : 'unknown'); // no details: may contain SQL/secrets
       return send(res, 500, { error: 'Internal error' });
     }

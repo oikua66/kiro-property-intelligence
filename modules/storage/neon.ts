@@ -1,4 +1,5 @@
 import { Pool, type PoolClient } from 'pg';
+import { assertAllowedEndpoint, guardPool } from './endpoint-guard';
 import type { PropertyMemoryRepository } from './repository';
 import type {
   PropertyConflictInput,
@@ -38,7 +39,9 @@ export function createNeonPool(connectionString = process.env.DATABASE_URL, max 
   if (!connectionString) {
     throw new Error('DATABASE_URL is required for Neon storage');
   }
-  return new Pool({ connectionString: withVerifiedTls(connectionString), max });
+  // Static check first (no network); the guarded pool re-checks the endpoint the server reports.
+  const endpoint = assertAllowedEndpoint(connectionString);
+  return guardPool(new Pool({ connectionString: withVerifiedTls(connectionString), max }), endpoint);
 }
 
 export interface PropertySourceRow {
