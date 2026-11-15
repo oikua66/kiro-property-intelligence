@@ -60,7 +60,7 @@ test('page flow: open demo house, mark items, comment, reload and resume, switch
     assert.ok(stored.token && stored.token !== ADMIN, 'only the case token is stored');
     assert.doesNotMatch(dom.window.localStorage.getItem('yle.v1')!, new RegExp(ADMIN));
 
-    (d.querySelector('.el') as HTMLElement).click();
+    (d.querySelector('.el:not([data-nav])') as HTMLElement).click();
     await until(() => d.querySelectorAll('.card').length > 0);
     (d.querySelector('.card .st button[data-s=attention]') as HTMLElement).click();
     await until(() => d.querySelector('.card .st button[data-s=attention]')?.getAttribute('aria-pressed') === 'true' && d.querySelector('.card .saved')?.textContent === 'Сохранено');
@@ -78,7 +78,7 @@ test('page flow: open demo house, mark items, comment, reload and resume, switch
     const d2 = dom2.window.document;
     [...d2.querySelectorAll('button')].find((b) => b.textContent?.includes('Продолжить'))!.click();
     await until(() => d2.querySelectorAll('.el').length > 0);
-    (d2.querySelector('.el') as HTMLElement).click();
+    (d2.querySelector('.el:not([data-nav])') as HTMLElement).click();
     await until(() => d2.querySelectorAll('.card').length > 0);
     assert.equal(d2.querySelector('.card .st button[aria-pressed=true]')!.getAttribute('data-s'), 'attention');
     assert.equal((d2.querySelector('.card textarea') as HTMLTextAreaElement).value, 'Пятно у угла, нужен специалист');

@@ -15,6 +15,8 @@ test('live: server-reported endpoint matches policy; a stricter policy blocks th
     await guardPool(pool, ep).query('select 1'); // passes: real endpoint and project are approved
     const strict = { ...defaultPolicy(), project: 'some-other-project' };
     await assert.rejects(guardPool(pool, ep, strict).query('select 1'), EndpointBlockedError);
+    const wrongBranch = { ...defaultPolicy(), branch: 'br-other-branch-1' };
+    await assert.rejects(guardPool(pool, ep, wrongBranch).query('select 1'), EndpointBlockedError);
     const denied = { ...defaultPolicy(), denied: [ep] };
     await assert.rejects(guardPool(pool, ep, denied).query('select 1'), EndpointBlockedError);
   } finally { await pool.end(); }

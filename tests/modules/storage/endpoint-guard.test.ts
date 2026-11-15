@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { Pool } from 'pg';
 import { NeonPropertyMemoryRepository, createNeonPool } from '../../../modules/storage/neon';
 import {
-  APPROVED_PROJECT, EndpointBlockedError, assertAllowedEndpoint, defaultPolicy, endpointIdOf, guardPool,
+  APPROVED_BRANCH, APPROVED_PROJECT, EndpointBlockedError, assertAllowedEndpoint, defaultPolicy, endpointIdOf, guardPool,
 } from '../../../modules/storage/endpoint-guard';
 
 const DEV = 'ep-wispy-shadow-baejj19w';
@@ -45,12 +45,12 @@ test('createNeonPool refuses a production URL synchronously, before any connecti
   assert.ok(Date.now() - t < 1000, 'no network round trip');
 });
 
-function fakePool(reported: { ep: string; project: string }) {
+function fakePool(reported: { ep: string; project: string; branch?: string }) {
   const seen: string[] = [];
   const pool = {
     async query(sql: string) {
       seen.push(sql);
-      if (/neon\.endpoint_id/.test(sql)) return { rows: [reported], rowCount: 1 };
+      if (/neon\.endpoint_id/.test(sql)) return { rows: [{ branch: APPROVED_BRANCH, ...reported }], rowCount: 1 };
       return { rows: [], rowCount: 0 };
     },
     async connect() { seen.push('connect'); return { query: async (s: string) => { seen.push(s); return { rows: [], rowCount: 0 }; }, release() {} }; },
@@ -68,7 +68,7 @@ test('runtime check: server reporting the production endpoint blocks every write
 });
 
 test('runtime check: URL says development but server reports another endpoint or project', async () => {
-  for (const reported of [{ ep: 'ep-someone-else-1', project: APPROVED_PROJECT }, { ep: DEV, project: 'other-project' }, { ep: '', project: '' }]) {
+  for (const reported of [{ ep: 'ep-someone-else-1', project: APPROVED_PROJECT }, { ep: DEV, project: 'other-project' }, { ep: DEV, project: APPROVED_PROJECT, branch: 'br-other-branch-1' }, { ep: DEV, project: APPROVED_PROJECT, branch: '' }, { ep: '', project: '' }]) {
     const { pool, seen } = fakePool(reported);
     const repo = new NeonPropertyMemoryRepository(guardPool(pool, DEV));
     await assert.rejects(repo.create({ schemaVersion: '0.1', record: {} }), EndpointBlockedError);

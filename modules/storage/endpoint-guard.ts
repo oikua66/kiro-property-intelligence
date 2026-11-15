@@ -10,6 +10,7 @@ import type { Pool } from 'pg';
 export const APPROVED_ENDPOINTS: readonly string[] = ['ep-wispy-shadow-baejj19w']; // Neon branch "development"
 export const DENIED_ENDPOINTS: readonly string[] = ['ep-damp-thunder-bafjcqqo']; // production: always refused
 export const APPROVED_PROJECT = 'wandering-tree-59013315';
+export const APPROVED_BRANCH = 'br-soft-sky-ba6k5qgk'; // Neon branch "development"
 
 export class EndpointBlockedError extends Error {
   constructor(message = 'Database endpoint is not allowed in this environment') {
@@ -22,6 +23,7 @@ export interface EndpointPolicy {
   allowed: readonly string[];
   denied: readonly string[];
   project: string;
+  branch: string;
 }
 
 export function defaultPolicy(env: NodeJS.ProcessEnv = process.env): EndpointPolicy {
@@ -31,7 +33,7 @@ export function defaultPolicy(env: NodeJS.ProcessEnv = process.env): EndpointPol
     // Narrowing only: a value outside the built-in list blocks everything instead of widening access.
     allowed = APPROVED_ENDPOINTS.includes(narrow) ? [narrow] : [];
   }
-  return { allowed, denied: DENIED_ENDPOINTS, project: APPROVED_PROJECT };
+  return { allowed, denied: DENIED_ENDPOINTS, project: APPROVED_PROJECT, branch: APPROVED_BRANCH };
 }
 
 /** Endpoint id from a Neon connection URL, or null if the host is not a Neon host. */
@@ -68,13 +70,15 @@ export function guardPool(inner: Pool, expectedEndpoint: string, policy: Endpoin
   const verify = (): Promise<void> => {
     verified ??= (async () => {
       const r = await inner.query(
-        "select current_setting('neon.endpoint_id', true) as ep, current_setting('neon.project_id', true) as project",
+        "select current_setting('neon.endpoint_id', true) as ep, current_setting('neon.project_id', true) as project, current_setting('neon.branch_id', true) as branch",
       );
       const ep = String(r.rows[0]?.ep ?? '').toLowerCase();
       const project = String(r.rows[0]?.project ?? '');
+      const branch = String(r.rows[0]?.branch ?? '');
       if (!ep || policy.denied.includes(ep)) throw new EndpointBlockedError('Production database endpoint is blocked');
       if (ep !== expectedEndpoint || !policy.allowed.includes(ep)) throw new EndpointBlockedError('Connected endpoint differs from the approved one');
       if (project !== policy.project) throw new EndpointBlockedError('Connected project differs from the approved one');
+      if (branch !== policy.branch) throw new EndpointBlockedError('Connected branch differs from the approved one');
     })();
     return verified;
   };
