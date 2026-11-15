@@ -10,8 +10,9 @@ import type { Pool } from 'pg';
 export function createTestPool(): { pool: Pool; caseId: string; otherCaseId: string; itemId: string; otherItemId: string } {
   const db = newDb({ autoCreateForeignKeyIndices: true });
   db.public.registerFunction({ name: 'gen_random_uuid', returns: DataType.uuid, implementation: () => randomUUID(), impure: true });
+  db.public.registerFunction({ name: 'char_length', args: [DataType.text], returns: DataType.integer, implementation: (t: string) => [...t].length });
   let tick = 0;
-  db.public.registerFunction({ name: 'clock_timestamp', returns: DataType.timestamptz, implementation: () => new Date(Date.UTC(2026, 10, 11, 12, 0, 0, ++tick)), impure: true });
+  db.public.registerFunction({ name: 'clock_timestamp', returns: DataType.timestamptz, implementation: () => new Date(Date.now() + ++tick), impure: true });
   db.public.none(`
     create table inspection_cases (id uuid primary key default gen_random_uuid());
     create table case_checklist_items (id uuid primary key default gen_random_uuid(), case_id uuid not null references inspection_cases(id));
@@ -28,6 +29,13 @@ export function createTestPool(): { pool: Pool; caseId: string; otherCaseId: str
       source text not null default 'typed' check (source in ('typed','voice','document')),
       created_at timestamptz not null default clock_timestamp(),
       verification text not null default 'seller_claim' check (verification = 'seller_claim'));
+    create table seller_translations (id uuid primary key default gen_random_uuid(), case_id uuid not null references inspection_cases(id),
+      question_id uuid not null references seller_questions(id), answer_id uuid references seller_answers(id),
+      source_lang text not null check (source_lang in ('ru','sr','en')), target_lang text not null check (target_lang in ('ru','sr','en')),
+      translated_text text not null check (char_length(translated_text) between 1 and 4000),
+      origin text not null check (origin in ('machine','manual')), provider text, model text,
+      source_sha256 text not null, source_chars integer not null check (source_chars > 0),
+      created_at timestamptz not null default clock_timestamp(), check (source_lang <> target_lang));
   `);
   const caseId = randomUUID(), otherCaseId = randomUUID(), itemId = randomUUID(), otherItemId = randomUUID();
   db.public.none(`insert into inspection_cases(id) values ('${caseId}'), ('${otherCaseId}');

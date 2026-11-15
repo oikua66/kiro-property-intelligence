@@ -1,4 +1,5 @@
 import type { Lang } from '../types';
+import type { TranslationOrigin, TranslationView } from '../translation/types';
 
 export type QuestionPriority = 'low' | 'normal' | 'high';
 export type QuestionStatus = 'open' | 'answered' | 'no_answer';
@@ -32,6 +33,7 @@ export interface SellerQuestionView {
   createdAt: string;
   updatedAt: string;
   answers: SellerAnswerView[]; // oldest first; the last one is the current claim
+  translations: TranslationView[]; // append-only, oldest first; the original text is never replaced
 }
 
 export interface QuestionRepository {
@@ -43,4 +45,29 @@ export interface QuestionRepository {
   markNoAnswer(id: string, expectedVersion?: number): Promise<SellerQuestionView>;
   /** Case that owns the question, or null (also null for deleted questions). */
   caseIdOf(id: string): Promise<string | null>;
+  /** The original text to translate: the question, or one of its answers. */
+  getSubject(questionId: string, answerId?: string | null): Promise<TranslationSubject>;
+  /** Stores a translation (append-only). expectedSha guards against the original changing meanwhile. */
+  addTranslation(input: NewTranslation): Promise<SellerQuestionView>;
+  translationUsage(caseId: string): Promise<{ caseMachineCount: number; dayMachineChars: number }>;
+}
+
+export interface TranslationSubject {
+  caseId: string;
+  kind: 'question' | 'answer';
+  lang: Lang;
+  text: string;
+  sha256: string;
+}
+
+export interface NewTranslation {
+  questionId: string;
+  answerId: string | null;
+  sourceLang: Lang;
+  targetLang: Lang;
+  text: string;
+  origin: TranslationOrigin;
+  provider?: string | null;
+  model?: string | null;
+  expectedSha?: string;
 }

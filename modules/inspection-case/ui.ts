@@ -1,4 +1,5 @@
 import { ELEMENTS, ENGINEER_PHRASES } from './checklist-rules';
+import { SERBIAN_SCRIPT_JS } from './translation/serbian-script';
 
 // Mobile-first guided inspection page. Presentation only: all data lives in Neon behind /api/case.
 // The page contains no secrets. The server token is typed by the user and kept in memory only;
@@ -65,6 +66,17 @@ button.sec.warn{border-color:var(--warn);color:var(--warn)}
 .qtext{white-space:pre-wrap;margin:4px 0 8px}
 details summary{min-height:var(--tap);display:flex;align-items:center;color:var(--brand);font-weight:600}
 .tag.hi{background:#fde8d3;color:#8a4210}
+.tr{margin:6px 0 8px;padding:8px 10px;background:#f1f6fb;border-left:3px solid #5a8fc4;border-radius:8px}
+.trtext{white-space:pre-wrap;margin:4px 0}.trmeta{font-size:12px;color:var(--mut)}
+.stale{color:#8a4210;font-size:13px;margin:4px 0}
+.trrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.trrow button,.trrow select{flex:1 1 130px;min-height:var(--tap);margin:0}
+.show{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:12px;background:#fff;color:#0b1f1c;gap:12px}
+.showbar{display:flex;gap:8px;flex-wrap:wrap}.showbar button{flex:1 1 110px;min-height:var(--tap);border-radius:12px;border:1px solid var(--brand);background:#fff;color:var(--brand);font:inherit;font-weight:600}
+.showtext{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(28px,8vw,56px);line-height:1.25;font-weight:700;padding:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.showtext.none{font-size:18px;font-weight:400;color:var(--mut)}
+.shownav{display:flex;gap:8px;align-items:center;justify-content:space-between;padding-bottom:env(safe-area-inset-bottom)}
+.shownav button{min-width:72px;min-height:var(--tap);border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-size:22px}
 @media(min-width:520px){.st{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 `;
@@ -83,13 +95,13 @@ var TP={
  en:{photoCam:'Take a photo',photoPick:'Upload photo',photos:'Photos',send:'Send',cancel:'Cancel',preparing:'Preparing photo…',uploading:'Uploading…',uploaded:'Photo saved',photoFail:'Could not send the photo. Please retry.',tooBig:'The photo is too large.',unsupported:'Unsupported format. Use JPEG, PNG or WebP.',heic:'The browser could not open this photo (maybe HEIC). Take a new photo with the camera or pick JPEG, PNG, WebP.',dup:'This photo is already attached to the item.',limit:'At most 10 photos per item.',storageDown:'Photo storage is unavailable right now. Please try later.',del:'Delete photo',delConfirm:'Delete this photo?',close:'Close',viewerAlt:'Inspection photo',previewAlt:'Preview',kb:'KB',mb:'MB'}
 };
 var KEY='yle.v1';
-var st={lang:'ru',caseId:null,token:null,sessionId:null,data:null,view:'start',element:null,busy:false,bubble:null,adminToken:'',flash:null,pending:null,photoMsg:null,viewer:null,questions:null,qFail:false,qDraft:{text:'',itemId:'',priority:'normal'},qEdit:null,qEditText:'',qAnswering:null,aDraft:{},qMsg:null};
+var st={lang:'ru',caseId:null,token:null,sessionId:null,data:null,view:'start',element:null,busy:false,bubble:null,adminToken:'',flash:null,pending:null,photoMsg:null,viewer:null,questions:null,qFail:false,qDraft:{text:'',itemId:'',priority:'normal',lang:''},qEdit:null,qEditText:'',qAnswering:null,aDraft:{},qMsg:null,aLang:{},qTarget:{},trEdit:null,trText:'',showIdx:0,showMode:'seller',script:'lat'};
 try{var s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s.lang)st.lang=s.lang;st.caseId=s.caseId||null;st.token=s.token||null;st.sessionId=s.sessionId||null;}catch(e){}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify({lang:st.lang,caseId:st.caseId,token:st.token,sessionId:st.sessionId}));}catch(e){}}
 var TQ={
- ru:{questions:'Вопросы продавцу',qNote:'Ответы продавца это сведения со слов продавца. Они не проверены и не являются подтверждёнными фактами.',qNew:'Новый вопрос',qPlaceholder:'О чём спросить продавца?',qItem:'Пункт осмотра',qNoItem:'Без привязки к пункту',qPriority:'Важность',pr_low:'Низкая',pr_normal:'Обычная',pr_high:'Высокая',qAdd:'Добавить вопрос',qEmpty:'Вопросов пока нет. Запишите то, что хотите уточнить.',qs_open:'Без ответа',qs_answered:'Есть ответ',qs_no_answer:'Продавец не ответил',qAnswer:'Ответ продавца',qAnswerPlaceholder:'Что сказал продавец?',qSaveAnswer:'Сохранить ответ',qNoAnswerBtn:'Продавец не ответил',qEdit:'Изменить',qSave:'Сохранить',qCancel:'Отмена',qDelete:'Удалить',qDeleteConfirm:'Удалить этот вопрос? Записи об ответах останутся в истории кейса.',qClaim:'Со слов продавца, не проверено',qEarlier:'Прежние ответы',qBack:'К списку элементов',qLoadFail:'Не удалось загрузить вопросы. Остальной осмотр работает.',qSaveFail:'Не удалось сохранить. Попробуйте ещё раз.',qConflict:'Запись уже изменили. Список обновлён, повторите действие.',qInvalid:'Проверьте текст: он не должен быть пустым или слишком длинным.',qLink:'Вопрос продавцу',qOpenWord:'без ответа',qRetry:'Повторить'},
- sr:{questions:'Pitanja za prodavca',qNote:'Odgovori prodavca su podaci sa reči prodavca. Nisu provereni i nisu potvrđene činjenice.',qNew:'Novo pitanje',qPlaceholder:'Šta želite da pitate prodavca?',qItem:'Stavka pregleda',qNoItem:'Bez veze sa stavkom',qPriority:'Važnost',pr_low:'Niska',pr_normal:'Uobičajena',pr_high:'Visoka',qAdd:'Dodaj pitanje',qEmpty:'Još nema pitanja. Zapišite šta želite da razjasnite.',qs_open:'Bez odgovora',qs_answered:'Ima odgovor',qs_no_answer:'Prodavac nije odgovorio',qAnswer:'Odgovor prodavca',qAnswerPlaceholder:'Šta je rekao prodavac?',qSaveAnswer:'Sačuvaj odgovor',qNoAnswerBtn:'Prodavac nije odgovorio',qEdit:'Izmeni',qSave:'Sačuvaj',qCancel:'Otkaži',qDelete:'Obriši',qDeleteConfirm:'Obrisati ovo pitanje? Zapisi o odgovorima ostaju u istoriji slučaja.',qClaim:'Prema prodavcu, nije provereno',qEarlier:'Raniji odgovori',qBack:'Nazad na elemente',qLoadFail:'Pitanja nije moguće učitati. Ostatak pregleda radi.',qSaveFail:'Čuvanje nije uspelo. Pokušajte ponovo.',qConflict:'Zapis je već izmenjen. Lista je osvežena, ponovite radnju.',qInvalid:'Proverite tekst: ne sme biti prazan ni predugačak.',qLink:'Pitanje za prodavca',qOpenWord:'bez odgovora',qRetry:'Pokušaj ponovo'},
- en:{questions:'Seller questions',qNote:'The answers are what the seller said. They are not verified and are not confirmed facts.',qNew:'New question',qPlaceholder:'What do you want to ask the seller?',qItem:'Inspection item',qNoItem:'Not linked to an item',qPriority:'Priority',pr_low:'Low',pr_normal:'Normal',pr_high:'High',qAdd:'Add question',qEmpty:'No questions yet. Write down what you want to clarify.',qs_open:'No answer yet',qs_answered:'Answered',qs_no_answer:'Seller did not answer',qAnswer:'Seller answer',qAnswerPlaceholder:'What did the seller say?',qSaveAnswer:'Save answer',qNoAnswerBtn:'Seller did not answer',qEdit:'Edit',qSave:'Save',qCancel:'Cancel',qDelete:'Delete',qDeleteConfirm:'Delete this question? Answer records stay in the case history.',qClaim:'Seller claim, not verified',qEarlier:'Earlier answers',qBack:'Back to elements',qLoadFail:'Could not load the questions. The rest of the inspection works.',qSaveFail:'Could not save. Please retry.',qConflict:'The record was changed meanwhile. The list is refreshed, please repeat.',qInvalid:'Check the text: it must not be empty or too long.',qLink:'Seller question',qOpenWord:'unanswered',qRetry:'Retry'}
+ ru:{questions:'Вопросы продавцу',qNote:'Ответы продавца это сведения со слов продавца. Они не проверены и не являются подтверждёнными фактами.',qNew:'Новый вопрос',qPlaceholder:'О чём спросить продавца?',qItem:'Пункт осмотра',qNoItem:'Без привязки к пункту',qPriority:'Важность',pr_low:'Низкая',pr_normal:'Обычная',pr_high:'Высокая',qAdd:'Добавить вопрос',qEmpty:'Вопросов пока нет. Запишите то, что хотите уточнить.',qs_open:'Без ответа',qs_answered:'Есть ответ',qs_no_answer:'Продавец не ответил',qAnswer:'Ответ продавца',qAnswerPlaceholder:'Что сказал продавец?',qSaveAnswer:'Сохранить ответ',qNoAnswerBtn:'Продавец не ответил',qEdit:'Изменить',qSave:'Сохранить',qCancel:'Отмена',qDelete:'Удалить',qDeleteConfirm:'Удалить этот вопрос? Записи об ответах останутся в истории кейса.',qClaim:'Со слов продавца, не проверено',qEarlier:'Прежние ответы',qBack:'К списку элементов',qLoadFail:'Не удалось загрузить вопросы. Остальной осмотр работает.',qSaveFail:'Не удалось сохранить. Попробуйте ещё раз.',qConflict:'Запись уже изменили. Список обновлён, повторите действие.',qInvalid:'Проверьте текст: он не должен быть пустым или слишком длинным.',qLink:'Вопрос продавцу',qOpenWord:'без ответа',qRetry:'Повторить',qLang:'Язык текста',qAnswerLang:'Язык ответа',l_ru:'русский',l_sr:'сербский',l_en:'английский',qTranslateSeller:'Перевести для продавца',qTranslateTo:'Перевести на',qTranslating:'Перевожу…',qTranslation:'Перевод',trMachine:'машинный перевод',trManual:'введён вручную',trMock:'тестовый перевод',trNote:'Перевод помогает понять текст, но не подтверждает, что ответ правдив.',trStale:'Текст изменили после перевода. Переведите заново.',trManualBtn:'Ввести перевод вручную',trEdit:'Исправить перевод',trNotConfigured:'Автоперевод пока не подключён. Перевод можно ввести вручную.',trUnavailable:'Сервис перевода сейчас недоступен. Попробуйте позже или введите перевод вручную.',trLimit:'Достигнут лимит переводов. Введите перевод вручную.',showSeller:'Показать продавцу',showBack:'Назад к осмотру',showOther:'Показать оригинал',showSerbian:'Показать по-сербски',showCyr:'Ћирилица',showLat:'Latinica',showNone:'Нет перевода на сербский. Переведите вопрос и вернитесь сюда.',showNoOther:'У этого вопроса нет перевода.',showPrev:'Предыдущий вопрос',showNext:'Следующий вопрос'},
+ sr:{questions:'Pitanja za prodavca',qNote:'Odgovori prodavca su podaci sa reči prodavca. Nisu provereni i nisu potvrđene činjenice.',qNew:'Novo pitanje',qPlaceholder:'Šta želite da pitate prodavca?',qItem:'Stavka pregleda',qNoItem:'Bez veze sa stavkom',qPriority:'Važnost',pr_low:'Niska',pr_normal:'Uobičajena',pr_high:'Visoka',qAdd:'Dodaj pitanje',qEmpty:'Još nema pitanja. Zapišite šta želite da razjasnite.',qs_open:'Bez odgovora',qs_answered:'Ima odgovor',qs_no_answer:'Prodavac nije odgovorio',qAnswer:'Odgovor prodavca',qAnswerPlaceholder:'Šta je rekao prodavac?',qSaveAnswer:'Sačuvaj odgovor',qNoAnswerBtn:'Prodavac nije odgovorio',qEdit:'Izmeni',qSave:'Sačuvaj',qCancel:'Otkaži',qDelete:'Obriši',qDeleteConfirm:'Obrisati ovo pitanje? Zapisi o odgovorima ostaju u istoriji slučaja.',qClaim:'Prema prodavcu, nije provereno',qEarlier:'Raniji odgovori',qBack:'Nazad na elemente',qLoadFail:'Pitanja nije moguće učitati. Ostatak pregleda radi.',qSaveFail:'Čuvanje nije uspelo. Pokušajte ponovo.',qConflict:'Zapis je već izmenjen. Lista je osvežena, ponovite radnju.',qInvalid:'Proverite tekst: ne sme biti prazan ni predugačak.',qLink:'Pitanje za prodavca',qOpenWord:'bez odgovora',qRetry:'Pokušaj ponovo',qLang:'Jezik teksta',qAnswerLang:'Jezik odgovora',l_ru:'ruski',l_sr:'srpski',l_en:'engleski',qTranslateSeller:'Prevedi za prodavca',qTranslateTo:'Prevedi na',qTranslating:'Prevodim…',qTranslation:'Prevod',trMachine:'mašinski prevod',trManual:'ručno uneto',trMock:'probni prevod',trNote:'Prevod pomaže da se tekst razume, ali ne potvrđuje da je odgovor tačan.',trStale:'Tekst je izmenjen posle prevoda. Prevedite ponovo.',trManualBtn:'Unesi prevod ručno',trEdit:'Ispravi prevod',trNotConfigured:'Automatski prevod još nije uključen. Prevod možete uneti ručno.',trUnavailable:'Servis za prevod trenutno nije dostupan. Pokušajte kasnije ili unesite prevod ručno.',trLimit:'Dostignuto je ograničenje prevoda. Unesite prevod ručno.',showSeller:'Prikaži prodavcu',showBack:'Nazad na pregled',showOther:'Prikaži original',showSerbian:'Prikaži na srpskom',showCyr:'Ћирилица',showLat:'Latinica',showNone:'Nema prevoda na srpski. Prevedite pitanje i vratite se ovde.',showNoOther:'Ovo pitanje nema prevod.',showPrev:'Prethodno pitanje',showNext:'Sledeće pitanje'},
+ en:{questions:'Seller questions',qNote:'The answers are what the seller said. They are not verified and are not confirmed facts.',qNew:'New question',qPlaceholder:'What do you want to ask the seller?',qItem:'Inspection item',qNoItem:'Not linked to an item',qPriority:'Priority',pr_low:'Low',pr_normal:'Normal',pr_high:'High',qAdd:'Add question',qEmpty:'No questions yet. Write down what you want to clarify.',qs_open:'No answer yet',qs_answered:'Answered',qs_no_answer:'Seller did not answer',qAnswer:'Seller answer',qAnswerPlaceholder:'What did the seller say?',qSaveAnswer:'Save answer',qNoAnswerBtn:'Seller did not answer',qEdit:'Edit',qSave:'Save',qCancel:'Cancel',qDelete:'Delete',qDeleteConfirm:'Delete this question? Answer records stay in the case history.',qClaim:'Seller claim, not verified',qEarlier:'Earlier answers',qBack:'Back to elements',qLoadFail:'Could not load the questions. The rest of the inspection works.',qSaveFail:'Could not save. Please retry.',qConflict:'The record was changed meanwhile. The list is refreshed, please repeat.',qInvalid:'Check the text: it must not be empty or too long.',qLink:'Seller question',qOpenWord:'unanswered',qRetry:'Retry',qLang:'Text language',qAnswerLang:'Answer language',l_ru:'Russian',l_sr:'Serbian',l_en:'English',qTranslateSeller:'Translate for the seller',qTranslateTo:'Translate to',qTranslating:'Translating…',qTranslation:'Translation',trMachine:'machine translation',trManual:'entered by hand',trMock:'test translation',trNote:'A translation helps to understand the text. It does not confirm that the answer is true.',trStale:'The text was edited after it was translated. Translate again.',trManualBtn:'Enter translation by hand',trEdit:'Correct translation',trNotConfigured:'Automatic translation is not connected yet. You can enter the translation by hand.',trUnavailable:'The translation service is unavailable right now. Try later or enter the translation by hand.',trLimit:'The translation limit is reached. Enter the translation by hand.',showSeller:'Show to the seller',showBack:'Back to the inspection',showOther:'Show original',showSerbian:'Show in Serbian',showCyr:'Ћирилица',showLat:'Latinica',showNone:'No Serbian translation yet. Translate the question and come back.',showNoOther:'This question has no translation.',showPrev:'Previous question',showNext:'Next question'}
 };
 function t(k){return (TQ[st.lang]&&TQ[st.lang][k])||(TP[st.lang]&&TP[st.lang][k])||T[st.lang][k]||k;}
 function el(tag,attrs,kids){var n=document.createElement(tag);for(var k in (attrs||{})){if(k==='class')n.className=attrs[k];else if(k==='text')n.textContent=attrs[k];else if(k.slice(0,2)==='on')n.addEventListener(k.slice(2),attrs[k]);else n.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){if(c)n.append(c);});return n;}
@@ -263,7 +275,11 @@ async function qApi(method,qs,body){
  if(!r.ok){var e=new Error((j&&j.error)||('HTTP '+r.status));e.status=r.status;throw e;}
  return j;
 }
-function qError(e){if(e.status===409)return t('qConflict');if(e.status===400)return t('qInvalid');return t('qSaveFail');}
+function qError(e){
+ if(e.message==='translation_not_configured')return t('trNotConfigured');
+ if(e.message==='translation_unavailable')return t('trUnavailable');
+ if(e.message==='translation_limit')return t('trLimit');
+ if(e.status===409)return t('qConflict');if(e.status===400)return t('qInvalid');return t('qSaveFail');}
 function qReplace(v){st.questions=(st.questions||[]).map(function(q){return q.id===v.id?v:q;});}
 async function qRun(id,fn){
  st.qMsg=null;
@@ -277,6 +293,69 @@ function selectEl(label,options,value,onchange){
  var sel=el('select',{'aria-label':label});
  options.forEach(function(o){sel.append(el('option',{value:o[0],text:o[1]}));});
  sel.value=value;sel.addEventListener('change',function(){onchange(sel.value);});return sel;
+}
+function trFor(q,answerId,target){
+ var found=null;(q.translations||[]).forEach(function(x){if((x.answerId||null)===(answerId||null)&&x.targetLang===target)found=x;});return found;
+}
+function defaultTarget(lang){return lang==='sr'?'ru':'sr';}
+function langOptions(except){return ['ru','sr','en'].filter(function(l){return l!==except;}).map(function(l){return [l,t('l_'+l)];});}
+async function doTranslate(q,aid,target){
+ st.qMsg={id:q.id,text:t('qTranslating'),err:false};render();
+ try{qReplace(await qApi('POST','?id='+q.id+'&action=translate',{to:target,answer_id:aid}));st.qMsg=null;}
+ catch(e){st.qMsg={id:q.id,text:qError(e),err:true};if(e.status===409||e.status===404)await loadQuestions();}
+ render();
+}
+function trBlock(q,answer){
+ var aid=answer?answer.id:null,subj=answer?answer.lang:q.lang,key=aid||q.id;
+ var target=st.qTarget[key]||defaultTarget(subj);if(target===subj)target=defaultTarget(subj);
+ var box=el('div',{class:'tr'});
+ var cur=trFor(q,aid,target);
+ if(cur){
+  var origin=cur.origin==='manual'?t('trManual'):(cur.provider==='mock'?t('trMock'):t('trMachine'));
+  box.append(el('div',{class:'trmeta',text:t('qTranslation')+' → '+t('l_'+target)+' · '+origin}));
+  var tx=el('div',{class:'trtext',text:cur.text});tx.setAttribute('lang',target);box.append(tx);
+  if(cur.stale)box.append(el('div',{class:'stale',role:'status',text:t('trStale')}));
+  if(answer)box.append(el('div',{class:'trmeta',text:t('trNote')}));
+ }
+ if(st.trEdit===key+':'+target){
+  var ta=el('textarea',{maxlength:'4000','aria-label':t('trEdit')});ta.value=st.trText;ta.addEventListener('input',function(){st.trText=ta.value;});
+  box.append(ta,el('div',{class:'trrow'},[
+   el('button',{class:'primary',type:'button',text:t('qSave'),onclick:function(){qRun(q.id,async function(){
+    var text=st.trText.trim();if(!text)throw invalid();
+    qReplace(await qApi('POST','?id='+q.id+'&action=set_translation',{to:target,text:text,answer_id:aid}));st.trEdit=null;});}}),
+   el('button',{class:'sec',type:'button',text:t('qCancel'),onclick:function(){st.trEdit=null;render();}})
+  ]));
+  return box;
+ }
+ var row=el('div',{class:'trrow'});
+ row.append(selectEl(t('qTranslateTo'),langOptions(subj),target,function(v){st.qTarget[key]=v;render();}));
+ var label=(target==='sr'&&!answer)?t('qTranslateSeller'):t('qTranslateTo')+' '+t('l_'+target);
+ row.append(el('button',{class:'sec','data-tr':'auto',type:'button',text:label,onclick:function(){doTranslate(q,aid,target);}}));
+ row.append(el('button',{class:'sec','data-tr':'manual',type:'button',text:cur?t('trEdit'):t('trManualBtn'),onclick:function(){st.trEdit=key+':'+target;st.trText=cur?cur.text:'';render();}}));
+ box.append(row);
+ return box;
+}
+function serbianTextOf(q){return q.lang==='sr'?q.text:(trFor(q,null,'sr')||{}).text;}
+function otherTextOf(q){if(q.lang!=='sr')return q.text;var x=trFor(q,null,'ru')||trFor(q,null,'en');return x?x.text:undefined;}
+function showScreen(){
+ var list=st.questions||[],q=list[st.showIdx];
+ var wrap=el('div',{class:'show'});
+ var bar=el('div',{class:'showbar'},[el('button',{type:'button','data-show':'back',text:t('showBack'),onclick:function(){st.view='questions';render();window.scrollTo(0,0);}})]);
+ wrap.append(bar);
+ if(!q){wrap.append(el('div',{class:'showtext none',text:t('qEmpty')}));return wrap;}
+ var seller=st.showMode!=='other',txt=seller?serbianTextOf(q):otherTextOf(q);
+ bar.append(el('button',{type:'button','data-show':'toggle',text:seller?t('showOther'):t('showSerbian'),onclick:function(){st.showMode=seller?'other':'seller';render();}}));
+ if(seller&&txt)bar.append(el('button',{type:'button','data-show':'script',text:st.script==='cyr'?t('showLat'):t('showCyr'),onclick:function(){st.script=st.script==='cyr'?'lat':'cyr';render();}}));
+ var shown=txt?(seller?(st.script==='cyr'?toCyr(txt):toLat(txt)):txt):(seller?t('showNone'):t('showNoOther'));
+ var big=el('div',{class:'showtext'+(txt?'':' none'),'data-show':'text',text:shown});
+ if(txt)big.setAttribute('lang',seller?'sr':(q.lang==='sr'?'ru':q.lang));
+ wrap.append(big);
+ var nav=el('div',{class:'shownav'});
+ nav.append(el('button',{type:'button','aria-label':t('showPrev'),'data-show':'prev',text:'‹',onclick:function(){st.showIdx=(st.showIdx+list.length-1)%list.length;render();}}));
+ nav.append(el('span',{class:'small',text:(st.showIdx+1)+' / '+list.length}));
+ nav.append(el('button',{type:'button','aria-label':t('showNext'),'data-show':'next',text:'›',onclick:function(){st.showIdx=(st.showIdx+1)%list.length;render();}}));
+ wrap.append(nav);
+ return wrap;
 }
 function questionCard(q){
  var card=el('div',{class:'card'});
@@ -294,23 +373,31 @@ function questionCard(q){
     qReplace(await qApi('PATCH','?id='+q.id,{text:text,expected_version:q.version}));st.qEdit=null;});}}),
    el('button',{class:'sec',type:'button',text:t('qCancel'),onclick:function(){st.qEdit=null;render();}})
   ]));
- }else card.append(el('p',{class:'qtext',text:q.text}));
+ }else{
+  card.append(el('p',{class:'qtext',text:q.text}),trBlock(q,null));
+  card.append(el('div',{class:'trrow'},[el('button',{class:'sec','data-show':'open',type:'button',text:t('showSeller'),onclick:function(){
+   st.showIdx=Math.max(0,(st.questions||[]).indexOf(q));st.showMode='seller';st.view='show';render();window.scrollTo(0,0);}})]));
+ }
  if(q.answers.length){
   var last=q.answers[q.answers.length-1];
-  card.append(el('span',{class:'claim',text:t('qClaim')}),el('div',{class:'ans',text:last.text}));
+  card.append(el('span',{class:'claim',text:t('qClaim')}),el('div',{class:'ans',text:last.text}),trBlock(q,last));
   if(q.answers.length>1){
    var det=el('details',{},[el('summary',{text:t('qEarlier')+' ('+(q.answers.length-1)+')'})]);
-   q.answers.slice(0,-1).reverse().forEach(function(a){det.append(el('div',{class:'ans',text:a.text}));});
+   q.answers.slice(0,-1).reverse().forEach(function(a){
+    det.append(el('div',{class:'ans',text:a.text}));
+    var old=(q.translations||[]).filter(function(x){return x.answerId===a.id;}).pop();
+    if(old)det.append(el('div',{class:'trmeta',text:t('qTranslation')+' → '+t('l_'+old.targetLang)+': '+old.text}));
+   });
    card.append(det);
   }
  }else if(q.status==='no_answer')card.append(el('p',{class:'small',text:t('qs_no_answer')}));
  if(st.qAnswering===q.id){
   var at=el('textarea',{maxlength:'2000',placeholder:t('qAnswerPlaceholder'),'aria-label':t('qAnswer')});at.value=st.aDraft[q.id]||'';
   at.addEventListener('input',function(){st.aDraft[q.id]=at.value;});
-  card.append(at,el('div',{class:'qrow'},[
+  card.append(at,selectEl(t('qAnswerLang'),[['sr',t('l_sr')],['ru',t('l_ru')],['en',t('l_en')]],st.aLang[q.id]||'sr',function(v){st.aLang[q.id]=v;}),el('div',{class:'qrow'},[
    el('button',{class:'primary',type:'button',text:t('qSaveAnswer'),onclick:function(){qRun(q.id,async function(){
     var text=(st.aDraft[q.id]||'').trim();if(!text)throw invalid();
-    qReplace(await qApi('POST','?id='+q.id+'&action=answer',{text:text,lang:st.lang,source:'typed',expected_version:q.version}));
+    qReplace(await qApi('POST','?id='+q.id+'&action=answer',{text:text,lang:st.aLang[q.id]||'sr',source:'typed',expected_version:q.version}));
     st.aDraft[q.id]='';st.qAnswering=null;say('answer');});}}),
    el('button',{class:'sec',type:'button',text:t('qCancel'),onclick:function(){st.qAnswering=null;render();}})
   ]));
@@ -341,10 +428,11 @@ function viewQuestions(m){
  var prOpts=['low','normal','high'].map(function(p){return [p,t('pr_'+p)];});
  f.append(ta,selectEl(t('qItem'),itemOpts,st.qDraft.itemId,function(v){st.qDraft.itemId=v;}),
   selectEl(t('qPriority'),prOpts,st.qDraft.priority,function(v){st.qDraft.priority=v;}),
+  selectEl(t('qLang'),[['ru',t('l_ru')],['sr',t('l_sr')],['en',t('l_en')]],st.qDraft.lang||st.lang,function(v){st.qDraft.lang=v;}),
   el('button',{class:'primary',type:'button',text:t('qAdd'),onclick:function(){qRun('new',async function(){
    var text=st.qDraft.text.trim();if(!text)throw invalid();
-   var v=await qApi('POST','?case_id='+encodeURIComponent(st.caseId),{text:text,item_id:st.qDraft.itemId||null,priority:st.qDraft.priority,lang:st.lang});
-   st.questions=(st.questions||[]).concat([v]);st.qDraft={text:'',itemId:'',priority:'normal'};say('question');});}}));
+   var v=await qApi('POST','?case_id='+encodeURIComponent(st.caseId),{text:text,item_id:st.qDraft.itemId||null,priority:st.qDraft.priority,lang:st.qDraft.lang||st.lang});
+   st.questions=(st.questions||[]).concat([v]);st.qDraft={text:'',itemId:'',priority:'normal',lang:''};say('question');});}}));
  if(st.qMsg&&st.qMsg.id==='new')f.append(el('div',{class:'saved err',role:'status',text:st.qMsg.text}));
  m.append(f);
  if(!st.questions.length)m.append(el('p',{class:'small',text:t('qEmpty')}));
@@ -402,6 +490,7 @@ function viewElement(m){
 }
 function render(){
  var root=document.getElementById('app');root.textContent='';
+ if(st.view==='show'&&st.data){root.append(showScreen());document.documentElement.lang=st.lang;return;}
  root.append(header());
  var m=el('main',{});
  if(st.busy)m.append(el('p',{class:'small',text:'…'}));
@@ -427,6 +516,6 @@ export function renderInspectionPage(): string {
     '<!doctype html><html lang="ru"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
     '<meta name="robots" content="noindex"><title>Your Little Engineer</title><style>' + CSS + '</style></head><body>' +
-    '<div id="app"></div><script type="application/json" id="boot">' + boot + '</script><script>' + UI_JS + '</script></body></html>'
+    '<div id="app"></div><script type="application/json" id="boot">' + boot + '</script><script>' + SERBIAN_SCRIPT_JS + UI_JS + '</script></body></html>'
   );
 }

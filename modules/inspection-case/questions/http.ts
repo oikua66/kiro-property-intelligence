@@ -1,6 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { UUID_RE, tokenOk } from '../auth';
 import { ConflictError, NotFoundError, ValidationError, type CaseRepository } from '../types';
+import { TranslationLimitError, TranslationNotConfiguredError, TranslationUnavailableError } from '../translation/types';
+import type { TranslationService } from '../translation/service';
 import type { QuestionRepository } from './types';
 import { parseAnswerText, parseItemId, parseLang, parsePriority, parseQuestionText, parseSource, parseVersion } from './validate';
 
@@ -8,6 +10,8 @@ export interface QuestionsHandlerDeps {
   cases: () => CaseRepository;        // case access control, shared with the case API
   questions: () => QuestionRepository;
   apiToken: () => string | undefined;
+  /** Absent or null = automatic translation is not configured (manual translations still work). */
+  translation?: () => TranslationService | null;
 }
 
 const MAX_BODY = 16 * 1024;
@@ -45,6 +49,8 @@ async function readJson(req: IncomingMessage): Promise<Record<string, unknown>> 
  *  DELETE ?id=                 soft delete (history kept)
  *  POST   ?id=&action=answer   {text, source?, lang?, expected_version?}   (a seller's claim, never a verified fact)
  *  POST   ?id=&action=no_answer {expected_version?}
+ *  POST   ?id=&action=translate {to, answer_id?}        automatic translation (server-side provider, spending-capped)
+ *  POST   ?id=&action=set_translation {to, text, answer_id?}  a person's own translation or correction
  * Auth: x-case-token = server token or the access token of the question's own case. Foreign data answers 404.
  */
 export function createQuestionsHandler(deps: QuestionsHandlerDeps) {
@@ -105,8 +111,26 @@ export function createQuestionsHandler(deps: QuestionsHandlerDeps) {
         const b = await readJson(req);
         return json(res, 200, await questions.markNoAnswer(ref, parseVersion(b.expected_version)));
       }
+      if (method === 'POST' && (action === 'translate' || action === 'set_translation')) {
+        const b = await readJson(req);
+        if (b.to === undefined || b.to === null) throw new ValidationError('to is required');
+        const to = parseLang(b.to);
+        const answerId = b.answer_id === undefined || b.answer_id === null ? null : String(b.answer_id);
+        if (answerId !== null && !UUID_RE.test(answerId)) throw new ValidationError('answer_id must be a UUID');
+        const svc = deps.translation?.() ?? null;
+        if (action === 'set_translation') {
+          if (!svc) throw new TranslationNotConfiguredError('translation service is not available');
+          return json(res, 201, await svc.setManual({ questionId: ref, answerId, to, text: b.text as string }));
+        }
+        if (!svc) throw new TranslationNotConfiguredError('translation is not configured');
+        return json(res, 201, await svc.translate({ questionId: ref, answerId, to }));
+      }
       return json(res, 405, { error: 'Method or action not allowed' });
     } catch (e) {
+      // Stable codes: the page maps them to localized messages. No provider details, keys or input text are returned.
+      if (e instanceof TranslationNotConfiguredError) return json(res, 503, { error: 'translation_not_configured' });
+      if (e instanceof TranslationUnavailableError) return json(res, 503, { error: 'translation_unavailable' });
+      if (e instanceof TranslationLimitError) return json(res, 429, { error: 'translation_limit' });
       if (e instanceof ValidationError) return json(res, 400, { error: e.message });
       if (e instanceof NotFoundError) return json(res, 404, { error: e.message });
       if (e instanceof ConflictError) return json(res, 409, { error: e.message });
