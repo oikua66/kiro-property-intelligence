@@ -5,6 +5,7 @@ import { randomBytes } from 'node:crypto';
 import { createNeonPool, NeonPropertyMemoryRepository } from '../modules/storage/neon';
 import { NeonCaseRepository, createCaseHandler } from '../modules/inspection-case';
 import { EvidenceService, FileEvidenceStorage, NeonEvidenceRepository, createEvidenceHandler } from '../modules/inspection-case/evidence';
+import { NeonQuestionRepository, createQuestionsHandler } from '../modules/inspection-case/questions';
 import { renderInspectionPage } from '../modules/inspection-case/ui';
 import { assertTestBranch } from './neon-guard';
 
@@ -18,11 +19,13 @@ const evidenceApi = createEvidenceHandler({
   repo: () => repo,
   service: () => new EvidenceService(new NeonEvidenceRepository(pool), new FileEvidenceStorage('.local-evidence')),
 });
+const questionsApi = createQuestionsHandler({ apiToken: () => token, cases: () => repo, questions: () => new NeonQuestionRepository(pool) });
 const port = Number(process.env.PORT ?? 3010);
 
 createServer((req, res) => {
   const path = new URL(req.url ?? '/', 'http://x').pathname;
   if (path === '/api/case') return void api(req, res);
+  if (path === '/api/questions') return void questionsApi(req, res);
   if (path === '/api/evidence') return void evidenceApi(req, res);
   if (path === '/' || path === '/api/inspect') {
     res.setHeader('content-type', 'text/html; charset=utf-8');

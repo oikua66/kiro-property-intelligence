@@ -176,6 +176,12 @@ export const ENGINEER_PHRASES: Record<string, I18n[]> = {
   comment: [
     L('Комментарий сохранён. Записи лучше памяти.', 'Komentar sačuvan. Beleške su bolje od pamćenja.', 'Comment saved. Notes beat memory.'),
   ],
+  question: [
+    L('Вопрос записан. Лучше спросить сейчас, чем гадать потом.', 'Pitanje je zapisano. Bolje pitati sada nego nagađati kasnije.', 'Question noted. Better to ask now than to guess later.'),
+  ],
+  answer: [
+    L('Ответ записан как слова продавца. Верить на слово я не умею, только записывать.', 'Odgovor je zapisan kao reči prodavca. Ne umem da verujem na reč, samo beležim.', 'Answer saved as the seller\'s words. I cannot take anyone at their word, I only take notes.'),
+  ],
   photo: [
     L('Фото сохранено. Я смотрю на него, но диагнозов не ставлю.', 'Fotografija je sačuvana. Gledam je, ali ne postavljam dijagnoze.', 'Photo saved. I am looking at it, but I do not diagnose.'),
   ],
