@@ -85,3 +85,10 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Found and fixed a K-009 bug: a register-confirmed value also cited the listing sources it contradicts.
 - Verified offline: 13 report tests (both demo properties, missing photos, empty visit, contradictions, provenance, escaping, valid multi-page PDF, byte-identical repeat generation, read-only service, API auth) + all earlier suites. Screenshots made with a local WebKit snapshot tool; PDF pages rendered with `sips`.
 - Not claimed: live Neon run, Vercel Preview run, translated templates.
+
+## 2026-11-18 — K-011 UML baseline & development pipeline (Kiro Crew)
+
+- Spec: `.kiro/specs/k011-uml-pipeline/`. Steering rule added: `.kiro/steering/development-pipeline.md`.
+- Five PlantUML diagrams in `docs/architecture/uml/`, built from the code at 1144c28 and compared with architecture v0.2; 13 differences recorded, none silently resolved.
+- `scripts/uml-check.ts` lints PlantUML structure and fails on drift (endpoints, modules, tables, status values); runs in `npm test`.
+- Limitation: no Java on this Mac, so diagrams were not rendered with PlantUML itself.

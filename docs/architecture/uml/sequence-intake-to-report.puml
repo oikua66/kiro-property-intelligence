@@ -1,0 +1,83 @@
+@startuml sequence-intake-to-report
+' Main path as implemented at 1144c28: intake -> free overview -> inspection -> report/PDF.
+' Planned steps are drawn in grey groups and are NOT implemented.
+title Intake → overview → inspection → protocol (code at 1144c28)
+
+skinparam shadowing false
+skinparam sequenceGroupBorderColor #888888
+autonumber
+
+actor Buyer
+participant "Mobile page\n(ui.ts)" as UI
+participant "/api/case" as ApiCase
+participant "IntakeService" as Intake
+participant "Deterministic\nAnalysisProvider" as Rules
+participant "NeonCaseRepository" as Cases
+participant "/api/evidence" as ApiEv
+participant "EvidenceService" as Ev
+participant "EvidenceStorage\n(OVH S3 adapter)" as Store
+participant "/api/questions" as ApiQ
+participant "/api/report" as ApiRep
+participant "ReportService" as Rep
+database "Neon\n(development)" as DB
+
+== 1. Intake (server token, once) ==
+Buyer -> UI : open demo apartment / house
+UI -> ApiCase : POST {intake:{fixture | sources}}\nx-case-token = server token
+ApiCase -> Intake : analyze(sources)
+Intake -> Rules : analyze(sources)
+Rules --> Intake : records + understanding\n(claims with citations, contradictions, missing)
+Intake --> ApiCase : FreeOverview + PropertyProfile (known values only)
+alt type or area unknown
+  ApiCase --> UI : 422 + overview (no case created)
+else enough facts
+  ApiCase -> Cases : createCase(profile, intake)
+  Cases -> DB : one transaction: properties (M0), property_sources,\nproperty_conflicts, snapshot, inspection_cases,\ncase_events (case.created, intake.analyzed)
+  ApiCase --> UI : 201 case + case token + overview
+end
+note right of UI : server token is dropped;\nonly the case token is stored
+
+group planned — not implemented
+  Intake -> Intake : stage events for the "thinking" screen
+  Intake -> Intake : AI provider for new listings
+end
+
+== 2. Free overview ==
+UI -> ApiCase : GET ?id&action=overview (case token)
+ApiCase -> DB : latest case_events intake.analyzed
+ApiCase --> UI : What we learned
+
+== 3. Inspection (any order) ==
+UI -> ApiCase : POST ?action=session ; POST ?action=seed
+ApiCase -> DB : inspection_sessions, case_checklist_items\n(adaptive rules from the profile)
+UI -> ApiCase : PATCH ?action=item {status, comment}
+ApiCase -> DB : item update + checklist.item_updated (one statement)
+UI -> ApiEv : POST photo (JPEG/PNG/WebP, browser-resized)
+ApiEv -> Ev : upload
+Ev -> DB : evidence row status=pending
+Ev -> Store : put (private, scoped key)
+alt put ok
+  Ev -> DB : status=stored + evidence.added
+else storage fails
+  Ev -> DB : delete pending row
+  ApiEv --> UI : 503 storage unavailable
+end
+UI -> ApiQ : questions, answers (seller_claim), translations
+ApiQ -> DB : seller_questions / seller_answers / seller_translations
+
+== 4. Protocol ==
+Buyer -> UI : Open protocol / Download PDF
+UI -> ApiRep : GET ?id&format=html|pdf (case token)
+ApiRep -> Rep : snapshot(caseId)
+Rep -> Cases : getCase + getOverview (read only)
+Rep -> DB : questions (read only)
+Rep -> Ev : read(photo) — sha256 must match
+Ev -> Store : get
+Rep -> Rep : buildReportSnapshot → ReportSnapshot (report-v0.1)
+ApiRep -> ApiRep : renderReportHtml / renderReportPdf (pdfkit, offline)
+ApiRep --> UI : HTML (CSP, no scripts) or PDF attachment
+
+group planned — not implemented
+  Rep -> DB : store report version + change log
+end
+@enduml

@@ -1,0 +1,36 @@
+@startuml state-evidence
+' Photo Evidence lifecycle in EvidenceService (modules/inspection-case/evidence/service.ts) at 1144c28.
+' enum-check: inspection_evidence.status
+title Photo Evidence lifecycle (code at 1144c28)
+
+skinparam shadowing false
+
+[*] --> pending : upload: checks ok\n(owner, type by magic bytes, size, limits, duplicate)
+pending --> stored : storage put ok → markStored\n+ evidence.added
+pending --> discarded : storage put failed → row removed
+pending --> discarded : DB failed after put → object deleted, row removed
+pending --> pending : cleanup failed → left for sweep()
+pending --> stored : sweep(): object exists, sha256 matches
+pending --> discarded : sweep(): object missing or wrong hash
+
+state discarded : row deleted; not visible anywhere
+
+stored --> stored : read: sha256 verified\n(mismatch → 503, nothing deleted)
+stored --> deleted : DELETE: soft delete in DB first\n+ evidence.deleted
+
+state deleted {
+  [*] --> object_present
+  object_present --> object_removed : storage delete ok\n(storage_removed = true)
+  object_present --> object_present : storage delete failed → sweep() retries
+}
+
+deleted --> [*]
+discarded --> [*]
+
+note right of stored
+  Only rows whose storage_backend equals the configured
+  backend are read, deleted or swept. Legacy (Vercel Blob)
+  or other-scope rows are skipped, never rewritten.
+  sweep() exists but nothing schedules it yet.
+end note
+@enduml

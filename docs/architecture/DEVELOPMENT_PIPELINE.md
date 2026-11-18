@@ -1,0 +1,46 @@
+# Development pipeline (from K-011 on)
+
+```
+Requirements -> UML impact assessment -> Kiro Spec -> Implementation -> Tests -> UML reconciliation -> MASTER acceptance
+```
+
+| Step | Output | Who |
+|---|---|---|
+| 1. Requirements | MASTER task text; read the architecture package and the relevant code first | MASTER, Crew |
+| 2. UML impact assessment | one line per diagram: `none` or what changes (template below) | Crew |
+| 3. Kiro Spec | `.kiro/specs/<task>/requirements.md`, `design.md`, `tasks.md`; design includes the impact table | Crew |
+| 4. Implementation | local code, local commit(s) in the feature branch | Crew |
+| 5. Tests | `npm test` (includes `npm run docs:uml`), builds; live tests only with approval | Crew |
+| 6. UML reconciliation | update only the affected diagrams; re-run `npm run docs:uml`; record "no UML change" when true | Crew |
+| 7. MASTER acceptance | report: what changed, tests, diagrams touched, open differences | MASTER |
+
+## UML impact template (put in `design.md` of every spec)
+```
+## UML impact
+| Diagram | Impact | Reason |
+|---|---|---|
+| component | none | no new module, endpoint, port or external service |
+| domain | none | no table, column with meaning, or value contract change |
+| sequence-intake-to-report | none | main path unchanged |
+| state-case | none | no status value or transition change |
+| state-evidence | none | evidence lifecycle unchanged |
+```
+
+## When a diagram must change
+| Change in the task | Diagram |
+|---|---|
+| new or removed `api/*.ts`, `modules/*` folder, port/adapter, external service | component |
+| new table, new meaningful column, new value contract (`overview-v*`, `report-v*`) | domain |
+| new step or order change on the intake → overview → inspection → report path | sequence |
+| new status value, new transition, new compensation/cleanup rule | state-case / state-evidence |
+| planned item becomes code | change its stereotype (`planned` → `implemented` / `partial` …) |
+| pure refactor, copy, styling, tests, docs | none — say so in the spec |
+
+The checker fails when tables, endpoints, modules or status values drift from the diagrams, so drift shows up in `npm test`.
+Small tasks do not redraw diagrams: they record `none` with a one-line reason.
+
+## Rules
+- Do not draw services, tables or endpoints that do not exist without a `planned`/`roadmap` stereotype.
+- When code and the architecture package disagree, add a row to the differences table in [uml/README.md](uml/README.md); do not change the architecture decision.
+- Diagrams are text (`.puml`) only; no generated images are committed unless MASTER asks.
+- The application never calls Kiro at runtime; this pipeline is a development practice only.
