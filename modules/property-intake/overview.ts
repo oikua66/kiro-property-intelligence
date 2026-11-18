@@ -31,7 +31,8 @@ const fmt = (f: FieldName, v: unknown): string => {
   if (f === 'area_m2' || f === 'plot_m2') return `${v} m²`;
   return String(v);
 };
-const cite = (fv: FieldValue): Citation[] => fv.claims.flatMap((c) => c.citations);
+// A contested field resolved by a confirmed record cites only that record; the losing claims stay in contradictions.
+const cite = (fv: FieldValue): Citation[] => (fv.contested && fv.status === 'confirmed' ? fv.claims.filter((c) => c.status === 'confirmed') : fv.claims).flatMap((c) => c.citations);
 const has = (u: PropertyUnderstanding, f: FieldName) => !!u.fields[f] && u.fields[f]!.status !== 'unknown';
 const val = (u: PropertyUnderstanding, f: FieldName) => (has(u, f) ? u.fields[f]!.value : null);
 

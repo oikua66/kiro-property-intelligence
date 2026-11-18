@@ -76,3 +76,12 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Checklist rules now follow reported facts (balcony, elevator, top/low floor, basement, septic, well, combustion heating).
 - Case API creates cases from intake in one transaction using existing M3 tables; overview stored as `intake.analyzed` event. No migration.
 - Verified offline only (unit, API on pg-mem, jsdom page). Live Neon persistence of this path is NOT claimed; it needs owner approval.
+
+## 2026-11-18 — K-010 Inspection Protocol & PDF (Kiro Crew)
+
+- Spec first: `.kiro/specs/k010-inspection-protocol/{requirements,design,tasks}.md` (13 EARS criteria, section mapping, design deviations, report-version schema proposal not applied).
+- Added `modules/report/` (snapshot contract report-v0.1, builder, i18n boundary, Field Notebook HTML, pdfkit PDF, service + `/api/report`).
+- Read the Field Notebook design package (`docs/design/claude-v0.1`, uncommitted) and compared output with `d-04-protocol.png` / `m-15-protocol.png`.
+- Found and fixed a K-009 bug: a register-confirmed value also cited the listing sources it contradicts.
+- Verified offline: 13 report tests (both demo properties, missing photos, empty visit, contradictions, provenance, escaping, valid multi-page PDF, byte-identical repeat generation, read-only service, API auth) + all earlier suites. Screenshots made with a local WebKit snapshot tool; PDF pages rendered with `sips`.
+- Not claimed: live Neon run, Vercel Preview run, translated templates.

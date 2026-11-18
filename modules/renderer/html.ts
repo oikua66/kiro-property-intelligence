@@ -9,6 +9,8 @@ function esc(v: unknown): string {
   return value(v).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 }
+/** Shared HTML escaping (also used by the K-010 inspection protocol renderer). */
+export const escapeHtml = esc;
 function link(v: unknown, allowed: string[]): string {
   if (typeof v !== 'string') return '';
   try {

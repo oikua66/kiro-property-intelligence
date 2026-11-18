@@ -1,0 +1,91 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { UUID_RE, tokenOk } from '../inspection-case/auth';
+import type { QuestionRepository } from '../inspection-case/questions/types';
+import { NotFoundError, type CaseRepository } from '../inspection-case/types';
+import { buildReportSnapshot, type PhotoReader } from './build';
+import { renderReportHtml } from './html';
+import { PDF_LANGS, REPORT_LANGS } from './i18n';
+import { PdfLanguageError, renderReportPdf } from './pdf';
+import type { ReportLang, ReportSnapshot } from './types';
+
+export interface ReportDeps {
+  cases: () => CaseRepository;
+  questions: () => QuestionRepository | null;  // null: questions unavailable, the report says there are none
+  readPhoto: () => PhotoReader | null;          // null: storage not configured, photos listed without images
+  apiToken: () => string | undefined;
+  now?: () => Date;
+}
+
+/** Inspection Case -> Report Snapshot. Read-only: it never changes observations, evidence or questions. */
+export class ReportService {
+  constructor(private readonly deps: Omit<ReportDeps, 'apiToken'>) {}
+
+  async snapshot(caseId: string, lang: ReportLang = 'en'): Promise<ReportSnapshot> {
+    const cases = this.deps.cases();
+    const aggregate = await cases.getCase(caseId);
+    if (!aggregate) throw new NotFoundError('case not found');
+    const overview = await cases.getOverview(caseId);
+    const qrepo = this.deps.questions();
+    let questions: Awaited<ReturnType<QuestionRepository['list']>> = [];
+    if (qrepo) { try { questions = await qrepo.list(caseId); } catch { questions = []; } }
+    return buildReportSnapshot({ aggregate, overview, questions, readPhoto: this.deps.readPhoto(), lang, now: this.deps.now?.() });
+  }
+}
+
+function send(res: ServerResponse, status: number, type: string, body: string | Buffer, extra: Record<string, string> = {}): void {
+  res.statusCode = status;
+  res.setHeader('content-type', type);
+  res.setHeader('cache-control', 'private, no-store');
+  res.setHeader('x-content-type-options', 'nosniff');
+  res.setHeader('referrer-policy', 'no-referrer');
+  for (const [k, v] of Object.entries(extra)) res.setHeader(k, v);
+  res.end(body);
+}
+const json = (res: ServerResponse, status: number, body: unknown) => send(res, status, 'application/json; charset=utf-8', JSON.stringify(body));
+
+/**
+ *  GET ?id=<case>&format=html|pdf|json&lang=en|ru|sr|he
+ * Auth: x-case-token = server token or the case's own access token. Foreign cases answer 404.
+ * JSON omits the embedded photo bytes.
+ */
+export function createReportHandler(deps: ReportDeps) {
+  const service = new ReportService(deps);
+  return async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    try {
+      if ((req.method ?? 'GET') !== 'GET') return json(res, 405, { error: 'Method not allowed' });
+      const admin = deps.apiToken();
+      if (!admin) return json(res, 503, { error: 'API is not configured' });
+      const h = req.headers['x-case-token'];
+      const token = Array.isArray(h) ? h[0] : h;
+      if (!token) return json(res, 401, { error: 'Unauthorized' });
+      const url = new URL(req.url ?? '/', 'https://local.invalid');
+      const id = url.searchParams.get('id') ?? '';
+      const isAdmin = tokenOk(token, admin);
+      if (!UUID_RE.test(id)) return json(res, isAdmin ? 400 : 401, { error: isAdmin ? 'id must be a UUID' : 'Unauthorized' });
+      if (!isAdmin && !(await deps.cases().verifyAccess(id, token))) return json(res, 404, { error: 'not found' });
+      const format = url.searchParams.get('format') ?? 'html';
+      const lang = (url.searchParams.get('lang') ?? 'en') as ReportLang;
+      if (!REPORT_LANGS.includes(lang)) return json(res, 400, { error: 'lang must be en, ru, sr or he' });
+      if (!['html', 'pdf', 'json'].includes(format)) return json(res, 400, { error: 'format must be html, pdf or json' });
+      if (format === 'pdf' && !PDF_LANGS.includes(lang)) return json(res, 422, { error: 'PDF is available in English only for now' });
+
+      const snap = await service.snapshot(id, lang);
+      const name = `protocol-${snap.caseRef.shortRef}-${snap.snapshotId}`;
+      if (format === 'json') return json(res, 200, { ...snap, photos: snap.photos.map(({ data: _data, ...p }) => p) });
+      if (format === 'pdf') {
+        const pdf = await renderReportPdf(snap);
+        return send(res, 200, 'application/pdf', pdf, { 'content-disposition': `attachment; filename="${name}.pdf"` });
+      }
+      return send(res, 200, 'text/html; charset=utf-8', renderReportHtml(snap), {
+        'content-security-policy': "default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        'content-disposition': `inline; filename="${name}.html"`,
+      });
+    } catch (e) {
+      if (e instanceof NotFoundError) return json(res, 404, { error: 'not found' });
+      if (e instanceof PdfLanguageError) return json(res, 422, { error: e.message });
+      if (e instanceof Error && e.name === 'EndpointBlockedError') return json(res, 503, { error: 'Database endpoint is not allowed in this environment' });
+      console.error('report api error:', e instanceof Error ? e.name : 'unknown');
+      return json(res, 500, { error: 'Internal error' });
+    }
+  };
+}

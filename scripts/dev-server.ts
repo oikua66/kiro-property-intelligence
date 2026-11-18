@@ -8,6 +8,7 @@ import { EvidenceService, FileEvidenceStorage, NeonEvidenceRepository, createEvi
 import { NeonQuestionRepository, createQuestionsHandler } from '../modules/inspection-case/questions';
 import { createTranslationProvider } from '../modules/inspection-case/translation/providers';
 import { TranslationService } from '../modules/inspection-case/translation/service';
+import { createReportHandler } from '../modules/report';
 import { renderInspectionPage } from '../modules/inspection-case/ui';
 import { assertTestBranch } from './neon-guard';
 
@@ -26,11 +27,17 @@ const questionRepo = new NeonQuestionRepository(pool);
 const choice = createTranslationProvider();
 const translation = new TranslationService(questionRepo, { provider: choice.provider, dailyCharLimit: choice.dailyCharLimit, notConfiguredReason: choice.reason });
 const questionsApi = createQuestionsHandler({ apiToken: () => token, cases: () => repo, questions: () => questionRepo, translation: () => translation });
+const evidenceService = new EvidenceService(new NeonEvidenceRepository(pool), new FileEvidenceStorage('.local-evidence'));
+const reportApi = createReportHandler({
+  apiToken: () => token, cases: () => repo, questions: () => questionRepo,
+  readPhoto: () => async (id) => { const r = await evidenceService.read(id); return { bytes: r.bytes, contentType: r.contentType }; },
+});
 const port = Number(process.env.PORT ?? 3010);
 
 createServer((req, res) => {
   const path = new URL(req.url ?? '/', 'http://x').pathname;
   if (path === '/api/case') return void api(req, res);
+  if (path === '/api/report') return void reportApi(req, res);
   if (path === '/api/questions') return void questionsApi(req, res);
   if (path === '/api/evidence') return void evidenceApi(req, res);
   if (path === '/' || path === '/api/inspect') {

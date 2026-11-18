@@ -65,7 +65,7 @@ test('"What we learned" shows the property-specific sections with statuses and s
   assert.match(a.d.querySelector('h2')!.textContent!, /Что мы узнали/);
   assert.match(text('identity'), /Apartment, 54 m², Novi Sad/);
   assert.match(text('characteristics'), /Living area: 54 m²/);
-  assert.match(text('characteristics'), /Источник: listing, agent-fields, register/);
+  assert.match(text('characteristics'), /Living area: 54 m²Источник: register/, 'the confirmed value cites only the record that supports it');
   assert.match(text('uncertain'), /nema vlage.*not verified/);
   assert.match(text('uncertain'), /со слов/);
   assert.match(text('contradictions'), /58 m² \(listing, agent-fields\) vs 54 m² \(register\)/);
