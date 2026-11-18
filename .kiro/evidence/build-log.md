@@ -92,3 +92,10 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Five PlantUML diagrams in `docs/architecture/uml/`, built from the code at 1144c28 and compared with architecture v0.2; 13 differences recorded, none silently resolved.
 - `scripts/uml-check.ts` lints PlantUML structure and fails on drift (endpoints, modules, tables, status values); runs in `npm test`.
 - Limitation: no Java on this Mac, so diagrams were not rendered with PlantUML itself.
+
+## 2026-11-18 — K-012a Preview root route (Kiro Crew)
+
+- Cause of `/` 404 on Preview: no `vercel.json`/`public`; only `api/*` functions exist.
+- Added `vercel.json` rewrite `/` → `/api/inspect` and `includeFiles` for pdfkit data + DejaVu fonts on `api/report.ts`.
+- Spec `.kiro/specs/k012a-preview-root/`; UML component label updated (UML impact table in design.md).
+- Verified locally: root smoke test, dev server `/` 200, APIs 401 without token, Preview S3 config initializes the OVH adapter (placeholder values, no network). No push or deployment.
