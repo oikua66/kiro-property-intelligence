@@ -14,6 +14,8 @@ import {
   type CaseEvent,
   type CaseRepository,
   type CreatedCase,
+  type DemoLimits,
+  RateLimitError,
   type ChecklistStatus,
   type InspectionCase,
   type InspectionEvidence,
@@ -23,6 +25,8 @@ import {
   type PropertyProfile,
 } from './types';
 
+/** Fixed advisory-lock key for demo case creation. */
+const DEMO_LOCK_KEY = 70120012;
 const iso = (v: unknown): string => (v instanceof Date ? v.toISOString() : String(v));
 
 const mapCase = (r: any): InspectionCase => ({
@@ -58,12 +62,37 @@ export class NeonCaseRepository implements CaseRepository {
   }
 
   async createCase(input: { profile: PropertyProfile; lang?: Lang; intake?: IntakeResult }): Promise<CreatedCase> {
+    return this.insertCase(input, null);
+  }
+
+  async createDemoCase(input: { profile: PropertyProfile; lang?: Lang; intake: IntakeResult; fixture: string; clientKey: string; limits: DemoLimits }): Promise<CreatedCase> {
+    return this.insertCase(input, { fixture: input.fixture, clientKey: input.clientKey, limits: input.limits });
+  }
+
+  private async insertCase(
+    input: { profile: PropertyProfile; lang?: Lang; intake?: IntakeResult },
+    demo: { fixture: string; clientKey: string; limits: DemoLimits } | null,
+  ): Promise<CreatedCase> {
     const profile = parseProfile(input.profile);
     const lang = parseLang(input.lang);
     const caseId = randomUUID();
     const accessToken = randomBytes(24).toString('base64url');
     // One transaction: property (M3 record + snapshot + event) and case rows commit together or not at all.
     await this.properties.tx(async (c) => {
+      if (demo) {
+        // Serialise demo creation so parallel requests cannot exceed the limits; counted from case events (no new table).
+        await c.query('select pg_advisory_xact_lock($1::bigint)', [DEMO_LOCK_KEY]);
+        const since = new Date(Date.now() - demo.limits.windowMs).toISOString();
+        const n = await c.query(
+          `select count(*) as total,
+                  coalesce(sum(case when payload->>'client' = $2 then 1 else 0 end), 0) as mine
+             from public.case_events
+            where event_type = 'case.created' and payload->>'origin' = 'demo' and created_at >= $1`,
+          [since, demo.clientKey],
+        );
+        if (Number(n.rows[0].mine) >= demo.limits.perClient) throw new RateLimitError('too many demo cases from this client, try again later');
+        if (Number(n.rows[0].total) >= demo.limits.global) throw new RateLimitError('demo is busy, try again later');
+      }
       const intake = input.intake;
       const base = buildPropertyRecord(caseId, profile);
       const propertyId = await this.properties.createIn(c, {
@@ -84,7 +113,9 @@ export class NeonCaseRepository implements CaseRepository {
         'insert into public.inspection_cases(id, property_id, lang, profile, access_hash) values ($1,$2,$3,$4::jsonb,$5)',
         [caseId, propertyId, lang, JSON.stringify(profile), NeonCaseRepository.hash(accessToken)],
       );
-      await this.event(c, caseId, 'case.created', { property_id: propertyId, lang });
+      await this.event(c, caseId, 'case.created', demo
+        ? { property_id: propertyId, lang, origin: 'demo', fixture: demo.fixture, client: demo.clientKey }
+        : { property_id: propertyId, lang });
       if (intake) await this.event(c, caseId, 'intake.analyzed', { overview: intake.overview });
     });
     return { ...(await this.getCase(caseId))!, accessToken };

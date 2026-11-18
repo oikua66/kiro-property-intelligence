@@ -21,21 +21,26 @@ participant "/api/report" as ApiRep
 participant "ReportService" as Rep
 database "Neon\n(development)" as DB
 
-== 1. Intake (server token, once) ==
+== 1. Intake (public demo, no server token — K-012b) ==
 Buyer -> UI : open demo apartment / house
-UI -> ApiCase : POST {intake:{fixture | sources}}\nx-case-token = server token
-ApiCase -> Intake : analyze(sources)
+UI -> ApiCase : POST ?action=demo {fixture: apartment | house}\n(no token; same-origin check; demo policy on)
+note right of ApiCase : admin path unchanged:\nPOST {intake:{fixture | sources}} needs the server token
+ApiCase -> Intake : analyze(DEMO_FIXTURES[fixture])
 Intake -> Rules : analyze(sources)
 Rules --> Intake : records + understanding\n(claims with citations, contradictions, missing)
 Intake --> ApiCase : FreeOverview + PropertyProfile (known values only)
 alt type or area unknown
   ApiCase --> UI : 422 + overview (no case created)
 else enough facts
-  ApiCase -> Cases : createCase(profile, intake)
-  Cases -> DB : one transaction: properties (M0), property_sources,\nproperty_conflicts, snapshot, inspection_cases,\ncase_events (case.created, intake.analyzed)
-  ApiCase --> UI : 201 case + case token + overview
+  ApiCase -> Cases : createDemoCase(profile, intake, fixture, client key, limits)
+  Cases -> DB : one transaction: pg_advisory_xact_lock,\ncount recent case.created (origin=demo) global + per client,\nthen properties (M0), property_sources, property_conflicts,\nsnapshot, inspection_cases, case_events (case.created, intake.analyzed)
+  alt limit reached
+    ApiCase --> UI : 429 + retry-after (no case created)
+  else
+    ApiCase --> UI : 201 case + its own case token + overview
+  end
 end
-note right of UI : server token is dropped;\nonly the case token is stored
+note right of UI : the server token never reaches the browser;\nonly the case token is stored
 
 group planned — not implemented
   Intake -> Intake : stage events for the "thinking" screen

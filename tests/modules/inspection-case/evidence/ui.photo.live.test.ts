@@ -21,7 +21,7 @@ test('page: take/choose photo, preview, send, thumbnails survive reload, full vi
   const cases = new NeonCaseRepository(pool, new NeonPropertyMemoryRepository(pool));
   const storage = new FlakyStorage();
   const svc = new EvidenceService(new NeonEvidenceRepository(pool), storage, { log: () => undefined });
-  const caseApi = createCaseHandler({ apiToken: () => ADMIN, repo: () => cases });
+  const caseApi = createCaseHandler({ apiToken: () => ADMIN, repo: () => cases, demo: () => ({ enabled: true, limits: { perClient: 1000, global: 1000, windowMs: 3600000 } }) });
   const evApi = createEvidenceHandler({ apiToken: () => ADMIN, repo: () => cases, service: () => svc });
   const server = createServer((req, res) => {
     if (req.url?.startsWith('/api/case')) return void caseApi(req, res);
@@ -57,8 +57,6 @@ test('page: take/choose photo, preview, send, thumbnails survive reload, full vi
   try {
     const dom = await open(null);
     const w = dom.window as any; const d = w.document as Document;
-    const tok = d.querySelector('input[type=password]') as HTMLInputElement;
-    tok.value = ADMIN; tok.dispatchEvent(new w.Event('input'));
     [...d.querySelectorAll('button')].find((b) => b.textContent?.includes('демонстрационный'))!.click();
     await until(() => d.querySelectorAll('.el').length > 0, 'elements');
     caseId = JSON.parse(w.localStorage.getItem('yle.v1')).caseId;

@@ -120,6 +120,11 @@ export interface NewChecklistItem {
 export interface CaseRepository {
   /** intake (K-009): sources, provenance and the free overview are stored with the case in the same transaction. */
   createCase(input: { profile: PropertyProfile; lang?: Lang; intake?: IntakeResult }): Promise<CreatedCase>;
+  /**
+   * Public demo creation (K-012b): same as createCase from intake, but inside one transaction it takes a lock,
+   * counts recent demo cases (globally and for this client key) and refuses with RateLimitError over the limits.
+   */
+  createDemoCase(input: { profile: PropertyProfile; lang?: Lang; intake: IntakeResult; fixture: string; clientKey: string; limits: DemoLimits }): Promise<CreatedCase>;
   /** Latest free overview of the case, or null when the case was created without intake. */
   getOverview(caseId: string): Promise<FreeOverview | null>;
   /** True if `token` is the access token of this case. */
@@ -133,6 +138,8 @@ export interface CaseRepository {
   updateChecklistItem(itemId: string, patch: { status?: ChecklistStatus; comment?: string }): Promise<CaseChecklistItem>;
 }
 
+export interface DemoLimits { perClient: number; global: number; windowMs: number }
+export class RateLimitError extends Error {}
 export class ValidationError extends Error {}
 export class NotFoundError extends Error {}
 export class ConflictError extends Error {}

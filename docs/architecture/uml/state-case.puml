@@ -14,7 +14,7 @@ skinparam state {
 }
 
 state "Inspection case" as CaseLC {
-  [*] --> open : POST /api/case\n(profile or intake)
+  [*] --> open : POST /api/case\n(profile or intake, or ?action=demo)
   open --> in_inspection : first session started
   state reported <<planned>> : allowed by schema,\nno code sets it
   state closed <<planned>> : allowed by schema,\nno code sets it

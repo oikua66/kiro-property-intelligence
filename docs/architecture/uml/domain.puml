@@ -70,6 +70,7 @@ package "Inspection Case" {
     .. table: case_events ..
     event_type : case.created | intake.analyzed | session.started | checklist.* | evidence.* | question.* | answer.added | translation.added ...
     payload : jsonb
+    .. demo case.created payload: origin=demo, fixture, client (HMAC key, no raw IP) ..
   }
   class InspectionEvidence <<implemented>> {
     .. table: inspection_evidence ..

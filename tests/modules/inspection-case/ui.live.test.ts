@@ -18,7 +18,8 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 test('page flow: open demo house, mark items, comment, reload and resume, switch language', { skip: !live }, async () => {
   const pool = createNeonPool(assertTestBranch(process.env.K002_DATABASE_URL), 4);
   const repo = new NeonCaseRepository(pool, new NeonPropertyMemoryRepository(pool));
-  const api = createCaseHandler({ apiToken: () => ADMIN, repo: () => repo });
+  // Public demo path (K-012b); test-only limits so repeated live runs from 127.0.0.1 are not throttled.
+  const api = createCaseHandler({ apiToken: () => ADMIN, repo: () => repo, demo: () => ({ enabled: true, limits: { perClient: 1000, global: 1000, windowMs: 3600000 } }) });
   const server = createServer((req, res) => {
     if (req.url?.startsWith('/api/case')) return void api(req, res);
     res.setHeader('content-type', 'text/html; charset=utf-8');
@@ -49,8 +50,7 @@ test('page flow: open demo house, mark items, comment, reload and resume, switch
   try {
     const dom = await open(null);
     const d = dom.window.document;
-    const input = d.querySelector('input[type=password]') as HTMLInputElement;
-    input.value = ADMIN; input.dispatchEvent(new dom.window.Event('input'));
+    assert.equal(d.querySelector('input[type=password]'), null, 'no server-token field (K-012b)');
     [...d.querySelectorAll('button')].find((b) => b.textContent?.includes('демонстрационный'))!.click();
     await until(() => d.querySelectorAll('.el').length > 0, 120000, 'elements after demo');
     assert.ok(d.querySelectorAll('.el').length >= 8, 'elements listed');

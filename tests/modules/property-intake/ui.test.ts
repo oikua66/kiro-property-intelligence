@@ -29,7 +29,8 @@ async function page(kind: 'apartment' | 'house', lang = 'ru') {
         const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json' } });
         if (u.startsWith('/api/questions')) return json([]);
         if (u.startsWith('/api/case')) {
-          if ((o.method ?? 'GET') === 'POST' && u === '/api/case') { posted.push(JSON.parse(String(o.body))); return json({ ...agg, accessToken: 'case-token', overview: r.overview }, 201); }
+          if ((o.method ?? 'GET') === 'POST' && u === '/api/case?action=demo') { posted.push({ body: JSON.parse(String(o.body)), headers: new Headers(o.headers as any) }); return json({ ...agg, accessToken: 'case-token', overview: r.overview, demo: true }, 201); }
+          if ((o.method ?? 'GET') === 'POST' && u === '/api/case') throw new Error('the page must not call the admin create path');
           if (u.includes('action=overview')) return json(r.overview);
           if (u.includes('action=session')) return json({ id: SESSION }, 201);
           if (u.includes('action=seed')) return json(items, 201);
@@ -41,8 +42,6 @@ async function page(kind: 'apartment' | 'house', lang = 'ru') {
   });
   const d = dom.window.document, w = dom.window as any;
   const until = async (fn: () => boolean, label: string) => { const t = Date.now(); while (Date.now() - t < 5000) { if (fn()) return; await sleep(20); } throw new Error('timeout ' + label); };
-  const tok = d.querySelector('input[type=password]') as HTMLInputElement;
-  tok.value = 'server-token'; tok.dispatchEvent(new w.Event('input'));
   (d.querySelector(`[data-demo=${kind}]`) as HTMLElement).click();
   await until(() => !!d.querySelector('[data-nav=overview]'), 'elements with overview');
   (d.querySelector('[data-nav=overview]') as HTMLElement).click();
@@ -50,13 +49,17 @@ async function page(kind: 'apartment' | 'house', lang = 'ru') {
   return { d, w, posted, overview: r.overview, storage: () => w.localStorage.getItem('yle.v1') as string };
 }
 
-test('demo buttons create cases from intake fixtures (not a hard-coded profile)', async () => {
+test('demo buttons use the public demo path with a fixture name only (no server token anywhere)', async () => {
   const a = await page('apartment');
-  assert.deepEqual(a.posted[0].intake, { fixture: 'apartment' });
-  assert.equal(a.posted[0].profile, undefined);
-  assert.doesNotMatch(a.storage(), /server-token/, 'server token is not kept');
+  assert.equal(a.posted.length, 1);
+  assert.equal(a.posted[0].body.fixture, 'apartment');
+  assert.equal(a.posted[0].body.profile, undefined);
+  assert.equal(a.posted[0].body.intake, undefined);
+  assert.equal(a.posted[0].headers.get('authorization'), null, 'no Authorization header on demo create');
+  assert.equal(a.d.querySelectorAll('input[type=password]').length, 0, 'no server-token field on the page');
+  assert.match(a.storage(), /case-token/, 'the case-scoped token is kept for this case');
   const h = await page('house');
-  assert.deepEqual(h.posted[0].intake, { fixture: 'house' });
+  assert.equal(h.posted[0].body.fixture, 'house');
 });
 
 test('"What we learned" shows the property-specific sections with statuses and sources', async () => {

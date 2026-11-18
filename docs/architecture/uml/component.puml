@@ -26,7 +26,7 @@ node "Browser (mobile / desktop)" {
 
 package "Vercel Functions — api/*.ts" {
   component "/api/inspect\n(serves the page;\nvercel.json rewrites / here)" as ApiInspect <<implemented>>
-  component "/api/case\ncreate (profile | intake), read,\nprofile, session, seed, item, overview" as ApiCase <<implemented>>
+  component "/api/case\ncreate (profile | intake), read,\nprofile, session, seed, item, overview,\ndemo (public, fixture only, rate-limited)" as ApiCase <<implemented>>
   component "/api/evidence\nupload, read, delete photo" as ApiEvidence <<implemented>>
   component "/api/questions\nquestions, answers,\ntranslate, set_translation" as ApiQuestions <<implemented>>
   component "/api/report\nhtml | pdf | json" as ApiReport <<implemented>>

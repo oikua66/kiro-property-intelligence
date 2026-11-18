@@ -99,3 +99,10 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Added `vercel.json` rewrite `/` → `/api/inspect` and `includeFiles` for pdfkit data + DejaVu fonts on `api/report.ts`.
 - Spec `.kiro/specs/k012a-preview-root/`; UML component label updated (UML impact table in design.md).
 - Verified locally: root smoke test, dev server `/` 200, APIs 401 without token, Preview S3 config initializes the OVH adapter (placeholder values, no network). No push or deployment.
+
+## 2026-11-18 — K-012b Demo cases without a server token (Kiro Crew)
+
+- Public `POST /api/case?action=demo` creates a case only from the fictional apartment/house fixtures and returns that case's own token. The server token is no longer asked for or present in the page.
+- Abuse limits: 5 demo cases per client per hour, 60 overall, enforced in the creation transaction (`pg_advisory_xact_lock` + count of `case.created` events with `origin=demo`); 429 with `retry-after`. Client = HMAC key, no raw IP. Cross-site `Origin` refused. Off on Production unless `DEMO_CASES_ENABLED=true`.
+- No migration, no new table. Spec `.kiro/specs/k012b-demo-without-token/`; UML component, domain, sequence, state-case updated.
+- Verified offline: new demo tests (pg-mem) + all suites, UI flow in jsdom without a token field. Live Neon and Preview runs not claimed.

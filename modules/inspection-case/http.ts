@@ -2,13 +2,16 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { UUID_RE, tokenOk } from './auth';
 import { IntakeError, IntakeService } from '../property-intake/service';
 import { DEMO_FIXTURES } from '../../fixtures/intake/demo-properties';
+import { clientAddress, clientKey, demoPolicy, sameOrigin, type DemoPolicy } from './demo';
 import { parseLang } from './profile';
-import { ConflictError, NotFoundError, ValidationError, type CaseRepository } from './types';
+import { ConflictError, NotFoundError, RateLimitError, ValidationError, type CaseRepository } from './types';
 
 export interface CaseHandlerDeps {
   repo: () => CaseRepository;
   apiToken: () => string | undefined;
   intake?: () => IntakeService;
+  /** Public demo policy; defaults to demoPolicy(process.env). */
+  demo?: () => DemoPolicy;
 }
 
 const MAX_BODY = 64 * 1024;
@@ -61,6 +64,23 @@ export function createCaseHandler(deps: CaseHandlerDeps) {
     try {
       const admin = deps.apiToken();
       if (!admin) return send(res, 503, { error: 'API is not configured' });
+      const early = new URL(req.url ?? '/', 'https://local.invalid');
+      if (early.searchParams.get('action') === 'demo') {
+        // K-012b: public, token-free creation of a FICTIONAL demo case. Only the prepared fixtures are accepted.
+        if ((req.method ?? 'GET') !== 'POST') return send(res, 405, { error: 'Method not allowed' });
+        const policy = (deps.demo ?? (() => demoPolicy()))();
+        if (!policy.enabled) return send(res, 403, { error: 'Demo is not available here' });
+        if (!sameOrigin(req)) return send(res, 403, { error: 'Cross-site request refused' });
+        const body = await readJson(req);
+        if (body.fixture !== 'apartment' && body.fixture !== 'house') throw new ValidationError('fixture must be apartment or house');
+        const result = await (deps.intake?.() ?? new IntakeService()).analyze(DEMO_FIXTURES[body.fixture]);
+        if (!result.profile) return send(res, 500, { error: 'Internal error' });
+        const created = await deps.repo().createDemoCase({
+          profile: result.profile, lang: parseLang(body.lang), intake: result, fixture: body.fixture,
+          clientKey: clientKey(clientAddress(req), admin), limits: policy.limits,
+        });
+        return send(res, 201, { ...created, overview: result.overview, demo: true });
+      }
       const header = req.headers['x-case-token'];
       const token = Array.isArray(header) ? header[0] : header;
       if (!token) return send(res, 401, { error: 'Unauthorized' });
@@ -160,6 +180,7 @@ export function createCaseHandler(deps: CaseHandlerDeps) {
       if (e instanceof ValidationError) return send(res, 400, { error: e.message });
       if (e instanceof NotFoundError) return send(res, 404, { error: e.message });
       if (e instanceof ConflictError) return send(res, 409, { error: e.message });
+      if (e instanceof RateLimitError) { res.setHeader('retry-after', '3600'); return send(res, 429, { error: e.message }); }
       if (e instanceof Error && e.name === 'EndpointBlockedError') {
         console.error('case api blocked: database endpoint not approved');
         return send(res, 503, { error: 'Database endpoint is not allowed in this environment' });
