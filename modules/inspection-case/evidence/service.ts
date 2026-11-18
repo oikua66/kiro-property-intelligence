@@ -24,6 +24,11 @@ export class EvidenceService {
 
   private get limit(): number { return Math.min(this.opts.maxUploadBytes ?? MAX_UPLOAD_BYTES, MAX_IMAGE_BYTES); }
   private log(m: string) { (this.opts.log ?? ((x) => console.error(x)))(m); }
+  /**
+   * A row is only handled by the storage that wrote it. Rows of another backend (e.g. legacy Vercel Blob rows
+   * read by an OVH-configured deployment) are never looked up, overwritten or deleted in the wrong store.
+   */
+  private ours(r: EvidenceRow): boolean { return r.storageBackend === this.storage.backend; }
 
   async upload(input: { caseId: string; itemId: string; bytes: Buffer; capturedAt?: string }): Promise<EvidenceView> {
     const { bytes } = input;
@@ -62,6 +67,7 @@ export class EvidenceService {
   async read(id: string): Promise<{ view: EvidenceView; bytes: Buffer; contentType: string }> {
     const row = await this.repo.get(id);
     if (!row || row.status !== 'stored') throw new NotFoundError('photo not found');
+    if (!this.ours(row)) { this.log(`evidence ${id}: stored in another backend`); throw new StorageUnavailableError('photo is stored in another storage backend'); }
     const obj = await this.storage.get(row.storageKey);
     if (!obj) { this.log(`evidence ${id}: object missing in storage`); throw new NotFoundError('photo file is not available'); }
     if (sha256Hex(obj.bytes) !== row.sha256) { this.log(`evidence ${id}: checksum mismatch`); throw new StorageUnavailableError('stored photo failed its integrity check'); }
@@ -71,7 +77,8 @@ export class EvidenceService {
   async remove(id: string): Promise<EvidenceView> {
     const row = await this.repo.softDelete(id); // DB first: unreachable immediately even if storage is down
     if (!row) throw new NotFoundError('photo not found');
-    if (!row.storageRemoved) {
+    if (!row.storageRemoved && !this.ours(row)) this.log(`evidence ${id}: deleted in metadata; object stays in its own backend`);
+    else if (!row.storageRemoved) {
       try { await this.storage.delete(row.storageKey); await this.repo.markStorageRemoved(id); }
       catch { this.log(`evidence ${id}: storage delete failed, will retry in sweep`); }
     }
@@ -79,9 +86,10 @@ export class EvidenceService {
   }
 
   /** Repairs interrupted operations. Safe to run repeatedly (cron/manual). */
-  async sweep(pendingOlderThanMs = 10 * 60_000): Promise<{ published: number; discarded: number; purged: number; failed: number }> {
-    const out = { published: 0, discarded: 0, purged: 0, failed: 0 };
+  async sweep(pendingOlderThanMs = 10 * 60_000): Promise<{ published: number; discarded: number; purged: number; failed: number; skipped: number }> {
+    const out = { published: 0, discarded: 0, purged: 0, failed: 0, skipped: 0 };
     for (const r of await this.repo.listPending(pendingOlderThanMs)) {
+      if (!this.ours(r)) { out.skipped++; continue; }
       try {
         const obj = await this.storage.get(r.storageKey);
         if (obj && sha256Hex(obj.bytes) === r.sha256) { await this.repo.markStored(r.id); out.published++; }
@@ -89,6 +97,7 @@ export class EvidenceService {
       } catch { out.failed++; }
     }
     for (const r of await this.repo.listDeletedWithStorage()) {
+      if (!this.ours(r)) { out.skipped++; continue; }
       try { await this.storage.delete(r.storageKey); await this.repo.markStorageRemoved(r.id); out.purged++; } catch { out.failed++; }
     }
     return out;
