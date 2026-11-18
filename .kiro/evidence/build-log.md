@@ -67,3 +67,12 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Linked M9 property page to M5 preliminary inspection preview.
 - Pending: actual production UI verification, authenticated M3 inspection persistence, media evidence, M6 handoff. Vercel deployment verification through ChatGPT connector is blocked; do not claim these as PASS.
 - Kiro IDE agent execution itself is not remotely available through current connector; `.kiro` files are prepared for actual Kiro run.
+
+## 2026-11-18 — K-009 Property Intake & Free Overview (Kiro Crew)
+
+- Spec written first: `.kiro/specs/k009-property-intake/{requirements,design,tasks}.md` (EARS criteria from architecture v0.2).
+- Added `modules/property-intake/` (IntakeService, PropertyTypeClassifier, deterministic AIAnalysisProvider, FreeOverview overview-v0.1).
+- Fictional demo apartment (Novi Sad) and house (Kragujevac) in `fixtures/intake/demo-properties.ts`.
+- Checklist rules now follow reported facts (balcony, elevator, top/low floor, basement, septic, well, combustion heating).
+- Case API creates cases from intake in one transaction using existing M3 tables; overview stored as `intake.analyzed` event. No migration.
+- Verified offline only (unit, API on pg-mem, jsdom page). Live Neon persistence of this path is NOT claimed; it needs owner approval.

@@ -83,6 +83,10 @@ export function generateAdaptiveChecklist(profile: PropertyProfile): DraftItem[]
       L('Если доступ есть, посмотрите на пятна, плесень и свет сквозь кровлю. Нет доступа — отметьте «не применимо».', 'Ako ima pristupa, pogledajte mrlje, buđ i svetlo kroz krov. Bez pristupa označite „nije primenljivo“.', 'If accessible, look for stains, mould and daylight through the roof. No access — mark "not applicable".')));
   }
 
+  if (isHouse && profile.has_basement === true) {
+    add(item('house-basement', 'foundation', L('Подвал: стены, пол, запах', 'Podrum: zidovi, pod, miris', 'Basement: walls, floor, smell'),
+      L('Заявлено: подвал есть. Посмотрите на пятна, налёт и следы воды на полу. Причины не определяйте.', 'Navedeno: kuća ima podrum. Pogledajte mrlje, beli trag i tragove vode na podu. Ne utvrđujte uzrok.', 'Claimed: the house has a basement. Look for stains, white deposits and water marks on the floor. Do not judge causes.'), 'claimed'));
+  }
   if (isHouse || isApartment) {
     add(item('walls-cracks', 'walls', L('Трещины в стенах', 'Pukotine u zidovima', 'Cracks in walls'),
       L('Отметьте место, длину и фото. Не делайте выводов о причине, это работа специалиста.', 'Zabeležite mesto, dužinu i fotografiju. Ne zaključujte o uzroku, to radi stručnjak.', 'Note location, length and a photo. Do not guess the cause; that is a specialist\'s job.')));
@@ -90,8 +94,27 @@ export function generateAdaptiveChecklist(profile: PropertyProfile): DraftItem[]
   if (isApartment) {
     add(item('apt-common', 'common', L('Подъезд, лестница, лифт', 'Ulaz, stepenište, lift', 'Entrance, stairwell, lift'),
       L('Посмотрите на общее состояние, освещение и запахи.', 'Pogledajte opšte stanje, osvetljenje i mirise.', 'Look at general condition, lighting and smells.')));
-    add(item('apt-balcony', 'common', L('Балкон или лоджия', 'Balkon ili lođa', 'Balcony or loggia'),
-      L('Видимые трещины, следы воды и состояние ограждения. Не нагружайте конструкцию.', 'Vidljive pukotine, tragovi vode i stanje ograde. Ne opterećujte konstrukciju.', 'Visible cracks, water marks and railing condition. Do not load the structure.')));
+    // Balcony: only when reported, or as an open question when unknown. Never when reported absent.
+    if (profile.has_balcony !== false) {
+      const b = profile.has_balcony ? { guidance: claimedPrefix('balcony / loggia'), basis: 'claimed' as const } : { guidance: UNKNOWN, basis: 'unknown' as const };
+      const body = L('Видимые трещины, следы воды и состояние ограждения. Не нагружайте конструкцию.', 'Vidljive pukotine, tragovi vode i stanje ograde. Ne opterećujte konstrukciju.', 'Visible cracks, water marks and railing condition. Do not load the structure.');
+      add(item('apt-balcony', 'common', L('Балкон или лоджия', 'Balkon ili lođa', 'Balcony or loggia'),
+        L(b.guidance.ru + body.ru, b.guidance.sr + body.sr, b.guidance.en + body.en), b.basis));
+    }
+    add(item('apt-building-services', 'common', L('Общие стояки и управление домом', 'Zajedničke vertikale i upravljanje zgradom', 'Shared risers and building management'),
+      L('Спросите, кто управляет домом, есть ли фонд ремонта и когда меняли общие трубы. Это вопросы, а не выводы.', 'Pitajte ko upravlja zgradom, postoji li fond za održavanje i kada su menjane zajedničke cevi. To su pitanja, ne zaključci.', 'Ask who manages the building, whether there is a repair fund and when shared pipes were replaced. These are questions, not conclusions.')));
+    if (profile.has_elevator === true) {
+      add(item('apt-elevator', 'common', L('Лифт: работает ли, есть ли отметка о проверке', 'Lift: da li radi, postoji li oznaka pregleda', 'Lift: does it run, is there an inspection label'),
+        L('Заявлено: лифт есть. Прокатитесь, посмотрите на табличку проверки. Техническое состояние оценивает специалист.', 'Navedeno: zgrada ima lift. Provozajte se i pogledajte oznaku pregleda. Tehničko stanje procenjuje stručnjak.', 'Claimed: the building has a lift. Ride it and look for an inspection label. A specialist assesses its technical state.'), 'claimed'));
+    }
+    if (typeof profile.unit_floor === 'number' && typeof profile.building_floors === 'number' && profile.unit_floor === profile.building_floors) {
+      add(item('apt-top-floor', 'roof', L('Последний этаж: потолок под крышей дома', 'Poslednji sprat: plafon ispod krova zgrade', 'Top floor: ceiling under the building roof'),
+        L(`Заявлено: этаж ${profile.unit_floor} из ${profile.building_floors}. Осмотрите потолок и углы у наружных стен. Спросите, когда ремонтировали крышу дома.`, `Navedeno: sprat ${profile.unit_floor} od ${profile.building_floors}. Pregledajte plafon i uglove uz spoljne zidove. Pitajte kada je rađen krov zgrade.`, `Claimed: floor ${profile.unit_floor} of ${profile.building_floors}. Check the ceiling and corners by outer walls. Ask when the building roof was last repaired.`), 'claimed'));
+    }
+    if (typeof profile.unit_floor === 'number' && profile.unit_floor <= 1) {
+      add(item('apt-low-floor', 'interior', L('Низкий этаж: сырость у пола и подвал', 'Nizak sprat: vlaga uz pod i podrum', 'Low floor: damp near the floor and basement'),
+        L('Осмотрите низ стен и плинтусы. Если можно, загляните в подвал дома.', 'Pregledajte donji deo zidova i lajsne. Ako može, pogledajte podrum zgrade.', 'Check the lower walls and skirting. If possible, look at the building basement.'), 'claimed'));
+    }
   }
 
   add(item('win-doors', 'envelope', L('Окна и двери: открывание и уплотнения', 'Prozori i vrata: otvaranje i zaptivke', 'Windows and doors: opening and seals'),
@@ -118,8 +141,10 @@ export function generateAdaptiveChecklist(profile: PropertyProfile): DraftItem[]
   add(item('heat-source', 'heating', L('Источник отопления', 'Izvor grejanja', 'Heat source'), h.guidance, h.basis));
   add(item('heat-distribution', 'heating', L('Радиаторы и трубы: подтёки', 'Radijatori i cevi: curenje', 'Radiators and pipes: leaks'),
     L('Ищите следы воды, ржавчину и холодные радиаторы. Эффективность проверяет специалист.', 'Tražite tragove vode, rđu i hladne radijatore. Efikasnost proverava stručnjak.', 'Look for water marks, rust and cold radiators. A specialist checks efficiency.')));
-  add(item('heat-flue', 'heating', L('Дымоход и вентиляция котла', 'Dimnjak i ventilacija kotla', 'Flue and boiler ventilation'),
-    L('Только внешний вид. Запах газа — выйти и сообщить в аварийную службу.', 'Samo spoljašnji izgled. Miris gasa — izađite i pozovite hitnu službu.', 'Appearance only. If you smell gas, leave and call the emergency service.')));
+  if (!profile.heating || /gas|boiler|wood|solid|coal|pellet|kotao|drva|газ|котел/i.test(profile.heating)) {
+    add(item('heat-flue', 'heating', L('Дымоход и вентиляция котла', 'Dimnjak i ventilacija kotla', 'Flue and boiler ventilation'),
+      L('Только внешний вид. Запах газа — выйти и сообщить в аварийную службу.', 'Samo spoljašnji izgled. Miris gasa — izađite i pozovite hitnu službu.', 'Appearance only. If you smell gas, leave and call the emergency service.')));
+  }
 
   const w = withClaim(profile.water_supply, L('Откройте кран, посмотрите на напор и цвет воды. Качество воды лабораторией не проверяется.', 'Otvorite slavinu, pogledajte pritisak i boju vode. Kvalitet vode ovde se ne ispituje.', 'Run a tap, check pressure and colour. Water quality is not tested here.'));
   add(item('water-supply', 'water', L('Источник водоснабжения', 'Izvor vodosnabdevanja', 'Water source'), w.guidance, w.basis));
@@ -128,6 +153,14 @@ export function generateAdaptiveChecklist(profile: PropertyProfile): DraftItem[]
 
   const s = withClaim(profile.sewage, L('Узнайте у продавца, куда уходят стоки, и найдите люк или септик.', 'Pitajte prodavca kuda idu otpadne vode i pronađite šaht ili septičku jamu.', 'Ask the seller where waste goes and find the manhole or septic tank.'));
   add(item('sewage-type', 'sewage', L('Тип канализации', 'Vrsta kanalizacije', 'Sewage type'), s.guidance, s.basis));
+  if (isHouse && profile.sewage && /septic|septi|септик/i.test(profile.sewage)) {
+    add(item('sewage-septic', 'sewage', L('Септик: где находится и когда чистили', 'Septička jama: gde je i kada je čišćena', 'Septic tank: where it is and when it was emptied'),
+      L('Заявлено: септик. Найдите крышку, не открывайте её. Спросите о чистке и о разрешении.', 'Navedeno: septička jama. Pronađite poklopac, ne otvarajte ga. Pitajte za pražnjenje i dozvolu.', 'Claimed: septic tank. Find the lid, do not open it. Ask about emptying and permits.'), 'claimed'));
+  }
+  if (isHouse && profile.water_supply && /well|bunar|колод|скваж/i.test(profile.water_supply)) {
+    add(item('water-well', 'water', L('Свой колодец: насос и анализ воды', 'Sopstveni bunar: pumpa i analiza vode', 'Own well: pump and water test'),
+      L('Заявлено: свой колодец. Спросите, есть ли анализ воды. Без анализа качество воды неизвестно.', 'Navedeno: sopstveni bunar. Pitajte postoji li analiza vode. Bez analize kvalitet vode nije poznat.', 'Claimed: own well. Ask whether there is a water test. Without a test the water quality is unknown.'), 'claimed'));
+  }
   add(item('sewage-use', 'sewage', L('Сливы и запахи', 'Slivnici i mirisi', 'Drains and smells'),
     L('Включите воду в ванной и на кухне. Медленный слив и запах запишите.', 'Pustite vodu u kupatilu i kuhinji. Sporo oticanje i miris zapišite.', 'Run water in the bathroom and kitchen. Note slow drains and odours.')));
 

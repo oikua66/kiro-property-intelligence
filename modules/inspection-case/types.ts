@@ -1,6 +1,8 @@
 // Inspection Case v0.1 — minimal entity schemas. Server-side only.
 // All outputs are preliminary observations, not certified engineering or legal conclusions.
 import type { PropertyRecord } from '../storage/types';
+import type { FreeOverview } from '../property-intake/types';
+import type { IntakeResult } from '../property-intake/service';
 
 export type Lang = 'ru' | 'sr' | 'en';
 export type CaseStatus = 'open' | 'in_inspection' | 'reported' | 'closed';
@@ -27,6 +29,14 @@ export interface PropertyProfile {
   sewage?: string;
   electricity?: string;
   notes?: string;
+  // K-009 optional facts (absent = unknown; never assumed from the property type)
+  subtype?: string;
+  building_floors?: number;   // apartments: floors of the whole building
+  unit_floor?: number;        // apartments: floor of the unit (0 = ground floor)
+  has_elevator?: boolean;
+  has_balcony?: boolean;
+  has_basement?: boolean;
+  has_attic?: boolean;
 }
 
 export interface InspectionCase {
@@ -108,7 +118,10 @@ export interface NewChecklistItem {
 }
 
 export interface CaseRepository {
-  createCase(input: { profile: PropertyProfile; lang?: Lang }): Promise<CreatedCase>;
+  /** intake (K-009): sources, provenance and the free overview are stored with the case in the same transaction. */
+  createCase(input: { profile: PropertyProfile; lang?: Lang; intake?: IntakeResult }): Promise<CreatedCase>;
+  /** Latest free overview of the case, or null when the case was created without intake. */
+  getOverview(caseId: string): Promise<FreeOverview | null>;
   /** True if `token` is the access token of this case. */
   verifyAccess(caseId: string, token: string): Promise<boolean>;
   caseIdOf(ref: { sessionId?: string; itemId?: string; evidenceId?: string }): Promise<string | null>;

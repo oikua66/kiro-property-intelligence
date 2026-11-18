@@ -25,6 +25,12 @@ function num(v: unknown, field: string, min: number, max: number, required = fal
   return v;
 }
 
+function bool(v: unknown, field: string): boolean | undefined {
+  if (v === undefined || v === null) return undefined;
+  if (typeof v !== 'boolean') throw new ValidationError(`${field} must be true or false`);
+  return v;
+}
+
 export function parseLang(v: unknown, fallback: Lang = 'ru'): Lang {
   if (v === undefined || v === null) return fallback;
   if (!LANGS.includes(v as Lang)) throw new ValidationError('lang must be ru, sr or en');
@@ -40,7 +46,7 @@ export function parseChecklistStatus(v: unknown): ChecklistStatus {
 export function parseProfile(input: unknown, partial = false): PropertyProfile {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new ValidationError('profile must be an object');
   const o = input as Record<string, unknown>;
-  const allowed = ['country','region','city','address','type','floors','area_m2','plot_m2','year_built_claimed','rooms','heating','roof_type','foundation_type','water_supply','sewage','electricity','notes'];
+  const allowed = ['country','region','city','address','type','floors','area_m2','plot_m2','year_built_claimed','rooms','heating','roof_type','foundation_type','water_supply','sewage','electricity','notes','subtype','building_floors','unit_floor','has_elevator','has_balcony','has_basement','has_attic'];
   for (const k of Object.keys(o)) if (!allowed.includes(k)) throw new ValidationError(`unknown profile field: ${k}`);
   const req = !partial;
   const out: Record<string, unknown> = {
@@ -60,6 +66,13 @@ export function parseProfile(input: unknown, partial = false): PropertyProfile {
     sewage: str(o.sewage, 'sewage', 100),
     electricity: str(o.electricity, 'electricity', 100),
     notes: str(o.notes, 'notes', 1000),
+    subtype: str(o.subtype, 'subtype', 80),
+    building_floors: num(o.building_floors, 'building_floors', 1, 100, false, true),
+    unit_floor: num(o.unit_floor, 'unit_floor', -3, 100, false, true),
+    has_elevator: bool(o.has_elevator, 'has_elevator'),
+    has_balcony: bool(o.has_balcony, 'has_balcony'),
+    has_basement: bool(o.has_basement, 'has_basement'),
+    has_attic: bool(o.has_attic, 'has_attic'),
   };
   if (o.type !== undefined || req) {
     if (!TYPES.includes(o.type as (typeof TYPES)[number])) throw new ValidationError('type must be house, apartment or other');

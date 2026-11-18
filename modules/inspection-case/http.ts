@@ -1,11 +1,14 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { UUID_RE, tokenOk } from './auth';
+import { IntakeError, IntakeService } from '../property-intake/service';
+import { DEMO_FIXTURES } from '../../fixtures/intake/demo-properties';
 import { parseLang } from './profile';
 import { ConflictError, NotFoundError, ValidationError, type CaseRepository } from './types';
 
 export interface CaseHandlerDeps {
   repo: () => CaseRepository;
   apiToken: () => string | undefined;
+  intake?: () => IntakeService;
 }
 
 const MAX_BODY = 64 * 1024;
@@ -82,6 +85,22 @@ export function createCaseHandler(deps: CaseHandlerDeps) {
       if (method === 'POST' && !action) {
         if (!isAdmin) return send(res, 403, { error: 'Creating cases requires the server token' });
         const body = await readJson(req);
+        if (body.intake !== undefined) {
+          // K-009: create the case from intake sources (or a prepared fictional demo), with provenance and the free overview.
+          const raw = body.intake as Record<string, unknown> | null;
+          if (!raw || typeof raw !== 'object') throw new ValidationError('intake must be an object');
+          let sources: unknown = raw.sources;
+          if (raw.fixture !== undefined) {
+            if (raw.fixture !== 'apartment' && raw.fixture !== 'house') throw new ValidationError('fixture must be apartment or house');
+            sources = DEMO_FIXTURES[raw.fixture];
+          }
+          let result;
+          try { result = await (deps.intake?.() ?? new IntakeService()).analyze(sources); }
+          catch (e) { if (e instanceof IntakeError) throw new ValidationError(e.message); throw e; }
+          if (!result.profile) return send(res, 422, { error: 'not enough information to plan an inspection (type or area unknown)', overview: result.overview });
+          const created = await deps.repo().createCase({ profile: result.profile, lang: parseLang(body.lang), intake: result });
+          return send(res, 201, { ...created, overview: result.overview });
+        }
         const created = await deps.repo().createCase({ profile: body.profile as never, lang: parseLang(body.lang) });
         return send(res, 201, created);
       }
@@ -89,6 +108,11 @@ export function createCaseHandler(deps: CaseHandlerDeps) {
         return send(res, 401, { error: 'Unauthorized' });
       }
 
+      if (method === 'GET' && action === 'overview') {
+        const id = await authorize({ caseId: uuid(url.searchParams.get('id'), 'id') });
+        const ov = await deps.repo().getOverview(id);
+        return ov ? send(res, 200, ov) : send(res, 404, { error: 'No overview for this case' });
+      }
       if (method === 'GET' && !action) {
         const id = await authorize({ caseId: uuid(url.searchParams.get('id'), 'id') });
         const agg = await deps.repo().getCase(id);

@@ -2,6 +2,8 @@ import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypt
 import type { Pool, PoolClient } from 'pg';
 import type { NeonPropertyMemoryRepository } from '../storage/neon';
 import { RULES_VERSION, generateAdaptiveChecklist } from './checklist-rules';
+import { enrichPropertyRecord, type IntakeResult } from '../property-intake/service';
+import type { FreeOverview } from '../property-intake/types';
 import { buildPropertyRecord, parseChecklistStatus, parseLang, parseProfile, patchPropertyRecord } from './profile';
 import {
   ConflictError,
@@ -55,26 +57,45 @@ export class NeonCaseRepository implements CaseRepository {
     return createHash('sha256').update(token).digest('hex');
   }
 
-  async createCase(input: { profile: PropertyProfile; lang?: Lang }): Promise<CreatedCase> {
+  async createCase(input: { profile: PropertyProfile; lang?: Lang; intake?: IntakeResult }): Promise<CreatedCase> {
     const profile = parseProfile(input.profile);
     const lang = parseLang(input.lang);
     const caseId = randomUUID();
     const accessToken = randomBytes(24).toString('base64url');
     // One transaction: property (M3 record + snapshot + event) and case rows commit together or not at all.
     await this.properties.tx(async (c) => {
+      const intake = input.intake;
+      const base = buildPropertyRecord(caseId, profile);
       const propertyId = await this.properties.createIn(c, {
         schemaVersion: '0.1',
-        record: buildPropertyRecord(caseId, profile),
-        sources: [{ sourceType: 'manual_intake', sourceName: 'Inspection Case profile', externalId: `case-${caseId}` }],
-        reason: 'inspection_case_created',
+        record: intake ? enrichPropertyRecord(base, intake) : base,
+        // Every intake source is kept verbatim with its extraction status (M3 property_sources).
+        sources: intake
+          ? intake.sources.map((s) => ({
+            sourceType: s.kind, sourceName: s.label, externalId: `case-${caseId}:${s.id}`, sourceUrl: s.kind === 'url' ? s.reference : null,
+            rawPayload: { source_id: s.id, original: s.original, extraction: s.extraction, extracted_fields: s.extractedFields, notes: s.notes, lang: s.lang, reference: s.reference },
+          }))
+          : [{ sourceType: 'manual_intake', sourceName: 'Inspection Case profile', externalId: `case-${caseId}` }],
+        // Contradictions are retained, never overwritten (M3 property_conflicts).
+        conflicts: intake?.understanding.contradictions.map((x) => ({ fieldPath: `property.${x.field}`, claims: x.claims })) ?? [],
+        reason: intake ? 'inspection_case_created_from_intake' : 'inspection_case_created',
       });
       await c.query(
         'insert into public.inspection_cases(id, property_id, lang, profile, access_hash) values ($1,$2,$3,$4::jsonb,$5)',
         [caseId, propertyId, lang, JSON.stringify(profile), NeonCaseRepository.hash(accessToken)],
       );
       await this.event(c, caseId, 'case.created', { property_id: propertyId, lang });
+      if (intake) await this.event(c, caseId, 'intake.analyzed', { overview: intake.overview });
     });
     return { ...(await this.getCase(caseId))!, accessToken };
+  }
+
+  async getOverview(caseId: string): Promise<FreeOverview | null> {
+    const { rows } = await this.pool.query(
+      "select payload from public.case_events where case_id = $1 and event_type = 'intake.analyzed' order by created_at desc, id desc limit 1",
+      [caseId],
+    );
+    return rows[0] ? (rows[0].payload.overview as FreeOverview) : null;
   }
 
   async verifyAccess(caseId: string, token: string): Promise<boolean> {

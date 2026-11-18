@@ -56,6 +56,7 @@ footer{font-size:12px;color:var(--mut);margin-top:18px}
 .viewer .bar{display:flex;gap:10px;padding-bottom:env(safe-area-inset-bottom)}
 .viewer button{flex:1;min-height:var(--tap);border-radius:12px;border:0;font:inherit;font-weight:700}
 .viewer .danger{background:#fde8d3;color:#8a2c0a}
+.ovrow{padding:6px 0;border-bottom:1px solid var(--line)}.ovrow:last-child{border-bottom:0}
 .notice{background:#e2f2ed;color:#255e50;padding:12px;border-radius:12px;font-size:13px;margin:8px 0}
 select{width:100%;font:inherit;font-size:16px;min-height:var(--tap);border:1px solid #cdddd6;border-radius:12px;padding:8px;margin:6px 0;background:#fff;color:inherit}
 button.sec{min-height:var(--tap);border-radius:12px;border:1px solid var(--brand);background:#fff;color:var(--brand);font:inherit;font-weight:600;padding:0 14px}
@@ -95,7 +96,7 @@ var TP={
  en:{photoCam:'Take a photo',photoPick:'Upload photo',photos:'Photos',send:'Send',cancel:'Cancel',preparing:'Preparing photo…',uploading:'Uploading…',uploaded:'Photo saved',photoFail:'Could not send the photo. Please retry.',tooBig:'The photo is too large.',unsupported:'Unsupported format. Use JPEG, PNG or WebP.',heic:'The browser could not open this photo (maybe HEIC). Take a new photo with the camera or pick JPEG, PNG, WebP.',dup:'This photo is already attached to the item.',limit:'At most 10 photos per item.',storageDown:'Photo storage is unavailable right now. Please try later.',del:'Delete photo',delConfirm:'Delete this photo?',close:'Close',viewerAlt:'Inspection photo',previewAlt:'Preview',kb:'KB',mb:'MB'}
 };
 var KEY='yle.v1';
-var st={lang:'ru',caseId:null,token:null,sessionId:null,data:null,view:'start',element:null,busy:false,bubble:null,adminToken:'',flash:null,pending:null,photoMsg:null,viewer:null,questions:null,qFail:false,qDraft:{text:'',itemId:'',priority:'normal',lang:''},qEdit:null,qEditText:'',qAnswering:null,aDraft:{},qMsg:null,aLang:{},qTarget:{},trEdit:null,trText:'',showIdx:0,showMode:'seller',script:'lat'};
+var st={lang:'ru',caseId:null,token:null,sessionId:null,data:null,view:'start',element:null,busy:false,bubble:null,adminToken:'',flash:null,pending:null,photoMsg:null,viewer:null,overview:null,questions:null,qFail:false,qDraft:{text:'',itemId:'',priority:'normal',lang:''},qEdit:null,qEditText:'',qAnswering:null,aDraft:{},qMsg:null,aLang:{},qTarget:{},trEdit:null,trText:'',showIdx:0,showMode:'seller',script:'lat'};
 try{var s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s.lang)st.lang=s.lang;st.caseId=s.caseId||null;st.token=s.token||null;st.sessionId=s.sessionId||null;}catch(e){}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify({lang:st.lang,caseId:st.caseId,token:st.token,sessionId:st.sessionId}));}catch(e){}}
 var TQ={
@@ -103,7 +104,12 @@ var TQ={
  sr:{questions:'Pitanja za prodavca',qNote:'Odgovori prodavca su podaci sa reči prodavca. Nisu provereni i nisu potvrđene činjenice.',qNew:'Novo pitanje',qPlaceholder:'Šta želite da pitate prodavca?',qItem:'Stavka pregleda',qNoItem:'Bez veze sa stavkom',qPriority:'Važnost',pr_low:'Niska',pr_normal:'Uobičajena',pr_high:'Visoka',qAdd:'Dodaj pitanje',qEmpty:'Još nema pitanja. Zapišite šta želite da razjasnite.',qs_open:'Bez odgovora',qs_answered:'Ima odgovor',qs_no_answer:'Prodavac nije odgovorio',qAnswer:'Odgovor prodavca',qAnswerPlaceholder:'Šta je rekao prodavac?',qSaveAnswer:'Sačuvaj odgovor',qNoAnswerBtn:'Prodavac nije odgovorio',qEdit:'Izmeni',qSave:'Sačuvaj',qCancel:'Otkaži',qDelete:'Obriši',qDeleteConfirm:'Obrisati ovo pitanje? Zapisi o odgovorima ostaju u istoriji slučaja.',qClaim:'Prema prodavcu, nije provereno',qEarlier:'Raniji odgovori',qBack:'Nazad na elemente',qLoadFail:'Pitanja nije moguće učitati. Ostatak pregleda radi.',qSaveFail:'Čuvanje nije uspelo. Pokušajte ponovo.',qConflict:'Zapis je već izmenjen. Lista je osvežena, ponovite radnju.',qInvalid:'Proverite tekst: ne sme biti prazan ni predugačak.',qLink:'Pitanje za prodavca',qOpenWord:'bez odgovora',qRetry:'Pokušaj ponovo',qLang:'Jezik teksta',qAnswerLang:'Jezik odgovora',l_ru:'ruski',l_sr:'srpski',l_en:'engleski',qTranslateSeller:'Prevedi za prodavca',qTranslateTo:'Prevedi na',qTranslating:'Prevodim…',qTranslation:'Prevod',trMachine:'mašinski prevod',trManual:'ručno uneto',trMock:'probni prevod',trNote:'Prevod pomaže da se tekst razume, ali ne potvrđuje da je odgovor tačan.',trStale:'Tekst je izmenjen posle prevoda. Prevedite ponovo.',trManualBtn:'Unesi prevod ručno',trEdit:'Ispravi prevod',trNotConfigured:'Automatski prevod još nije uključen. Prevod možete uneti ručno.',trUnavailable:'Servis za prevod trenutno nije dostupan. Pokušajte kasnije ili unesite prevod ručno.',trLimit:'Dostignuto je ograničenje prevoda. Unesite prevod ručno.',showSeller:'Prikaži prodavcu',showBack:'Nazad na pregled',showOther:'Prikaži original',showSerbian:'Prikaži na srpskom',showCyr:'Ћирилица',showLat:'Latinica',showNone:'Nema prevoda na srpski. Prevedite pitanje i vratite se ovde.',showNoOther:'Ovo pitanje nema prevod.',showPrev:'Prethodno pitanje',showNext:'Sledeće pitanje'},
  en:{questions:'Seller questions',qNote:'The answers are what the seller said. They are not verified and are not confirmed facts.',qNew:'New question',qPlaceholder:'What do you want to ask the seller?',qItem:'Inspection item',qNoItem:'Not linked to an item',qPriority:'Priority',pr_low:'Low',pr_normal:'Normal',pr_high:'High',qAdd:'Add question',qEmpty:'No questions yet. Write down what you want to clarify.',qs_open:'No answer yet',qs_answered:'Answered',qs_no_answer:'Seller did not answer',qAnswer:'Seller answer',qAnswerPlaceholder:'What did the seller say?',qSaveAnswer:'Save answer',qNoAnswerBtn:'Seller did not answer',qEdit:'Edit',qSave:'Save',qCancel:'Cancel',qDelete:'Delete',qDeleteConfirm:'Delete this question? Answer records stay in the case history.',qClaim:'Seller claim, not verified',qEarlier:'Earlier answers',qBack:'Back to elements',qLoadFail:'Could not load the questions. The rest of the inspection works.',qSaveFail:'Could not save. Please retry.',qConflict:'The record was changed meanwhile. The list is refreshed, please repeat.',qInvalid:'Check the text: it must not be empty or too long.',qLink:'Seller question',qOpenWord:'unanswered',qRetry:'Retry',qLang:'Text language',qAnswerLang:'Answer language',l_ru:'Russian',l_sr:'Serbian',l_en:'English',qTranslateSeller:'Translate for the seller',qTranslateTo:'Translate to',qTranslating:'Translating…',qTranslation:'Translation',trMachine:'machine translation',trManual:'entered by hand',trMock:'test translation',trNote:'A translation helps to understand the text. It does not confirm that the answer is true.',trStale:'The text was edited after it was translated. Translate again.',trManualBtn:'Enter translation by hand',trEdit:'Correct translation',trNotConfigured:'Automatic translation is not connected yet. You can enter the translation by hand.',trUnavailable:'The translation service is unavailable right now. Try later or enter the translation by hand.',trLimit:'The translation limit is reached. Enter the translation by hand.',showSeller:'Show to the seller',showBack:'Back to the inspection',showOther:'Show original',showSerbian:'Show in Serbian',showCyr:'Ћирилица',showLat:'Latinica',showNone:'No Serbian translation yet. Translate the question and come back.',showNoOther:'This question has no translation.',showPrev:'Previous question',showNext:'Next question'}
 };
-function t(k){return (TQ[st.lang]&&TQ[st.lang][k])||(TP[st.lang]&&TP[st.lang][k])||T[st.lang][k]||k;}
+var TO={
+ ru:{ovDemoApt:'Открыть демонстрационную квартиру',ovTitle:'Что мы узнали',ovNote:'Сводка по присланным материалам. Это не осмотр и не заключение. Тексты объявления и продавца — непроверенные заявления.',ov_confirmed:'подтверждено',ov_reported:'со слов',ov_inferred:'вывод',ov_unknown:'неизвестно',ov_characteristics:'Что известно',ov_uncertain:'Заявлено, но не проверено',ov_contradictions:'Противоречия',ov_missing:'Чего не хватает до покупки',ov_focus:'На что посмотреть',ov_next:'Следующие шаги',ov_unsupported:'Не обработано',ovSrc:'Источник',ovGen:'Сформировано'},
+ sr:{ovDemoApt:'Otvori demo stan',ovTitle:'Šta smo saznali',ovNote:'Sažetak dostavljenih materijala. Ovo nije pregled ni nalaz. Tekst oglasa i reči prodavca su neprovereni navodi.',ov_confirmed:'potvrđeno',ov_reported:'prema navodima',ov_inferred:'zaključak',ov_unknown:'nepoznato',ov_characteristics:'Šta je poznato',ov_uncertain:'Navedeno, ali nije provereno',ov_contradictions:'Protivrečnosti',ov_missing:'Šta nedostaje pre kupovine',ov_focus:'Na šta obratiti pažnju',ov_next:'Sledeći koraci',ov_unsupported:'Nije obrađeno',ovSrc:'Izvor',ovGen:'Generisano'},
+ en:{ovDemoApt:'Open the demo apartment',ovTitle:'What we learned',ovNote:'Summary of the supplied material. Not an inspection or an opinion. Listing and seller texts are unverified claims.',ov_confirmed:'confirmed',ov_reported:'reported',ov_inferred:'inferred',ov_unknown:'unknown',ov_characteristics:'What is known',ov_uncertain:'Claimed, not verified',ov_contradictions:'Contradictions',ov_missing:'Missing before purchase',ov_focus:'What to look at',ov_next:'Next steps',ov_unsupported:'Not processed',ovSrc:'Source',ovGen:'Generated by'}
+};
+function t(k){return (TO[st.lang]&&TO[st.lang][k])||(TQ[st.lang]&&TQ[st.lang][k])||(TP[st.lang]&&TP[st.lang][k])||T[st.lang][k]||k;}
 function el(tag,attrs,kids){var n=document.createElement(tag);for(var k in (attrs||{})){if(k==='class')n.className=attrs[k];else if(k==='text')n.textContent=attrs[k];else if(k.slice(0,2)==='on')n.addEventListener(k.slice(2),attrs[k]);else n.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){if(c)n.append(c);});return n;}
 function say(kind){var list=D.phrases[kind]||[];if(!list.length)return;st.bubble=list[Math.floor(Math.random()*list.length)];}
 function bubbleText(){return st.bubble?st.bubble[st.lang]:'';}
@@ -125,17 +131,21 @@ async function load(){
  st.sessionId=sess.length?sess[sess.length-1].id:null;
  if(!st.sessionId){var ns=await api('POST','?id='+st.caseId+'&action=session',{lang:st.lang});st.sessionId=ns.id;await api('POST','?action=seed&session_id='+st.sessionId);st.data=await api('GET','?id='+encodeURIComponent(st.caseId));}
  persist();
- await loadQuestions();
+ await Promise.all([loadQuestions(),loadOverview()]);
 }
 async function loadQuestions(){
  try{st.questions=await qApi('GET','?case_id='+encodeURIComponent(st.caseId));st.qFail=false;}
  catch(e){st.questions=null;st.qFail=true;} // the inspection itself keeps working without questions
 }
-async function openDemo(){
+async function loadOverview(){
+ try{st.overview=await api('GET','?id='+encodeURIComponent(st.caseId)+'&action=overview');}catch(e){st.overview=null;} // older cases have none
+}
+async function openDemo(kind){
  var tok=st.adminToken.trim();if(!tok)return;
  st.busy=true;render();
  try{
-  var c=await api('POST','',{profile:D.demo,lang:st.lang},tok);
+  var c=await api('POST','',{intake:{fixture:kind==='apartment'?'apartment':'house'},lang:st.lang},tok);
+  st.overview=c.overview||null;
   st.caseId=c.case.id;st.token=c.accessToken; // the server token is dropped here; only the case token stays
   st.adminToken='';
   var s=await api('POST','?id='+st.caseId+'&action=session',{lang:st.lang});
@@ -448,16 +458,45 @@ function progress(){var all=items(),d=all.filter(isDone).length;return el('div',
 function viewStart(m){
  m.append(el('div',{class:'bubble',text:bubbleText()||(st.caseId?D.phrases.resume[0][st.lang]:D.phrases.start[0][st.lang])}));
  var c=el('div',{class:'card'},[el('p',{class:'small',text:t('demoNote')})]);
- if(st.caseId&&st.token){c.append(el('button',{class:'primary',type:'button',text:t('resume'),onclick:async function(){st.busy=true;render();try{await load();say('resume');st.view='elements';}catch(e){alert(t('loadErr'));}st.busy=false;render();}}));c.append(el('button',{class:'link',type:'button',text:t('reset'),onclick:function(){st.caseId=null;st.token=null;st.sessionId=null;st.data=null;persist();render();}}));}
+ if(st.caseId&&st.token){c.append(el('button',{class:'primary',type:'button',text:t('resume'),onclick:async function(){st.busy=true;render();try{await load();say('resume');st.view='elements';}catch(e){alert(t('loadErr'));}st.busy=false;render();}}));c.append(el('button',{class:'link',type:'button',text:t('reset'),onclick:function(){st.caseId=null;st.token=null;st.sessionId=null;st.data=null;st.overview=null;persist();render();}}));}
  else{
   var inp=el('input',{type:'password',autocomplete:'off',placeholder:t('token'),'aria-label':t('token'),oninput:function(e){st.adminToken=e.target.value;}});inp.value=st.adminToken;
-  c.append(inp,el('button',{class:'primary',type:'button',text:t('demo'),onclick:openDemo}));
+  c.append(inp,el('button',{class:'primary',type:'button','data-demo':'house',text:t('demo'),onclick:function(){openDemo('house');}}),
+   el('button',{class:'primary',type:'button','data-demo':'apartment',style:'margin-top:8px',text:t('ovDemoApt'),onclick:function(){openDemo('apartment');}}));
  }
  m.append(c);
+}
+function viewOverview(m){
+ var o=st.overview;
+ m.append(el('h2',{text:t('ovTitle')}));
+ m.append(el('div',{class:'notice',role:'note',text:t('ovNote')}));
+ var idc=el('div',{class:'card','data-ov':'identity'},[el('h3',{text:o.identity.title}),el('span',{class:'tag'+(o.identity.status==='unknown'?' unknown':''),text:t('ov_'+o.identity.status)})]);
+ if(o.identity.subtype)idc.append(el('p',{class:'small',text:o.identity.subtype}));
+ m.append(idc);
+ function section(key,list,render1){
+  if(!list||!list.length)return;
+  var c=el('div',{class:'card','data-ov':key},[el('h3',{text:t('ov_'+key)})]);
+  list.forEach(function(x){c.append(render1(x));});
+  m.append(c);
+ }
+ function stmt(s){
+  var row=el('div',{class:'ovrow'},[el('span',{class:'tag'+(s.status==='unknown'?' unknown':''),text:t('ov_'+s.status)}),document.createTextNode(' '+s.text)]);
+  if(s.citations&&s.citations.length)row.append(el('div',{class:'trmeta',text:t('ovSrc')+': '+s.citations.map(function(c){return c.sourceId;}).filter(function(v,i,a){return a.indexOf(v)===i;}).join(', ')}));
+  return row;
+ }
+ section('characteristics',o.characteristics,stmt);
+ section('uncertain',o.uncertain,stmt);
+ section('contradictions',o.contradictions,function(c){return el('div',{class:'ovrow'},[el('span',{class:'tag unknown',text:t('ov_unknown')}),document.createTextNode(' '+c.text)]);});
+ section('missing',o.missing,function(x){return el('div',{class:'ovrow',text:x.question});});
+ section('focus',o.focusAreas,function(f){return el('div',{class:'ovrow'},[el('span',{class:'tag'+(f.status==='unknown'?' unknown':''),text:t('ov_'+f.status)}),el('b',{text:' '+f.title}),el('div',{class:'small',text:f.why})]);});
+ section('next',o.nextActions,function(x){return el('div',{class:'ovrow',text:'• '+x});});
+ section('unsupported',o.unsupportedInputs,function(u){return el('div',{class:'ovrow small',text:u.sourceId+': '+u.reason});});
+ m.append(el('footer',{text:o.disclaimer+' · '+t('ovGen')+': '+o.generator.provider+' ('+o.generator.kind+')'}));
 }
 function viewElements(m){
  m.append(el('div',{class:'bubble',text:bubbleText()}));
  m.append(progress());
+ if(st.overview)m.append(el('button',{class:'el',type:'button','data-nav':'overview',onclick:function(){st.view='overview';render();window.scrollTo(0,0);}},[el('span',{class:'dot done'}),el('b',{text:t('ovTitle')}),el('span',{class:'cnt',text:String((st.overview.focusAreas||[]).length)})]));
  var qn=st.questions?st.questions.length:0,qo=openCount();
  m.append(el('button',{class:'el',type:'button','data-nav':'questions',onclick:function(){st.view='questions';st.qMsg=null;render();window.scrollTo(0,0);}},[el('span',{class:'dot'+(qn&&!qo?' done':'')}),el('b',{text:t('questions')}),el('span',{class:'cnt',text:qn?(qo?qo+' '+t('qOpenWord'):String(qn)):''})]));
  elementKeys().forEach(function(k){
@@ -495,12 +534,13 @@ function render(){
  var m=el('main',{});
  if(st.busy)m.append(el('p',{class:'small',text:'…'}));
  else if(st.view==='element'&&st.data)viewElement(m);
+ else if(st.view==='overview'&&st.data&&st.overview)viewOverview(m);
  else if(st.view==='questions'&&st.data)viewQuestions(m);
  else if(st.view==='elements'&&st.data)viewElements(m);
  else viewStart(m);
  root.append(m);
  var vw=viewerEl();if(vw)root.append(vw);
- if(st.view==='element'||st.view==='questions')root.append(el('nav',{class:'bottom'},[el('button',{class:'primary',type:'button',text:t('nav'),onclick:function(){st.view='elements';render();window.scrollTo(0,0);}})]));
+ if(st.view==='element'||st.view==='questions'||st.view==='overview')root.append(el('nav',{class:'bottom'},[el('button',{class:'primary',type:'button',text:t('nav'),onclick:function(){st.view='elements';render();window.scrollTo(0,0);}})]));
  document.documentElement.lang=st.lang;
 }
 render();

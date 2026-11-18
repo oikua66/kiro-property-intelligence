@@ -1,0 +1,93 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { JSDOM } from 'jsdom';
+import { renderInspectionPage } from '../../../modules/inspection-case/ui';
+import { IntakeService } from '../../../modules/property-intake';
+import { DEMO_APARTMENT, DEMO_HOUSE } from '../../../fixtures/intake/demo-properties';
+import { generateAdaptiveChecklist } from '../../../modules/inspection-case/checklist-rules';
+
+// Offline: the real page script with a fake /api/case that answers with real IntakeService output.
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const CASE = '11111111-1111-4111-8111-111111111111';
+const SESSION = '55555555-5555-4555-8555-555555555555';
+
+async function page(kind: 'apartment' | 'house', lang = 'ru') {
+  const r = await new IntakeService().analyze(kind === 'apartment' ? DEMO_APARTMENT : DEMO_HOUSE);
+  const items = generateAdaptiveChecklist(r.profile!).map((d, i) => ({
+    id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`, caseId: CASE, sessionId: SESSION, code: d.code, section: d.element, title: d.title.ru,
+    guidance: d.guidance.ru, element: d.element, titleI18n: d.title, guidanceI18n: d.guidance, basis: d.basis, sourceRule: 't', status: 'not_checked', comment: '', updatedAt: '',
+  }));
+  const agg = { case: { id: CASE, propertyId: 'p', status: 'open', lang, profile: r.profile, version: 1 }, propertyRecord: null,
+    sessions: [{ id: SESSION, caseId: CASE, status: 'active', lang, startedAt: '', endedAt: null }], checklist: items, evidence: [], events: [] };
+  const posted: any[] = [];
+  const dom = new JSDOM(renderInspectionPage(), {
+    url: 'http://page.local/', runScripts: 'dangerously', pretendToBeVisual: true,
+    beforeParse(w: any) {
+      w.alert = () => undefined; w.scrollTo = () => undefined;
+      w.localStorage.setItem('yle.v1', JSON.stringify({ lang }));
+      w.fetch = async (u: string, o: RequestInit = {}) => {
+        const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json' } });
+        if (u.startsWith('/api/questions')) return json([]);
+        if (u.startsWith('/api/case')) {
+          if ((o.method ?? 'GET') === 'POST' && u === '/api/case') { posted.push(JSON.parse(String(o.body))); return json({ ...agg, accessToken: 'case-token', overview: r.overview }, 201); }
+          if (u.includes('action=overview')) return json(r.overview);
+          if (u.includes('action=session')) return json({ id: SESSION }, 201);
+          if (u.includes('action=seed')) return json(items, 201);
+          return json(agg);
+        }
+        return json({}, 404);
+      };
+    },
+  });
+  const d = dom.window.document, w = dom.window as any;
+  const until = async (fn: () => boolean, label: string) => { const t = Date.now(); while (Date.now() - t < 5000) { if (fn()) return; await sleep(20); } throw new Error('timeout ' + label); };
+  const tok = d.querySelector('input[type=password]') as HTMLInputElement;
+  tok.value = 'server-token'; tok.dispatchEvent(new w.Event('input'));
+  (d.querySelector(`[data-demo=${kind}]`) as HTMLElement).click();
+  await until(() => !!d.querySelector('[data-nav=overview]'), 'elements with overview');
+  (d.querySelector('[data-nav=overview]') as HTMLElement).click();
+  await until(() => !!d.querySelector('[data-ov=identity]'), 'overview view');
+  return { d, w, posted, overview: r.overview, storage: () => w.localStorage.getItem('yle.v1') as string };
+}
+
+test('demo buttons create cases from intake fixtures (not a hard-coded profile)', async () => {
+  const a = await page('apartment');
+  assert.deepEqual(a.posted[0].intake, { fixture: 'apartment' });
+  assert.equal(a.posted[0].profile, undefined);
+  assert.doesNotMatch(a.storage(), /server-token/, 'server token is not kept');
+  const h = await page('house');
+  assert.deepEqual(h.posted[0].intake, { fixture: 'house' });
+});
+
+test('"What we learned" shows the property-specific sections with statuses and sources', async () => {
+  const a = await page('apartment');
+  const text = (k: string) => a.d.querySelector(`[data-ov=${k}]`)?.textContent ?? '';
+  assert.match(a.d.querySelector('h2')!.textContent!, /Что мы узнали/);
+  assert.match(text('identity'), /Apartment, 54 m², Novi Sad/);
+  assert.match(text('characteristics'), /Living area: 54 m²/);
+  assert.match(text('characteristics'), /Источник: listing, agent-fields, register/);
+  assert.match(text('uncertain'), /nema vlage.*not verified/);
+  assert.match(text('uncertain'), /со слов/);
+  assert.match(text('contradictions'), /58 m² \(listing, agent-fields\) vs 54 m² \(register\)/);
+  assert.match(text('missing'), /energy certificate/i);
+  assert.match(text('focus'), /Ceiling under the building roof/);
+  assert.match(text('focus'), /вывод/, 'inferred items are labelled');
+  assert.match(a.d.querySelector('footer')!.textContent!, /deterministic-rules \(deterministic\)/);
+  assert.match(a.d.querySelector('.notice')!.textContent!, /не осмотр и не заключение/);
+});
+
+test('the house overview differs and lists the unsupported URL', async () => {
+  const h = await page('house', 'en');
+  const text = (k: string) => h.d.querySelector(`[data-ov=${k}]`)?.textContent ?? '';
+  assert.match(h.d.querySelector('h2')!.textContent!, /What we learned/);
+  assert.match(text('focus'), /Septic tank/); assert.match(text('focus'), /Roof and rain drainage/);
+  assert.doesNotMatch(text('focus'), /Ceiling under the building roof/);
+  assert.match(text('contradictions'), /2015 \(listing\) vs 2009 \(seller\)/);
+  assert.match(text('unsupported'), /listing-url: Fetching listing URLs is not supported yet/);
+  assert.match(text('next'), /qualified specialist/);
+});
+
+test('overview text is rendered as text (no markup injection from sources)', async () => {
+  const h = await page('house');
+  assert.equal(h.d.querySelectorAll('[data-ov] script, [data-ov] img').length, 0);
+});
