@@ -56,3 +56,7 @@ npm run demo:p0
 - M12 Cross-Border Agent Cooperation & Synthetic Settlement (parked/conditional)
 
 See `/docs`, `/contracts` and `/.kiro` for architecture and implementation rules.
+
+## Shared infrastructure record
+
+Canonical Just2Digi identity, secret-reference, runtime and recovery records: [Infrastructure consolidation](https://github.com/oikua66/checkopp-core/tree/main/infra/access-manager/docs/consolidation). No secret values belong in this repository. Live connection status and blockers are recorded there; adapter code alone does not prove an active connection.
