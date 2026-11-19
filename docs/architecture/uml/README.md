@@ -12,6 +12,8 @@ Differences are listed below, not silently resolved.
 | States | [state-case.puml](state-case.puml) | case, session, checklist item, seller question |
 | States | [state-evidence.puml](state-evidence.puml) | photo evidence incl. compensation and `sweep()` |
 
+Drafts for the PROPOSED architecture v0.3 (not this baseline): [proposed-v0.3/README.md](proposed-v0.3/README.md). Entry point for all architecture docs: [../README.md](../README.md).
+
 ## Stereotypes (implemented vs planned)
 | Stereotype | Meaning |
 |---|---|

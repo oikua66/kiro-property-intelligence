@@ -1,18 +1,22 @@
-# Development pipeline (from K-011 on)
+# Development pipeline (from K-011 on; conformity gate and evidence step from K-013 on)
 
 ```
-Requirements -> UML impact assessment -> Kiro Spec -> Implementation -> Tests -> UML reconciliation -> MASTER acceptance
+Architecture conformity -> UML impact assessment -> Kiro Spec -> Implementation -> Tests (+ UML reconciliation) -> Evidence -> MASTER acceptance
 ```
+
+The binding rules are in `.kiro/steering/development-pipeline.md`. Approved architecture: [v0.2](v0.2/MANIFEST.md); [v0.3](v0.3-proposed/MANIFEST.md) is PROPOSED.
 
 | Step | Output | Who |
 |---|---|---|
+| 0. Document Conformity Gate | table `requirement -> document/section -> action -> OK / CONFLICT / NO BASIS`; conflicts go to MASTER, not into code | Crew |
 | 1. Requirements | MASTER task text; read the architecture package and the relevant code first | MASTER, Crew |
 | 2. UML impact assessment | one line per diagram: `none` or what changes (template below) | Crew |
 | 3. Kiro Spec | `.kiro/specs/<task>/requirements.md`, `design.md`, `tasks.md`; design includes the impact table | Crew |
 | 4. Implementation | local code, local commit(s) in the feature branch | Crew |
 | 5. Tests | `npm test` (includes `npm run docs:uml`), builds; live tests only with approval | Crew |
 | 6. UML reconciliation | update only the affected diagrams; re-run `npm run docs:uml`; record "no UML change" when true | Crew |
-| 7. MASTER acceptance | report: what changed, tests, diagrams touched, open differences | MASTER |
+| 7. Evidence | build-log section (task ID, base SHA, commit SHA or `local-only`), test commands/counts/exit codes and where they ran, actual Crew actions; `tasks.md` has `Evidence required:` / `Verified by:` | Crew |
+| 8. MASTER acceptance | report: what changed, tests, diagrams touched, open differences, evidence pointers; without evidence the task is `EVIDENCE INCOMPLETE` | MASTER |
 
 ## UML impact template (put in `design.md` of every spec)
 ```

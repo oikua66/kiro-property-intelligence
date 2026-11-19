@@ -1,0 +1,73 @@
+@startuml component-v0.3
+' PROPOSED v0.3 draft (K-013). Existing parts keep their real status; everything new is planned or roadmap.
+' Source: docs/architecture/v0.3-proposed/03_ARCHITECTURE.md "Contours", "AI analysis", "Search and B2B", "Two deployments".
+title PROPOSED v0.3 — components (draft)
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+actor Buyer
+actor "Agency staff" as Agency
+
+node "Browser EN/RU/SR/HE-RTL" {
+  component "Page\nmodules/inspection-case/ui.ts" as UI <<implemented>>
+  component "Sign-up / sign-in / recovery,\nportfolio, privacy settings" as AccountUI <<planned>>
+  component "Agency portal" as AgencyUI <<roadmap>>
+}
+
+package "Vercel server API" {
+  component "/api/case /api/evidence\n/api/questions /api/report /api/inspect" as Apis <<implemented>>
+  component "AuthSession + Authorization\nsession -> account/workspace -> case -> asset/report" as Authz <<planned>>
+  component "Portfolio service\n+ Private Portfolio Search" as Portfolio <<planned>>
+  component "Material ingestion\nMIME/signature, size, quarantine, SSRF guard" as Ingest <<planned>>
+  component "Privacy processing\nminimize, pseudonymize, PII tests" as Privacy <<planned>>
+  component "IntakeService + PropertyTypeClassifier\nmodules/property-intake" as Intake <<implemented>>
+  component "AIAnalysisProvider\nreal provider, server-side" as AI <<planned>>
+  component "DeterministicAnalysisProvider\n(today)" as Det <<implemented>>
+  component "Assessment / question suggestion" as Assess <<planned>>
+  component "TranslationProvider\nmodules/inspection-case/translation" as Tr <<partial>>
+  component "ReportService HTML/PDF\nmodules/report" as Report <<implemented>>
+  component "ReportRightsService" as Rights <<roadmap>>
+  component "AgencyDiscovery\n(permitted catalogue only)" as AgencyDisc <<roadmap>>
+  component "Buyer Property Discovery\nmodules/search (M1 adapters)" as Market <<legacy>>
+  component "M11 Preliminary Legal Review" as Legal <<roadmap>>
+  component "Specialist directory" as Experts <<roadmap>>
+}
+
+database "Neon PostgreSQL" as Neon <<implemented>>
+storage "OVHcloud S3 private\nkiro-property-intelligence/<env>/" as S3 <<untested_live>>
+cloud "External AI provider\n(DPA and region to verify)" as ExtAI <<planned>>
+
+node "Deployments" {
+  component "Development / commercial" as DevEnv <<implemented>>
+  component "Judging: fixed SHA, own Neon data,\nS3 prefix, IAM, AI budget" as JudgeEnv <<planned>>
+}
+
+Buyer --> UI
+Buyer --> AccountUI
+Agency --> AgencyUI
+UI --> Apis
+AccountUI --> Authz
+Apis --> Authz : planned check on every call
+Authz --> Portfolio
+Portfolio --> Ingest
+Ingest --> Privacy
+Privacy --> Intake
+Intake --> Det
+Intake ..> AI : planned
+AI --> ExtAI : minimized data only
+Intake --> Assess
+Assess --> Report
+Apis --> Tr
+Apis --> Report
+Report --> Rights
+AgencyUI --> AgencyDisc
+AgencyDisc --> Rights
+Portfolio ..> Market : choose a listing, then normal intake
+Intake ..> Legal : roadmap
+Report ..> Experts : recommended specialist type
+Apis --> Neon
+Apis --> S3
+JudgeEnv ..> Neon : separate data
+JudgeEnv ..> S3 : separate prefix
+@enduml

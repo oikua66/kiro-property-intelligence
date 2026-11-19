@@ -119,8 +119,51 @@ export function checkUml(root = process.cwd()): Finding[] {
   return out;
 }
 
+/**
+ * K-013: drafts for an unapproved architecture (docs/architecture/uml/proposed-*). They are not compared with the code
+ * like the baseline, but they must not claim anything as implemented that does not exist.
+ */
+export function checkProposedUml(root = process.cwd()): Finding[] {
+  const base = join(root, 'docs/architecture/uml');
+  const out: Finding[] = [];
+  if (!existsSync(base)) return out;
+  const apis = readdirSync(join(root, 'api')).filter((x) => x.endsWith('.ts')).map((x) => x.replace(/\.ts$/, ''));
+  const tables = migrationTables(migrations(root));
+  for (const d of readdirSync(base).filter((x) => x.startsWith('proposed-') && statSync(join(base, x)).isDirectory())) {
+    for (const x of readdirSync(join(base, d)).filter((y) => y.endsWith('.puml'))) {
+      const file = `${d}/${x}`;
+      const text = readFileSync(join(base, d, x), 'utf8');
+      out.push(...lintPuml(file, text));
+      if (!/PROPOSED/.test(text.split('\n').slice(0, 4).join('\n'))) out.push({ file, message: 'draft must say PROPOSED in its first lines' });
+      const lines = text.split('\n');
+      let cls: { stereo: string; existing: boolean; line: number } | null = null;
+      lines.forEach((raw, i) => {
+        const l = strip(raw).trim();
+        if (/^(class|component|database|storage|cloud)\s/.test(l) && !/<<\s*[a-z_]+\s*>>/.test(l)) out.push({ file, line: i + 1, message: 'element without a stereotype (implemented/planned/roadmap …)' });
+        for (const m of l.matchAll(/\/api\/([a-z0-9_-]+)/g)) if (!apis.includes(m[1])) out.push({ file, line: i + 1, message: `names /api/${m[1]} which does not exist` });
+        for (const m of l.matchAll(/modules\/([a-z0-9-]+(?:\/[a-z0-9.-]+)?)/g)) if (!existsSync(join(root, 'modules', m[1]))) out.push({ file, line: i + 1, message: `modules/${m[1]} does not exist` });
+        const ex = l.match(/existing:\s*([a-z_]+(?:\s*,\s*[a-z_]+)*)/);
+        if (ex) {
+          if (cls) cls.existing = true;
+          for (const t of ex[1].split(/\s*,\s*/)) if (!tables.includes(t)) out.push({ file, line: i + 1, message: `existing table ${t} is not created by any migration` });
+        }
+        const c = l.match(/^class\s+\w+\s*<<\s*([a-z_]+)\s*>>\s*\{/);
+        if (c) cls = { stereo: c[1], existing: false, line: i + 1 };
+        if (cls && l === '}') { if (cls.stereo === 'implemented' && !cls.existing) out.push({ file, line: cls.line, message: 'implemented class must name its real table in an "existing:" line' }); cls = null; }
+      });
+    }
+  }
+  return out;
+}
+
 /** Relative markdown links in the architecture docs must point at existing files. */
-export function checkDocLinks(root = process.cwd(), files = ['docs/architecture/uml/README.md', 'docs/architecture/DEVELOPMENT_PIPELINE.md', 'docs/architecture/INTEGRATION_READINESS.md']): Finding[] {
+export const DOC_FILES = [
+  'docs/architecture/README.md', 'docs/architecture/uml/README.md', 'docs/architecture/DEVELOPMENT_PIPELINE.md', 'docs/architecture/INTEGRATION_READINESS.md',
+  'docs/architecture/v0.2/MANIFEST.md', 'docs/architecture/v0.3-proposed/MANIFEST.md', 'docs/architecture/uml/proposed-v0.3/README.md',
+  'docs/architecture/k013/README.md', 'docs/architecture/k013/CONFORMITY_MATRIX.md', 'docs/architecture/k013/CONTRADICTIONS.md',
+  'docs/architecture/k013/UML_IMPACT.md', 'docs/architecture/k013/STEERING_PROPOSAL.md', 'docs/architecture/k013/EVIDENCE_AUDIT.md',
+];
+export function checkDocLinks(root = process.cwd(), files = DOC_FILES): Finding[] {
   const out: Finding[] = [];
   for (const f of files) {
     const p = join(root, f);
@@ -135,7 +178,7 @@ export function checkDocLinks(root = process.cwd(), files = ['docs/architecture/
 }
 
 if (process.argv[1] && /uml-check\.ts$/.test(process.argv[1])) {
-  const found = [...checkUml(), ...checkDocLinks()];
+  const found = [...checkUml(), ...checkProposedUml(), ...checkDocLinks()];
   for (const x of found) console.error(`${x.file}${x.line ? `:${x.line}` : ''}: ${x.message}`);
   console.log(found.length ? `UML check: ${found.length} problem(s)` : 'UML check: ok');
   process.exit(found.length ? 1 : 0);

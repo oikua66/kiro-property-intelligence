@@ -106,3 +106,14 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Abuse limits: 5 demo cases per client per hour, 60 overall, enforced in the creation transaction (`pg_advisory_xact_lock` + count of `case.created` events with `origin=demo`); 429 with `retry-after`. Client = HMAC key, no raw IP. Cross-site `Origin` refused. Off on Production unless `DEMO_CASES_ENABLED=true`.
 - No migration, no new table. Spec `.kiro/specs/k012b-demo-without-token/`; UML component, domain, sequence, state-case updated.
 - Verified offline: new demo tests (pg-mem) + all suites, UI flow in jsdom without a token field. Live Neon and Preview runs not claimed.
+
+## 2026-11-19 — K-013 Architecture v0.3 documents (PROPOSED), conformity gate, evidence rules (Kiro Crew)
+
+- Base SHA `be93778` (local-only). End SHA: local-only commit, reported to MASTER (not knowable inside the commit).
+- Executed by: Kiro Crew coordinator session (dashboard agent `kirocrew`); no sub-agents; no hooks (none exist). Agent-written run note: `.kiro/evidence/runs/K-013/RUN.md`.
+- Owner package v0.3 stored unchanged as PROPOSED in `docs/architecture/v0.3-proposed/`; approved v0.2 archived in `docs/architecture/v0.2/`; SHA-256 manifests; entry point `docs/architecture/README.md`; root README points to it.
+- Review in `docs/architecture/k013/`: conformity matrix (16 directions, all 09 IDs, 10 gaps), 12 contradictions for the owner (none resolved), UML impact, steering proposal, evidence audit (K-002…K-008 have no spec and no build-log entry; no Crew run exports; hooks planned only).
+- Steering: conformity gate, pipeline with Evidence, evidence rules; v0.3 rules only as proposal. Five v0.3 UML drafts (`<<planned>>`/`<<roadmap>>`).
+- Checks added: `checkProposedUml` in `scripts/uml-check.ts`; `tests/docs/architecture-package.test.ts`.
+- No application code, migrations, infrastructure, push or deploy.
+- Verified offline: `env -u K002_DATABASE_URL -u DATABASE_URL npm test` exit 0 — 198 tests, 191 pass, 0 fail, 7 skipped (live Neon); `npm run docs:uml` → `UML check: ok`. PlantUML not rendered (no Java).

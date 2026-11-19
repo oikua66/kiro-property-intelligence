@@ -11,3 +11,4 @@ Rules:
 - Do not silently add fields to M0.
 - Breaking changes require an explicit version increment, e.g. v0.2.
 - Preserve provenance, uncertainty and conflicts rather than overwriting contradictory claims.
+- Entities named only in the PROPOSED v0.3 package (Account, Portfolio, Organization, permissions, privacy records, report rights) are not contracts. Do not create tables or schemas for them before the owner approves v0.3 and a migration.
