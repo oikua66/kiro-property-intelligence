@@ -42,15 +42,17 @@ async function page(kind: 'apartment' | 'house', lang = 'ru') {
   });
   const d = dom.window.document, w = dom.window as any;
   const until = async (fn: () => boolean, label: string) => { const t = Date.now(); while (Date.now() - t < 5000) { if (fn()) return; await sleep(20); } throw new Error('timeout ' + label); };
-  (d.querySelector(`[data-demo=${kind}]`) as HTMLElement).click();
-  await until(() => !!d.querySelector('[data-nav=overview]'), 'elements with overview');
-  (d.querySelector('[data-nav=overview]') as HTMLElement).click();
+  // K-018 rework 3: one research screen; a prepared example is one secondary option, no house/apartment choice
+  await until(() => !!d.querySelector('[data-m=run]'), 'research screen');
+  (d.querySelector(`[data-m=sample-${kind}]`) as HTMLElement).click();
+  (d.querySelector('[data-m=run]') as HTMLElement).click();
   await until(() => !!d.querySelector('[data-ov=identity]'), 'overview view');
   return { d, w, posted, overview: r.overview, storage: () => w.localStorage.getItem('yle.v1') as string };
 }
 
-test('demo buttons use the public demo path with a fixture name only (no server token anywhere)', async () => {
+test('a prepared example runs through the server intake with a fixture name only (no server token anywhere)', async () => {
   const a = await page('apartment');
+  assert.equal(a.d.querySelectorAll('[data-demo]').length, 0, 'no demo buttons');
   assert.equal(a.posted.length, 1);
   assert.equal(a.posted[0].body.fixture, 'apartment');
   assert.equal(a.posted[0].body.profile, undefined);

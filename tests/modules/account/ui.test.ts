@@ -116,10 +116,13 @@ test('account panel: export, deletion request and sign-out', async () => {
   assert.ok(p.calls.some((c) => c.url === '/api/account?action=signout' && c.method === 'POST'));
 });
 
-test('sign-in not available here (503): the existing start page with the temporary demo stays', async () => {
+// K-018 rework 3 (KCF-001): this test used to require the two demo buttons when accounts are off, which contradicts
+// v0.3 01 §3, 04 screen 4 and Q1. It now requires the one research screen without a type choice.
+test('sign-in not available here (503): the one research screen, no demo buttons', async () => {
   const p = page({ me: 'off' });
   await p.until(() => p.calls.some((c) => c.url.startsWith('/api/account')), 'probe');
   await sleep(30);
-  assert.ok(p.d.querySelector('[data-demo=house]'), 'demo buttons when accounts are off');
+  assert.equal(p.d.querySelectorAll('[data-demo]').length, 0, 'no demo buttons');
+  assert.ok(p.d.querySelector('[data-m=run]'), 'research screen');
   assert.equal(p.d.querySelector('[data-acct=signin]'), null);
 });
