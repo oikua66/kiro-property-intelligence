@@ -110,3 +110,28 @@ Re-read: `docs/architecture/v0.3/` 01 §4 p.0 and the scope table, 03 (browser l
 | domain | `lang : ru \| sr \| en \| he` on InspectionCase and Account, note on migration | stored value set widened |
 | component, sequence, state-case, state-evidence, target `uml/v0.3/*` | none | no new endpoint/module/state |
 | `uml/README.md` gap 7 | updated | languages now partial only by the pending migrations |
+
+## Rework 3 (2026-11-20) — research entry; KCF-001
+
+### MANDATORY — DOCUMENT CONFORMITY GATE (re-run before code)
+Read: `docs/architecture/v0.3/` README, 01–10, `APPROVAL.md` (Q1–Q8); `docs/architecture/DEVELOPMENT_PIPELINE.md`; `.kiro/steering/*`; `docs/architecture/uml/` (component, domain, sequence-intake-to-report) and `uml/v0.3/`; Field Notebook v0.1 `HANDOFF.md` §2 routes `#/start`, `#/intake`, §5 Intake; code `modules/inspection-case/ui.ts` (`viewStart`, `viewResearch`, `runAnalysis`, `render`), `modules/materials/http.ts`, `modules/inspection-case/http.ts` (demo path), `modules/account/config.ts`. Base SHA `02cbfbb`.
+
+Finding before code: the published app (sign-in not available) used `viewStart` with two `data-demo` primary buttons → **CONFLICT** with E1–E3 below (recorded as KCF-001, `docs/kiroween/KIRO-CREW-FIELD-REPORT.md`).
+
+| Ref | Requirement (document §) | Acceptance criterion | Code component | Published check |
+|---|---|---|---|---|
+| E1 | Main entry = account + normal intake; Demo API not the main entry (APPROVAL Q1; 03 «Слои доступа»; 09 «K-012b не окончательный вход») | start screen has no `data-demo` buttons in any language and any access mode | `viewStart` → `viewResearch`; `render` routing | dpl_4wFN…: 0 demo buttons, HE and EN, sign-in not available — OK |
+| E2 | New research from the user's materials (01 §4 p.1; 04 screen 4) | one research screen with text, PDF, photos, link and "Analyse" | `viewResearch` (`data-m=text/file/url/run`) | text + PDF + PNG + link added on the published page — OK |
+| E3 | No house/apartment choice; type detected by the system (01 §3, §4 p.3, p.6; 04 screen 4, «Приёмка»; 09 P10, P13, A06, D05) | no type choice on the screen; type comes from `PropertyTypeClassifier` | `viewResearch`; `IntakeService` / `classify.ts` | no type control on the screen — OK; example: type from intake (see E5) |
+| E4 | Prepared sets are examples of materials, loaded the normal way (01 §3; 02; 03 table; 04 screen 4) | one collapsed secondary section; it runs through the server intake | `details[data-m=samples]`; `runAnalysis` → materials API (signed in) or demo intake (no account) | section collapsed by default — OK; example run: see RUN.md |
+| E5 | Type and checklist from the materials (01 §4 p.6) | example opens "What we learned" and a checklist made by the rules | `openDemo` → `IntakeService` → `generateAdaptiveChecklist` | see RUN.md (rework 3) |
+| E6 | URL is kept, not fetched (01 §4 p.3; K-017 pipeline) | the page says the link is not opened or read | `viewResearch` `data-m=url-note`; `materials/pipeline.ts` | note shown in HE/EN — OK |
+| E7 | Own materials stored only in the user's private portfolio (Q1, Q4; 06) | without an account nothing is stored and the reason is shown | `runAnalysis` (no account branch); `materials/http.ts` (403/401) | own text+PDF+photo+link → "needs a signed-in account… nothing was saved"; API without session → 401 — OK (blocker B1) |
+| E8 | Field Notebook v0.1, RU/SR/EN/HE, RTL, mobile (04; HANDOFF §6, §8) | kept | `ui.ts` CSS/i18n | HE `dir=rtl`, EN `ltr`, 390 px screenshots — OK |
+
+Blocker B1 (not implementable without the owner, Q8/O1): the main flow with own materials needs a signed-in account on the published app: sign-in delivery (O1: provider or mailer, a new processor and secret) + `AUTH_ENABLED`, `APP_BASE_URL` in the Preview environment + migrations `20261111050000`, `20261119000000`, `20261119010000` on Neon development.
+
+### UML impact (rework 3)
+| Diagram | Impact | Reason |
+|---|---|---|
+| component, domain, sequence-intake-to-report, state-case, state-evidence, target `uml/v0.3/*` | none | same endpoints and data; only the page's start screen and routing change |

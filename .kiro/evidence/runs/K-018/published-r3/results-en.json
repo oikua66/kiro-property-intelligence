@@ -1,0 +1,34 @@
+[
+  {
+    "result" : "reload",
+    "step" : "en-01-set"
+  },
+  {
+    "result" : "{\"lang\":\"en\",\"dir\":\"ltr\",\"demoButtons\":0,\"research\":true,\"text\":\" Your Little Engineer PROPERTY WALK-THROUGH RU SR EN HE Helmet on. Let us look at the house instead of guessing from pictures. Materials about the property Add a description, PDF documents or photos. The system works out the property type itself. Add text File: PDF, JPEG, PNG or WebP, up to 3 MB The\"}",
+    "step" : "en-02-start"
+  },
+  {
+    "result" : "{\"added\":[\"TEXT Prodaje se trosoban stan, 68 m2, 4. spra · Listing \/ agentRemove\",\"PDF own-listing.pdf · Listing \/ agentRemove\",\"PHOTO facade.png · Listing \/ agentRemove\",\"LINK https:\/\/www.halooglasi.com\/nekretnine\/prodaja-stanova\/primerRemov\"],\"urlNote\":\"The link is kept, but the page is not opened or read. Paste the listing text into the field above.\"}",
+    "step" : "en-03-own-materials"
+  },
+  {
+    "result" : "{\"msg\":\"Saving a research of your own materials needs a signed-in account. Sign-in is not connected here yet, so nothing was saved. You can try an example below.\",\"overview\":false}",
+    "step" : "en-04-own-analyse"
+  },
+  {
+    "result" : "401 {\"error\":\"Unauthorized\"}",
+    "step" : "en-05-api-own"
+  },
+  {
+    "result" : "{\"lang\":\"en\",\"dir\":\"ltr\",\"demoButtons\":0,\"research\":true,\"text\":\" Your Little Engineer PROPERTY WALK-THROUGH RU SR EN HE Helmet on. Let us look at the house instead of guessing from pictures. Materials about the property Add a description, PDF documents or photos. The system works out the property type itself. Add text File: PDF, JPEG, PNG or WebP, up to 3 MB The\"} tabs:",
+    "step" : "en-06-example"
+  },
+  {
+    "result" : "ERROR: A JavaScript exception occurred",
+    "step" : "en-07-look-at"
+  },
+  {
+    "result" : "{\"pdf\":\"401 application\/json; charset=utf-8 24\",\"html\":\"401 dir=undefined\"}",
+    "step" : "en-08-report-pdf"
+  }
+]

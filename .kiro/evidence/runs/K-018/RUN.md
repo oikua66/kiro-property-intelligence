@@ -64,3 +64,18 @@
   Screenshots: `published/he-p*.png`, `published/he-published-pdf-p1…p6.png`, `published/he-published-report-html.png`, `published/desk-*.png`.
 - Checks: `npx tsc --noEmit` ok; `npm run docs:uml` ok; `npm test` exit 0 — 254 tests, 247 pass, 0 fail, 7 skipped (live Neon); esbuild 10/10 ok.
 - Kiro Crew actually used: YES. Session evidence: this agent note only → EVIDENCE INCOMPLETE.
+
+## Rework 3 — research entry, KCF-001 (MASTER: REWORK REQUIRED)
+**Agent-written note (Kiro Crew coordinator, session `chat-2-1794408326`). Not system telemetry.** No sub-agents, no hooks.
+
+- Base SHA `02cbfbb`. Gate re-run before code, traceable table in `design.md` (Rework 3, E1–E8). Code commit `efcb18b` (local-only).
+- KCF-001 recorded in `docs/kiroween/KIRO-CREW-FIELD-REPORT.md`. Original wrong start screen copied unchanged: `kcf-001/rejected-start-he-dpl_3k7Xd85pUZ531wAVXpYG4AMDVxEX.png` (SHA-256 `0d3f08cee9a4d15dacd704d769bddcf8aa8ec2839fa498f295de3d41dc5372ad`, same as `published/he-p02-start-he.png`).
+- Prevention: `DEVELOPMENT_PIPELINE.md` step 0a, steering `development-pipeline.md`, doc test for specs ≥ K-018.
+- Published: `dpl_4wFNfQCo3etsSC8SLaYMV6Qm33F5`, https://kiro-property-intelligence-ivrq5ocsd-oikua66.vercel.app (Preview, Ready).
+- Check on the published page (WebKit driver, Vercel automation bypass; `published-r3/`):
+  - HE and EN start: 0 demo buttons, research screen, `dir=rtl` / `ltr`.
+  - Own materials added on the page: listing text (Serbian), a real PDF with a text layer, a PNG photo, a listing link; link note shown.
+  - "Analyse" with own materials: message "needs a signed-in account… nothing was saved"; `POST /api/materials` without a session → 401. **Blocker B1** (see design.md).
+  - First example run: `429 too many demo cases from this client` (K-012b limit 5/h, used by earlier checks); after waiting 30 min the HE example ran: apartment detected by the intake (54 m², Novi Sad), "What we learned" in Hebrew, 18-item checklist, HTML report 200 `dir=rtl`, PDF 200 (57 584 bytes).
+- Checks: `npx tsc --noEmit` ok; `npm run docs:uml` ok; `npm test` exit 0 — 257 tests, 250 pass, 0 fail, 7 skipped; esbuild 10/10 ok.
+- Kiro Crew actually used: YES. Session evidence: this note only → EVIDENCE INCOMPLETE.

@@ -184,3 +184,11 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Questions work on a database without the K-006b translations table (defect found on the published Preview).
 - Browser language suggestion, ≥1280 companion column.
 - Verified on the published Preview `dpl_3k7Xd85pUZ531wAVXpYG4AMDVxEX` with the Vercel automation bypass (owner-approved): Hebrew scenario incl. stored languages, HTML and PDF report. Offline suite: 254 / 247 pass / 0 fail / 7 skipped.
+
+## 2026-11-20 — K-018 Rework 3: research entry without type choice; KCF-001 (Kiro Crew)
+
+- Base SHA `02cbfbb` (local-only). End SHA: local-only, see `.kiro/evidence/runs/K-018/RUN.md`.
+- Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence: agent-written run note → EVIDENCE INCOMPLETE (v0.3 07).
+- Start screen = one research screen (text, PDF, photos, link); demo buttons removed; examples in one secondary section through the server intake (v0.3 01 §3–§4, 04 screen 4, Q1).
+- KCF-001 in `docs/kiroween/KIRO-CREW-FIELD-REPORT.md`; pipeline step 0a, steering and doc test for traceable gate.
+- Published Preview `dpl_4wFNfQCo3etsSC8SLaYMV6Qm33F5` checked; own materials need sign-in (blocker B1: O1 + pending migrations).

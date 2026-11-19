@@ -44,3 +44,17 @@
   - Evidence required: step results, screenshots, deployment ID. Verified by: `RUN.md`, `.kiro/evidence/runs/K-018/published/`
 - [ ] 20. Owner acceptance
   - Evidence required: owner confirmation. Verified by: owner
+
+## Rework 3 (research entry, KCF-001)
+- [x] 21. Gate with exact requirements and acceptance criteria before code
+  - Evidence required: traceable table. Verified by: `design.md` (Rework 3), `tests/docs/architecture-package.test.ts`
+- [x] 22. One research entry; examples as one secondary section; honest link and no-account messages
+  - Evidence required: tests. Verified by: `tests/modules/materials/entry.test.ts`, `tests/modules/property-intake/ui.test.ts`, `tests/modules/account/ui.test.ts`
+- [x] 23. KCF-001 in `docs/kiroween/KIRO-CREW-FIELD-REPORT.md`; original screenshot kept unchanged
+  - Evidence required: file, SHA-256. Verified by: `.kiro/evidence/runs/K-018/kcf-001/`
+- [x] 24. Pipeline step 0a + steering + doc test
+  - Evidence required: diff, test. Verified by: `tests/docs/architecture-package.test.ts`
+- [x] 25. Publish and check on the published app with own materials
+  - Evidence required: step results, screenshots, deployment ID. Verified by: `RUN.md`, `.kiro/evidence/runs/K-018/published-r3/`
+- [ ] 26. Owner acceptance (needs B1 for own materials end to end)
+  - Evidence required: owner confirmation. Verified by: owner

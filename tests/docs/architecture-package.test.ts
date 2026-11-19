@@ -163,6 +163,8 @@ test('evidence gate: every Kiro spec from K-013 on has evidence fields, UML impa
     assert.match(tasks, /Verified by:/, `${d}: tasks.md needs "Verified by:"`);
     assert.match(design, /## UML impact/, `${d}: design.md needs a UML impact table`);
     assert.match(design, /OK|CONFLICT|NO BASIS/, `${d}: design.md needs the conformity table`);
+    // KCF-001 (K-018 rework 3): user-facing specs from K-018 on trace requirement -> criterion -> code -> published check
+    if (Number(d.slice(1, 4)) >= 18) assert.match(design, /\| Ref \| Requirement \(document §\) \| Acceptance criterion \| Code component \| Published check \|/, `${d}: design.md needs the traceable gate table`);
     const id = `K-${d.slice(1, 4)}${d.slice(4).match(/^[a-z]?/)![0]}`;
     assert.match(log, new RegExp(`^## .*${id}\\b`, 'm'), `${d}: build-log needs a section for ${id}`);
   }

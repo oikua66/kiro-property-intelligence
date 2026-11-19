@@ -9,6 +9,7 @@ The binding rules are in `.kiro/steering/development-pipeline.md` and `.kiro/ste
 | Step | Output | Who |
 |---|---|---|
 | 0. Document Conformity Gate | table `requirement -> document/section -> action -> OK / CONFLICT / NO BASIS`; conflicts go to MASTER, not into code | Crew |
+| 0a. Traceable gate (from K-018 rework 3, user-facing tasks; operational, KCF-001) | in `design.md` a table with the header `| Ref | Requirement (document §) | Acceptance criterion | Code component | Published check |`: one row per requirement the user flow touches (entry, screens, data), exact file + section, the test or step that proves it, the code that implements it, and the result on the published version for **every access mode** the published app has (e.g. signed in / sign-in not available). A row without a published check is not done | Crew |
 | 1. Requirements | MASTER task text; read the architecture package and the relevant code first | MASTER, Crew |
 | 2. UML impact assessment | one line per diagram: `none` or what changes (template below) | Crew |
 | 3. Kiro Spec | `.kiro/specs/<task>/requirements.md`, `design.md`, `tasks.md`; design includes the impact table | Crew |
