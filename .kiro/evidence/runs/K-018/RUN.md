@@ -42,3 +42,8 @@
 - Checks: `npx tsc --noEmit` ok; `npm run docs:uml` ok; `env -u K002_DATABASE_URL -u DATABASE_URL npm test` exit 0 — 249 tests, 242 pass, 0 fail, 7 skipped (live Neon), offline/pg-mem/jsdom; esbuild of all 10 `api/*.ts` ok.
 - Limits kept (need the owner): question/answer language and account language stay ru/sr/en (DB CHECK; migration not approved); Hebrew sign-in e-mail (no mailer, O1); AI output not translated (AI off, O4); offline queue (HANDOFF §9) not built; ≥1280 companion column and `navigator.language` suggestion not built; translations are agent-written, native review pending (HANDOFF §11.4).
 - Kiro Crew actually used: YES. Session evidence: this agent note only → EVIDENCE INCOMPLETE.
+
+### Rework 1 — release
+- Commit `98651c4` (local-only, not pushed). `npx vercel deploy --yes` → Preview `dpl_VZCuZHDZXHushP5QKj4CdshT1BBX`, https://kiro-property-intelligence-3p2xpb143-oikua66.vercel.app, status Ready (`vercel inspect`), target preview. No production change.
+- A plain request from the agent to the Preview answers 302 (Vercel Authentication). As before, no protection-bypass secret was created, so the agent did not open the published app; the Hebrew scenario is verified locally (screenshots above) and must be opened by the owner signed in to Vercel. Sign-in on the Preview stays blocked (O1, migrations not applied); the sample start (Q1) works without it.
+- Status: DEPLOYED — AWAITING OWNER ACCEPTANCE (published-app check by the agent: not possible, see above).
