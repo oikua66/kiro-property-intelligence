@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { UUID_RE, tokenOk } from '../inspection-case/auth';
+import { UUID_RE } from '../inspection-case/auth';
+import { canAccessCase, resolvePrincipal, type AuthRuntime } from '../account/access';
 import type { QuestionRepository } from '../inspection-case/questions/types';
 import { NotFoundError, type CaseRepository } from '../inspection-case/types';
 import { buildReportSnapshot, type PhotoReader } from './build';
@@ -14,11 +15,13 @@ export interface ReportDeps {
   readPhoto: () => PhotoReader | null;          // null: storage not configured, photos listed without images
   apiToken: () => string | undefined;
   now?: () => Date;
+  /** K-016 sign-in; absent or null = accounts not enabled here. */
+  auth?: () => AuthRuntime | null;
 }
 
 /** Inspection Case -> Report Snapshot. Read-only: it never changes observations, evidence or questions. */
 export class ReportService {
-  constructor(private readonly deps: Omit<ReportDeps, 'apiToken'>) {}
+  constructor(private readonly deps: Omit<ReportDeps, 'apiToken' | 'auth'>) {}
 
   async snapshot(caseId: string, lang: ReportLang = 'en'): Promise<ReportSnapshot> {
     const cases = this.deps.cases();
@@ -45,7 +48,7 @@ const json = (res: ServerResponse, status: number, body: unknown) => send(res, s
 
 /**
  *  GET ?id=<case>&format=html|pdf|json&lang=en|ru|sr|he
- * Auth: x-case-token = server token or the case's own access token. Foreign cases answer 404.
+ * Auth: the owner's session (K-016), the server token, or a legacy case's own access token. Foreign cases answer 404.
  * JSON omits the embedded photo bytes.
  */
 export function createReportHandler(deps: ReportDeps) {
@@ -55,14 +58,15 @@ export function createReportHandler(deps: ReportDeps) {
       if ((req.method ?? 'GET') !== 'GET') return json(res, 405, { error: 'Method not allowed' });
       const admin = deps.apiToken();
       if (!admin) return json(res, 503, { error: 'API is not configured' });
-      const h = req.headers['x-case-token'];
-      const token = Array.isArray(h) ? h[0] : h;
-      if (!token) return json(res, 401, { error: 'Unauthorized' });
+      // K-016: Session -> Account -> Portfolio -> Case -> Report; server token and legacy case tokens keep working.
+      const auth = deps.auth?.() ?? null;
+      const who = await resolvePrincipal(req, admin, auth);
+      if (!who) return json(res, 401, { error: 'Unauthorized' });
+      const isAdmin = who.admin;
       const url = new URL(req.url ?? '/', 'https://local.invalid');
       const id = url.searchParams.get('id') ?? '';
-      const isAdmin = tokenOk(token, admin);
       if (!UUID_RE.test(id)) return json(res, isAdmin ? 400 : 401, { error: isAdmin ? 'id must be a UUID' : 'Unauthorized' });
-      if (!isAdmin && !(await deps.cases().verifyAccess(id, token))) return json(res, 404, { error: 'not found' });
+      if (!(await canAccessCase(who, id, deps.cases(), auth))) return json(res, 404, { error: 'not found' });
       const format = url.searchParams.get('format') ?? 'html';
       const lang = (url.searchParams.get('lang') ?? 'en') as ReportLang;
       if (!REPORT_LANGS.includes(lang)) return json(res, 400, { error: 'lang must be en, ru, sr or he' });

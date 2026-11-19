@@ -11,14 +11,15 @@ actor "Agency staff" as Agency
 
 node "Browser EN/RU/SR/HE-RTL" {
   component "Page\nmodules/inspection-case/ui.ts" as UI <<implemented>>
-  component "Sign-up / sign-in / recovery,\nportfolio, privacy settings" as AccountUI <<planned>>
+  component "Sign-up / sign-in / recovery,\nportfolio, privacy settings" as AccountUI <<migration_pending>>
   component "Agency portal" as AgencyUI <<roadmap>>
 }
 
 package "Vercel server API" {
   component "/api/case /api/evidence\n/api/questions /api/report /api/inspect" as Apis <<implemented>>
-  component "AuthSession + Authorization\nsession -> account/workspace -> case -> asset/report" as Authz <<planned>>
-  component "Client Portfolio service\n+ Private Portfolio Search" as Portfolio <<planned>>
+  component "AuthSession + Authorization\nsession -> account/workspace -> case -> asset/report" as Authz <<migration_pending>>
+  component "Client Portfolio service (list, export)\nmodules/account" as Portfolio <<migration_pending>>
+  component "Private Portfolio Search\n(filters within the owner)" as PSearch <<planned>>
   component "Material ingestion\nMIME/signature, size, quarantine, SSRF guard" as Ingest <<planned>>
   component "Privacy processing\nminimize, pseudonymize, PII tests" as Privacy <<planned>>
   component "IntakeService + PropertyTypeClassifier\nmodules/property-intake" as Intake <<implemented>>

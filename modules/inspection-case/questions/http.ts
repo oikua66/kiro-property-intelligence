@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { UUID_RE, tokenOk } from '../auth';
+import { UUID_RE } from '../auth';
+import { canAccessCase, resolvePrincipal, type AuthRuntime } from '../../account/access';
 import { ConflictError, NotFoundError, ValidationError, type CaseRepository } from '../types';
 import { TranslationLimitError, TranslationNotConfiguredError, TranslationUnavailableError } from '../translation/types';
 import type { TranslationService } from '../translation/service';
@@ -12,6 +13,8 @@ export interface QuestionsHandlerDeps {
   apiToken: () => string | undefined;
   /** Absent or null = automatic translation is not configured (manual translations still work). */
   translation?: () => TranslationService | null;
+  /** K-016 sign-in; absent or null = accounts not enabled here. */
+  auth?: () => AuthRuntime | null;
 }
 
 const MAX_BODY = 16 * 1024;
@@ -58,10 +61,11 @@ export function createQuestionsHandler(deps: QuestionsHandlerDeps) {
     try {
       const admin = deps.apiToken();
       if (!admin) return json(res, 503, { error: 'API is not configured' });
-      const h = req.headers['x-case-token'];
-      const token = Array.isArray(h) ? h[0] : h;
-      if (!token) return json(res, 401, { error: 'Unauthorized' });
-      const isAdmin = tokenOk(token, admin);
+      // K-016: Session -> Account -> Portfolio -> Case; server token and legacy case tokens keep working.
+      const auth = deps.auth?.() ?? null;
+      const who = await resolvePrincipal(req, admin, auth);
+      if (!who) return json(res, 401, { error: 'Unauthorized' });
+      const isAdmin = who.admin;
 
       const url = new URL(req.url ?? '/', 'https://local.invalid');
       const id = url.searchParams.get('id');
@@ -74,7 +78,7 @@ export function createQuestionsHandler(deps: QuestionsHandlerDeps) {
       const questions = deps.questions();
       const cases = deps.cases();
       const caseId = caseParam ?? (await questions.caseIdOf(ref));
-      if (!caseId || (!isAdmin && !(await cases.verifyAccess(caseId, token)))) throw new NotFoundError('not found');
+      if (!caseId || !(await canAccessCase(who, caseId, cases, auth))) throw new NotFoundError('not found');
 
       if (caseParam) {
         if (method === 'GET') return json(res, 200, await questions.list(caseId));

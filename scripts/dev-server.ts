@@ -11,31 +11,43 @@ import { TranslationService } from '../modules/inspection-case/translation/servi
 import { createReportHandler } from '../modules/report';
 import { renderInspectionPage } from '../modules/inspection-case/ui';
 import { assertTestBranch } from './neon-guard';
+import { authFromEnv, createAccountHandler } from '../modules/account';
 
 const pool = createNeonPool(assertTestBranch(process.env.K002_DATABASE_URL), 3);
 const repo = new NeonCaseRepository(pool, new NeonPropertyMemoryRepository(pool));
 const token = process.env.CASE_API_TOKEN ?? randomBytes(12).toString('base64url');
-const api = createCaseHandler({ apiToken: () => token, repo: () => repo });
+const api = createCaseHandler({ apiToken: () => token, repo: () => repo, auth: () => auth });
 // Local photos live in a git-ignored folder on this machine (never on Vercel).
 const evidenceApi = createEvidenceHandler({
   apiToken: () => token,
   repo: () => repo,
+  auth: () => auth,
   service: () => new EvidenceService(new NeonEvidenceRepository(pool), new FileEvidenceStorage('.local-evidence')),
 });
 const questionRepo = new NeonQuestionRepository(pool);
 // Local demo: TRANSLATION_PROVIDER=mock gives visibly marked test translations; real OpenAI needs the full configuration.
 const choice = createTranslationProvider();
 const translation = new TranslationService(questionRepo, { provider: choice.provider, dailyCharLimit: choice.dailyCharLimit, notConfiguredReason: choice.reason });
-const questionsApi = createQuestionsHandler({ apiToken: () => token, cases: () => repo, questions: () => questionRepo, translation: () => translation });
+const questionsApi = createQuestionsHandler({ apiToken: () => token, cases: () => repo, questions: () => questionRepo, translation: () => translation, auth: () => auth });
 const evidenceService = new EvidenceService(new NeonEvidenceRepository(pool), new FileEvidenceStorage('.local-evidence'));
 const reportApi = createReportHandler({
-  apiToken: () => token, cases: () => repo, questions: () => questionRepo,
+  apiToken: () => token, cases: () => repo, questions: () => questionRepo, auth: () => auth,
   readPhoto: () => async (id) => { const r = await evidenceService.read(id); return { bytes: r.bytes, contentType: r.contentType }; },
 });
 const port = Number(process.env.PORT ?? 3010);
+// K-016 sign-in: only with AUTH_ENABLED=true AND after migration 20261119000000 is applied to the development branch
+// (owner approval). Locally the link is printed to this console (dev-console mailer), cookies work over http://127.0.0.1.
+const auth = authFromEnv(pool, {
+  ...process.env,
+  APP_BASE_URL: process.env.APP_BASE_URL ?? `http://127.0.0.1:${port}`,
+  AUTH_MAILER: process.env.AUTH_MAILER ?? 'dev-console',
+  AUTH_INSECURE_COOKIE: process.env.AUTH_INSECURE_COOKIE ?? 'true',
+});
+const accountApi = createAccountHandler({ auth: () => auth, serverSecret: () => token });
 
 createServer((req, res) => {
   const path = new URL(req.url ?? '/', 'http://x').pathname;
+  if (path === '/api/account') return void accountApi(req, res);
   if (path === '/api/case') return void api(req, res);
   if (path === '/api/report') return void reportApi(req, res);
   if (path === '/api/questions') return void questionsApi(req, res);

@@ -18,9 +18,9 @@ participant "ReportService" as Rep
 database "Neon" as DB <<implemented>>
 database "OVH S3 private" as S3 <<untested_live>>
 
-group planned — registration and session
+group K-016 code (pg-mem tested), migration pending — registration and session
   Buyer -> UI : sign up / sign in (email, recovery)
-  UI -> Authz : credentials via chosen provider (O1)
+  UI -> Authz : email -> single-use link (built-in provider; production provider O1)
   Authz -> DB : account, session
   Authz --> UI : HttpOnly session cookie, no token shown
 end
@@ -53,6 +53,6 @@ end
 Intake --> UI : What we learned (implemented)
 Buyer -> UI : checklist, observations, photos, questions (implemented, case token today)
 UI -> Rep : report HTML / PDF (implemented)
-Rep -> Authz : planned ownership check
+Rep -> Authz : ownership check (K-016 code, migration pending)
 Rep --> UI : versioned report (versions planned)
 @enduml

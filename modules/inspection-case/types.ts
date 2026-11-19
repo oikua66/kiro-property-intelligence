@@ -119,7 +119,7 @@ export interface NewChecklistItem {
 
 export interface CaseRepository {
   /** intake (K-009): sources, provenance and the free overview are stored with the case in the same transaction. */
-  createCase(input: { profile: PropertyProfile; lang?: Lang; intake?: IntakeResult }): Promise<CreatedCase>;
+  createCase(input: { profile: PropertyProfile; lang?: Lang; intake?: IntakeResult }, owner?: { portfolioId: string }): Promise<CreatedCase>;
   /**
    * Public demo creation (K-012b): same as createCase from intake, but inside one transaction it takes a lock,
    * counts recent demo cases (globally and for this client key) and refuses with RateLimitError over the limits.

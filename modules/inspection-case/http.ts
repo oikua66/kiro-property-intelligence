@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { UUID_RE, tokenOk } from './auth';
+import { UUID_RE } from './auth';
+import { canAccessCase, resolvePrincipal, type AuthRuntime } from '../account/access';
 import { IntakeError, IntakeService } from '../property-intake/service';
 import { DEMO_FIXTURES } from '../../fixtures/intake/demo-properties';
 import { clientAddress, clientKey, demoPolicy, sameOrigin, type DemoPolicy } from './demo';
@@ -12,6 +13,8 @@ export interface CaseHandlerDeps {
   intake?: () => IntakeService;
   /** Public demo policy; defaults to demoPolicy(process.env). */
   demo?: () => DemoPolicy;
+  /** K-016 sign-in; absent or null = accounts not enabled here. */
+  auth?: () => AuthRuntime | null;
 }
 
 const MAX_BODY = 64 * 1024;
@@ -81,30 +84,29 @@ export function createCaseHandler(deps: CaseHandlerDeps) {
         });
         return send(res, 201, { ...created, overview: result.overview, demo: true });
       }
-      const header = req.headers['x-case-token'];
-      const token = Array.isArray(header) ? header[0] : header;
-      if (!token) return send(res, 401, { error: 'Unauthorized' });
-      const isAdmin = tokenOk(token, admin);
+      // K-016: Session -> Account -> Portfolio -> Case. Server token and legacy case tokens keep working (see canAccessCase).
+      const auth = deps.auth?.() ?? null;
+      const who = await resolvePrincipal(req, admin, auth);
+      if (!who) return send(res, 401, { error: 'Unauthorized' });
+      const isAdmin = who.admin;
 
       const url = new URL(req.url ?? '/', 'https://local.invalid');
       const action = url.searchParams.get('action');
       const method = req.method ?? 'GET';
 
-      // A case-scoped token may only touch its own case. Foreign or unknown cases answer 404.
+      // Foreign or unknown cases answer 404 (existence is not disclosed).
       const authorize = async (ref: { caseId?: string; sessionId?: string; itemId?: string }): Promise<string> => {
         const repo = deps.repo();
         const caseId = ref.caseId ?? (await repo.caseIdOf(ref));
-        if (isAdmin) {
-          if (!caseId) throw new NotFoundError('not found');
-          return caseId;
-        }
-        if (!caseId || !(await repo.verifyAccess(caseId, token))) throw new NotFoundError('not found');
+        if (!caseId || !(await canAccessCase(who, caseId, repo, auth))) throw new NotFoundError('not found');
         return caseId;
       };
 
       if (method === 'POST' && !action) {
-        if (!isAdmin) return send(res, 403, { error: 'Creating cases requires the server token' });
+        const owner = !isAdmin && who.signedIn ? who.signedIn : null;
+        if (!isAdmin && !owner) return send(res, 403, { error: 'Creating cases requires signing in' });
         const body = await readJson(req);
+        if (owner && body.intake === undefined) throw new ValidationError('a new research starts from intake materials');
         if (body.intake !== undefined) {
           // K-009: create the case from intake sources (or a prepared fictional demo), with provenance and the free overview.
           const raw = body.intake as Record<string, unknown> | null;
@@ -118,6 +120,13 @@ export function createCaseHandler(deps: CaseHandlerDeps) {
           try { result = await (deps.intake?.() ?? new IntakeService()).analyze(sources); }
           catch (e) { if (e instanceof IntakeError) throw new ValidationError(e.message); throw e; }
           if (!result.profile) return send(res, 422, { error: 'not enough information to plan an inspection (type or area unknown)', overview: result.overview });
+          if (owner) {
+            // Into the user's private portfolio, in the same transaction. No case token is issued to the browser.
+            const { accessToken: _hidden, ...created } = await deps.repo().createCase(
+              { profile: result.profile, lang: parseLang(body.lang), intake: result }, { portfolioId: owner.portfolio.id },
+            );
+            return send(res, 201, { ...created, overview: result.overview });
+          }
           const created = await deps.repo().createCase({ profile: result.profile, lang: parseLang(body.lang), intake: result });
           return send(res, 201, { ...created, overview: result.overview });
         }

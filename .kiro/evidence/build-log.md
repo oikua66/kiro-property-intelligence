@@ -136,3 +136,15 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Steering activated (STEERING_PROPOSAL §2): `development-pipeline.md`, `architecture.md`, `contracts.md`, `safety.md` updated; new `evidence-policy.md`, `privacy.md`.
 - Target UML `docs/architecture/uml/v0.3/` (5 diagrams, APPROVED header); drafts and implemented-state diagrams kept.
 - No application code, Neon, S3, Vercel, push or deploy.
+
+## 2026-11-19 — K-016 User authentication and private property portfolios (Kiro Crew)
+
+- Base SHA `4828a9b` (local-only). End SHA: local-only, see `.kiro/evidence/runs/K-016/RUN.md`.
+- Kiro Crew actually used: YES — coordinator session (dashboard agent `kirocrew`); no sub-agents; no hooks. Session evidence: agent-written run note, no session export → EVIDENCE INCOMPLETE (v0.3 07).
+- Spec first: `.kiro/specs/k016-accounts-portfolios/` (gate table, provider comparison for O1, acceptance criteria AC1–AC12, UML impact).
+- New `modules/account/` + `api/account.ts`: passwordless single-use email link (registration = first sign-in, verifies the email; recovery = new link), HttpOnly/SameSite=Lax/Secure session cookie, per-client 429 and silent per-email limits, no enumeration, minimal profile, export JSON, recorded deletion request. Sign-in OFF unless `AUTH_ENABLED=true` + `APP_BASE_URL` + mailer.
+- Shared authorization Session -> Account -> Portfolio -> Case -> Evidence/Report in case, evidence, questions and report handlers; portfolio cases ignore case tokens; legacy cases, server token and K-012b demo path unchanged.
+- Migration `infra/database/neon/20261119000000_accounts_portfolios_v0_1.sql` prepared, **not applied**.
+- Page: sign-in, portfolio, new research from sample materials via the standard intake path, account panel; demo buttons only when sign-in is not available.
+- UML: component, domain (6 tables `<<migration_pending>>`), sequence step 0; target `uml/v0.3/` stereotypes updated.
+- Verified offline only (pg-mem, in-memory mailer, jsdom). Real email delivery, the production provider and live Neon are not verified.

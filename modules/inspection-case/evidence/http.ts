@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { UUID_RE, tokenOk } from '../auth';
+import { UUID_RE } from '../auth';
+import { canAccessCase, resolvePrincipal, type AuthRuntime } from '../../account/access';
 import {
   ConflictError, NotFoundError, PayloadTooLargeError, StorageUnavailableError, UnsupportedMediaError, ValidationError, type CaseRepository,
 } from '../types';
@@ -11,6 +12,8 @@ export interface EvidenceHandlerDeps {
   service: () => EvidenceService;  // may throw StorageUnavailableError when storage is not configured
   apiToken: () => string | undefined;
   maxUploadBytes?: number;
+  /** K-016 sign-in; absent or null = accounts not enabled here. */
+  auth?: () => AuthRuntime | null;
 }
 
 function json(res: ServerResponse, status: number, body: unknown): void {
@@ -45,10 +48,11 @@ export function createEvidenceHandler(deps: EvidenceHandlerDeps) {
     try {
       const admin = deps.apiToken();
       if (!admin) return json(res, 503, { error: 'API is not configured' });
-      const h = req.headers['x-case-token'];
-      const token = Array.isArray(h) ? h[0] : h;
-      if (!token) return json(res, 401, { error: 'Unauthorized' });
-      const isAdmin = tokenOk(token, admin);
+      // K-016: Session -> Account -> Portfolio -> Case; server token and legacy case tokens keep working.
+      const auth = deps.auth?.() ?? null;
+      const who = await resolvePrincipal(req, admin, auth);
+      if (!who) return json(res, 401, { error: 'Unauthorized' });
+      const isAdmin = who.admin;
 
       const url = new URL(req.url ?? '/', 'https://local.invalid');
       const id = url.searchParams.get('id');
@@ -58,7 +62,7 @@ export function createEvidenceHandler(deps: EvidenceHandlerDeps) {
 
       const repo = deps.repo();
       const caseId = await repo.caseIdOf(req.method === 'POST' ? { itemId: ref } : { evidenceId: ref });
-      if (!caseId || (!isAdmin && !(await repo.verifyAccess(caseId, token)))) throw new NotFoundError('not found');
+      if (!caseId || !(await canAccessCase(who, caseId, repo, auth))) throw new NotFoundError('not found');
 
       if (req.method === 'POST') {
         const limit = Math.min(deps.maxUploadBytes ?? MAX_UPLOAD_BYTES, MAX_IMAGE_BYTES);

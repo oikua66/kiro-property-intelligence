@@ -12,28 +12,28 @@ skinparam class {
   BorderColor<<roadmap>> #AAAAAA
 }
 
-package "User and registration (planned)" {
+package "User and registration (K-016 code, migration pending)" {
   class User <<planned>> {
     person: buyer, delegate, agency staff, operator
   }
-  class Account <<planned>> {
+  class Account <<migration_pending>> {
     email (verified)
     status
     .. no technical tokens on any screen ..
   }
-  class AuthSession <<planned>> {
+  class AuthSession <<migration_pending>> {
     HttpOnly Secure SameSite cookie
     expires_at
-    .. provider not chosen (O1) ..
+    .. built-in email link today; provider O1 open ..
   }
 }
 
-package "Client Portfolio (planned)" {
-  class ClientPortfolio <<planned>> {
+package "Client Portfolio (K-016 code, migration pending)" {
+  class ClientPortfolio <<migration_pending>> {
     owner : Account or workspace
     .. private ..
   }
-  class PortfolioEntry <<planned>> {
+  class PortfolioEntry <<migration_pending>> {
     added_at
     status of analysis
   }
@@ -129,7 +129,7 @@ package "Personal data processing (planned)" {
     contract, legal duty, legitimate interest, consent
   }
   class AuditEvent <<planned>>
-  class DataDeletionRequest <<planned>>
+  class DataDeletionRequest <<migration_pending>>
   class AIAnalysis <<planned>> {
     model, parameters, masking version
     .. no raw personal data, no full prompts ..

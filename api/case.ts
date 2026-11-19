@@ -2,16 +2,21 @@ import { createCaseHandler, NeonCaseRepository } from '../modules/inspection-cas
 import { createNeonPool, NeonPropertyMemoryRepository } from '../modules/storage/neon';
 import type { CaseRepository } from '../modules/inspection-case';
 
-let cached: CaseRepository | undefined;
+import { authFromEnv, type AuthRuntime } from '../modules/account';
 
-// Secrets (DATABASE_URL, CASE_API_TOKEN) are read on the server only.
+let cached: { repo: CaseRepository; auth: AuthRuntime | null } | undefined;
+
+function build() {
+  if (!cached) {
+    const pool = createNeonPool(process.env.DATABASE_URL);
+    cached = { repo: new NeonCaseRepository(pool, new NeonPropertyMemoryRepository(pool)), auth: authFromEnv(pool) };
+  }
+  return cached;
+}
+
+// Secrets (DATABASE_URL, CASE_API_TOKEN) are read on the server only. K-016: signed-in users are authorized by session.
 export default createCaseHandler({
   apiToken: () => process.env.CASE_API_TOKEN,
-  repo: () => {
-    if (!cached) {
-      const pool = createNeonPool(process.env.DATABASE_URL);
-      cached = new NeonCaseRepository(pool, new NeonPropertyMemoryRepository(pool));
-    }
-    return cached;
-  },
+  repo: () => build().repo,
+  auth: () => build().auth,
 });

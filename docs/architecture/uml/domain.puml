@@ -142,6 +142,36 @@ package "Schema only — tables exist, no code uses them" {
   }
 }
 
+package "Accounts and portfolios (K-016; migration 20261119000000 not applied)" {
+  class Account <<migration_pending>> {
+    .. table: accounts ..
+    email (unique, verified on first sign-in)
+    lang : ru | sr | en
+    status : active | disabled
+  }
+  class AuthSession <<migration_pending>> {
+    .. table: auth_sessions ..
+    token_hash (sha256 of the HttpOnly cookie)
+    expires_at, revoked_at
+  }
+  class SignInLink <<migration_pending>> {
+    .. table: auth_email_tokens ..
+    token_hash, client_key (HMAC), expires_at, used_at
+  }
+  class ClientPortfolio <<migration_pending>> {
+    .. table: client_portfolios ..
+    owner_type : account (organization = roadmap)
+  }
+  class PortfolioEntry <<migration_pending>> {
+    .. table: portfolio_entries ..
+    case_id unique; property_id
+  }
+  class AccountDeletionRequest <<migration_pending>> {
+    .. table: account_deletion_requests ..
+    status : requested (execution manual)
+  }
+}
+
 package "Planned (architecture v0.2, no table, no code)" {
   class ReportVersion <<planned>>
   class DelegatedAccess <<planned>>
@@ -176,4 +206,11 @@ ReportSnapshot ..> SellerQuestion
 ReportSnapshot ..> InspectionEvidence : bytes via EvidenceService
 ReportVersion ..> ReportSnapshot : would store
 CaseChecklistItem ..> Observation : would split into
+Account "1" -- "*" AuthSession
+Account "1" -- "1" ClientPortfolio
+ClientPortfolio "1" -- "*" PortfolioEntry
+PortfolioEntry "0..1" -- "1" InspectionCase : owner of
+PortfolioEntry "*" -- "1" PropertyRecordRow
+Account "1" -- "*" AccountDeletionRequest
+SignInLink ..> Account : creates on first use
 @enduml

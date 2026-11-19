@@ -61,17 +61,18 @@ export class NeonCaseRepository implements CaseRepository {
     return createHash('sha256').update(token).digest('hex');
   }
 
-  async createCase(input: { profile: PropertyProfile; lang?: Lang; intake?: IntakeResult }): Promise<CreatedCase> {
-    return this.insertCase(input, null);
+  async createCase(input: { profile: PropertyProfile; lang?: Lang; intake?: IntakeResult }, owner?: { portfolioId: string }): Promise<CreatedCase> {
+    return this.insertCase(input, null, owner?.portfolioId ?? null);
   }
 
   async createDemoCase(input: { profile: PropertyProfile; lang?: Lang; intake: IntakeResult; fixture: string; clientKey: string; limits: DemoLimits }): Promise<CreatedCase> {
-    return this.insertCase(input, { fixture: input.fixture, clientKey: input.clientKey, limits: input.limits });
+    return this.insertCase(input, { fixture: input.fixture, clientKey: input.clientKey, limits: input.limits }, null);
   }
 
   private async insertCase(
     input: { profile: PropertyProfile; lang?: Lang; intake?: IntakeResult },
     demo: { fixture: string; clientKey: string; limits: DemoLimits } | null,
+    portfolioId: string | null,
   ): Promise<CreatedCase> {
     const profile = parseProfile(input.profile);
     const lang = parseLang(input.lang);
@@ -113,6 +114,10 @@ export class NeonCaseRepository implements CaseRepository {
         'insert into public.inspection_cases(id, property_id, lang, profile, access_hash) values ($1,$2,$3,$4::jsonb,$5)',
         [caseId, propertyId, lang, JSON.stringify(profile), NeonCaseRepository.hash(accessToken)],
       );
+      // K-016: the case enters the owner's private portfolio in the same transaction (table from migration 20261119000000).
+      if (portfolioId) {
+        await c.query('insert into public.portfolio_entries(portfolio_id, case_id, property_id) values ($1,$2,$3)', [portfolioId, caseId, propertyId]);
+      }
       await this.event(c, caseId, 'case.created', demo
         ? { property_id: propertyId, lang, origin: 'demo', fixture: demo.fixture, client: demo.clientKey }
         : { property_id: propertyId, lang });

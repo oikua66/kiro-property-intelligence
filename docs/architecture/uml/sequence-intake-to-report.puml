@@ -9,6 +9,7 @@ autonumber
 
 actor Buyer
 participant "Mobile page\n(ui.ts)" as UI
+participant "/api/account" as ApiAcc
 participant "/api/case" as ApiCase
 participant "IntakeService" as Intake
 participant "Deterministic\nAnalysisProvider" as Rules
@@ -21,7 +22,22 @@ participant "/api/report" as ApiRep
 participant "ReportService" as Rep
 database "Neon\n(development)" as DB
 
-== 1. Intake (public demo, no server token — K-012b) ==
+== 0. Sign-in and portfolio (K-016; code + pg-mem tests; migration not applied, OFF unless AUTH_ENABLED) ==
+Buyer -> UI : email
+UI -> ApiAcc : POST ?action=request {email}
+ApiAcc -> DB : sign-in link hash (limits per client and per email)
+ApiAcc --> UI : 202 same answer for every email
+note right of ApiAcc : link sent by the mailer (provider = owner decision);\ntoken in the URL fragment #signin=
+Buyer -> UI : open link
+UI -> ApiAcc : POST ?action=complete {token from fragment}
+ApiAcc -> DB : use link once; account + portfolio on first use; new session
+ApiAcc --> UI : 200 + Set-Cookie yle_session (HttpOnly, SameSite=Lax, Secure)
+UI -> ApiCase : POST {intake:{fixture | sources}} (cookie, no token)
+ApiCase -> Cases : createCase(..., {portfolioId}) — case + portfolio entry in one transaction
+ApiCase --> UI : 201 case + overview, no access token
+note over ApiCase, DB : every later call: session -> account -> portfolio -> case -> evidence/report;\na case in a portfolio ignores case tokens; foreign case = 404
+
+== 1. Intake (public demo, no server token — K-012b; kept per Q1, shown only when sign-in is off) ==
 Buyer -> UI : open demo apartment / house
 UI -> ApiCase : POST ?action=demo {fixture: apartment | house}\n(no token; same-origin check; demo policy on)
 note right of ApiCase : admin path unchanged:\nPOST {intake:{fixture | sources}} needs the server token

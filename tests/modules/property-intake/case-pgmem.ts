@@ -41,6 +41,20 @@ export function createCasePool(): Pool {
       storage_backend text not null default 'unknown', storage_removed boolean not null default false);
     create table case_events (id uuid primary key default gen_random_uuid(), case_id uuid not null references inspection_cases(id) on delete cascade,
       event_type text not null, payload jsonb not null default '{}', created_at timestamptz not null default clock_timestamp());
+    -- K-016 (mirrors infra/database/neon/20261119000000_accounts_portfolios_v0_1.sql)
+    create table accounts (id uuid primary key default gen_random_uuid(), email text not null unique, email_verified_at timestamptz,
+      lang text not null default 'ru', status text not null default 'active', created_at timestamptz not null default clock_timestamp());
+    create table auth_sessions (id uuid primary key default gen_random_uuid(), account_id uuid not null references accounts(id) on delete cascade,
+      token_hash text not null unique, created_at timestamptz not null default clock_timestamp(), expires_at timestamptz not null, revoked_at timestamptz);
+    create table auth_email_tokens (id uuid primary key default gen_random_uuid(), email text not null, token_hash text not null unique, client_key text not null,
+      created_at timestamptz not null default clock_timestamp(), expires_at timestamptz not null, used_at timestamptz);
+    create table client_portfolios (id uuid primary key default gen_random_uuid(), owner_type text not null default 'account',
+      owner_account_id uuid not null unique references accounts(id) on delete cascade, created_at timestamptz not null default clock_timestamp());
+    create table portfolio_entries (id uuid primary key default gen_random_uuid(), portfolio_id uuid not null references client_portfolios(id) on delete cascade,
+      case_id uuid not null unique references inspection_cases(id) on delete cascade, property_id uuid not null references properties(id),
+      created_at timestamptz not null default clock_timestamp());
+    create table account_deletion_requests (id uuid primary key default gen_random_uuid(), account_id uuid not null references accounts(id) on delete cascade,
+      status text not null default 'requested', requested_at timestamptz not null default clock_timestamp());
   `);
   const { Pool: MemPool } = db.adapters.createPg();
   return new MemPool() as unknown as Pool;

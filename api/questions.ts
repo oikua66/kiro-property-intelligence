@@ -3,11 +3,12 @@ import { NeonQuestionRepository, createQuestionsHandler } from '../modules/inspe
 import { createTranslationProvider } from '../modules/inspection-case/translation/providers';
 import { TranslationService } from '../modules/inspection-case/translation/service';
 import { createNeonPool, NeonPropertyMemoryRepository } from '../modules/storage/neon';
+import { authFromEnv, type AuthRuntime } from '../modules/account';
 
 // Secrets (DATABASE_URL, CASE_API_TOKEN, OPENAI_API_KEY) are read on the server only.
 // Automatic translation stays OFF unless TRANSLATION_PROVIDER=openai, TRANSLATION_ENABLED=true, OPENAI_API_KEY and
 // TRANSLATION_DAILY_CHAR_LIMIT are all set. Without them questions, answers and manual translations still work.
-let cached: { cases: NeonCaseRepository; questions: NeonQuestionRepository; translation: TranslationService } | undefined;
+let cached: { cases: NeonCaseRepository; questions: NeonQuestionRepository; translation: TranslationService; auth: AuthRuntime | null } | undefined;
 
 function build() {
   if (!cached) {
@@ -18,6 +19,7 @@ function build() {
       cases: new NeonCaseRepository(pool, new NeonPropertyMemoryRepository(pool)),
       questions,
       translation: new TranslationService(questions, { provider: choice.provider, dailyCharLimit: choice.dailyCharLimit, notConfiguredReason: choice.reason }),
+      auth: authFromEnv(pool),
     };
   }
   return cached;
@@ -28,4 +30,5 @@ export default createQuestionsHandler({
   cases: () => build().cases,
   questions: () => build().questions,
   translation: () => build().translation,
+  auth: () => build().auth,
 });
