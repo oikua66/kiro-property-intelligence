@@ -1,7 +1,7 @@
 import type { Lang } from '../types';
 import { MAX_TRANSLATION_CHARS, TranslationUnavailableError, type TranslationKind, type TranslationProvider } from './types';
 
-const LANG_NAME: Record<Lang, string> = { ru: 'Russian', sr: 'Serbian (Latin script)', en: 'English' };
+const LANG_NAME: Record<Lang, string> = { ru: 'Russian', sr: 'Serbian (Latin script)', en: 'English', he: 'Hebrew' };
 
 /**
  * Deterministic test provider. It is NEVER selected on Vercel (see createTranslationProvider) and its output is

@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { isLangCheckViolation, LANG_NOT_READY } from '../storage/lang-check';
 import { canAccessCase, resolvePrincipal, type AuthRuntime } from '../account/access';
 import { UUID_RE } from '../inspection-case/auth';
 import { materialKey, type EvidenceStorage } from '../inspection-case/evidence/storage';
@@ -148,6 +149,7 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
       if (e instanceof NotFoundError) return send(res, 404, { error: 'not found' });
       if (e instanceof PayloadTooLargeError) return send(res, 413, { error: e.message });
       if (e instanceof UnsupportedMediaError) return send(res, 415, { error: 'unsupported_file', detail: e.message });
+      if (isLangCheckViolation(e)) return send(res, 503, LANG_NOT_READY);
       if (e instanceof Error && e.name === 'EndpointBlockedError') return send(res, 503, { error: 'Database endpoint is not allowed in this environment' });
       log(`materials api error: ${e instanceof Error ? e.name : 'unknown'}`); // never content
       return send(res, 500, { error: 'Internal error' });

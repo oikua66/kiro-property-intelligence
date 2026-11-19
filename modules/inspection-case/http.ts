@@ -4,6 +4,7 @@ import { canAccessCase, resolvePrincipal, type AuthRuntime } from '../account/ac
 import { IntakeError, IntakeService } from '../property-intake/service';
 import { DEMO_FIXTURES } from '../../fixtures/intake/demo-properties';
 import { clientAddress, clientKey, demoPolicy, sameOrigin, type DemoPolicy } from './demo';
+import { isLangCheckViolation, LANG_NOT_READY } from '../storage/lang-check';
 import { parseLang } from './profile';
 import { localizeOverview, parseDisplayLang } from '../property-intake/overview-i18n';
 import { ConflictError, NotFoundError, RateLimitError, ValidationError, type CaseRepository } from './types';
@@ -192,6 +193,7 @@ export function createCaseHandler(deps: CaseHandlerDeps) {
       if (e instanceof NotFoundError) return send(res, 404, { error: e.message });
       if (e instanceof ConflictError) return send(res, 409, { error: e.message });
       if (e instanceof RateLimitError) { res.setHeader('retry-after', '3600'); return send(res, 429, { error: e.message }); }
+      if (isLangCheckViolation(e)) return send(res, 503, LANG_NOT_READY);
       if (e instanceof Error && e.name === 'EndpointBlockedError') {
         console.error('case api blocked: database endpoint not approved');
         return send(res, 503, { error: 'Database endpoint is not allowed in this environment' });

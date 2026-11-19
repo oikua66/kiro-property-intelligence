@@ -31,7 +31,7 @@ export function createTestPool(): { pool: Pool; caseId: string; otherCaseId: str
       verification text not null default 'seller_claim' check (verification = 'seller_claim'));
     create table seller_translations (id uuid primary key default gen_random_uuid(), case_id uuid not null references inspection_cases(id),
       question_id uuid not null references seller_questions(id), answer_id uuid references seller_answers(id),
-      source_lang text not null check (source_lang in ('ru','sr','en')), target_lang text not null check (target_lang in ('ru','sr','en')),
+      source_lang text not null check (source_lang in ('ru','sr','en','he')), target_lang text not null check (target_lang in ('ru','sr','en','he')),
       translated_text text not null check (char_length(translated_text) between 1 and 4000),
       origin text not null check (origin in ('machine','manual')), provider text, model text,
       source_sha256 text not null, source_chars integer not null check (source_chars > 0),

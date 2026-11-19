@@ -226,4 +226,4 @@ export function snapshotHash(s: ReportSnapshot): string {
   return sha(JSON.stringify({ ...s, snapshotId: '' })).slice(0, 12);
 }
 
-export function langFromCase(l: Lang | undefined): ReportLang { return l === 'ru' || l === 'sr' ? l : 'en'; }
+export function langFromCase(l: Lang | undefined): ReportLang { return l === 'ru' || l === 'sr' || l === 'he' ? l : 'en'; }

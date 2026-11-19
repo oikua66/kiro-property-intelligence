@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { isLangCheckViolation, LANG_NOT_READY } from '../../storage/lang-check';
 import { UUID_RE } from '../auth';
 import { canAccessCase, resolvePrincipal, type AuthRuntime } from '../../account/access';
 import { ConflictError, NotFoundError, ValidationError, type CaseRepository } from '../types';
@@ -138,6 +139,7 @@ export function createQuestionsHandler(deps: QuestionsHandlerDeps) {
       if (e instanceof ValidationError) return json(res, 400, { error: e.message });
       if (e instanceof NotFoundError) return json(res, 404, { error: e.message });
       if (e instanceof ConflictError) return json(res, 409, { error: e.message });
+      if (isLangCheckViolation(e)) return json(res, 503, LANG_NOT_READY);
       if (e instanceof Error && e.name === 'EndpointBlockedError') return json(res, 503, { error: 'Database endpoint is not allowed in this environment' });
       console.error('questions api error:', e instanceof Error ? e.name : 'unknown');
       return json(res, 500, { error: 'Internal error' });

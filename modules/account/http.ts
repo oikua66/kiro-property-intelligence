@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { isLangCheckViolation, LANG_NOT_READY } from '../storage/lang-check';
 import { clientAddress, clientKey, sameOrigin } from '../inspection-case/demo';
 import type { AuthRuntime } from './access';
 import { normalizeEmail } from './email-link';
@@ -13,7 +14,7 @@ export interface AccountHandlerDeps {
 }
 
 const MAX_BODY = 4 * 1024;
-const LANGS: UiLang[] = ['ru', 'sr', 'en'];
+const LANGS: UiLang[] = ['ru', 'sr', 'en', 'he'];
 
 function send(res: ServerResponse, status: number, body: unknown, extra: Record<string, string> = {}): void {
   res.statusCode = status;
@@ -96,7 +97,7 @@ export function createAccountHandler(deps: AccountHandlerDeps) {
       if (method === 'GET' && action === 'portfolio') return send(res, 200, { entries: await auth.accounts.listEntries(me.portfolio.id) });
       if (method === 'PATCH' && action === 'profile') {
         const b = await readJson(req);
-        if (!LANGS.includes(b.lang as UiLang)) return send(res, 400, { error: 'lang must be ru, sr or en' });
+        if (!LANGS.includes(b.lang as UiLang)) return send(res, 400, { error: 'lang must be ru, sr, en or he' });
         const a = await auth.accounts.setLang(me.account.id, b.lang as UiLang);
         return send(res, 200, publicAccount({ ...me, account: a }));
       }
@@ -117,6 +118,7 @@ export function createAccountHandler(deps: AccountHandlerDeps) {
       if (e instanceof InvalidLinkError) return send(res, 400, { error: 'link_invalid_or_expired' });
       if (e instanceof AuthRateLimitError) { res.setHeader('retry-after', '3600'); return send(res, 429, { error: 'too_many_requests' }); }
       if (e instanceof TypeError) return send(res, 400, { error: 'bad_request' });
+      if (isLangCheckViolation(e)) return send(res, 503, LANG_NOT_READY);
       if (e instanceof Error && e.name === 'EndpointBlockedError') return send(res, 503, { error: 'sign_in_not_available' });
       console.error('account api error:', e instanceof Error ? e.name : 'unknown'); // never the email, token or body
       return send(res, 500, { error: 'Internal error' });

@@ -39,7 +39,10 @@ test('page: Hebrew switch, RTL direction, Hebrew font and RTL rules of the desig
   const html = renderInspectionPage();
   assert.match(html, /LANGS=\['ru','sr','en','he'\]/);
   assert.match(html, /document\.documentElement\.dir=rtl\(\)\?'rtl':'ltr'/);
-  assert.match(html, /function srv\(\)\{return st\.lang==='he'\?'en':st\.lang;\}/, 'stored language stays ru/sr/en');
+  assert.match(html, /function srv\(\)\{return st\.lang;\}/, 'rework 2: the stored language is the UI language (no EN substitution)');
+  assert.match(html, /langNotReady:/, 'a database without the Hebrew migration is reported, not hidden');
+  assert.match(html, /function suggestLang\(\)/, 'browser language suggestion');
+  assert.match(html, /@media\(min-width:1280px\)\{body\.has-tabs main>\.say:first-of-type\{position:fixed/, 'companion column');
   assert.match(html, /@font-face\{font-family:'IBM Plex Sans Hebrew';font-weight:500;[^}]*ibm-plex-sans-hebrew-hebrew-500-normal\.woff2/);
   assert.match(html, /\[dir=rtl\]\{--sans:'IBM Plex Sans Hebrew'/);
   assert.match(html, /\[dir=rtl\] \.char\{transform:scaleX\(-1\)\}/, 'character mirrors');

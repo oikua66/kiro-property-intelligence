@@ -44,7 +44,7 @@ package "Inspection Case" {
   class InspectionCase <<implemented>> {
     .. table: inspection_cases ..
     status : open | in_inspection | reported | closed
-    lang : ru | sr | en
+    lang : ru | sr | en | he (he: migration 20261120000000 pending)
     profile : PropertyProfile (jsonb)
     version : int (optimistic lock)
     access_hash : sha256 of the case token
@@ -161,7 +161,7 @@ package "Accounts and portfolios (K-016; migration 20261119000000 not applied)" 
   class Account <<migration_pending>> {
     .. table: accounts ..
     email (unique, verified on first sign-in)
-    lang : ru | sr | en
+    lang : ru | sr | en | he (he: migration 20261120000000 pending)
     status : active | disabled
   }
   class AuthSession <<migration_pending>> {

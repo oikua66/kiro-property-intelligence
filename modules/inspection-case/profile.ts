@@ -1,7 +1,7 @@
 import { ValidationError, type ChecklistStatus, type Lang, type PropertyProfile } from './types';
 import type { PropertyRecord } from '../storage/types';
 
-const LANGS: Lang[] = ['ru', 'sr', 'en'];
+const LANGS: Lang[] = ['ru', 'sr', 'en', 'he'];
 const STATUSES: ChecklistStatus[] = ['not_checked', 'ok', 'attention', 'not_applicable'];
 const TYPES = ['house', 'apartment', 'other'] as const;
 
@@ -33,7 +33,7 @@ function bool(v: unknown, field: string): boolean | undefined {
 
 export function parseLang(v: unknown, fallback: Lang = 'ru'): Lang {
   if (v === undefined || v === null) return fallback;
-  if (!LANGS.includes(v as Lang)) throw new ValidationError('lang must be ru, sr or en');
+  if (!LANGS.includes(v as Lang)) throw new ValidationError('lang must be ru, sr, en or he');
   return v as Lang;
 }
 

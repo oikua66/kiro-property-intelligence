@@ -48,7 +48,7 @@ Do not paste diagrams into public online renderers without owner approval: they 
 | 4 | `QuestionSuggestionService` | questions are typed by the user | planned |
 | 5 | `AIAnalysisProvider` for intake | only `DeterministicAnalysisProvider` (prepared fixtures, pasted text) | partial |
 | 6 | Thinking screen driven by stage events | intake is one synchronous request, no events | planned |
-| 7 | UI languages EN/HE/RU/SR | DB `lang` allows `ru/sr/en`; report HTML has HE/RTL headings only; PDF English only | partial |
+| 7 | UI languages EN/HE/RU/SR | K-018: UI, checklist, overview display, HTML and PDF report in all four, HE RTL; stored `lang` accepts `he` only after migration `20261120000000_hebrew_lang_v0_1` (prepared, not applied; until then the API answers 503 `language_not_ready`) | partial (migration pending) |
 | 8 | `PropertyIdentity` / `PropertySource` | M3 `properties` / `property_sources` (M0 record in `current_record`) | aligned (naming differs) |
 | 9 | `VisitSession` | `inspection_sessions` (only `active` is ever set) | aligned, lifecycle partial |
 | 10 | OVH S3 private storage | `S3EvidenceStorage` + selection; legacy Vercel Blob still selectable | untested live (K-008b) |

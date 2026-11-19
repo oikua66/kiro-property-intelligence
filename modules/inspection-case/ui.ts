@@ -171,6 +171,10 @@ h1:focus,h2:focus{outline:none}
  body.has-tabs nav.tabs button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:52px;padding-inline:20px;font-size:15px}
  body.has-tabs nav.tabs button[aria-current=page]{box-shadow:inset 4px 0 0 var(--blue)}[dir=rtl] body.has-tabs nav.tabs button[aria-current=page]{box-shadow:inset -4px 0 0 var(--blue)}
  body.has-tabs main{margin-inline-start:max(248px,calc((100% - 720px) / 2));padding-bottom:40px}}
+/* ≥1280: companion column at the inline end with the character and the tip; the in-content tip is not repeated */
+@media(min-width:1280px){body.has-tabs main>.say:first-of-type{position:fixed;top:84px;inset-inline-end:24px;width:300px;flex-direction:column;align-items:center;text-align:center;margin:0;z-index:4}
+ body.has-tabs main>.say:first-of-type .char{width:120px;height:136px}body.has-tabs main>.say:first-of-type .bubble{width:100%;border-radius:14px}
+ body.has-tabs main{margin-inline-start:max(272px,calc((100% - 720px - 324px) / 2));margin-inline-end:auto;max-width:min(720px,calc(100% - 272px - 348px))}}
 [dir=rtl] .char{transform:scaleX(-1)}
 /* chevrons are bidi-mirrored characters (‹ ›): the browser mirrors them in RTL; .flip is for SVG icons */
 .flip{display:inline-block}[dir=rtl] .flip{transform:scaleX(-1)}
@@ -226,15 +230,20 @@ var TM={
  he:{tipLook:"בחרו מה לבדוק. בכל סדר.",tipItem:"סמנו מה רואים. דברים נסתרים אני לא רואה.",tipQuestions:"שאלו את המוכר. אני רושם את התשובות כדברי המוכר.",tabOverview:"סקירה",tabLook:"מה לבדוק",tabQuestions:"שאלות",tabReport:"דוח",tabMore:"עוד",tabSections:"חלקים",rpSay:"הפרוטוקול נבנה מההערות שלכם. אני לא מאבחן.",pfEmptySay:"כאן יופיעו הנכסים שלכם. נתחיל מהראשון.",mTitle:"חומרים על הנכס",mAddTo:"הוספת חומרים לנכס הזה",mIntro:"הוסיפו תיאור, מסמכי PDF או תמונות. המערכת קובעת בעצמה את סוג הנכס.",mText:"טקסט המודעה או הערות",mRole:"של מי הטקסט",r_listing:"מודעה / סוכן",r_seller:"דברי המוכר",r_official:"מסמך רשמי (טאבו, מרשם)",mAddText:"הוספת טקסט",mFile:"קובץ: PDF, JPEG, PNG או WebP, עד 3 מ״ב",mUrl:"קישור למודעה",mAddUrl:"הוספת קישור",mSampleApt:"חומרים לדוגמה: דירה",mSampleHouse:"חומרים לדוגמה: בית",mList:"נוסף",mNone:"עדיין לא נוסף כלום.",mRemove:"הסרה",mRun:"ניתוח",mBusy:"מנתח את החומרים… זה יכול לקחת עד דקה.",mPrivacy:"לפני הניתוח אנחנו מסתירים כתובות דוא״ל, מספרי טלפון ומספרי מסמכים. תמונות וקישורים לא נשלחים ל־AI. המקורות נשמרים באופן פרטי.",mNotEnough:"עדיין אין מספיק מידע: סוג הנכס או השטח לא ידועים. הוסיפו חומרים. שום דבר לא נשמר.",mTooBig:"הקובץ או הבקשה גדולים מדי (3 מ״ב לקובץ, 4 מ״ב בסך הכול).",mBadFile:"הקובץ הזה אינו נתמך. השתמשו ב־PDF, JPEG, PNG או WebP.",mNoStore:"אחסון הקבצים אינו זמין כרגע. עדיין אפשר להוסיף טקסט.",mFail:"הניתוח נכשל. נסו שוב.",mEmpty:"הוסיפו לפחות חומר אחד.",mReadFail:"לא ניתן לקרוא את הקובץ.",m_text:"טקסט",m_pdf:"PDF",m_image:"תמונה",m_url:"קישור",m_sample:"דוגמה",aiUsed:"נותח על ידי AI",aiRules:"נותח לפי כללים (לא AI)",ai_not_configured:"ה־AI לא מחובר.",ai_failed:"ה־AI אינו זמין כרגע; מוצגת תוצאה לפי כללים. נסו מאוחר יותר.",ai_limit_reached:"מכסת ה־AI היומית נוצלה; מוצגת תוצאה לפי כללים.",ai_used:"",aiMasked:"הוסתר לפני הניתוח",aiNotSent:"לא נשלח ל־AI",ov_ai_risks:"סיכונים אפשריים (הסקת AI, לא בדיקה)",ov_ai_questions:"שאלות למוכר (הצעת AI)",ov_ai_directions:"מה לבדוק בביקור (הצעת AI)",ov_unconfirmed:"לא אומת",ovAddMat:"הוספת חומרים וניתוח מחדש",ovInspect:"מעבר לבדיקה",mRerun:"ניתוח מחדש"}
 };
 var TX={
- ru:{skipIntro:'Пропустить заставку',splashSay:'Привет! Я цифровой помощник, а не лицензированный инженер. Помогу ничего не забыть на осмотре.',ss_saving:'Сохраняю…',ss_saved:'✓ Сохранено',ss_fail:'Не сохранено',ss_offline:'Нет сети — изменения не сохраняются',larger:'Крупнее',removePhoto:'Удалить фото',f_all:'Все',f_critical:'Проверить первым',f_open:'Не проверено',f_done:'Готово',critOpen:'Важных пунктов не проверено: ',critical:'Проверить первым',filterLabel:'Фильтр',scriptGroup:'Письмо',langGroup:'Язык',mk_email:'e-mail',mk_phone:'телефоны',mk_iban:'IBAN',mk_card:'номера карт',mk_id_number:'длинные номера',mk_url_query:'параметры ссылок',m2:'м²'},
- sr:{skipIntro:'Preskoči uvod',splashSay:'Zdravo! Ja sam digitalni pomoćnik, a ne licencirani inženjer. Pomoći ću da ništa ne zaboravite na pregledu.',ss_saving:'Čuvam…',ss_saved:'✓ Sačuvano',ss_fail:'Nije sačuvano',ss_offline:'Nema mreže — izmene se ne čuvaju',larger:'Veća slova',removePhoto:'Obriši fotografiju',f_all:'Sve',f_critical:'Proveriti prvo',f_open:'Nije provereno',f_done:'Završeno',critOpen:'Važnih stavki nije provereno: ',critical:'Proveriti prvo',filterLabel:'Filter',scriptGroup:'Pismo',langGroup:'Jezik',mk_email:'e-mail',mk_phone:'telefoni',mk_iban:'IBAN',mk_card:'brojevi kartica',mk_id_number:'dugi brojevi',mk_url_query:'parametri linkova',m2:'m²'},
- en:{skipIntro:'Skip intro',splashSay:'Hi! I am a digital assistant, not a licensed engineer. I help you not to forget anything at a viewing.',ss_saving:'Saving…',ss_saved:'✓ Saved',ss_fail:'Not saved',ss_offline:'Offline — changes are not saved',larger:'Larger text',removePhoto:'Remove photo',f_all:'All',f_critical:'Check first',f_open:'Open',f_done:'Done',critOpen:'Critical items not checked yet: ',critical:'Check first',filterLabel:'Filter',scriptGroup:'Script',langGroup:'Language',mk_email:'e-mails',mk_phone:'phone numbers',mk_iban:'IBAN',mk_card:'card numbers',mk_id_number:'long numbers',mk_url_query:'link parameters',m2:'m²'},
- he:{skipIntro:'דילוג על הפתיח',splashSay:'שלום! אני עוזר דיגיטלי, לא מהנדס מוסמך. אעזור לכם לא לשכוח כלום בביקור בנכס.',ss_saving:'שומר…',ss_saved:'✓ נשמר',ss_fail:'לא נשמר',ss_offline:'אין חיבור — השינויים לא נשמרים',larger:'טקסט גדול יותר',removePhoto:'הסרת תמונה',f_all:'הכול',f_critical:'לבדוק קודם',f_open:'פתוח',f_done:'הושלם',critOpen:'פריטים חשובים שעדיין לא נבדקו: ',critical:'לבדוק קודם',filterLabel:'סינון',scriptGroup:'כתב',langGroup:'שפה',mk_email:'כתובות דוא״ל',mk_phone:'מספרי טלפון',mk_iban:'IBAN',mk_card:'מספרי כרטיסים',mk_id_number:'מספרים ארוכים',mk_url_query:'פרמטרים של קישורים',m2:'מ״ר'}
+ ru:{l_he:'иврит',langNotReady:'Иврит пока нельзя сохранить: база данных ещё не обновлена. Ничего не сохранено. Выберите другой язык или попробуйте позже.',skipIntro:'Пропустить заставку',splashSay:'Привет! Я цифровой помощник, а не лицензированный инженер. Помогу ничего не забыть на осмотре.',ss_saving:'Сохраняю…',ss_saved:'✓ Сохранено',ss_fail:'Не сохранено',ss_offline:'Нет сети — изменения не сохраняются',larger:'Крупнее',removePhoto:'Удалить фото',f_all:'Все',f_critical:'Проверить первым',f_open:'Не проверено',f_done:'Готово',critOpen:'Важных пунктов не проверено: ',critical:'Проверить первым',filterLabel:'Фильтр',scriptGroup:'Письмо',langGroup:'Язык',mk_email:'e-mail',mk_phone:'телефоны',mk_iban:'IBAN',mk_card:'номера карт',mk_id_number:'длинные номера',mk_url_query:'параметры ссылок',m2:'м²'},
+ sr:{l_he:'hebrejski',langNotReady:'Hebrejski još ne može da se sačuva: baza podataka još nije ažurirana. Ništa nije sačuvano. Izaberite drugi jezik ili pokušajte kasnije.',skipIntro:'Preskoči uvod',splashSay:'Zdravo! Ja sam digitalni pomoćnik, a ne licencirani inženjer. Pomoći ću da ništa ne zaboravite na pregledu.',ss_saving:'Čuvam…',ss_saved:'✓ Sačuvano',ss_fail:'Nije sačuvano',ss_offline:'Nema mreže — izmene se ne čuvaju',larger:'Veća slova',removePhoto:'Obriši fotografiju',f_all:'Sve',f_critical:'Proveriti prvo',f_open:'Nije provereno',f_done:'Završeno',critOpen:'Važnih stavki nije provereno: ',critical:'Proveriti prvo',filterLabel:'Filter',scriptGroup:'Pismo',langGroup:'Jezik',mk_email:'e-mail',mk_phone:'telefoni',mk_iban:'IBAN',mk_card:'brojevi kartica',mk_id_number:'dugi brojevi',mk_url_query:'parametri linkova',m2:'m²'},
+ en:{l_he:'Hebrew',langNotReady:'Hebrew cannot be saved yet: the database is not updated yet. Nothing was saved. Choose another language or try later.',skipIntro:'Skip intro',splashSay:'Hi! I am a digital assistant, not a licensed engineer. I help you not to forget anything at a viewing.',ss_saving:'Saving…',ss_saved:'✓ Saved',ss_fail:'Not saved',ss_offline:'Offline — changes are not saved',larger:'Larger text',removePhoto:'Remove photo',f_all:'All',f_critical:'Check first',f_open:'Open',f_done:'Done',critOpen:'Critical items not checked yet: ',critical:'Check first',filterLabel:'Filter',scriptGroup:'Script',langGroup:'Language',mk_email:'e-mails',mk_phone:'phone numbers',mk_iban:'IBAN',mk_card:'card numbers',mk_id_number:'long numbers',mk_url_query:'link parameters',m2:'m²'},
+ he:{l_he:'עברית',langNotReady:'עדיין אי אפשר לשמור עברית: מסד הנתונים עוד לא עודכן. שום דבר לא נשמר. בחרו שפה אחרת או נסו מאוחר יותר.',skipIntro:'דילוג על הפתיח',splashSay:'שלום! אני עוזר דיגיטלי, לא מהנדס מוסמך. אעזור לכם לא לשכוח כלום בביקור בנכס.',ss_saving:'שומר…',ss_saved:'✓ נשמר',ss_fail:'לא נשמר',ss_offline:'אין חיבור — השינויים לא נשמרים',larger:'טקסט גדול יותר',removePhoto:'הסרת תמונה',f_all:'הכול',f_critical:'לבדוק קודם',f_open:'פתוח',f_done:'הושלם',critOpen:'פריטים חשובים שעדיין לא נבדקו: ',critical:'לבדוק קודם',filterLabel:'סינון',scriptGroup:'כתב',langGroup:'שפה',mk_email:'כתובות דוא״ל',mk_phone:'מספרי טלפון',mk_iban:'IBAN',mk_card:'מספרי כרטיסים',mk_id_number:'מספרים ארוכים',mk_url_query:'פרמטרים של קישורים',m2:'מ״ר'}
 };
 var LANGS=['ru','sr','en','he'],LANG_NAME={ru:'Русский',sr:'Srpski',en:'English',he:'עברית'},LOCALE={ru:'ru-RU',sr:'sr-Latn-RS',en:'en-GB',he:'he-IL'};
 if(LANGS.indexOf(st.lang)<0)st.lang='ru';
-// Hebrew is a display language: stored case/session/account language stays ru/sr/en until a migration widens the DB check (owner decision).
-function srv(){return st.lang==='he'?'en':st.lang;}
+// Stored language = UI language (EN/HE/RU/SR). A database without migration 20261120000000 answers 503 language_not_ready;
+// the page then says so (langNotReady) and stores nothing in another language.
+function srv(){return st.lang;}
+function notReady(e){return !!e&&(e.message==='language_not_ready'||e.error==='language_not_ready');}
+function suggestLang(){var list=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'']);for(var i=0;i<list.length;i++){var c=String(list[i]||'').toLowerCase().split('-')[0];if(c==='iw')c='he';if(c==='sh'||c==='hr'||c==='bs')c='sr';if(LANGS.indexOf(c)>=0)return c;}return null;}
+(function(){var had=false;try{had=!!JSON.parse(localStorage.getItem(KEY)||'{}').lang;}catch(e){}if(!had){var g=suggestLang();if(g)st.lang=g;}})();
+async function saveAccountLang(){if(!signedIn())return;try{var r=await acctApi('PATCH','profile',{lang:st.lang});if(r.ok&&r.body&&r.body.account)st.acct=r.body;else if(r.body&&r.body.error==='language_not_ready'){st.acctMsg=t('langNotReady');render();}}catch(e){}}
 st.saveState=null;st.filter='all';
 try{st.splash=!localStorage.getItem('yle.splash');}catch(e){st.splash=false;}
 st.large=false;st.lastView=null;
@@ -295,14 +304,14 @@ async function openDemo(kind){
   // Public demo: no server token. The server answers with this case's own access token only.
   var r=await fetch('/api/case?action=demo',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({fixture:kind==='apartment'?'apartment':'house',lang:srv(),display_lang:st.lang})});
   var c=null;try{c=await r.json();}catch(e){}
-  if(!r.ok){var er=new Error('HTTP '+r.status);er.status=r.status;throw er;}
+  if(!r.ok){var er=new Error((c&&c.error)||('HTTP '+r.status));er.status=r.status;throw er;}
   st.overview=c.overview||null;
   st.caseId=c.case.id;st.token=c.accessToken;
   var s=await api('POST','?id='+st.caseId+'&action=session',{lang:srv()});
   st.sessionId=s.id;
   await api('POST','?action=seed&session_id='+s.id);
   persist();await load();say('start');st.view='elements';
- }catch(e){st.bubble=null;st.demoMsg=e&&e.status===429?t('demoBusy'):e&&e.status===403?t('demoOff'):t('demoFail');}
+ }catch(e){st.bubble=null;st.demoMsg=notReady(e)?t('langNotReady'):e&&e.status===429?t('demoBusy'):e&&e.status===403?t('demoOff'):t('demoFail');}
  st.busy=false;render();
 }
 async function save(item,patch,node){
@@ -439,6 +448,7 @@ async function qApi(method,qs,body){
  return j;
 }
 function qError(e){
+ if(notReady(e))return t('langNotReady');
  if(e.message==='translation_not_configured')return t('trNotConfigured');
  if(e.message==='translation_unavailable')return t('trUnavailable');
  if(e.message==='translation_limit')return t('trLimit');
@@ -461,7 +471,7 @@ function trFor(q,answerId,target){
  var found=null;(q.translations||[]).forEach(function(x){if((x.answerId||null)===(answerId||null)&&x.targetLang===target)found=x;});return found;
 }
 function defaultTarget(lang){return lang==='sr'?'ru':'sr';}
-function langOptions(except){return ['ru','sr','en'].filter(function(l){return l!==except;}).map(function(l){return [l,t('l_'+l)];});}
+function langOptions(except){return LANGS.filter(function(l){return l!==except;}).map(function(l){return [l,t('l_'+l)];});}
 async function doTranslate(q,aid,target){
  st.qMsg={id:q.id,text:t('qTranslating'),err:false};render();
  try{qReplace(await qApi('POST','?id='+q.id+'&action=translate',{to:target,answer_id:aid}));st.qMsg=null;}
@@ -512,7 +522,7 @@ function showScreen(){
  var shown=txt?(seller?(st.script==='cyr'?toCyr(txt):toLat(txt)):txt):(seller?t('showNone'):t('showNoOther'));
  bar.append(el('button',{type:'button','data-show':'larger','aria-pressed':String(st.large),text:t('larger'),onclick:function(){st.large=!st.large;render();}}));
  var big=el('div',{class:'showtext'+(txt?'':' none')+(st.large?' large':''),'data-show':'text',dir:txt?'auto':null,text:shown});if(!txt)big.removeAttribute('dir');
- if(txt)big.setAttribute('lang',seller?'sr':(q.lang==='sr'?'ru':q.lang));
+ if(txt){var bl=seller?'sr':(q.lang==='sr'?((trFor(q,null,'ru')&&'ru')||'en'):q.lang);big.setAttribute('lang',bl);big.setAttribute('dir',bl==='he'?'rtl':'auto');}
  wrap.append(big);
  var nav=el('div',{class:'shownav'});
  nav.append(el('button',{type:'button','aria-label':t('showPrev'),'data-show':'prev',text:'‹',onclick:function(){st.showIdx=(st.showIdx+list.length-1)%list.length;render();}}));
@@ -558,7 +568,7 @@ function questionCard(q){
  if(st.qAnswering===q.id){
   var at=el('textarea',{maxlength:'2000',placeholder:t('qAnswerPlaceholder'),'aria-label':t('qAnswer')});at.value=st.aDraft[q.id]||'';
   at.addEventListener('input',function(){st.aDraft[q.id]=at.value;});
-  card.append(at,selectEl(t('qAnswerLang'),[['sr',t('l_sr')],['ru',t('l_ru')],['en',t('l_en')]],st.aLang[q.id]||'sr',function(v){st.aLang[q.id]=v;}),el('div',{class:'qrow'},[
+  card.append(at,selectEl(t('qAnswerLang'),[['sr',t('l_sr')],['ru',t('l_ru')],['en',t('l_en')],['he',t('l_he')]],st.aLang[q.id]||'sr',function(v){st.aLang[q.id]=v;}),el('div',{class:'qrow'},[
    el('button',{class:'primary',type:'button',text:t('qSaveAnswer'),onclick:function(){qRun(q.id,async function(){
     var text=(st.aDraft[q.id]||'').trim();if(!text)throw invalid();
     qReplace(await qApi('POST','?id='+q.id+'&action=answer',{text:text,lang:st.aLang[q.id]||'sr',source:'typed',expected_version:q.version}));
@@ -592,7 +602,7 @@ function viewQuestions(m){
  var prOpts=['low','normal','high'].map(function(p){return [p,t('pr_'+p)];});
  f.append(ta,selectEl(t('qItem'),itemOpts,st.qDraft.itemId,function(v){st.qDraft.itemId=v;}),
   selectEl(t('qPriority'),prOpts,st.qDraft.priority,function(v){st.qDraft.priority=v;}),
-  selectEl(t('qLang'),[['ru',t('l_ru')],['sr',t('l_sr')],['en',t('l_en')]],st.qDraft.lang||srv(),function(v){st.qDraft.lang=v;}),
+  selectEl(t('qLang'),[['ru',t('l_ru')],['sr',t('l_sr')],['en',t('l_en')],['he',t('l_he')]],st.qDraft.lang||srv(),function(v){st.qDraft.lang=v;}),
   el('button',{class:'primary',type:'button',text:t('qAdd'),onclick:function(){qRun('new',async function(){
    var text=st.qDraft.text.trim();if(!text)throw invalid();
    var v=await qApi('POST','?case_id='+encodeURIComponent(st.caseId),{text:text,item_id:st.qDraft.itemId||null,priority:st.qDraft.priority,lang:st.qDraft.lang||srv()});
@@ -604,7 +614,7 @@ function viewQuestions(m){
 }
 function header(){
  var logo=charEl('greet','Little Engineer');logo.setAttribute('class','char logo');
- var langs=el('div',{class:'langs',role:'group','aria-label':t('langGroup')},LANGS.map(function(l){return el('button',{type:'button',lang:l,'data-lang':l,'aria-label':t('langGroup')+': '+LANG_NAME[l],translate:'no','aria-pressed':String(st.lang===l),text:l.toUpperCase(),onclick:function(){if(st.lang===l)return;st.lang=l;persist();render();if(st.caseId&&st.data&&st.overview)loadOverview().then(render);}});}));
+ var langs=el('div',{class:'langs',role:'group','aria-label':t('langGroup')},LANGS.map(function(l){return el('button',{type:'button',lang:l,'data-lang':l,'aria-label':t('langGroup')+': '+LANG_NAME[l],translate:'no','aria-pressed':String(st.lang===l),text:l.toUpperCase(),onclick:function(){if(st.lang===l)return;st.lang=l;persist();render();saveAccountLang();if(st.caseId&&st.data&&st.overview)loadOverview().then(render);}});}));
  var ss=el('span',{class:'savestate'+(st.saveState==='fail'||navigator.onLine===false?' err':''),role:'status','aria-live':'polite',text:saveText()});
  var kids=[logo,el('div',{class:'title'},[el('span',{class:'brand',translate:'no',text:t('app')}),el('small',{text:t('sub')}),ss]),langs];
  if(st.lang==='sr')kids.push(el('div',{class:'langs script',role:'group','aria-label':t('scriptGroup'),translate:'no'},[el('button',{type:'button','data-script':'cyr','aria-label':'Ћирилица','aria-pressed':String(st.uiScript==='cyr'),text:'Ћир',onclick:function(){st.uiScript=st.uiScript==='cyr'?'lat':'cyr';persist();render();}})]));
@@ -641,6 +651,7 @@ async function initAccount(){
   }
  }catch(e){acct='off';}
  st.acct=acct;
+ if(signedIn()&&acct.account.lang&&LANGS.indexOf(acct.account.lang)>=0&&acct.account.lang!==st.lang){var mine=false;try{mine=!!JSON.parse(localStorage.getItem(KEY)||'{}').lang;}catch(e){}if(mine)saveAccountLang();else{st.lang=acct.account.lang;persist();}}
  if(signedIn()){
   st.token=null;
   if(!st.data||st.view==='start'){st.caseId=null;st.sessionId=null;st.data=null;st.overview=null;persist();st.view='portfolio';}
@@ -652,7 +663,7 @@ async function requestLink(email){
  st.busy=true;st.acctMsg=null;render();
  try{
   var r=await acctApi('POST','request',{email:email,lang:srv()});
-  st.acctMsg=r.status===202?t('acSent'):r.status===400?t('acBadEmail'):r.status===429?t('acBusy'):t('acFail');
+  st.acctMsg=notReady(r.body)?t('langNotReady'):r.status===202?t('acSent'):r.status===400?t('acBadEmail'):r.status===429?t('acBusy'):t('acFail');
   st.acctSent=r.status===202;
  }catch(e){st.acctMsg=t('acFail');}
  st.busy=false;render();
@@ -660,7 +671,7 @@ async function requestLink(email){
 async function openCase(caseId){
  st.busy=true;st.pfMsg=null;render();
  try{st.caseId=caseId;st.token=null;st.sessionId=null;st.data=null;persist();await load();say('resume');st.view='elements';}
- catch(e){st.pfMsg=t('pfOpenFail');st.view='portfolio';}
+ catch(e){st.pfMsg=notReady(e)?t('langNotReady'):t('pfOpenFail');st.view='portfolio';}
  st.busy=false;render();
 }
 async function signOut(){
@@ -740,7 +751,7 @@ async function runAnalysis(){
    st.caseId=j.caseId;st.token=null;st.overview=j.overview;st.mat=[];persist();
    if(r.status===201){st.sessionId=null;await load();st.overview=j.overview;}
    st.view='overview';st.addTo=null;
-  }else st.mMsg=r.status===422?t('mNotEnough'):r.status===413?t('mTooBig'):r.status===415?t('mBadFile'):r.status===503&&j&&j.error==='storage_unavailable'?t('mNoStore'):r.status===400&&j&&/at least one/.test(j.error||'')?t('mEmpty'):t('mFail');
+  }else st.mMsg=notReady(j)?t('langNotReady'):r.status===422?t('mNotEnough'):r.status===413?t('mTooBig'):r.status===415?t('mBadFile'):r.status===503&&j&&j.error==='storage_unavailable'?t('mNoStore'):r.status===400&&j&&/at least one/.test(j.error||'')?t('mEmpty'):t('mFail');
   if(r.status===422)st.draft=j.overview;
  }catch(e){st.mMsg=t('mFail');}
  st.busy=false;st.busyText=null;render();window.scrollTo(0,0);
@@ -778,7 +789,7 @@ function viewResearch(m){
 function viewStart(m){
  m.append(el('div',{class:'bubble',text:bubbleText()||(st.caseId?D.phrases.resume[0][st.lang]:D.phrases.start[0][st.lang])}));
  var c=el('div',{class:'card'},[el('p',{class:'small',text:t('demoNote')})]);
- if(st.caseId&&st.token){c.append(el('button',{class:'primary',type:'button',text:t('resume'),onclick:async function(){st.busy=true;render();try{await load();say('resume');st.view='elements';}catch(e){alert(t('loadErr'));}st.busy=false;render();}}));c.append(el('button',{class:'link',type:'button',text:t('reset'),onclick:function(){st.caseId=null;st.token=null;st.sessionId=null;st.data=null;st.overview=null;persist();render();}}));}
+ if(st.caseId&&st.token){c.append(el('button',{class:'primary',type:'button',text:t('resume'),onclick:async function(){st.busy=true;render();try{await load();say('resume');st.view='elements';}catch(e){alert(notReady(e)?t('langNotReady'):t('loadErr'));}st.busy=false;render();}}));c.append(el('button',{class:'link',type:'button',text:t('reset'),onclick:function(){st.caseId=null;st.token=null;st.sessionId=null;st.data=null;st.overview=null;persist();render();}}));}
  else{
   c.append(el('button',{class:'primary',type:'button','data-demo':'house',text:t('demo'),onclick:function(){openDemo('house');}}),
    el('button',{class:'primary',type:'button','data-demo':'apartment',style:'margin-top:8px',text:t('ovDemoApt'),onclick:function(){openDemo('apartment');}}));

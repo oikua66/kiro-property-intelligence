@@ -4,13 +4,11 @@ import type { PropertyRecord } from '../storage/types';
 import type { FreeOverview } from '../property-intake/types';
 import type { IntakeResult } from '../property-intake/service';
 
-export type Lang = 'ru' | 'sr' | 'en';
+export type Lang = 'ru' | 'sr' | 'en' | 'he'; // 'he' stored after migration 20261120000000_hebrew_lang_v0_1
 export type CaseStatus = 'open' | 'in_inspection' | 'reported' | 'closed';
 export type SessionStatus = 'active' | 'completed' | 'abandoned';
 export type ChecklistStatus = 'not_checked' | 'ok' | 'attention' | 'not_applicable';
-// Display languages of generated texts (checklist, phrases). 'he' is display-only (K-018 rework):
-// stored session/case `lang` stays Lang until a migration widens the DB CHECK (needs owner approval).
-export type TextLang = Lang | 'he';
+export type TextLang = Lang;
 export type I18n = Record<TextLang, string>;
 export type ChecklistBasis = 'claimed' | 'unknown' | 'general';
 

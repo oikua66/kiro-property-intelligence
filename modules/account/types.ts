@@ -4,7 +4,7 @@
  *  ClientPortfolio v0.1  — the private set of an owner's cases. One personal portfolio per account.
  *  Ownership lives outside M0 Property Record v0.1; Property identity may be shared, portfolio entries never are.
  */
-export type UiLang = 'ru' | 'sr' | 'en';
+export type UiLang = 'ru' | 'sr' | 'en' | 'he';
 
 export interface Account {
   id: string;

@@ -114,6 +114,8 @@ test('CSRF: cookie requests from another origin are refused; profile, export and
     const cross = await a.call('POST', '/api/case', { intake: { fixture: 'house' } }, { origin: 'https://evil.example' });
     assert.equal(cross.status, 401, 'the session cookie is ignored for cross-site state changes');
     assert.equal((await a.call('PATCH', '/api/account?action=profile', { lang: 'en' })).json.account.lang, 'en');
+    assert.equal((await a.call('PATCH', '/api/account?action=profile', { lang: 'he' })).json.account.lang, 'he', 'K-018: Hebrew account language');
+    assert.equal((await a.call('PATCH', '/api/account?action=profile', { lang: 'en' })).json.account.lang, 'en');
     const ex = await a.call('GET', '/api/account?action=export');
     assert.equal(ex.status, 200);
     assert.equal(ex.json.account.email, 'jack.test@example.org');
