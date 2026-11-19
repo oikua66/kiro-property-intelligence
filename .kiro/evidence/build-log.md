@@ -175,3 +175,12 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Hebrew UI with RTL (all dictionaries, `dir`, logical layout, mirrored character/bubble, Plex Sans Hebrew self-hosted), Serbian Cyrillic UI switch, checklist/phrases in HE, overview display localization RU/SR/HE (stored data unchanged), complete RU/SR/HE report strings, Hebrew PDF with RTL layout.
 - Field Notebook HANDOFF gaps fixed: top-bar save state, note autosave, radio status tiles, filters and critical marks, photo remove, seller display larger text, focus on route change, alerts, desktop sidebar, overview order, first-run splash.
 - Verified offline (jsdom, pg-mem, local WebKit screenshots, local PDF rendering). Published checks: see run note.
+
+## 2026-11-20 — K-018 Rework 2: stored Hebrew, migration, published-app check (Kiro Crew)
+
+- Base SHA `b6e37dd` (local-only). End SHA: local-only, see `.kiro/evidence/runs/K-018/RUN.md`.
+- Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence: agent-written run note → EVIDENCE INCOMPLETE (v0.3 07).
+- `he` stored for case, session, questions, answers, translations and account; migration `20261120000000_hebrew_lang_v0_1` applied to Neon development only (owner-approved, single file, endpoint-guarded); 503 `language_not_ready` instead of language substitution.
+- Questions work on a database without the K-006b translations table (defect found on the published Preview).
+- Browser language suggestion, ≥1280 companion column.
+- Verified on the published Preview `dpl_3k7Xd85pUZ531wAVXpYG4AMDVxEX` with the Vercel automation bypass (owner-approved): Hebrew scenario incl. stored languages, HTML and PDF report. Offline suite: 254 / 247 pass / 0 fail / 7 skipped.

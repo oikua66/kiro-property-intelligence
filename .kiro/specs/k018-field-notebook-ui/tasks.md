@@ -32,3 +32,15 @@
   - Evidence required: SHA, deployment ID. Verified by: `RUN.md`
 - [ ] 15. Owner acceptance of the rework
   - Evidence required: owner confirmation. Verified by: owner
+
+## Rework 2 (stored Hebrew, migration, published check)
+- [x] 16. Stored `he` (types, validators, page), `language_not_ready`, account language
+  - Evidence required: tests. Verified by: `tests/modules/inspection-case/questions/hebrew-lang.test.ts`, `tests/modules/account/account.http.test.ts`
+- [x] 17. Migration `20261120000000_hebrew_lang_v0_1` + guarded single-file apply on development (approved)
+  - Evidence required: PGlite run, apply output. Verified by: `RUN.md`
+- [x] 18. Browser language suggestion, ≥1280 companion column
+  - Evidence required: tests, screenshots. Verified by: `tests/modules/report/hebrew-rtl.test.ts`, `published/desk-*.png`
+- [x] 19. Published scenario checked by the agent; defects fixed; republished
+  - Evidence required: step results, screenshots, deployment ID. Verified by: `RUN.md`, `.kiro/evidence/runs/K-018/published/`
+- [ ] 20. Owner acceptance
+  - Evidence required: owner confirmation. Verified by: owner

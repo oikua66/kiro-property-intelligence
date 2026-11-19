@@ -91,3 +91,22 @@ Re-read: `docs/architecture/v0.3/` 01 §4 p.0 and the scope table, 03 (browser l
 | state-case | none | no status change |
 | state-evidence | none | no lifecycle change |
 | target `uml/v0.3/*` | none | presentation only |
+
+## Rework 2 (2026-11-20) — stored Hebrew and published check
+| Requirement | Document / section | Action | Result |
+|---|---|---|---|
+| HE must not be replaced by EN in stored data | MASTER rework 2; v0.3 01 §4 p.0, 04 (UI ≠ seller ≠ report language) | `Lang`/`UiLang` + `he`; page sends the UI language | OK |
+| Stored language CHECKs | contracts steering (additive change) | migration `20261120000000_hebrew_lang_v0_1` (CHECK only, idempotent); applied to development after approval | OK |
+| DB without the migration | privacy/honesty (no hidden substitution) | 503 `language_not_ready`, localized message | OK |
+| Account language | v0.3 03 (user profile: UI language) | sync on switch and at sign-in | OK |
+| Browser language suggestion | HANDOFF §5 Language | first run only, manual choice kept | OK |
+| ≥1280 companion column | HANDOFF §2, §8 | character + tip at inline end | OK |
+| Questions on a DB without K-006b table | found on Preview | repository works without `seller_translations` | OK |
+| Offline queue (IndexedDB) | HANDOFF §9 | not in v0.3 requirements for K-018 | NO BASIS → MASTER |
+
+### UML impact (rework 2)
+| Diagram | Impact | Reason |
+|---|---|---|
+| domain | `lang : ru \| sr \| en \| he` on InspectionCase and Account, note on migration | stored value set widened |
+| component, sequence, state-case, state-evidence, target `uml/v0.3/*` | none | no new endpoint/module/state |
+| `uml/README.md` gap 7 | updated | languages now partial only by the pending migrations |
