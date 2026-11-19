@@ -10,7 +10,7 @@
   - Evidence required: PNG files. Verified by: `.kiro/evidence/runs/K-018/`
 - [x] 5. Checks: docs:uml, tsc, npm test, esbuild
   - Evidence required: counts, exit codes. Verified by: `RUN.md`
-- [ ] 6. Local commit, Preview deployment, verification on the published app
+- [x] 6. Local commit, Preview deployment, verification on the published app
   - Evidence required: SHA, deployment ID, URL, results. Verified by: `RUN.md`
 - [ ] 7. Owner acceptance
   - Evidence required: owner confirmation. Verified by: owner
