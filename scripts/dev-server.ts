@@ -2,6 +2,8 @@
 // Run: npm run dev:demo   (reads .env.k002; optional CASE_API_TOKEN there, otherwise an ephemeral one is generated)
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createNeonPool, NeonPropertyMemoryRepository } from '../modules/storage/neon';
 import { NeonCaseRepository, createCaseHandler } from '../modules/inspection-case';
 import { EvidenceService, FileEvidenceStorage, NeonEvidenceRepository, createEvidenceHandler } from '../modules/inspection-case/evidence';
@@ -61,6 +63,13 @@ createServer((req, res) => {
   if (path === '/api/report') return void reportApi(req, res);
   if (path === '/api/questions') return void questionsApi(req, res);
   if (path === '/api/evidence') return void evidenceApi(req, res);
+  // K-018: self-hosted fonts of the Field Notebook design (on Vercel served from public/ as static files).
+  const font = /^\/fonts\/([a-z0-9-]+\.woff2)$/.exec(path);
+  if (font && existsSync(join('public/fonts', font[1]))) {
+    res.setHeader('content-type', 'font/woff2');
+    res.setHeader('cache-control', 'public, max-age=86400');
+    return void res.end(readFileSync(join('public/fonts', font[1])));
+  }
   if (path === '/' || path === '/api/inspect') {
     res.setHeader('content-type', 'text/html; charset=utf-8');
     return void res.end(renderInspectionPage());

@@ -16,6 +16,7 @@ The binding rules are in `.kiro/steering/development-pipeline.md` and `.kiro/ste
 | 5. Tests | `npm test` (includes `npm run docs:uml`), builds; live tests only with approval | Crew |
 | 6. UML reconciliation | update only the affected diagrams; re-run `npm run docs:uml`; record "no UML change" when true | Crew |
 | 7. Evidence | build-log section (task ID, base SHA, commit SHA or `local-only`), test commands/counts/exit codes and where they ran, actual Crew actions; `tasks.md` has `Evidence required:` / `Verified by:` | Crew |
+| 7b. Delivery (from K-018, user-facing tasks) | publish in the agreed environment (Vercel Preview of a local commit), verify the real scenario there, give the owner a "View" link; status `DEPLOYED — AWAITING OWNER ACCEPTANCE` → `ACCEPTED` only on explicit owner confirmation, else `REWORK REQUIRED` | Crew, owner |
 | 8. MASTER acceptance | report: what changed, tests, diagrams touched, open differences, evidence pointers; without evidence the task is `EVIDENCE INCOMPLETE` | MASTER |
 
 ## UML impact template (put in `design.md` of every spec)

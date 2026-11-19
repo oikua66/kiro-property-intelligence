@@ -24,3 +24,9 @@
 
 ## Evidence
 - Rules: `.kiro/steering/evidence-policy.md`. A task without the required evidence is `EVIDENCE INCOMPLETE`.
+
+## Delivery to the owner (operational rule, from K-018; not an architecture change)
+- For a user-facing task the executor implements it, publishes it in the agreed environment (today: Vercel Preview of a local commit; never production without approval), checks the real user scenario on the published version, and gives the owner a "View" link with the steps to try.
+- Status after delivery: `DEPLOYED — AWAITING OWNER ACCEPTANCE`. It becomes `ACCEPTED` only after the owner confirms explicitly. A function that does not work keeps the task in `REWORK REQUIRED` until it is fixed and shown again.
+- A local commit, finished documents or a Vercel `READY` state are not a finished task. Local mocks are never reported as the published scenario.
+- If publishing is blocked (permission, migration, missing provider), report one real blocker with the exact safe resolution; do not mark the task done.

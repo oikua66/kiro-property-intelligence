@@ -129,7 +129,7 @@ test('questions page: add, link to item, answer as seller claim, history, no ans
     await p.until(() => p.d.querySelectorAll('.qtext').length === 1, 'deleted');
 
     // the entry on the elements list shows the counter
-    p.btn('К списку элементов')!.click();
+    (p.d.querySelector('nav.tabs [data-tab=elements]') as HTMLElement).click(); // K-018: Field Notebook tab bar
     await p.until(() => !!p.d.querySelector('[data-nav=questions]'), 'back');
     assert.equal(p.d.querySelector('[data-nav=questions] .cnt')!.textContent, '1');
     p.win.close();

@@ -159,3 +159,11 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Overview contract `overview-v0.2` (= v0.1 + optional `ai`, `analysis`); report shows AI items as inferred / suggested questions.
 - Migration `infra/database/neon/20261119010000_case_materials_v0_1.sql` prepared, **not applied**.
 - Verified offline only (pg-mem, in-memory storage, fake OpenAI endpoint, jsdom). No real AI call, no Neon, no OVH S3.
+
+## 2026-11-19 — K-018 Field Notebook v0.1 integration (Kiro Crew)
+
+- Base SHA `2867ccc` (local-only). Release: Vercel Preview from the local commit (no git push); SHA and deployment ID in `.kiro/evidence/runs/K-018/RUN.md`.
+- Kiro Crew actually used: YES — coordinator session (dashboard agent `kirocrew`); no sub-agents; no hooks. Evidence: agent-written run note → EVIDENCE INCOMPLETE (v0.3 07).
+- Approved Field Notebook design applied to the existing page: tokens, Plex/Caveat fonts (self-hosted `public/fonts`, OFL), character with 6 poses, tab bar, evidence marks, status tiles, report tab; same APIs and data.
+- Pipeline: operational delivery rule (published version, View link, owner acceptance) in `DEVELOPMENT_PIPELINE.md` and steering.
+- Verified offline: page tests (jsdom) and WebKit screenshots at 390 px and 1280 px (no horizontal scroll). Published checks: see run note.

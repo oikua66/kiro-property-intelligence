@@ -13,73 +13,127 @@ const DEMO_PROFILE = {
 const safeJson = (v: unknown): string => JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 
 const CSS = String.raw`
-:root{--bg:#f4f7f5;--ink:#14302c;--mut:#5f776f;--line:#d9e5e0;--brand:#126a57;--warn:#b4531a;--card:#fff;--tap:48px}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
-header{position:sticky;top:0;z-index:5;background:#123c39;color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center}
-header .logo{flex:0 0 auto;width:44px;height:44px}
-header .title{flex:1;min-width:0;font-weight:700;font-size:15px}header .title small{display:block;font-weight:400;opacity:.8;font-size:12px}
-.langs{display:flex;gap:4px}.langs button{min-width:40px;min-height:36px;border-radius:8px;border:1px solid #4d7a73;background:transparent;color:#fff;font:inherit;font-size:13px}
-.langs button[aria-pressed=true]{background:#fff;color:#123c39;font-weight:700}
-main{max-width:640px;margin:0 auto;padding:12px 12px 90px}
-.bubble{background:#fff8dc;border:1px solid #ecd98a;border-radius:16px;padding:12px 14px;margin:6px 0 12px;font-size:15px;position:relative}
-.bubble:before{content:"";position:absolute;top:-8px;left:22px;border:8px solid transparent;border-top:0;border-bottom-color:#ecd98a}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
-h2{font-size:18px;margin:14px 2px 6px}h3{font-size:16px;margin:0 0 6px}
-.meter{height:10px;background:#dbe8e2;border-radius:8px;overflow:hidden}.meter>div{height:100%;background:var(--brand);transition:width .2s}
-.small{font-size:13px;color:var(--mut)}
-button.primary{width:100%;min-height:var(--tap);border:0;border-radius:12px;background:var(--brand);color:#fff;font:inherit;font-weight:700;padding:12px 16px}
-button.link{min-height:var(--tap);background:none;border:0;color:var(--brand);font:inherit;font-weight:600;padding:0 4px;text-align:left}
-input[type=password],textarea{width:100%;font:inherit;font-size:16px;border:1px solid #cdddd6;border-radius:12px;padding:12px;margin:6px 0}
-textarea{min-height:76px;resize:vertical}
-.el{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0;font:inherit;color:inherit}
-.el b{flex:1}.el .cnt{font-size:13px;color:var(--mut)}.el .dot{width:12px;height:12px;border-radius:50%;background:#cfd9d5}.el .dot.done{background:#2a9d6f}.el .dot.warn{background:var(--warn)}
-.tag{display:inline-block;font-size:12px;border-radius:999px;padding:2px 9px;margin-bottom:8px;background:#e8f1ee;color:#2d5a4e}.tag.unknown{background:#fdeedd;color:#8a4210}
-.st{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
-.st button{min-height:var(--tap);border-radius:12px;border:1px solid #cddbd5;background:#fff;font:inherit;font-size:14px;color:inherit;padding:6px}
-.st button[aria-pressed=true]{background:#d8f1e5;border-color:#1f8a68;font-weight:700}
-.st button[data-s=attention][aria-pressed=true]{background:#fde8d3;border-color:var(--warn)}
-.st button[data-s=not_applicable][aria-pressed=true]{background:#e9edf0;border-color:#8a99a3}
-.saved{font-size:12px;color:var(--mut);min-height:16px}.err{color:#a42a2a}
-nav.bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
-nav.bottom button{max-width:616px;margin:0 auto;display:block}
-footer{font-size:12px;color:var(--mut);margin-top:18px}
-.photos{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
-.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
-.thumb{width:76px;height:76px;border-radius:10px;border:1px solid var(--line);padding:0;overflow:hidden;background:#eef3f1;color:var(--mut);font-size:11px}
+/* Field Notebook v0.1 (approved design, docs/design/claude-v0.1) — tokens mirror tokens/tokens.json */
+@font-face{font-family:'IBM Plex Sans';font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-sans-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Sans';font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-sans-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'IBM Plex Sans';font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-sans-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'IBM Plex Sans';font-weight:600;font-display:swap;src:url(/fonts/ibm-plex-sans-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Sans';font-weight:600;font-display:swap;src:url(/fonts/ibm-plex-sans-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'IBM Plex Sans';font-weight:600;font-display:swap;src:url(/fonts/ibm-plex-sans-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'IBM Plex Sans';font-weight:700;font-display:swap;src:url(/fonts/ibm-plex-sans-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Sans';font-weight:700;font-display:swap;src:url(/fonts/ibm-plex-sans-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'IBM Plex Sans';font-weight:700;font-display:swap;src:url(/fonts/ibm-plex-sans-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'IBM Plex Mono';font-weight:500;font-display:swap;src:url(/fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Mono';font-weight:500;font-display:swap;src:url(/fonts/ibm-plex-mono-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'IBM Plex Mono';font-weight:500;font-display:swap;src:url(/fonts/ibm-plex-mono-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Caveat';font-weight:500;font-display:swap;src:url(/fonts/caveat-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Caveat';font-weight:500;font-display:swap;src:url(/fonts/caveat-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Caveat';font-weight:500;font-display:swap;src:url(/fonts/caveat-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+:root{
+ --paper:#f6f1e7;--surface:#fffdf8;--ink:#2b2f36;--ink2:#4a4f57;--muted:#5a5f68;--rule:#b9b3a6;--grid:rgba(47,95,147,.09);
+ --blue:#2f5f93;--blue-d:#244a73;--blue-t:#e6eef7;--safety:#c2491a;--safety-text:#a33d14;--safety-t:#fbe9e0;
+ --marker:#f2c14e;--marker-t:#fdf3d6;--ok:#2f6b3a;--ok-t:#e7f1e8;
+ --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;--hand:'Caveat','IBM Plex Sans',cursive;
+ --r-md:12px;--border:2px solid var(--ink);--dash:1px dashed var(--rule);--raised:4px 4px 0 var(--ink);--touch:44px;--tap:52px;--ease:cubic-bezier(.2,.7,.2,1);
+ /* compatibility names used by the existing components */
+ --bg:var(--paper);--mut:var(--ink2);--line:var(--rule);--brand:var(--blue);--warn:var(--safety);--card:var(--surface)
+}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--sans);font-size:16px;line-height:1.5;color:var(--ink);background-color:var(--paper);
+ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+:focus-visible{outline:3px solid var(--marker);outline-offset:2px;border-radius:6px}
+h1,h2,h3{margin:0}h2{font-size:20px;line-height:1.2;font-weight:700;margin:20px 2px 10px}h3{font-size:17px;line-height:1.3;font-weight:600;margin:0 0 6px}
+header{position:sticky;top:0;z-index:5;background:var(--surface);color:var(--ink);border-bottom:var(--border);padding:8px 12px;display:flex;gap:8px;align-items:center;min-height:60px}
+header .logo{flex:0 0 auto;width:40px;height:45px}
+header .title{flex:1;min-width:0;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .title small{display:block;font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.langs{display:flex;gap:4px}
+.langs button{min-width:var(--touch);min-height:var(--touch);border-radius:999px;border:var(--border);background:var(--surface);color:var(--ink);font:600 13px var(--sans);cursor:pointer}
+.langs button[aria-pressed=true]{background:var(--ink);color:#fff}
+main{max-width:720px;margin:0 auto;padding:16px 16px 104px}
+.say{display:flex;gap:10px;align-items:flex-end;margin:4px 0 14px}
+.say .char{flex:0 0 auto;width:76px;height:86px}
+.bubble{flex:1;background:var(--surface);border:var(--border);border-radius:4px 14px 14px 14px;padding:10px 12px;margin:0;font-family:var(--hand);font-size:22px;line-height:1.15;color:var(--blue);position:relative}
+.card{background:var(--surface);border:var(--border);border-radius:var(--r-md);padding:16px;margin:12px 0}
+.card[data-report],form.card{box-shadow:var(--raised)}
+.small{font-size:14px;color:var(--ink2)}
+.meter{height:8px;border-radius:999px;background:var(--surface);border:1.5px solid var(--ink);overflow:hidden}.meter>div{height:100%;background:var(--blue);transition:width .2s var(--ease)}
+button,input,textarea,select{font:inherit;color:inherit}
+button.primary{width:100%;min-height:var(--tap);border:var(--border);border-radius:999px;background:var(--blue);color:#fff;font-weight:600;font-size:16px;padding:10px 18px;cursor:pointer;margin-top:8px}
+button.primary:hover{background:var(--blue-d)}button.primary:active{transform:translateY(1px)}
+button.link{min-height:var(--touch);background:none;border:0;color:var(--blue);font-weight:600;padding:0 6px;text-align:start;text-decoration:underline;cursor:pointer}
+button.sec{min-height:var(--touch);border-radius:999px;border:var(--border);background:var(--surface);color:var(--ink);font-weight:600;padding:0 16px;cursor:pointer}
+button.sec.warn{border-color:var(--safety);color:var(--safety-text)}
+input[type=email],input[type=url],input[type=password],input[type=file],textarea,select{width:100%;font-size:16px;border:var(--border);border-radius:var(--r-md);background:var(--surface);padding:12px;margin:6px 0;min-height:var(--touch)}
+textarea{min-height:110px;resize:vertical}
+input[type=file]{padding:10px;background:var(--paper)}
+label.small{display:block;font-weight:600;color:var(--ink)}
+.el{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;text-align:start;background:var(--surface);border:0;border-bottom:var(--dash);padding:14px;margin:0;font:inherit;color:inherit;cursor:pointer}
+.el:first-of-type{border-top:var(--border)}
+main>.el{border-inline:var(--border)}.el:hover{background:var(--paper)}
+.el b{flex:1;font-weight:600}.el small,.el .cnt{font:500 12px var(--mono);color:var(--muted)}
+.el .dot{flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);background:var(--surface)}
+.el .dot.done{background:var(--ok);border-color:var(--ok);box-shadow:inset 0 0 0 5px var(--ok),inset 0 0 0 8px #fff}
+.el .dot.warn{background:var(--safety);border-color:var(--safety)}
+.tag{display:inline-flex;align-items:center;gap:6px;font:500 11px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1.5px solid currentColor;color:var(--ink2);margin:0 4px 6px 0;background:transparent}
+.tag.unknown{color:var(--muted)}.tag.hi{color:var(--safety-text)}
+.tag::before{content:"";width:10px;height:10px;border-radius:50%;flex:0 0 auto;border:1.5px solid currentColor}
+.tag[data-k=confirmed]{color:var(--blue)}.tag[data-k=confirmed]::before{background:var(--blue)}
+.tag[data-k=reported]::before{border-radius:6px 6px 6px 1px}
+.tag[data-k=inferred]{color:var(--blue)}.tag[data-k=inferred]::before{border-style:dashed}
+.tag[data-k=unknown]::before,.tag[data-k=unconfirmed]::before{content:"?";width:auto;height:auto;border:0;font-weight:700}
+.st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.st button{min-height:var(--tap);border-radius:var(--r-md);border:var(--border);background:var(--surface);font-weight:600;font-size:15px;color:var(--ink);padding:6px 10px;cursor:pointer}
+.st button[aria-pressed=true]{background:var(--ink);color:#fff}
+.st button[data-s=attention][aria-pressed=true]{background:var(--safety);border-color:var(--safety)}
+.st button[data-s=ok][aria-pressed=true]{background:var(--ok);border-color:var(--ok)}
+.saved{font:500 12px var(--mono);color:var(--blue);min-height:16px}.err{color:var(--safety-text)!important;font-family:var(--sans);font-size:14px}
+.saved.err{display:block;background:var(--safety-t);border:2px solid var(--safety);border-radius:var(--r-md);padding:10px 12px;margin:8px 0}
+nav.tabs{position:fixed;inset-inline:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));background:var(--surface);border-top:var(--border);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:500;color:var(--ink);background:none;border:0;cursor:pointer}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-current=page]{color:var(--blue);font-weight:700;box-shadow:inset 0 3px 0 var(--blue)}
+footer{font-size:13px;color:var(--ink2);margin-top:20px;border-top:var(--dash);padding-top:10px}
+.photos{margin-top:12px;border-top:var(--dash);padding-top:10px}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.thumb{aspect-ratio:1;width:100%;height:auto;border-radius:10px;border:var(--border);padding:0;overflow:hidden;background:var(--paper);color:var(--muted);font-size:11px;cursor:pointer}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.pbtn{display:inline-flex;align-items:center;justify-content:center;position:relative;min-height:var(--tap);padding:0 14px;border:1px solid var(--brand);border-radius:12px;color:var(--brand);font-weight:600;margin:6px 8px 0 0;background:#fff;overflow:hidden}
+.pbtn{display:inline-flex;align-items:center;justify-content:center;position:relative;min-height:var(--tap);padding:0 18px;border:2px dashed var(--ink);border-radius:var(--r-md);color:var(--ink);font-weight:600;margin:6px 8px 0 0;background:var(--surface);overflow:hidden;cursor:pointer}
 .pbtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;cursor:pointer}
-.preview{margin:8px 0}.preview img{max-width:100%;max-height:45vh;border-radius:12px;display:block}
-.viewer{position:fixed;inset:0;z-index:20;background:rgba(10,25,22,.94);display:flex;flex-direction:column;padding:10px;gap:10px}
+.preview{margin:8px 0}.preview img{max-width:100%;max-height:45vh;border-radius:10px;border:var(--border);display:block}
+.viewer{position:fixed;inset:0;z-index:20;background:rgba(43,47,54,.94);display:flex;flex-direction:column;padding:10px;gap:10px}
 .viewer .img{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;color:#fff}
 .viewer img{max-width:100%;max-height:100%;object-fit:contain}
 .viewer .bar{display:flex;gap:10px;padding-bottom:env(safe-area-inset-bottom)}
-.viewer button{flex:1;min-height:var(--tap);border-radius:12px;border:0;font:inherit;font-weight:700}
-.viewer .danger{background:#fde8d3;color:#8a2c0a}
-.ovrow{padding:6px 0;border-bottom:1px solid var(--line)}.ovrow:last-child{border-bottom:0}
-.notice{background:#e2f2ed;color:#255e50;padding:12px;border-radius:12px;font-size:13px;margin:8px 0}
-select{width:100%;font:inherit;font-size:16px;min-height:var(--tap);border:1px solid #cdddd6;border-radius:12px;padding:8px;margin:6px 0;background:#fff;color:inherit}
-button.sec{min-height:var(--tap);border-radius:12px;border:1px solid var(--brand);background:#fff;color:var(--brand);font:inherit;font-weight:600;padding:0 14px}
-button.sec.warn{border-color:var(--warn);color:var(--warn)}
+.viewer button{flex:1;min-height:var(--tap);border-radius:999px;border:var(--border);background:var(--surface);font-weight:700}
+.viewer .danger{background:var(--safety-t);color:var(--safety-text);border-color:var(--safety)}
+.ovrow{padding:12px 0;border-bottom:var(--dash)}.ovrow:last-child{border-bottom:0}
+.notice{background:var(--blue-t);border:2px solid var(--blue);color:var(--ink);padding:12px 14px;border-radius:var(--r-md);font-size:14px;margin:10px 0}
+.notice[data-ov=analysis]{background:var(--marker-t);border:2px dashed var(--ink)}
+select{appearance:auto}
 .qrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.qrow button{flex:1 1 130px}
-.ans{background:#f6faf8;border-left:3px solid #d8a460;padding:8px 10px;margin:6px 0;border-radius:8px;white-space:pre-wrap;font-size:15px}
-.claim{display:inline-block;font-size:12px;color:#8a4210;background:#fdeedd;border-radius:999px;padding:2px 9px;margin:6px 0 0}
+.ans{background:var(--paper);border:1.5px solid var(--rule);border-inline-start:4px solid var(--rule);padding:8px 10px;margin:6px 0;border-radius:10px;white-space:pre-wrap;font-size:15px}
+.claim{display:inline-flex;font:500 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);border:1.5px solid currentColor;border-radius:999px;padding:2px 8px;margin:6px 0 0}
 .qtext{white-space:pre-wrap;margin:4px 0 8px}
-details summary{min-height:var(--tap);display:flex;align-items:center;color:var(--brand);font-weight:600}
-.tag.hi{background:#fde8d3;color:#8a4210}
-.tr{margin:6px 0 8px;padding:8px 10px;background:#f1f6fb;border-left:3px solid #5a8fc4;border-radius:8px}
-.trtext{white-space:pre-wrap;margin:4px 0}.trmeta{font-size:12px;color:var(--mut)}
-.stale{color:#8a4210;font-size:13px;margin:4px 0}
+details summary{min-height:var(--touch);display:flex;align-items:center;color:var(--blue);font-weight:600;cursor:pointer}
+.tr{margin:6px 0 8px;padding:10px 12px;background:var(--paper);border:1.5px solid var(--rule);border-radius:10px}
+.trtext{white-space:pre-wrap;margin:4px 0}.trmeta{font:12px var(--mono);color:var(--muted)}
+.stale{color:var(--safety-text);font-size:13px;margin:4px 0}
 .trrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.trrow button,.trrow select{flex:1 1 130px;min-height:var(--tap);margin:0}
-.show{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:12px;background:#fff;color:#0b1f1c;gap:12px}
-.showbar{display:flex;gap:8px;flex-wrap:wrap}.showbar button{flex:1 1 110px;min-height:var(--tap);border-radius:12px;border:1px solid var(--brand);background:#fff;color:var(--brand);font:inherit;font-weight:600}
-.showtext{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(28px,8vw,56px);line-height:1.25;font-weight:700;padding:8px;white-space:pre-wrap;overflow-wrap:anywhere}
-.showtext.none{font-size:18px;font-weight:400;color:var(--mut)}
+.trrow button,.trrow select{flex:1 1 130px;min-height:var(--touch);margin:0}
+.show{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:20px;background:var(--surface);color:var(--ink);gap:12px}
+.showbar{display:flex;gap:8px;flex-wrap:wrap}.showbar button{flex:1 1 110px;min-height:var(--touch);border-radius:999px;border:var(--border);background:var(--surface);color:var(--ink);font-weight:600}
+.showtext{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(28px,8vw,56px);line-height:1.3;font-weight:600;padding:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.showtext.none{font-size:18px;font-weight:400;color:var(--ink2)}
 .shownav{display:flex;gap:8px;align-items:center;justify-content:space-between;padding-bottom:env(safe-area-inset-bottom)}
-.shownav button{min-width:72px;min-height:var(--tap);border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-size:22px}
-@media(min-width:520px){.st{grid-template-columns:repeat(4,1fr)}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.shownav button{min-width:72px;min-height:var(--tap);border-radius:999px;border:var(--border);background:var(--surface);font-size:22px}
+.empty{text-align:center;padding:12px 0}.empty .char{width:110px;height:124px}
+@media(min-width:640px){.st{grid-template-columns:repeat(4,minmax(0,1fr))}main{padding-inline:24px}}
+@media(min-width:1024px){main{padding-top:32px}.say .char{width:96px;height:108px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{header,nav.tabs{display:none}body{background:#fff}}
+.hand{font-family:var(--hand);font-size:22px;line-height:1.15;color:var(--blue);margin:6px 0}
+
 `;
 
 const UI_JS = String.raw`(function(){
@@ -117,9 +171,9 @@ var TA={
 };
 // K-017: materials and analysis texts (RU/SR/EN; Hebrew UI is not built yet).
 var TM={
- ru:{mTitle:'Материалы об объекте',mAddTo:'Добавить материалы к объекту',mIntro:'Добавьте описание, документы PDF или фото. Тип объекта система определит сама.',mText:'Текст объявления или заметки',mRole:'Чей это текст',r_listing:'Объявление / агент',r_seller:'Слова продавца',r_official:'Официальный документ (реестр, кадастр)',mAddText:'Добавить текст',mFile:'Файл: PDF, JPEG, PNG или WebP, до 3 МБ',mUrl:'Ссылка на объявление',mAddUrl:'Добавить ссылку',mSampleApt:'Пример материалов: квартира',mSampleHouse:'Пример материалов: дом',mList:'Добавлено',mNone:'Пока ничего не добавлено.',mRemove:'Убрать',mRun:'Проанализировать',mBusy:'Анализирую материалы… Это может занять до минуты.',mPrivacy:'Перед анализом мы скрываем email, телефоны и номера документов. Фото и ссылки не отправляются в AI. Оригиналы хранятся приватно.',mNotEnough:'Пока не хватает сведений: тип объекта или площадь неизвестны. Добавьте материалы. Ничего не сохранено.',mTooBig:'Слишком большой файл или запрос (до 3 МБ на файл, до 4 МБ всего).',mBadFile:'Этот файл не подходит. Можно PDF, JPEG, PNG или WebP.',mNoStore:'Хранилище файлов сейчас недоступно. Текст можно добавить.',mFail:'Анализ не удался. Попробуйте ещё раз.',mEmpty:'Добавьте хотя бы один материал.',mReadFail:'Не удалось прочитать файл.',m_text:'Текст',m_pdf:'PDF',m_image:'Фото',m_url:'Ссылка',m_sample:'Пример',aiUsed:'Анализ выполнен AI',aiRules:'Анализ по правилам (не AI)',ai_not_configured:'AI не подключён.',ai_failed:'AI сейчас недоступен, показан результат по правилам. Можно повторить позже.',ai_limit_reached:'Дневной лимит AI исчерпан, показан результат по правилам.',ai_used:'',aiMasked:'Скрыто перед анализом',aiNotSent:'Не отправлено в AI',ov_ai_risks:'Возможные риски (вывод AI, не осмотр)',ov_ai_questions:'Вопросы продавцу (предложение AI)',ov_ai_directions:'Что проверить на осмотре (предложение AI)',ov_unconfirmed:'без подтверждения',ovAddMat:'Добавить материалы и пересчитать',ovInspect:'Перейти к осмотру',mRerun:'Пересчитать анализ'},
- sr:{mTitle:'Materijali o nekretnini',mAddTo:'Dodaj materijale nekretnini',mIntro:'Dodajte opis, PDF dokumenta ili fotografije. Tip nekretnine sistem određuje sam.',mText:'Tekst oglasa ili beleške',mRole:'Čiji je ovo tekst',r_listing:'Oglas / agent',r_seller:'Reči prodavca',r_official:'Zvaničan dokument (katastar, registar)',mAddText:'Dodaj tekst',mFile:'Fajl: PDF, JPEG, PNG ili WebP, do 3 MB',mUrl:'Link oglasa',mAddUrl:'Dodaj link',mSampleApt:'Primer materijala: stan',mSampleHouse:'Primer materijala: kuća',mList:'Dodato',mNone:'Još ništa nije dodato.',mRemove:'Ukloni',mRun:'Analiziraj',mBusy:'Analiziram materijale… Može trajati do jednog minuta.',mPrivacy:'Pre analize skrivamo email, telefone i brojeve dokumenata. Fotografije i linkovi se ne šalju AI-ju. Originali se čuvaju privatno.',mNotEnough:'Još nema dovoljno podataka: tip nekretnine ili površina nisu poznati. Dodajte materijale. Ništa nije sačuvano.',mTooBig:'Fajl ili zahtev je prevelik (do 3 MB po fajlu, do 4 MB ukupno).',mBadFile:'Ovaj fajl nije podržan. Može PDF, JPEG, PNG ili WebP.',mNoStore:'Skladište fajlova trenutno nije dostupno. Tekst možete dodati.',mFail:'Analiza nije uspela. Pokušajte ponovo.',mEmpty:'Dodajte bar jedan materijal.',mReadFail:'Fajl nije moguće pročitati.',m_text:'Tekst',m_pdf:'PDF',m_image:'Fotografija',m_url:'Link',m_sample:'Primer',aiUsed:'Analizu je uradio AI',aiRules:'Analiza po pravilima (nije AI)',ai_not_configured:'AI nije povezan.',ai_failed:'AI trenutno nije dostupan, prikazan je rezultat po pravilima. Pokušajte kasnije.',ai_limit_reached:'Dnevni AI limit je potrošen, prikazan je rezultat po pravilima.',ai_used:'',aiMasked:'Skriveno pre analize',aiNotSent:'Nije poslato AI-ju',ov_ai_risks:'Mogući rizici (zaključak AI, nije pregled)',ov_ai_questions:'Pitanja za prodavca (predlog AI)',ov_ai_directions:'Šta proveriti na pregledu (predlog AI)',ov_unconfirmed:'bez potvrde',ovAddMat:'Dodaj materijale i ponovi analizu',ovInspect:'Idi na pregled',mRerun:'Ponovi analizu'},
- en:{mTitle:'Materials about the property',mAddTo:'Add materials to this property',mIntro:'Add a description, PDF documents or photos. The system works out the property type itself.',mText:'Listing text or notes',mRole:'Whose text is it',r_listing:'Listing / agent',r_seller:'Seller\u2019s words',r_official:'Official document (register, cadastre)',mAddText:'Add text',mFile:'File: PDF, JPEG, PNG or WebP, up to 3 MB',mUrl:'Listing link',mAddUrl:'Add link',mSampleApt:'Sample materials: apartment',mSampleHouse:'Sample materials: house',mList:'Added',mNone:'Nothing added yet.',mRemove:'Remove',mRun:'Analyse',mBusy:'Analysing the materials… This can take up to a minute.',mPrivacy:'Before the analysis we hide e-mails, phone numbers and document numbers. Photos and links are not sent to the AI. Originals are stored privately.',mNotEnough:'Not enough information yet: the property type or area is unknown. Add materials. Nothing was saved.',mTooBig:'The file or request is too large (3 MB per file, 4 MB in total).',mBadFile:'This file is not supported. Use PDF, JPEG, PNG or WebP.',mNoStore:'File storage is not available right now. You can still add text.',mFail:'The analysis failed. Please try again.',mEmpty:'Add at least one material.',mReadFail:'Could not read the file.',m_text:'Text',m_pdf:'PDF',m_image:'Photo',m_url:'Link',m_sample:'Sample',aiUsed:'Analysed by AI',aiRules:'Analysed by rules (not AI)',ai_not_configured:'AI is not connected.',ai_failed:'AI is not available right now; the rules result is shown. Try again later.',ai_limit_reached:'The daily AI limit is used up; the rules result is shown.',ai_used:'',aiMasked:'Hidden before the analysis',aiNotSent:'Not sent to the AI',ov_ai_risks:'Possible risks (AI inference, not an inspection)',ov_ai_questions:'Questions for the seller (AI suggestion)',ov_ai_directions:'What to check at the visit (AI suggestion)',ov_unconfirmed:'not confirmed',ovAddMat:'Add materials and analyse again',ovInspect:'Go to the inspection',mRerun:'Analyse again'}
+ ru:{tipLook:'Выбирайте, что посмотреть. Порядок любой.',tipItem:'Отметьте, что видно. Скрытое я не вижу.',tipQuestions:'Спросите продавца. Его ответы я запишу как слова продавца.',tabOverview:'Обзор',tabLook:'Осмотр',tabQuestions:'Вопросы',tabReport:'Протокол',tabMore:'Объекты',tabSections:'Разделы',rpSay:'Протокол собирается из ваших записей. Я не ставлю диагнозов.',pfEmptySay:'Здесь будут ваши объекты. Начнём с первого.',mTitle:'Материалы об объекте',mAddTo:'Добавить материалы к объекту',mIntro:'Добавьте описание, документы PDF или фото. Тип объекта система определит сама.',mText:'Текст объявления или заметки',mRole:'Чей это текст',r_listing:'Объявление / агент',r_seller:'Слова продавца',r_official:'Официальный документ (реестр, кадастр)',mAddText:'Добавить текст',mFile:'Файл: PDF, JPEG, PNG или WebP, до 3 МБ',mUrl:'Ссылка на объявление',mAddUrl:'Добавить ссылку',mSampleApt:'Пример материалов: квартира',mSampleHouse:'Пример материалов: дом',mList:'Добавлено',mNone:'Пока ничего не добавлено.',mRemove:'Убрать',mRun:'Проанализировать',mBusy:'Анализирую материалы… Это может занять до минуты.',mPrivacy:'Перед анализом мы скрываем email, телефоны и номера документов. Фото и ссылки не отправляются в AI. Оригиналы хранятся приватно.',mNotEnough:'Пока не хватает сведений: тип объекта или площадь неизвестны. Добавьте материалы. Ничего не сохранено.',mTooBig:'Слишком большой файл или запрос (до 3 МБ на файл, до 4 МБ всего).',mBadFile:'Этот файл не подходит. Можно PDF, JPEG, PNG или WebP.',mNoStore:'Хранилище файлов сейчас недоступно. Текст можно добавить.',mFail:'Анализ не удался. Попробуйте ещё раз.',mEmpty:'Добавьте хотя бы один материал.',mReadFail:'Не удалось прочитать файл.',m_text:'Текст',m_pdf:'PDF',m_image:'Фото',m_url:'Ссылка',m_sample:'Пример',aiUsed:'Анализ выполнен AI',aiRules:'Анализ по правилам (не AI)',ai_not_configured:'AI не подключён.',ai_failed:'AI сейчас недоступен, показан результат по правилам. Можно повторить позже.',ai_limit_reached:'Дневной лимит AI исчерпан, показан результат по правилам.',ai_used:'',aiMasked:'Скрыто перед анализом',aiNotSent:'Не отправлено в AI',ov_ai_risks:'Возможные риски (вывод AI, не осмотр)',ov_ai_questions:'Вопросы продавцу (предложение AI)',ov_ai_directions:'Что проверить на осмотре (предложение AI)',ov_unconfirmed:'без подтверждения',ovAddMat:'Добавить материалы и пересчитать',ovInspect:'Перейти к осмотру',mRerun:'Пересчитать анализ'},
+ sr:{tipLook:'Birajte šta gledate. Redosled je slobodan.',tipItem:'Označite šta se vidi. Skriveno ne vidim.',tipQuestions:'Pitajte prodavca. Odgovore beležim kao reči prodavca.',tabOverview:'Pregled',tabLook:'Obilazak',tabQuestions:'Pitanja',tabReport:'Zapisnik',tabMore:'Nekretnine',tabSections:'Odeljci',rpSay:'Zapisnik se pravi iz vaših beležaka. Ne postavljam dijagnoze.',pfEmptySay:'Ovde će biti vaše nekretnine. Počnimo od prve.',mTitle:'Materijali o nekretnini',mAddTo:'Dodaj materijale nekretnini',mIntro:'Dodajte opis, PDF dokumenta ili fotografije. Tip nekretnine sistem određuje sam.',mText:'Tekst oglasa ili beleške',mRole:'Čiji je ovo tekst',r_listing:'Oglas / agent',r_seller:'Reči prodavca',r_official:'Zvaničan dokument (katastar, registar)',mAddText:'Dodaj tekst',mFile:'Fajl: PDF, JPEG, PNG ili WebP, do 3 MB',mUrl:'Link oglasa',mAddUrl:'Dodaj link',mSampleApt:'Primer materijala: stan',mSampleHouse:'Primer materijala: kuća',mList:'Dodato',mNone:'Još ništa nije dodato.',mRemove:'Ukloni',mRun:'Analiziraj',mBusy:'Analiziram materijale… Može trajati do jednog minuta.',mPrivacy:'Pre analize skrivamo email, telefone i brojeve dokumenata. Fotografije i linkovi se ne šalju AI-ju. Originali se čuvaju privatno.',mNotEnough:'Još nema dovoljno podataka: tip nekretnine ili površina nisu poznati. Dodajte materijale. Ništa nije sačuvano.',mTooBig:'Fajl ili zahtev je prevelik (do 3 MB po fajlu, do 4 MB ukupno).',mBadFile:'Ovaj fajl nije podržan. Može PDF, JPEG, PNG ili WebP.',mNoStore:'Skladište fajlova trenutno nije dostupno. Tekst možete dodati.',mFail:'Analiza nije uspela. Pokušajte ponovo.',mEmpty:'Dodajte bar jedan materijal.',mReadFail:'Fajl nije moguće pročitati.',m_text:'Tekst',m_pdf:'PDF',m_image:'Fotografija',m_url:'Link',m_sample:'Primer',aiUsed:'Analizu je uradio AI',aiRules:'Analiza po pravilima (nije AI)',ai_not_configured:'AI nije povezan.',ai_failed:'AI trenutno nije dostupan, prikazan je rezultat po pravilima. Pokušajte kasnije.',ai_limit_reached:'Dnevni AI limit je potrošen, prikazan je rezultat po pravilima.',ai_used:'',aiMasked:'Skriveno pre analize',aiNotSent:'Nije poslato AI-ju',ov_ai_risks:'Mogući rizici (zaključak AI, nije pregled)',ov_ai_questions:'Pitanja za prodavca (predlog AI)',ov_ai_directions:'Šta proveriti na pregledu (predlog AI)',ov_unconfirmed:'bez potvrde',ovAddMat:'Dodaj materijale i ponovi analizu',ovInspect:'Idi na pregled',mRerun:'Ponovi analizu'},
+ en:{tipLook:'Pick what to look at. Any order.',tipItem:'Mark what you can see. I cannot see hidden things.',tipQuestions:'Ask the seller. I record answers as the seller\u2019s words.',tabOverview:'Overview',tabLook:'Look at',tabQuestions:'Questions',tabReport:'Report',tabMore:'Properties',tabSections:'Sections',rpSay:'The protocol is built from your notes. I do not diagnose.',pfEmptySay:'Your properties will be here. Let us start with the first one.',mTitle:'Materials about the property',mAddTo:'Add materials to this property',mIntro:'Add a description, PDF documents or photos. The system works out the property type itself.',mText:'Listing text or notes',mRole:'Whose text is it',r_listing:'Listing / agent',r_seller:'Seller\u2019s words',r_official:'Official document (register, cadastre)',mAddText:'Add text',mFile:'File: PDF, JPEG, PNG or WebP, up to 3 MB',mUrl:'Listing link',mAddUrl:'Add link',mSampleApt:'Sample materials: apartment',mSampleHouse:'Sample materials: house',mList:'Added',mNone:'Nothing added yet.',mRemove:'Remove',mRun:'Analyse',mBusy:'Analysing the materials… This can take up to a minute.',mPrivacy:'Before the analysis we hide e-mails, phone numbers and document numbers. Photos and links are not sent to the AI. Originals are stored privately.',mNotEnough:'Not enough information yet: the property type or area is unknown. Add materials. Nothing was saved.',mTooBig:'The file or request is too large (3 MB per file, 4 MB in total).',mBadFile:'This file is not supported. Use PDF, JPEG, PNG or WebP.',mNoStore:'File storage is not available right now. You can still add text.',mFail:'The analysis failed. Please try again.',mEmpty:'Add at least one material.',mReadFail:'Could not read the file.',m_text:'Text',m_pdf:'PDF',m_image:'Photo',m_url:'Link',m_sample:'Sample',aiUsed:'Analysed by AI',aiRules:'Analysed by rules (not AI)',ai_not_configured:'AI is not connected.',ai_failed:'AI is not available right now; the rules result is shown. Try again later.',ai_limit_reached:'The daily AI limit is used up; the rules result is shown.',ai_used:'',aiMasked:'Hidden before the analysis',aiNotSent:'Not sent to the AI',ov_ai_risks:'Possible risks (AI inference, not an inspection)',ov_ai_questions:'Questions for the seller (AI suggestion)',ov_ai_directions:'What to check at the visit (AI suggestion)',ov_unconfirmed:'not confirmed',ovAddMat:'Add materials and analyse again',ovInspect:'Go to the inspection',mRerun:'Analyse again'}
 };
 function t(k){return (TM[st.lang]&&TM[st.lang][k])||(TA[st.lang]&&TA[st.lang][k])||(TO[st.lang]&&TO[st.lang][k])||(TQ[st.lang]&&TQ[st.lang][k])||(TP[st.lang]&&TP[st.lang][k])||T[st.lang][k]||k;}
 function el(tag,attrs,kids){var n=document.createElement(tag);for(var k in (attrs||{})){if(k==='class')n.className=attrs[k];else if(k==='text')n.textContent=attrs[k];else if(k.slice(0,2)==='on')n.addEventListener(k.slice(2),attrs[k]);else n.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){if(c)n.append(c);});return n;}
@@ -475,8 +529,7 @@ function viewQuestions(m){
  st.questions.forEach(function(q){m.append(questionCard(q));});
 }
 function header(){
- var logo=document.createElementNS('http://www.w3.org/2000/svg','svg');logo.setAttribute('viewBox','0 0 48 48');logo.setAttribute('class','logo');logo.setAttribute('role','img');logo.setAttribute('aria-label','Little Engineer');
- logo.innerHTML='<circle cx="24" cy="28" r="15" fill="#ffd9b0"/><path d="M8 24a16 16 0 0 1 32 0z" fill="#f5b800"/><rect x="5" y="23" width="38" height="5" rx="2.5" fill="#e0a300"/><circle cx="18" cy="33" r="2" fill="#14302c"/><circle cx="30" cy="33" r="2" fill="#14302c"/><path d="M18 39q6 4 12 0" stroke="#14302c" stroke-width="2" fill="none" stroke-linecap="round"/>';
+ var logo=charEl('greet','Little Engineer');logo.setAttribute('class','char logo');
  var langs=el('div',{class:'langs',role:'group','aria-label':'Language'},['ru','sr','en'].map(function(l){return el('button',{type:'button','aria-pressed':String(st.lang===l),text:l.toUpperCase(),onclick:function(){st.lang=l;persist();render();}});}));
  return el('header',{},[logo,el('div',{class:'title'},[document.createTextNode(t('app')),el('small',{text:t('sub')})]),langs]);
 }
@@ -562,8 +615,9 @@ function viewSignIn(m){
 }
 function viewPortfolio(m){
  m.append(el('h2',{text:t('pfTitle')}));
+ if((st.entries||[]).length)m.append(el('div',{class:'bubble',text:D.phrases.resume[0][st.lang]}));
  var list=st.entries||[];
- if(!list.length)m.append(el('p',{class:'small',text:t('pfEmpty')}));
+ if(!list.length)m.append(el('div',{class:'empty','data-empty':'portfolio'},[charEl('empty'),el('p',{class:'hand',text:t('pfEmptySay')}),el('p',{class:'small',text:t('pfEmpty')})]));
  list.forEach(function(e){
   m.append(el('button',{class:'el',type:'button','data-entry':e.caseId,onclick:function(){openCase(e.caseId);}},[el('span',{class:'dot'}),el('b',{text:entryLabel(e)}),el('small',{text:new Date(e.createdAt).toLocaleDateString()})]));
  });
@@ -656,7 +710,7 @@ function viewOverview(m){
  m.append(el('h2',{text:t('ovTitle')}));
  m.append(el('div',{class:'notice',role:'note',text:t('ovNote')}));
  m.append(analysisCard(o));
- var idc=el('div',{class:'card','data-ov':'identity'},[el('h3',{text:o.identity.title}),el('span',{class:'tag'+(o.identity.status==='unknown'?' unknown':''),text:t('ov_'+o.identity.status)})]);
+ var idc=el('div',{class:'card','data-ov':'identity'},[el('h3',{text:o.identity.title}),el('span',{class:'tag'+(o.identity.status==='unknown'?' unknown':''),'data-k':o.identity.status,text:t('ov_'+o.identity.status)})]);
  if(o.identity.subtype)idc.append(el('p',{class:'small',text:o.identity.subtype}));
  m.append(idc);
  function section(key,list,render1){
@@ -666,20 +720,20 @@ function viewOverview(m){
   m.append(c);
  }
  function stmt(s){
-  var row=el('div',{class:'ovrow'},[el('span',{class:'tag'+(s.status==='unknown'?' unknown':''),text:t('ov_'+s.status)}),document.createTextNode(' '+s.text)]);
+  var row=el('div',{class:'ovrow'},[el('span',{class:'tag'+(s.status==='unknown'?' unknown':''),'data-k':s.status,text:t('ov_'+s.status)}),document.createTextNode(' '+s.text)]);
   if(s.citations&&s.citations.length)row.append(el('div',{class:'trmeta',text:t('ovSrc')+': '+s.citations.map(function(c){return c.sourceId;}).filter(function(v,i,a){return a.indexOf(v)===i;}).join(', ')}));
   return row;
  }
  section('characteristics',o.characteristics,stmt);
  section('uncertain',o.uncertain,stmt);
- section('contradictions',o.contradictions,function(c){return el('div',{class:'ovrow'},[el('span',{class:'tag unknown',text:t('ov_unknown')}),document.createTextNode(' '+c.text)]);});
+ section('contradictions',o.contradictions,function(c){return el('div',{class:'ovrow'},[el('span',{class:'tag unknown','data-k':'unknown',text:t('ov_unknown')}),document.createTextNode(' '+c.text)]);});
  section('missing',o.missing,function(x){return el('div',{class:'ovrow',text:x.question});});
- section('focus',o.focusAreas,function(f){return el('div',{class:'ovrow'},[el('span',{class:'tag'+(f.status==='unknown'?' unknown':''),text:t('ov_'+f.status)}),el('b',{text:' '+f.title}),el('div',{class:'small',text:f.why})]);});
+ section('focus',o.focusAreas,function(f){return el('div',{class:'ovrow'},[el('span',{class:'tag'+(f.status==='unknown'?' unknown':''),'data-k':f.status,text:t('ov_'+f.status)}),el('b',{text:' '+f.title}),el('div',{class:'small',text:f.why})]);});
  section('next',o.nextActions,function(x){return el('div',{class:'ovrow',text:'• '+x});});
  section('unsupported',o.unsupportedInputs,function(u){return el('div',{class:'ovrow small',text:u.sourceId+': '+u.reason});});
  // K-017: AI reasoning, always labelled as inference or suggestion; never shown as an observed defect.
  var ai=o.ai||{};
- function finding(f){var row=el('div',{class:'ovrow'},[el('span',{class:'tag'+(f.status==='unconfirmed'?' unknown':''),text:f.status==='unconfirmed'?t('ov_unconfirmed'):t('ov_inferred')}),el('b',{text:' '+(f.title||f.text)})]);
+ function finding(f){var row=el('div',{class:'ovrow'},[el('span',{class:'tag'+(f.status==='unconfirmed'?' unknown':''),'data-k':f.status,text:f.status==='unconfirmed'?t('ov_unconfirmed'):t('ov_inferred')}),el('b',{text:' '+(f.title||f.text)})]);
   if(f.why)row.append(el('div',{class:'small',text:f.why}));
   if(f.citations&&f.citations.length)row.append(el('div',{class:'trmeta',text:t('ovSrc')+': '+f.citations.map(function(c){return c.sourceId+' «'+c.quote+'»';}).join('; ')}));
   return row;}
@@ -738,24 +792,139 @@ function viewElement(m){
   card.append(row,ta,saved,photoBlock(it),el('button',{class:'link',type:'button','data-q':'link',text:t('qLink'),onclick:function(){st.qDraft.itemId=it.id;st.view='questions';st.qMsg=null;render();window.scrollTo(0,0);}}));m.append(card);
  });
 }
+// Little Engineer character, 6 poses: original artwork of the approved design package (docs/design/claude-v0.1/prototype/character.js).
+var YLE=(function(){
+var C = { ink: '#2b2f36', blue: '#2f5f93', hat: '#c2491a', skin: '#f1d3bd', marker: '#f2c14e', paper: '#fffdf8' };
+  var sw = 'stroke="' + C.ink + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"';
+
+  function arm(d) {
+    return '<path d="' + d + '" fill="none" stroke="' + C.ink + '" stroke-width="13" stroke-linecap="round"/>' +
+           '<path d="' + d + '" fill="none" stroke="' + C.blue + '" stroke-width="8" stroke-linecap="round"/>';
+  }
+  function hand(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 8) + '" fill="' + C.skin + '" ' + sw + '/>'; }
+
+  var body = '<path d="M66 226V172Q66 146 100 146Q134 146 134 172V226Z" fill="' + C.blue + '" ' + sw + '/>' +
+               '<path d="M67 198H133" stroke="' + C.marker + '" stroke-width="7"/>';
+  var head = '<circle cx="100" cy="108" r="33" fill="' + C.skin + '" ' + sw + '/>' +
+               '<path d="M63 82C63 44 137 44 137 82Z" fill="' + C.hat + '" ' + sw + '/>' +
+               '<rect x="52" y="78" width="96" height="10" rx="5" fill="' + C.hat + '" ' + sw + '/>' +
+               '<path d="M100 54V78" ' + sw + '/>' +
+               '<circle cx="87" cy="108" r="9" fill="#fff" fill-opacity=".4" ' + sw + '/>' +
+               '<circle cx="113" cy="108" r="9" fill="#fff" fill-opacity=".4" ' + sw + '/>' +
+               '<path d="M96 108H104" ' + sw + '/>';
+  var faces = {
+    normal: '<circle cx="87" cy="109" r="2.6" fill="' + C.ink + '"/><circle cx="113" cy="109" r="2.6" fill="' + C.ink + '"/>' +
+            '<path d="M91 124Q100 130 109 124" fill="none" ' + sw + '/>',
+    up: '<circle cx="89" cy="105" r="2.6" fill="' + C.ink + '"/><circle cx="115" cy="105" r="2.6" fill="' + C.ink + '"/>' +
+        '<path d="M94 125H106" fill="none" ' + sw + '/>',
+    concern: '<circle cx="87" cy="110" r="2.6" fill="' + C.ink + '"/><circle cx="113" cy="110" r="2.6" fill="' + C.ink + '"/>' +
+             '<path d="M78 94L92 97M122 94L108 97" fill="none" ' + sw + '/>' +
+             '<circle cx="100" cy="126" r="3.6" fill="none" ' + sw + '/>',
+    happy: '<path d="M82 109Q87 104 92 109M108 109Q113 104 118 109" fill="none" ' + sw + '/>' +
+           '<path d="M89 121Q100 132 111 121" fill="none" ' + sw + '/>'
+  };
+  var clipboard = function(mark){
+    let s = '<rect x="110" y="178" width="38" height="48" rx="3" fill="' + C.paper + '" ' + sw + '/>' +
+            '<rect x="121" y="173" width="16" height="8" rx="2" fill="' + C.ink + '"/>';
+    if (mark === 'check') s += '<path d="M118 202L126 210L141 192" fill="none" stroke="' + C.blue + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+    else if (mark === 'blank') s += '';
+    else s += '<path d="M117 194H141M117 204H137M117 214H141" stroke="' + C.ink + '" stroke-width="1.6"/>';
+    return s;
+  };
+  var clipArm = arm('M128 160Q152 172 146 194') + hand(145, 197, 7);
+
+  var poses = {
+    greet: function(){ return body + arm('M74 160Q50 150 46 124') + hand(45, 117, 8.5) + head + faces.normal + clipboard() + clipArm; },
+    guide: function(){ return body + clipboard() + clipArm + arm('M126 158Q160 150 182 140') + hand(186, 138, 8) + head + faces.normal; },
+    thinking: function(){
+      return body + clipboard() + clipArm + arm('M74 162Q66 146 88 136') + hand(92, 134, 7.5) + head + faces.up +
+        '<circle cx="152" cy="64" r="5" fill="' + C.blue + '"/><circle cx="166" cy="48" r="7" fill="' + C.blue + '"/><circle cx="184" cy="28" r="9" fill="' + C.blue + '"/>';
+    },
+    caution: function(){
+      return body + clipboard() + clipArm + arm('M74 160Q52 150 50 130') +
+        '<rect x="38" y="112" width="24" height="26" rx="10" fill="' + C.skin + '" ' + sw + '/>' + head + faces.concern +
+        '<path d="M168 40L190 78H146Z" fill="' + C.hat + '" ' + sw + '/><path d="M168 54V64M168 70V71" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>';
+    },
+    done: function(){
+      return body + clipboard('check') + clipArm + arm('M74 160Q52 152 50 132') + hand(50, 126, 8.5) +
+        '<path d="M50 118V108" stroke="' + C.ink + '" stroke-width="6" stroke-linecap="round"/><path d="M50 118V108" stroke="' + C.skin + '" stroke-width="2.5" stroke-linecap="round"/>' +
+        head + faces.happy;
+    },
+    empty: function(){
+      return body + clipboard('blank') + clipArm + arm('M74 162Q52 160 40 150') + hand(38, 148, 7.5) +
+        '<circle cx="28" cy="128" r="15" fill="#fff" fill-opacity=".5" ' + sw + '/><path d="M36 140L40 146" ' + sw + '/>' + head + faces.normal;
+    }
+  };
+
+  
+return function(pose,label){var pp=poses[pose]||poses.greet;var aria=label?'role="img" aria-label="'+label+'"':'aria-hidden="true" focusable="false"';
+ return '<svg class="char" '+aria+' viewBox="0 0 200 226" xmlns="http://www.w3.org/2000/svg">'+pp()+'</svg>';};
+})();
+function charEl(pose,label){var w=document.createElement('span');w.innerHTML=YLE(pose,label);return w.firstChild;}
+function poseFor(){
+ if(st.busy)return 'thinking';
+ var v=st.view;
+ if(v==='report')return 'done';
+ if(v==='element')return 'thinking';
+ if(v==='overview'&&st.overview&&((st.overview.ai&&st.overview.ai.risks&&st.overview.ai.risks.length)||(st.overview.contradictions||[]).length))return 'caution';
+ if(v==='portfolio'||v==='elements'||v==='questions'||v==='research'||v==='account')return 'guide';
+ return 'greet';
+}
+var TABICON={
+ overview:'<path d="M5 4h11l3 3v13H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 10h8M8 14h8M8 18h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ elements:'<circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+ questions:'<path d="M4 5h16v11H10l-5 4v-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 9.5a2 2 0 1 1 2.5 2c-.5.2-.5.6-.5 1M12 14.5v.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ report:'<path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 13l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ more:'<circle cx="6" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18" cy="12" r="1.8" fill="currentColor"/>'
+};
+function tabs(){
+ var list=[];
+ if(st.overview)list.push(['overview',t('tabOverview')]);
+ list.push(['elements',t('tabLook')],['questions',t('tabQuestions')],['report',t('tabReport')],['more',t('tabMore')]);
+ var cur=st.view==='element'?'elements':st.view;
+ var nav=el('nav',{class:'tabs','aria-label':t('tabSections'),style:'--n:'+list.length});
+ list.forEach(function(x){
+  var b=el('button',{type:'button','data-tab':x[0],onclick:function(){
+   if(x[0]==='more'){if(signedIn()){st.view='portfolio';loadPortfolio().then(render);}else{st.view='start';render();}return;}
+   st.view=x[0];if(x[0]==='questions')st.qMsg=null;render();window.scrollTo(0,0);}});
+  if(cur===x[0])b.setAttribute('aria-current','page');
+  var ic=document.createElement('span');ic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+TABICON[x[0]]+'</svg>';
+  b.append(ic.firstChild,document.createTextNode(x[1]));nav.append(b);
+ });
+ return nav;
+}
+function sayWrap(m){
+ m.querySelectorAll('.bubble').forEach(function(bu){if(!bu.textContent)bu.textContent=t(st.view==='element'?'tipItem':st.view==='questions'?'tipQuestions':'tipLook');if(bu.parentNode&&bu.parentNode.classList&&bu.parentNode.classList.contains('say'))return;var w=el('div',{class:'say'});bu.parentNode.insertBefore(w,bu);w.append(charEl(poseFor()),bu);});
+}
+function viewReport(m){
+ m.append(el('div',{class:'bubble',text:t('rpSay')}));
+ var rp=el('div',{class:'card','data-report':'1'},[el('h3',{text:t('rpTitle')}),el('p',{class:'small',text:t('rpNote')})]);
+ rp.append(el('button',{class:'primary',type:'button','data-report':'html',text:t('rpOpen'),onclick:function(){getReport('html');}}),
+  el('button',{class:'sec',type:'button','data-report':'pdf',style:'margin-top:8px;width:100%',text:t('rpPdf'),onclick:function(){getReport('pdf');}}));
+ if(st.rpMsg)rp.append(el('div',{class:'saved'+(st.rpMsg.err?' err':''),role:'status',text:st.rpMsg.text}));
+ m.append(rp);
+ m.append(el('p',{class:'small',text:t('disc')}));
+}
 function render(){
  var root=document.getElementById('app');root.textContent='';
  if(st.view==='show'&&st.data){root.append(showScreen());document.documentElement.lang=st.lang;return;}
  root.append(header());
  var m=el('main',{});
- if(st.busy)m.append(el('p',{class:'small',role:'status','data-m':'busy',text:st.busyText||'…'}));
+ if(st.busy){m.append(el('div',{class:'say'},[charEl('thinking'),el('p',{class:'bubble',role:'status','data-m':'busy',text:st.busyText||'…'})]));}
  else if(st.view==='element'&&st.data)viewElement(m);
  else if(st.view==='overview'&&st.data&&st.overview)viewOverview(m);
  else if(st.view==='questions'&&st.data)viewQuestions(m);
  else if(st.view==='elements'&&st.data)viewElements(m);
+ else if(st.view==='report'&&st.data)viewReport(m);
  else if(st.view==='portfolio'&&signedIn())viewPortfolio(m);
  else if(st.view==='research'&&signedIn())viewResearch(m);
  else if(st.view==='account'&&signedIn())viewAccount(m);
  else if(st.acct==='out')viewSignIn(m);
  else viewStart(m);
+ sayWrap(m);
  root.append(m);
  var vw=viewerEl();if(vw)root.append(vw);
- if(st.view==='element'||st.view==='questions'||st.view==='overview')root.append(el('nav',{class:'bottom'},[el('button',{class:'primary',type:'button',text:t('nav'),onclick:function(){st.view='elements';render();window.scrollTo(0,0);}})]));
+ if(st.data&&['element','elements','questions','overview','report'].indexOf(st.view)>=0)root.append(tabs());
  document.documentElement.lang=st.lang;
 }
 render();

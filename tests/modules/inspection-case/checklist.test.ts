@@ -53,9 +53,10 @@ test('wording stays preliminary: no certified or guaranteed claims', () => {
 test('mobile page: viewport, tap targets, media query, valid script, no secrets', () => {
   const html = renderInspectionPage();
   assert.match(html, /<meta name="viewport" content="width=device-width,initial-scale=1/);
-  assert.match(html, /--tap:48px/);
-  assert.match(html, /@media\(min-width:520px\)/);
-  assert.match(html, /\.st\{display:grid;grid-template-columns:repeat\(2,1fr\)/, 'status buttons are 2 columns on narrow screens');
+  assert.match(html, /--tap:52px/, 'Field Notebook primary target 52 px');
+  assert.match(html, /--touch:44px/);
+  assert.match(html, /@media\(min-width:640px\)/);
+  assert.match(html, /\.st\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/, 'status tiles are 2 columns on narrow screens');
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   assert.equal(scripts.length, 1);
   assert.doesNotThrow(() => new Script(scripts[0]));

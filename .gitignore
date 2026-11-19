@@ -8,3 +8,5 @@ artifacts/
 .env.k002
 .local-evidence/
 .local-report/
+.vercel
+.env*
