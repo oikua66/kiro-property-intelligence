@@ -75,7 +75,7 @@ test('"What we learned" shows the property-specific sections with statuses and s
   assert.match(text('missing'), /energy certificate/i);
   assert.match(text('focus'), /Ceiling under the building roof/);
   assert.match(text('focus'), /вывод/, 'inferred items are labelled');
-  assert.match(a.d.querySelector('footer')!.textContent!, /deterministic-rules \(deterministic\)/);
+  assert.match(a.d.querySelector('footer')!.textContent!, /deterministic-rules/, 'K-018: generator id in the footer; the rules/AI kind is shown in the analysis notice');
   assert.match(a.d.querySelector('.notice')!.textContent!, /не осмотр и не заключение/);
 });
 

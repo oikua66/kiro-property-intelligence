@@ -26,3 +26,19 @@
 ## Status
 - Kiro Crew actually used: YES. Session evidence: this agent note; session `chat-2-1794408326` export not checked by the agent. Evidence status: INCOMPLETE.
 - K-018: DEPLOYED (Preview) — sign-in on the published app BLOCKED; not ACCEPTED.
+
+## Rework 1 — Hebrew / RTL (MASTER: REWORK REQUIRED)
+**Agent-written note (Kiro Crew coordinator, same dashboard session). Not system telemetry.** No sub-agents, no hooks.
+
+- Base SHA `e1f3d9d` (local-only). Order, recorded as is: implementation first, then the rework sections of the spec (`requirements.md` R11–R16, `design.md` gate + matrices, `tasks.md` 8–15), then tests, commit and deployment.
+- Steps (local helper scripts in `.local-report/`, not committed):
+  1. `he-ui.mjs` + `apply-he-ui.mjs`: Hebrew for all 6 page dictionaries (223 keys, each English key checked); `apply-he-js.mjs`: HE switch, `dir`, `srv()` (stored language `en` for HE: DB CHECK ru/sr/en), `display_lang`, report in the UI language, isolates for data, `dir=ltr`/`dir=auto`; `apply-he-css.mjs`: Plex Sans Hebrew `@font-face`, RTL rules.
+  2. `checklist-rules.ts`: fourth language (HE) for every element, item, guidance and phrase; RU/SR/EN output compared byte for byte before/after on 5 profiles (`cmp-checklist.ts`: identical).
+  3. `modules/property-intake/overview-i18n.ts`: display copy of the overview in RU/SR/HE (stored overview unchanged); used by `GET /api/case?action=overview&display_lang=`, the demo and materials responses, and the report.
+  4. Report: complete RU/SR/HE `ReportStrings` (tables, facts, sources, AI markers, specialists, next tests); `bidi.ts` + RTL layout in `pdf.ts` (own wrapping, UAX#9 subset; fontkit reverses Hebrew words itself — checked with a direct fontkit layout test; pdfkit lays out word by word, so RTL runs are split into words). HE PDF enabled.
+  5. `apply-design.mjs`, `apply-splash.mjs`: HANDOFF gaps listed in `design.md` (save state, autosave, radios, filters, critical marks, photo remove, larger seller text, focus, alerts, desktop sidebar, SR Cyrillic UI, overview order, splash).
+- Found and fixed while checking screenshots: Hebrew words drawn in wrong order in the PDF (first render), numbers splitting Latin comments (W7 rule added), duplicated "(asking price)" label, chevron mirrored twice, contradiction source ids in RTL, Hebrew "translate to" label.
+- Screenshots (local WKWebView tool `.local-report/snap`, real page + in-memory API answers built from real IntakeService/checklist output): `screens/he-m-01…09` (390 px), `he-d-01/02` (1280 px), `sr-cyr-*`, `ru-m-04-overview-localized.png`; all without horizontal scroll. Hebrew PDF pages rendered with a local PDFKit (macOS) tool: `screens/he-pdf-he-p1…p6.png`. The splash could not be captured with this tool (it persists storage between runs); the splash is covered by the page test only.
+- Checks: `npx tsc --noEmit` ok; `npm run docs:uml` ok; `env -u K002_DATABASE_URL -u DATABASE_URL npm test` exit 0 — 249 tests, 242 pass, 0 fail, 7 skipped (live Neon), offline/pg-mem/jsdom; esbuild of all 10 `api/*.ts` ok.
+- Limits kept (need the owner): question/answer language and account language stay ru/sr/en (DB CHECK; migration not approved); Hebrew sign-in e-mail (no mailer, O1); AI output not translated (AI off, O4); offline queue (HANDOFF §9) not built; ≥1280 companion column and `navigator.language` suggestion not built; translations are agent-written, native review pending (HANDOFF §11.4).
+- Kiro Crew actually used: YES. Session evidence: this agent note only → EVIDENCE INCOMPLETE.

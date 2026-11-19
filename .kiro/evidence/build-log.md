@@ -167,3 +167,11 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Approved Field Notebook design applied to the existing page: tokens, Plex/Caveat fonts (self-hosted `public/fonts`, OFL), character with 6 poses, tab bar, evidence marks, status tiles, report tab; same APIs and data.
 - Pipeline: operational delivery rule (published version, View link, owner acceptance) in `DEVELOPMENT_PIPELINE.md` and steering.
 - Verified offline: page tests (jsdom) and WebKit screenshots at 390 px and 1280 px (no horizontal scroll). Published checks: see run note.
+
+## 2026-11-19 — K-018 Rework 1: Hebrew / RTL and design conformity (Kiro Crew)
+
+- Base SHA `e1f3d9d` (local-only). End SHA and deployment ID: local-only, see `.kiro/evidence/runs/K-018/RUN.md`.
+- Kiro Crew actually used: YES — coordinator session (dashboard agent `kirocrew`); no sub-agents; no hooks. Evidence: agent-written run note → EVIDENCE INCOMPLETE (v0.3 07).
+- Hebrew UI with RTL (all dictionaries, `dir`, logical layout, mirrored character/bubble, Plex Sans Hebrew self-hosted), Serbian Cyrillic UI switch, checklist/phrases in HE, overview display localization RU/SR/HE (stored data unchanged), complete RU/SR/HE report strings, Hebrew PDF with RTL layout.
+- Field Notebook HANDOFF gaps fixed: top-bar save state, note autosave, radio status tiles, filters and critical marks, photo remove, seller display larger text, focus on route change, alerts, desktop sidebar, overview order, first-run splash.
+- Verified offline (jsdom, pg-mem, local WebKit screenshots, local PDF rendering). Published checks: see run note.

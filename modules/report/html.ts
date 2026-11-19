@@ -19,7 +19,7 @@ h3{font-size:16px;margin:0}
 .label{font:500 12px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 [dir=rtl] .label{letter-spacing:0;font-family:var(--sans);font-weight:600}
 .meta{font:400 13px/1.4 var(--mono);color:var(--muted)}
-[dir=rtl] .meta{font-family:var(--sans)}
+[dir=rtl] .meta,[dir=rtl] .src,[dir=rtl] th{font-family:var(--sans);letter-spacing:0;text-transform:none}
 .disclaimer{margin:16px 0 0;padding:12px 16px;border:2px solid var(--blue);border-radius:12px;background:var(--blue-t);font-size:15px}
 .say{display:flex;gap:12px;align-items:center;margin:0 0 12px}
 .say svg{flex:0 0 auto;width:64px;height:76px}
@@ -109,7 +109,7 @@ function photo(p: ReportPhoto, S: ReturnType<typeof reportStrings>): string {
     : `<div class="noimg" role="img" aria-label="${esc(S.photo(p.index))}">${esc(p.reason ?? S.photoMissing)}</div>`;
   const kb = Math.max(1, Math.round(p.sizeBytes / 1024));
   return `<figure id="photo-${p.index}">${img}<figcaption><b>${esc(S.photo(p.index))}</b>${p.itemTitle ? ` — ${esc(p.itemTitle)}` : ''}<br>`
-    + `<span class="meta lt">${esc(p.capturedAt.slice(0, 16).replace('T', ' '))} UTC · ${esc(p.mimeType)} · ${kb} KB · sha256 ${esc(p.sha256.slice(0, 12))}</span></figcaption></figure>`;
+    + `<span class="meta lt">${esc(p.capturedAt.slice(0, 16).replace('T', ' '))} UTC · ${esc(p.mimeType)} · ${kb} ${esc(S.kb)} · sha256 ${esc(p.sha256.slice(0, 12))}</span></figcaption></figure>`;
 }
 
 /** Renders a report snapshot to a self-contained, printable HTML page. Pure function of the snapshot. */
@@ -123,12 +123,12 @@ export function renderReportHtml(s: ReportSnapshot): string {
   const facts = s.property.facts.length
     ? `<div class="facts">${s.property.facts.map((f) => `<div><b>${esc(f.label)}</b>${esc(f.value)}</div>`).join('')}</div>` : '';
   const checklist = s.checklist.length
-    ? `<table><thead><tr><th>#</th><th>Item</th><th>Status</th><th>Note</th></tr></thead><tbody>${s.checklist.map((r, i) => `<tr>`
+    ? `<table><thead><tr><th>#</th><th>${esc(S.th.item)}</th><th>${esc(S.th.status)}</th><th>${esc(S.th.note)}</th></tr></thead><tbody>${s.checklist.map((r, i) => `<tr>`
       + `<td>${i + 1}</td><td>${r.critical ? `${MARK.critical} <span class="kind crit">${esc(S.critical)}</span>` : ''}${esc(r.title)}<div class="meta">${esc(r.elementLabel)}</div></td>`
       + `<td class="st st-${r.status}">${esc(S.status[r.status])}${r.photoIds.length ? ` · 📷 ${r.photoIds.length}` : ''}</td><td>${esc(r.comment)}</td></tr>`).join('')}</tbody></table>`
     : `<p class="empty">${esc(S.empty)}</p>`;
   const questions = s.questions.length
-    ? `<table><thead><tr><th>Question</th><th>Status</th><th>${esc(S.sellerSaid)}</th></tr></thead><tbody>${s.questions.map((q) => `<tr>`
+    ? `<table><thead><tr><th>${esc(S.th.question)}</th><th>${esc(S.th.status)}</th><th>${esc(S.sellerSaid)}</th></tr></thead><tbody>${s.questions.map((q) => `<tr>`
       + `<td><span lang="${esc(q.lang)}">${esc(q.text)}</span>${q.translation ? `<div class="meta">${esc(S.translation)} (${esc(q.translation.lang)}, ${esc(q.translation.origin)}): <span lang="${esc(q.translation.lang)}">${esc(q.translation.text)}</span></div>` : ''}${q.itemTitle ? `<div class="meta">${esc(q.itemTitle)}</div>` : ''}</td>`
       + `<td class="st">${esc(S.qStatus[q.status])}</td>`
       + `<td>${q.answer ? `${MARK.claimed} <span class="kind">${esc(S.kind.claimed)}</span><span lang="${esc(q.answer.lang)}">${esc(q.answer.text)}</span>${q.answerTranslation ? `<div class="meta">${esc(S.translation)} (${esc(q.answerTranslation.lang)}): <span lang="${esc(q.answerTranslation.lang)}">${esc(q.answerTranslation.text)}</span></div>` : ''}` : '—'}</td></tr>`).join('')}</tbody></table>`
@@ -140,9 +140,9 @@ export function renderReportHtml(s: ReportSnapshot): string {
     + `<title>${esc(S.title)} — ${esc(s.property.title)}</title><style>${CSS}</style></head><body><main>`
     + `<div class="say">${engineer(pose)}<p class="bubble">${esc(bubble)}</p></div>`
     + `<p class="label">${esc(s.property.kicker)}</p><h1>${esc(S.title)}</h1>`
-    + `<p class="meta">${esc(S.versionLine(s.version.label, date))} · ${esc(S.caseRef)} ${esc(s.caseRef.shortRef)} · snapshot <span class="lt">${esc(s.snapshotId)}</span></p>`
+    + `<p class="meta">${esc(S.versionLine(s.version.label, date))} · ${esc(S.caseRef)} <span class="lt">${esc(s.caseRef.shortRef)}</span> · ${esc(S.snapshot)} <span class="lt">${esc(s.snapshotId)}</span></p>`
     + `<p class="disclaimer" role="note">${esc(S.disclaimer)}</p>`
-    + `<div class="card" aria-label="Property"><h3>${esc(s.property.title)}</h3>${s.property.subtype ? `<p class="meta">${esc(s.property.subtype)}</p>` : ''}${facts}</div>`
+    + `<div class="card" aria-label="${esc(S.propertyAria)}"><h3>${esc(s.property.title)}</h3>${s.property.subtype ? `<p class="meta">${esc(s.property.subtype)}</p>` : ''}${facts}</div>`
     + `<section id="summary" aria-labelledby="summary-h"><h2 id="summary-h">${esc(S.summary)}</h2>${list(s.summary.lines)}</section>`
     + (s.overviewAvailable ? '' : `<p class="empty">${esc(S.noOverview)}</p>`)
     + section('observed', S.h.observed, sec.observed, S, icon('observed'))
@@ -158,7 +158,7 @@ export function renderReportHtml(s: ReportSnapshot): string {
     + `<section id="questions" aria-labelledby="questions-h"><h2 id="questions-h">${esc(S.h.questions)}</h2>${questions}</section>`
     + `<section id="photos" aria-labelledby="photos-h"><h2 id="photos-h">${esc(S.h.photos)}</h2>${s.photos.length ? `<div class="photos">${s.photos.map((p) => photo(p, S)).join('')}</div>` : `<p class="empty">${esc(S.empty)}</p>`}</section>`
     + `<footer>${esc(S.created)}: <span class="lt">${esc(s.generatedAt.replace('T', ' ').slice(0, 16))} UTC</span> · ${esc(S.caseRef)} <span class="lt">${esc(s.caseRef.caseId)}</span>`
-    + (s.generator ? ` · ${esc(S.generatedBy)}: ${esc(s.generator.provider)} (${esc(s.generator.kind)})` : '')
+    + (s.generator ? ` · ${esc(S.generatedBy)}: <span class="lt">${esc(s.generator.provider)}</span> (${esc((S.generatorKind as Record<string, string>)[s.generator.kind] ?? s.generator.kind)})` : '')
     + `<br>${esc(S.disclaimer)}</footer>`
     + `</main></body></html>`;
 }

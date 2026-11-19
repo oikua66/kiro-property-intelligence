@@ -71,7 +71,7 @@ test('add text, a PDF and a sample; remove one; analyse; see the AI result and g
   assert.deepEqual(req.body.materials.map((m: any) => m.kind), ['text', 'file', 'sample']);
   assert.equal(req.body.materials[1].content_base64, Buffer.from('%PDF-1.4 test').toString('base64'));
   assert.equal(req.body.materials[1].size, undefined, 'only the needed fields are sent');
-  assert.match(p.d.querySelector('[data-ov=analysis]')!.textContent!, /Analysed by AI \(gpt-4o-mini\).*Hidden before the analysis: email: 1.*Not sent to the AI: m-photo/);
+  assert.match(p.d.querySelector('[data-ov=analysis]')!.textContent!, /Analysed by AI \(gpt-4o-mini\).*Hidden before the analysis: e-mails: 1.*Not sent to the AI: m-photo/);
   assert.match(p.d.querySelector('[data-ov=contradictions]')!.textContent!, /58 m²/);
   assert.match(p.d.querySelector('[data-ov=ai_risks]')!.textContent!, /Possible risks \(AI inference, not an inspection\).*Possible roof leaks/);
   assert.match(p.d.querySelector('[data-ov=ai_risks]')!.textContent!, /not confirmed/, 'an AI item without a quote is marked');

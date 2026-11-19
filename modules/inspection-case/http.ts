@@ -5,6 +5,7 @@ import { IntakeError, IntakeService } from '../property-intake/service';
 import { DEMO_FIXTURES } from '../../fixtures/intake/demo-properties';
 import { clientAddress, clientKey, demoPolicy, sameOrigin, type DemoPolicy } from './demo';
 import { parseLang } from './profile';
+import { localizeOverview, parseDisplayLang } from '../property-intake/overview-i18n';
 import { ConflictError, NotFoundError, RateLimitError, ValidationError, type CaseRepository } from './types';
 
 export interface CaseHandlerDeps {
@@ -82,7 +83,7 @@ export function createCaseHandler(deps: CaseHandlerDeps) {
           profile: result.profile, lang: parseLang(body.lang), intake: result, fixture: body.fixture,
           clientKey: clientKey(clientAddress(req), admin), limits: policy.limits,
         });
-        return send(res, 201, { ...created, overview: result.overview, demo: true });
+        return send(res, 201, { ...created, overview: localizeOverview(result.overview, parseDisplayLang(body.display_lang)), demo: true });
       }
       // K-016: Session -> Account -> Portfolio -> Case. Server token and legacy case tokens keep working (see canAccessCase).
       const auth = deps.auth?.() ?? null;
@@ -140,7 +141,8 @@ export function createCaseHandler(deps: CaseHandlerDeps) {
       if (method === 'GET' && action === 'overview') {
         const id = await authorize({ caseId: uuid(url.searchParams.get('id'), 'id') });
         const ov = await deps.repo().getOverview(id);
-        return ov ? send(res, 200, ov) : send(res, 404, { error: 'No overview for this case' });
+        // K-018: optional display_lang returns a translated display copy; the stored overview is unchanged.
+        return ov ? send(res, 200, localizeOverview(ov, parseDisplayLang(url.searchParams.get('display_lang')))) : send(res, 404, { error: 'No overview for this case' });
       }
       if (method === 'GET' && !action) {
         const id = await authorize({ caseId: uuid(url.searchParams.get('id'), 'id') });

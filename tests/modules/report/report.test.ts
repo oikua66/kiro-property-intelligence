@@ -211,7 +211,8 @@ test('report API: auth, formats, languages and safe headers', async () => {
     const js = await (await get(`?id=${id}&format=json`)).json() as any;
     assert.equal(js.schemaVersion, 'report-v0.1'); assert.ok(js.photos.every((p: any) => !('data' in p)));
     assert.match(await (await get(`?id=${id}&lang=he`)).text(), /dir="rtl"/);
-    assert.equal((await get(`?id=${id}&format=pdf&lang=he`)).status, 422, 'PDF only in English for now');
+    const hePdf = await get(`?id=${id}&format=pdf&lang=he`);
+    assert.equal(hePdf.status, 200, 'K-018: Hebrew PDF'); assert.equal(Buffer.from(await hePdf.arrayBuffer()).subarray(0, 5).toString(), '%PDF-');
     assert.equal((await get(`?id=${id}&format=docx`)).status, 400);
     assert.equal((await get(`?id=${id}&lang=de`)).status, 400);
     assert.equal((await fetch(base + `?id=${id}`, { method: 'POST', headers: { 'x-case-token': 'case-token' } })).status, 405);

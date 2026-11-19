@@ -8,7 +8,10 @@ export type Lang = 'ru' | 'sr' | 'en';
 export type CaseStatus = 'open' | 'in_inspection' | 'reported' | 'closed';
 export type SessionStatus = 'active' | 'completed' | 'abandoned';
 export type ChecklistStatus = 'not_checked' | 'ok' | 'attention' | 'not_applicable';
-export type I18n = Record<Lang, string>;
+// Display languages of generated texts (checklist, phrases). 'he' is display-only (K-018 rework):
+// stored session/case `lang` stays Lang until a migration widens the DB CHECK (needs owner approval).
+export type TextLang = Lang | 'he';
+export type I18n = Record<TextLang, string>;
 export type ChecklistBasis = 'claimed' | 'unknown' | 'general';
 
 export interface PropertyProfile {

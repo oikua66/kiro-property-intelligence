@@ -5,6 +5,7 @@ import { materialKey, type EvidenceStorage } from '../inspection-case/evidence/s
 import { parseLang } from '../inspection-case/profile';
 import { NotFoundError, PayloadTooLargeError, UnsupportedMediaError, ValidationError, type CaseRepository } from '../inspection-case/types';
 import { IntakeError } from '../property-intake/service';
+import { localizeOverview, parseDisplayLang } from '../property-intake/overview-i18n';
 import type { AIAnalysisProvider } from '../property-intake/types';
 import type { MaterialStore } from './neon';
 import { analyze, prepareMaterials, sourcesFromOverview, withAnalysis, type AIGate, type PreparedMaterial } from './pipeline';
@@ -81,6 +82,7 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
       if (!caseId && !owner && !who.admin) return send(res, 403, { error: 'A new research requires signing in' });
       const body = await readJson(req);
       const lang = parseLang(body.lang);
+      const shown = parseDisplayLang(body.display_lang); // K-018: display copy only
       const prepared = prepareMaterials(body.materials ?? []);
       const storage = deps.storage();
       if (!storage && prepared.some((m) => m.kind === 'pdf' || m.kind === 'image')) return send(res, 503, { error: 'storage_unavailable' });
@@ -113,7 +115,7 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
       if (!targetCase) {
         if (!result.profile) {
           // Type or area unknown: nothing is stored. The user sees what is missing and can add materials.
-          return send(res, 422, { error: 'not_enough_information', overview: result.overview, analysis: ran.analysis, stored: false });
+          return send(res, 422, { error: 'not_enough_information', overview: localizeOverview(result.overview, shown), analysis: ran.analysis, stored: false });
         }
         const c = await cases.createCase({ profile: result.profile, lang, intake: result }, owner ? { portfolioId: owner.portfolio.id } : undefined);
         const { accessToken, ...rest } = c;
@@ -140,7 +142,7 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
         });
       }
       const materials = await deps.materials().list(targetCase);
-      return send(res, caseId ? 200 : 201, { ...(created ? created as object : {}), caseId: targetCase, overview: result.overview, analysis: ran.analysis, materials });
+      return send(res, caseId ? 200 : 201, { ...(created ? created as object : {}), caseId: targetCase, overview: localizeOverview(result.overview, shown), analysis: ran.analysis, materials });
     } catch (e) {
       if (e instanceof ValidationError) return send(res, 400, { error: e.message });
       if (e instanceof NotFoundError) return send(res, 404, { error: 'not found' });

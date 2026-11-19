@@ -62,8 +62,8 @@ test('page flow: open demo house, mark items, comment, reload and resume, switch
 
     (d.querySelector('.el:not([data-nav])') as HTMLElement).click();
     await until(() => d.querySelectorAll('.card').length > 0);
-    (d.querySelector('.card .st button[data-s=attention]') as HTMLElement).click();
-    await until(() => d.querySelector('.card .st button[data-s=attention]')?.getAttribute('aria-pressed') === 'true' && d.querySelector('.card .saved')?.textContent === 'Сохранено');
+    { const r = d.querySelector('.card .st input[data-s=attention]') as HTMLInputElement; r.checked = true; r.dispatchEvent(new d.defaultView!.Event('change')); }
+    await until(() => (d.querySelector('.card .st input[data-s=attention]') as HTMLInputElement | null)?.checked === true && d.querySelector('.card .saved')?.textContent === 'Сохранено');
     const ta = d.querySelector('.card textarea') as HTMLTextAreaElement;
     ta.value = 'Пятно у угла, нужен специалист';
     ta.dispatchEvent(new dom.window.Event('blur'));
@@ -80,7 +80,7 @@ test('page flow: open demo house, mark items, comment, reload and resume, switch
     await until(() => d2.querySelectorAll('.el').length > 0);
     (d2.querySelector('.el:not([data-nav])') as HTMLElement).click();
     await until(() => d2.querySelectorAll('.card').length > 0);
-    assert.equal(d2.querySelector('.card .st button[aria-pressed=true]')!.getAttribute('data-s'), 'attention');
+    assert.equal(d2.querySelector('.card .st input:checked')!.getAttribute('data-s'), 'attention');
     assert.equal((d2.querySelector('.card textarea') as HTMLTextAreaElement).value, 'Пятно у угла, нужен специалист');
     assert.equal(d2.querySelector('.card h3')!.textContent, firstTitle);
     ([...d2.querySelectorAll('.langs button')].find((b) => b.textContent === 'SR') as HTMLElement).click();

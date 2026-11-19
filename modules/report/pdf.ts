@@ -1,10 +1,13 @@
 import { createRequire } from 'node:module';
 import PDFDocument from 'pdfkit';
+import { stripControls, visualRunsRtl } from './bidi';
 import { reportStrings } from './i18n';
 import type { EntryKind, ReportEntry, ReportSnapshot } from './types';
 
-// Real vector PDF made with pdfkit (MIT). Fonts: DejaVu Sans (free licence, Latin + Cyrillic + more) from node_modules,
+// Real vector PDF made with pdfkit (MIT). Fonts: DejaVu Sans (free licence, Latin + Cyrillic + Hebrew) from node_modules,
 // so rendering needs no network and gives the same bytes for the same snapshot.
+// K-018 rework: Hebrew (dir rtl) uses its own line wrapping and bidi run ordering (bidi.ts), right-aligned layout and
+// marks on the right. DejaVu Sans Mono has no Hebrew glyphs, so mono labels use DejaVu Sans in RTL (design HANDOFF §6).
 const req = createRequire(__filename);
 const FONT = {
   regular: req.resolve('dejavu-fonts-ttf/ttf/DejaVuSans.ttf'),
@@ -19,13 +22,13 @@ export class PdfLanguageError extends Error {}
 
 /** Renders the snapshot to PDF bytes. Pure function of the snapshot (dates come from the snapshot, not the clock). */
 export function renderReportPdf(s: ReportSnapshot): Promise<Buffer> {
-  if (s.lang !== 'en') return Promise.reject(new PdfLanguageError('PDF is available in English only for now'));
   const S = reportStrings(s.lang);
+  const rtl = s.dir === 'rtl';
   const created = new Date(s.generatedAt);
   const doc = new PDFDocument({
     size: 'A4', margins: { top: M.top, bottom: M.bottom, left: M.side, right: M.side }, bufferPages: true, autoFirstPage: true,
     font: FONT.regular, lang: s.lang, displayTitle: true, compress: true,
-    info: { Title: `${S.title} — ${s.property.title}`, Author: 'Your Little Engineer (digital assistant)', Subject: 'Preliminary digital assessment', Creator: 'Your Little Engineer', Producer: 'pdfkit', CreationDate: created, ModDate: created },
+    info: { Title: stripControls(`${S.title} — ${s.property.title}`), Author: 'Your Little Engineer (digital assistant)', Subject: S.subject, Creator: 'Your Little Engineer', Producer: 'pdfkit', CreationDate: created, ModDate: created },
   });
   doc.registerFont('R', FONT.regular).registerFont('B', FONT.bold).registerFont('Mono', FONT.mono);
   const chunks: Buffer[] = [];
@@ -36,6 +39,50 @@ export function renderReportPdf(s: ReportSnapshot): Promise<Buffer> {
   const X = M.side;
   const bottom = () => doc.page.height - M.bottom;
   const ensure = (h: number) => { if (doc.y + h > bottom()) doc.addPage(); };
+
+  // ---- direction-aware text ----
+  const face = (f: 'R' | 'B' | 'Mono') => doc.font(rtl && f === 'Mono' ? 'R' : f);
+  /** Greedy word wrap in logical order (RTL only; LTR uses pdfkit's own wrapping). */
+  const wrap = (text: string, width: number): string[] => {
+    const out: string[] = [];
+    for (const para of text.split('\n')) {
+      let line = '';
+      for (const word of para.split(' ')) {
+        const cand = line ? `${line} ${word}` : word;
+        if (doc.widthOfString(stripControls(cand)) <= width || !line) {
+          if (!line && doc.widthOfString(stripControls(cand)) > width) {
+            // a single word longer than the line: break it by characters
+            let part = '';
+            for (const ch of word) { if (part && doc.widthOfString(stripControls(part + ch)) > width) { out.push(part); part = ''; } part += ch; }
+            line = part;
+          } else line = cand;
+        } else { out.push(line); line = word; }
+      }
+      out.push(line);
+    }
+    return out;
+  };
+  const drawLine = (line: string, x: number, y: number, width: number, align: 'right' | 'center') => {
+    const runs = visualRunsRtl(line).filter((r) => r.text);
+    const total = runs.reduce((a, r) => a + doc.widthOfString(r.text), 0);
+    let cx = align === 'center' ? x + (width - total) / 2 : x + width - total;
+    for (const r of runs) { doc.text(r.text, cx, y, { lineBreak: false }); cx += doc.widthOfString(r.text); }
+  };
+  /** Writes wrapped text; LTR is exactly the previous pdfkit call. */
+  const T = (text: string, x: number, y: number, o: { width: number; align?: 'center' }) => {
+    if (!rtl) { doc.text(stripControls(text), x, y, o.align ? { width: o.width, align: o.align } : { width: o.width }); return; }
+    const lh = doc.currentLineHeight(true);
+    let cy = y;
+    for (const line of wrap(text, o.width)) { if (line) drawLine(line, x, cy, o.width, o.align === 'center' ? 'center' : 'right'); cy += lh; }
+    doc.x = x; doc.y = cy;
+  };
+  const Hs = (text: string, width: number) => (rtl ? wrap(text, width).length * doc.currentLineHeight(true) : doc.heightOfString(stripControls(text), { width }));
+  /** x of a mark: left edge in LTR, right edge in RTL. `slot` 0 = first mark, 1 = second. */
+  const markX = (slot: number) => (rtl ? X + W - 10 - slot * 13 : X + slot * 13);
+  /** text box after `indent` points of marks. */
+  /** User text inside a Hebrew line keeps its own direction (FSI…PDI, see bidi.ts). */
+  const iso = (t: string) => (rtl && t ? `\u2068${t}\u2069` : t);
+  const box = (indent: number) => ({ x: rtl ? X : X + indent, w: W - indent });
 
   // ---- vector marks (shape + word; same set as the HTML) ----
   const mark = (k: EntryKind | 'critical', x: number, y: number) => {
@@ -68,68 +115,76 @@ export function renderReportPdf(s: ReportSnapshot): Promise<Buffer> {
     ensure(48);
     doc.moveDown(0.9);
     const y = doc.y;
-    if (kind) mark(kind, X, y + 3.5);
-    doc.font('B').fontSize(14).fillColor(C.ink).text(title, kind ? X + 18 : X, y, { width: W - 18 });
+    if (kind) mark(kind, markX(0), y + 3.5);
+    doc.font('B').fontSize(14).fillColor(C.ink);
+    if (rtl) T(title, X, y, { width: kind ? W - 18 : W });
+    else doc.text(title, kind ? X + 18 : X, y, { width: W - 18 });
     doc.moveDown(0.25); rule(1.6, false, C.ink); doc.moveDown(0.35);
   };
 
   const plainList = (items: string[]) => {
-    if (!items.length) { doc.font('R').fontSize(10).fillColor(C.muted).text(S.empty, X, doc.y, { width: W }); return; }
+    if (!items.length) { doc.font('R').fontSize(10).fillColor(C.muted); T(S.empty, X, doc.y, { width: W }); return; }
     items.forEach((t, i) => {
       doc.font('R').fontSize(10);
-      const h = doc.heightOfString(`${i + 1}. ${t}`, { width: W });
+      const line = rtl ? `${i + 1}. ${t}` : `${i + 1}. ${t}`;
+      const h = Hs(line, W);
       ensure(h + 8);
-      doc.fillColor(C.ink).text(`${i + 1}. ${t}`, X, doc.y, { width: W });
+      doc.fillColor(C.ink); T(line, X, doc.y, { width: W });
       doc.moveDown(0.3); rule(0.6, true); doc.moveDown(0.3);
     });
   };
 
   const entries = (list: ReportEntry[]) => {
-    if (!list.length) { doc.font('R').fontSize(10).fillColor(C.muted).text(S.empty, X, doc.y, { width: W }); doc.moveDown(0.3); return; }
+    if (!list.length) { doc.font('R').fontSize(10).fillColor(C.muted); T(S.empty, X, doc.y, { width: W }); doc.moveDown(0.3); return; }
     for (const e of list) {
       const indent = e.critical ? 30 : 18;
-      const tw = W - indent;
+      const { x: tx, w: tw } = box(indent);
       const label = `${e.critical ? `${S.critical.toUpperCase()} · ` : ''}${S.kind[e.kind].toUpperCase()}`;
       const title = e.title + (e.source ? `  · ${e.source}` : '');
-      const detail = [e.detail, e.photos ? `photos: ${e.photos}` : ''].filter(Boolean).join(' · ');
-      doc.font('Mono').fontSize(7);
-      let h = doc.heightOfString(label, { width: tw });
-      doc.font('B').fontSize(10); h += doc.heightOfString(title, { width: tw });
-      if (detail) { doc.font('R').fontSize(9.5); h += doc.heightOfString(detail, { width: tw }) + 2; }
+      const detail = [e.detail, e.photos ? S.photosCount(e.photos) : ''].filter(Boolean).join(' · ');
+      face('Mono').fontSize(7);
+      let h = Hs(label, tw);
+      doc.font('B').fontSize(10); h += Hs(title, tw);
+      if (detail) { doc.font('R').fontSize(9.5); h += Hs(detail, tw) + 2; }
       ensure(h + 12);
       const y = doc.y;
-      if (e.critical) mark('critical', X, y + 1);
-      mark(e.kind, X + (e.critical ? 13 : 0), y + 1);
-      doc.font('Mono').fontSize(7).fillColor(e.critical ? C.safetyText : C.muted).text(label, X + indent, y, { width: tw });
-      if (e.source) {
+      if (e.critical) mark('critical', markX(0), y + 1);
+      mark(e.kind, markX(e.critical ? 1 : 0), y + 1);
+      face('Mono').fontSize(7).fillColor(e.critical ? C.safetyText : C.muted); T(label, tx, y, { width: tw });
+      if (rtl) {
+        doc.font('B').fontSize(10).fillColor(C.ink); T(e.title, tx, doc.y, { width: tw });
+        if (e.source) { doc.font('R').fontSize(8).fillColor(C.muted); T(`· ${e.source}`, tx, doc.y, { width: tw }); }
+      } else if (e.source) {
         doc.font('B').fontSize(10).fillColor(C.ink).text(e.title, X + indent, doc.y, { width: tw, continued: true });
         doc.font('Mono').fontSize(8).fillColor(C.muted).text(`  · ${e.source}`);
       } else doc.font('B').fontSize(10).fillColor(C.ink).text(e.title, X + indent, doc.y, { width: tw });
-      if (detail) doc.font('R').fontSize(9.5).fillColor(C.ink2).text(detail, X + indent, doc.y + 1, { width: tw });
+      if (detail) { doc.font('R').fontSize(9.5).fillColor(C.ink2); T(detail, tx, doc.y + 1, { width: tw }); }
       doc.moveDown(0.35); rule(0.6, true); doc.moveDown(0.35);
     }
   };
 
   // ---- header ----
-  doc.font('Mono').fontSize(8).fillColor(C.muted).text(s.property.kicker, X, M.top, { width: W, characterSpacing: 0.8 });
-  doc.font('B').fontSize(22).fillColor(C.ink).text(S.title, X, doc.y + 2, { width: W });
-  doc.font('Mono').fontSize(8).fillColor(C.muted).text(`${S.versionLine(s.version.label, s.generatedAt.slice(0, 10))} · ${S.caseRef} ${s.caseRef.shortRef} · snapshot ${s.snapshotId}`, X, doc.y + 2, { width: W });
+  face('Mono').fontSize(8).fillColor(C.muted);
+  if (rtl) T(s.property.kicker, X, M.top, { width: W });
+  else doc.text(s.property.kicker, X, M.top, { width: W, characterSpacing: 0.8 });
+  doc.font('B').fontSize(22).fillColor(C.ink); T(S.title, X, doc.y + 2, { width: W });
+  face('Mono').fontSize(8).fillColor(C.muted); T(`${S.versionLine(s.version.label, s.generatedAt.slice(0, 10))} · ${S.caseRef} ${s.caseRef.shortRef} · ${S.snapshot} ${s.snapshotId}`, X, doc.y + 2, { width: W });
   doc.moveDown(0.8);
   doc.font('R').fontSize(9.5);
-  const dh = doc.heightOfString(S.disclaimer, { width: W - 24 }) + 18;
+  const dh = Hs(S.disclaimer, W - 24) + 18;
   const dy = doc.y;
   doc.save().lineWidth(1.6).roundedRect(X, dy, W, dh, 8).fillAndStroke(C.blueT, C.blue).restore();
-  doc.fillColor(C.ink).text(S.disclaimer, X + 12, dy + 9, { width: W - 24 });
+  doc.fillColor(C.ink); T(S.disclaimer, X + 12, dy + 9, { width: W - 24 });
   doc.y = dy + dh + 10;
 
   // property card
-  doc.font('B').fontSize(12).fillColor(C.ink).text(s.property.title, X, doc.y, { width: W });
-  if (s.property.subtype) doc.font('Mono').fontSize(8).fillColor(C.muted).text(s.property.subtype, X, doc.y + 1, { width: W });
-  if (s.property.facts.length) doc.font('R').fontSize(9.5).fillColor(C.ink2).text(s.property.facts.map((f) => `${f.label}: ${f.value}`).join('   ·   '), X, doc.y + 3, { width: W });
+  doc.font('B').fontSize(12).fillColor(C.ink); T(s.property.title, X, doc.y, { width: W });
+  if (s.property.subtype) { face('Mono').fontSize(8).fillColor(C.muted); T(s.property.subtype, X, doc.y + 1, { width: W }); }
+  if (s.property.facts.length) { doc.font('R').fontSize(9.5).fillColor(C.ink2); T(s.property.facts.map((f) => `${f.label}: ${f.value}`).join('   ·   '), X, doc.y + 3, { width: W }); }
 
   heading(S.summary);
   plainList(s.summary.lines);
-  if (!s.overviewAvailable) { doc.font('R').fontSize(10).fillColor(C.muted).text(S.noOverview, X, doc.y, { width: W }); }
+  if (!s.overviewAvailable) { doc.font('R').fontSize(10).fillColor(C.muted); T(S.noOverview, X, doc.y, { width: W }); }
 
   const sec = s.sections;
   heading(S.h.observed, 'observed'); entries(sec.observed);
@@ -138,7 +193,7 @@ export function renderReportPdf(s: ReportSnapshot): Promise<Buffer> {
   heading(S.h.reasoning, 'inferred'); entries(sec.reasoning);
   heading(S.h.unknown, 'unknown'); entries(sec.unknown);
   heading(S.h.noIssue, 'no_issue');
-  doc.font('R').fontSize(9).fillColor(C.ok).text(S.noIssueBound, X, doc.y, { width: W }); doc.moveDown(0.3);
+  doc.font('R').fontSize(9).fillColor(C.ok); T(S.noIssueBound, X, doc.y, { width: W }); doc.moveDown(0.3);
   entries(sec.noIssue);
   heading(S.h.specialists); plainList(sec.specialists);
   heading(S.h.nextTests); plainList(sec.nextTests);
@@ -148,12 +203,12 @@ export function renderReportPdf(s: ReportSnapshot): Promise<Buffer> {
   heading(S.h.checklist);
   if (!s.checklist.length) plainList([]);
   s.checklist.forEach((r, i) => {
-    const line = `${i + 1}. ${r.critical ? `[${S.critical}] ` : ''}${r.title} — ${S.status[r.status]}${r.photoIds.length ? ` · photos: ${r.photoIds.length}` : ''}`;
+    const line = `${i + 1}. ${r.critical ? `[${S.critical}] ` : ''}${r.title} — ${S.status[r.status]}${r.photoIds.length ? ` · ${S.photosCount(r.photoIds.length)}` : ''}`;
     doc.font('R').fontSize(9.5);
-    const h = doc.heightOfString(line, { width: W }) + (r.comment ? doc.heightOfString(r.comment, { width: W - 14 }) : 0);
+    const h = Hs(line, W) + (r.comment ? Hs(r.comment, W - 14) : 0);
     ensure(h + 8);
-    doc.fillColor(r.status === 'attention' ? C.safetyText : C.ink).text(line, X, doc.y, { width: W });
-    if (r.comment) doc.fillColor(C.ink2).text(r.comment, X + 14, doc.y, { width: W - 14 });
+    doc.fillColor(r.status === 'attention' ? C.safetyText : C.ink); T(line, X, doc.y, { width: W });
+    if (r.comment) { doc.fillColor(C.ink2); T(iso(r.comment), rtl ? X : X + 14, doc.y, { width: W - 14 }); }
     doc.moveDown(0.2); rule(0.5, true); doc.moveDown(0.25);
   });
 
@@ -162,19 +217,20 @@ export function renderReportPdf(s: ReportSnapshot): Promise<Buffer> {
   if (!s.questions.length) plainList([]);
   for (const q of s.questions) {
     const parts = [
-      q.text,
-      q.translation ? `${S.translation} (${q.translation.lang}, ${q.translation.origin}): ${q.translation.text}` : '',
-      `${S.qStatus[q.status]}${q.answer ? ` — ${S.sellerSaid} (${S.kind.claimed.toLowerCase()}): ${q.answer.text}` : ''}`,
-      q.answerTranslation ? `${S.translation} (${q.answerTranslation.lang}): ${q.answerTranslation.text}` : '',
+      iso(q.text),
+      q.translation ? `${S.translation} (${q.translation.lang}, ${q.translation.origin}): ${iso(q.translation.text)}` : '',
+      `${S.qStatus[q.status]}${q.answer ? ` — ${S.sellerSaid} (${S.kind.claimed.toLowerCase()}): ${iso(q.answer.text)}` : ''}`,
+      q.answerTranslation ? `${S.translation} (${q.answerTranslation.lang}): ${iso(q.answerTranslation.text)}` : '',
     ].filter(Boolean);
     doc.font('R').fontSize(9.5);
-    const h = parts.reduce((a, p) => a + doc.heightOfString(p, { width: W - 18 }), 0);
+    const { x: qx, w: qw } = box(18);
+    const h = parts.reduce((a, p) => a + Hs(p, qw), 0);
     ensure(h + 10);
     const y = doc.y;
-    mark(q.answer ? 'claimed' : 'unknown', X, y + 1);
-    doc.font('B').fillColor(C.ink).text(parts[0], X + 18, y, { width: W - 18 });
+    mark(q.answer ? 'claimed' : 'unknown', markX(0), y + 1);
+    doc.font('B').fillColor(C.ink); T(parts[0], qx, y, { width: qw });
     doc.font('R').fillColor(C.ink2);
-    for (const p of parts.slice(1)) doc.text(p, X + 18, doc.y, { width: W - 18 });
+    for (const p of parts.slice(1)) T(p, qx, doc.y, { width: qw });
     doc.moveDown(0.3); rule(0.5, true); doc.moveDown(0.3);
   }
 
@@ -183,22 +239,22 @@ export function renderReportPdf(s: ReportSnapshot): Promise<Buffer> {
   if (!s.photos.length) plainList([]);
   for (const p of s.photos) {
     const caption = `${S.photo(p.index)}${p.itemTitle ? ` — ${p.itemTitle}` : ''}`;
-    const meta = `${p.capturedAt.slice(0, 16).replace('T', ' ')} UTC · ${p.mimeType} · ${Math.max(1, Math.round(p.sizeBytes / 1024))} KB · sha256 ${p.sha256.slice(0, 12)}`;
+    const meta = `${p.capturedAt.slice(0, 16).replace('T', ' ')} UTC · ${p.mimeType} · ${Math.max(1, Math.round(p.sizeBytes / 1024))} ${S.kb} · sha256 ${p.sha256.slice(0, 12)}`;
     const embeddable = p.available && p.data && (p.mimeType === 'image/jpeg' || p.mimeType === 'image/png');
     ensure((embeddable ? 210 : 40) + 30);
-    doc.font('B').fontSize(10).fillColor(C.ink).text(caption, X, doc.y, { width: W });
-    doc.font('Mono').fontSize(7.5).fillColor(C.muted).text(meta, X, doc.y, { width: W });
+    doc.font('B').fontSize(10).fillColor(C.ink); T(caption, X, doc.y, { width: W });
+    face('Mono').fontSize(7.5).fillColor(C.muted); T(meta, X, doc.y, { width: W });
     doc.moveDown(0.3);
     if (embeddable) {
       const y = doc.y;
       try {
-        doc.image(Buffer.from(p.data!, 'base64'), X, y, { fit: [W * 0.6, 200] });
+        doc.image(Buffer.from(p.data!, 'base64'), rtl ? X + W * 0.4 : X, y, { fit: [W * 0.6, 200], ...(rtl ? { align: 'right' as const } : {}) });
         doc.y = y + 206;
       } catch {
-        doc.font('R').fontSize(9).fillColor(C.muted).text(S.photoMissing, X, y, { width: W });
+        doc.font('R').fontSize(9).fillColor(C.muted); T(S.photoMissing, X, y, { width: W });
       }
     } else {
-      doc.font('R').fontSize(9).fillColor(C.muted).text(p.available ? S.photoNoPdf : (p.reason ?? S.photoMissing), X, doc.y, { width: W });
+      doc.font('R').fontSize(9).fillColor(C.muted); T(p.available ? S.photoNoPdf : (p.reason ?? S.photoMissing), X, doc.y, { width: W });
     }
     doc.moveDown(0.3); rule(0.5, true); doc.moveDown(0.4);
   }
@@ -206,8 +262,10 @@ export function renderReportPdf(s: ReportSnapshot): Promise<Buffer> {
   // closing statement
   ensure(60);
   doc.moveDown(0.8);
-  doc.font('R').fontSize(8.5).fillColor(C.muted).text(`${S.created}: ${s.generatedAt.replace('T', ' ').slice(0, 16)} UTC · ${S.caseRef} ${s.caseRef.caseId}${s.generator ? ` · ${S.generatedBy}: ${s.generator.provider} (${s.generator.kind})` : ''}`, X, doc.y, { width: W });
-  doc.text(S.disclaimer, X, doc.y + 2, { width: W });
+  const kindWord = s.generator ? ((S.generatorKind as Record<string, string>)[s.generator.kind] ?? s.generator.kind) : '';
+  doc.font('R').fontSize(8.5).fillColor(C.muted);
+  T(`${S.created}: ${s.generatedAt.replace('T', ' ').slice(0, 16)} UTC · ${S.caseRef} ${s.caseRef.caseId}${s.generator ? ` · ${S.generatedBy}: ${s.generator.provider} (${kindWord})` : ''}`, X, doc.y, { width: W });
+  T(S.disclaimer, X, doc.y + 2, { width: W });
 
   // footer on every page
   const range = doc.bufferedPageRange();
@@ -215,8 +273,10 @@ export function renderReportPdf(s: ReportSnapshot): Promise<Buffer> {
     doc.switchToPage(i);
     const old = doc.page.margins.bottom;
     doc.page.margins.bottom = 0;
-    doc.font('Mono').fontSize(7).fillColor(C.muted)
-      .text(`${S.page(i + 1, range.count)} · ${S.caseRef} ${s.caseRef.shortRef} · snapshot ${s.snapshotId} · preliminary digital assessment`, X, doc.page.height - 34, { width: W, align: 'center', lineBreak: false });
+    const foot = `${S.page(i + 1, range.count)} · ${S.caseRef} ${s.caseRef.shortRef} · ${S.snapshot} ${s.snapshotId} · ${S.footerTag}`;
+    face('Mono').fontSize(7).fillColor(C.muted);
+    if (rtl) drawLine(foot, X, doc.page.height - 34, W, 'center');
+    else doc.text(foot, X, doc.page.height - 34, { width: W, align: 'center', lineBreak: false });
     doc.page.margins.bottom = old;
   }
   doc.end();

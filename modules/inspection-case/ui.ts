@@ -29,6 +29,10 @@ const CSS = String.raw`
 @font-face{font-family:'Caveat';font-weight:500;font-display:swap;src:url(/fonts/caveat-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Caveat';font-weight:500;font-display:swap;src:url(/fonts/caveat-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Caveat';font-weight:500;font-display:swap;src:url(/fonts/caveat-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'IBM Plex Sans Hebrew';font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-sans-hebrew-hebrew-400-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:'IBM Plex Sans Hebrew';font-weight:500;font-display:swap;src:url(/fonts/ibm-plex-sans-hebrew-hebrew-500-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:'IBM Plex Sans Hebrew';font-weight:600;font-display:swap;src:url(/fonts/ibm-plex-sans-hebrew-hebrew-600-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:'IBM Plex Sans Hebrew';font-weight:700;font-display:swap;src:url(/fonts/ibm-plex-sans-hebrew-hebrew-700-normal.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
 :root{
  --paper:#f6f1e7;--surface:#fffdf8;--ink:#2b2f36;--ink2:#4a4f57;--muted:#5a5f68;--rule:#b9b3a6;--grid:rgba(47,95,147,.09);
  --blue:#2f5f93;--blue-d:#244a73;--blue-t:#e6eef7;--safety:#c2491a;--safety-text:#a33d14;--safety-t:#fbe9e0;
@@ -75,7 +79,7 @@ main>.el{border-inline:var(--border)}.el:hover{background:var(--paper)}
 .el .dot{flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);background:var(--surface)}
 .el .dot.done{background:var(--ok);border-color:var(--ok);box-shadow:inset 0 0 0 5px var(--ok),inset 0 0 0 8px #fff}
 .el .dot.warn{background:var(--safety);border-color:var(--safety)}
-.tag{display:inline-flex;align-items:center;gap:6px;font:500 11px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1.5px solid currentColor;color:var(--ink2);margin:0 4px 6px 0;background:transparent}
+.tag{display:inline-flex;align-items:center;gap:6px;font:500 11px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1.5px solid currentColor;color:var(--ink2);margin-block:0 6px;margin-inline:0 4px;background:transparent}
 .tag.unknown{color:var(--muted)}.tag.hi{color:var(--safety-text)}
 .tag::before{content:"";width:10px;height:10px;border-radius:50%;flex:0 0 auto;border:1.5px solid currentColor}
 .tag[data-k=confirmed]{color:var(--blue)}.tag[data-k=confirmed]::before{background:var(--blue)}
@@ -98,7 +102,7 @@ footer{font-size:13px;color:var(--ink2);margin-top:20px;border-top:var(--dash);p
 .thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
 .thumb{aspect-ratio:1;width:100%;height:auto;border-radius:10px;border:var(--border);padding:0;overflow:hidden;background:var(--paper);color:var(--muted);font-size:11px;cursor:pointer}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.pbtn{display:inline-flex;align-items:center;justify-content:center;position:relative;min-height:var(--tap);padding:0 18px;border:2px dashed var(--ink);border-radius:var(--r-md);color:var(--ink);font-weight:600;margin:6px 8px 0 0;background:var(--surface);overflow:hidden;cursor:pointer}
+.pbtn{display:inline-flex;align-items:center;justify-content:center;position:relative;min-height:var(--tap);padding:0 18px;border:2px dashed var(--ink);border-radius:var(--r-md);color:var(--ink);font-weight:600;margin-block:6px 0;margin-inline:0 8px;background:var(--surface);overflow:hidden;cursor:pointer}
 .pbtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;cursor:pointer}
 .preview{margin:8px 0}.preview img{max-width:100%;max-height:45vh;border-radius:10px;border:var(--border);display:block}
 .viewer{position:fixed;inset:0;z-index:20;background:rgba(43,47,54,.94);display:flex;flex-direction:column;padding:10px;gap:10px}
@@ -133,6 +137,46 @@ details summary{min-height:var(--touch);display:flex;align-items:center;color:va
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{header,nav.tabs{display:none}body{background:#fff}}
 .hand{font-family:var(--hand);font-size:22px;line-height:1.15;color:var(--blue);margin:6px 0}
+/* RTL (Hebrew): design HANDOFF §6 — logical layout, Plex Sans Hebrew, no letter-spacing or uppercase, mirrored character and bubble */
+[dir=rtl]{--sans:'IBM Plex Sans Hebrew','IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--hand:'IBM Plex Sans Hebrew','IBM Plex Sans',sans-serif}
+[dir=rtl] header .title small,[dir=rtl] .tag,[dir=rtl] .claim,[dir=rtl] .saved,[dir=rtl] .el small,[dir=rtl] .el .cnt,[dir=rtl] .trmeta{font-family:var(--sans);letter-spacing:0;text-transform:none;font-weight:600}
+[dir=rtl] .saved.err{font-weight:500}
+[dir=rtl] .bubble,[dir=rtl] .hand{font-family:var(--sans);font-weight:500;font-size:17px;line-height:1.45}
+[dir=rtl] .bubble{border-radius:14px 4px 14px 14px}
+.splash{position:fixed;inset:0;z-index:50;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;animation:pop .2s var(--ease)}
+.splash .char{width:140px;height:158px}.splash-t{font-weight:700;font-size:22px;margin:0}.splash .hand{max-width:28ch}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+header .savestate{display:block;font:500 11px/1.3 var(--mono);color:var(--blue);min-height:14px}header .savestate.err{color:var(--safety-text)}
+[dir=rtl] header .savestate{font-family:var(--sans);font-weight:600}
+fieldset.st{border:0;padding:0;min-width:0}
+.st .tile{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:var(--tap);border-radius:var(--r-md);border:var(--border);background:var(--surface);font-weight:600;font-size:15px;color:var(--ink);padding:6px 10px;cursor:pointer}
+.st .tile input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.st .tile:has(input:focus-visible){outline:3px solid var(--marker);outline-offset:2px}
+.st .tile:has(input:checked){background:var(--ink);color:#fff}
+.st .tile[data-s=attention]:has(input:checked){background:var(--safety);border-color:var(--safety)}
+.st .tile[data-s=ok]:has(input:checked){background:var(--ok);border-color:var(--ok)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chips button{min-height:var(--touch);border-radius:999px;border:1.5px solid var(--ink);background:var(--surface);padding:0 14px;font-weight:600;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+.critm{display:inline-flex;flex:0 0 auto}.critm svg,svg.crit{width:18px;height:18px}
+.crittext{color:var(--safety-text)!important;font-weight:600}
+.el .chev{flex:0 0 auto;font-size:22px;color:var(--muted)}
+.thumbw{position:relative}.thumbx{position:absolute;top:4px;inset-inline-end:4px;width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);background:var(--surface);font-size:20px;line-height:1;cursor:pointer}
+.showtext.large{font-size:clamp(34px,10vw,68px)}
+h1:focus,h2:focus{outline:none}
+.langs.script button{min-width:var(--touch)}
+/* desktop ≥1024: tabs become a left sidebar (inline-start), content beside it (HANDOFF §2, §8) */
+@media(min-width:1024px){body.has-tabs nav.tabs{top:61px;bottom:0;inset-inline-start:0;inset-inline-end:auto;width:248px;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:start;border-top:0;border-inline-end:var(--border);padding:12px 0}
+ body.has-tabs nav.tabs button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:52px;padding-inline:20px;font-size:15px}
+ body.has-tabs nav.tabs button[aria-current=page]{box-shadow:inset 4px 0 0 var(--blue)}[dir=rtl] body.has-tabs nav.tabs button[aria-current=page]{box-shadow:inset -4px 0 0 var(--blue)}
+ body.has-tabs main{margin-inline-start:max(248px,calc((100% - 720px) / 2));padding-bottom:40px}}
+[dir=rtl] .char{transform:scaleX(-1)}
+/* chevrons are bidi-mirrored characters (‹ ›): the browser mirrors them in RTL; .flip is for SVG icons */
+.flip{display:inline-block}[dir=rtl] .flip{transform:scaleX(-1)}
+[dir=rtl] input[type=email],[dir=rtl] input[type=url]{text-align:left}
+.langs button:lang(he){font-family:'IBM Plex Sans','IBM Plex Sans Hebrew',sans-serif}
+@media(max-width:400px){.langs{gap:2px}.langs button{font-size:12px}header{gap:6px;padding-inline:8px}}
 
 `;
 
@@ -142,40 +186,66 @@ var D=JSON.parse(document.getElementById('boot').textContent);
 var T={
  ru:{app:'Your Little Engineer',sub:'Осмотр дома',token:'Серверный токен (нужен один раз)',demo:'Открыть демонстрационный дом',resume:'Продолжить осмотр',begin:'Начать осмотр',all:'Все элементы',of:'из',st_not_checked:'Не проверено',st_ok:'Без замечаний',st_attention:'Замечание',st_not_applicable:'Не применимо',comment:'Комментарий: что увидели?',saving:'Сохраняю…',saved:'Сохранено',fail:'Не удалось сохранить. Попробуйте ещё раз.',claimed:'Заявлено',unknown:'Не указано',general:'Общий пункт',nav:'К списку элементов',reset:'Начать заново',demoNote:'Демо: вымышленный двухэтажный дом, Сербия, около 160 м². Предварительный визуальный осмотр, не техническое заключение.',loadErr:'Не удалось открыть кейс. Проверьте токен.',done:'Отмечено',disc:'Это предварительный осмотр. Он не заменяет инженера, юриста или нотариуса.'},
  sr:{app:'Your Little Engineer',sub:'Pregled kuće',token:'Serverski token (treba jednom)',demo:'Otvori demo kuću',resume:'Nastavi pregled',begin:'Počni pregled',all:'Svi elementi',of:'od',st_not_checked:'Nije provereno',st_ok:'Bez primedbi',st_attention:'Primedba',st_not_applicable:'Nije primenljivo',comment:'Komentar: šta ste videli?',saving:'Čuvam…',saved:'Sačuvano',fail:'Čuvanje nije uspelo. Pokušajte ponovo.',claimed:'Navedeno',unknown:'Nije navedeno',general:'Opšta stavka',nav:'Nazad na elemente',reset:'Počni iznova',demoNote:'Demo: izmišljena dvospratna kuća, Srbija, oko 160 m². Preliminarni vizuelni pregled, nije stručni nalaz.',loadErr:'Slučaj nije moguće otvoriti. Proverite token.',done:'Označeno',disc:'Ovo je preliminarni pregled. Ne zamenjuje inženjera, advokata ili beležnika.'},
- en:{app:'Your Little Engineer',sub:'House walk-through',token:'Server token (needed once)',demo:'Open the demo house',resume:'Resume inspection',begin:'Start inspection',all:'All elements',of:'of',st_not_checked:'Not checked',st_ok:'Nothing seen',st_attention:'Attention',st_not_applicable:'Not applicable',comment:'Comment: what did you see?',saving:'Saving…',saved:'Saved',fail:'Could not save. Please retry.',claimed:'Claimed',unknown:'Not stated',general:'General item',nav:'Back to elements',reset:'Start over',demoNote:'Demo: fictional two-storey house, Serbia, about 160 m². Preliminary visual walk-through, not an engineering conclusion.',loadErr:'Could not open the case. Check the token.',done:'Marked',disc:'This is a preliminary walk-through. It does not replace an engineer, lawyer or notary.'}
+ en:{app:'Your Little Engineer',sub:'House walk-through',token:'Server token (needed once)',demo:'Open the demo house',resume:'Resume inspection',begin:'Start inspection',all:'All elements',of:'of',st_not_checked:'Not checked',st_ok:'Nothing seen',st_attention:'Attention',st_not_applicable:'Not applicable',comment:'Comment: what did you see?',saving:'Saving…',saved:'Saved',fail:'Could not save. Please retry.',claimed:'Claimed',unknown:'Not stated',general:'General item',nav:'Back to elements',reset:'Start over',demoNote:'Demo: fictional two-storey house, Serbia, about 160 m². Preliminary visual walk-through, not an engineering conclusion.',loadErr:'Could not open the case. Check the token.',done:'Marked',disc:'This is a preliminary walk-through. It does not replace an engineer, lawyer or notary.'},
+ he:{app:"Your Little Engineer",sub:"בדיקת נכס",token:"אסימון שרת (פעם אחת)",demo:"פתיחת בית לדוגמה",resume:"המשך הבדיקה",begin:"התחלת הבדיקה",all:"כל האזורים",of:"מתוך",st_not_checked:"לא נבדק",st_ok:"לא נראתה בעיה",st_attention:"נראתה בעיה",st_not_applicable:"לא ניתן לבדוק",comment:"הערה: מה ראיתם?",saving:"שומר…",saved:"נשמר",fail:"השמירה נכשלה. נסו שוב.",claimed:"נטען",unknown:"לא צוין",general:"פריט כללי",nav:"חזרה לאזורים",reset:"להתחיל מחדש",demoNote:"הדגמה: בית דו־קומתי בדיוני בסרביה, כ־160 מ״ר. בדיקה חזותית מקדימה, לא חוות דעת הנדסית.",loadErr:"לא ניתן לפתוח את התיק.",done:"סומן",disc:"זו בדיקה מקדימה. היא אינה מחליפה מהנדס, עורך דין או נוטריון."}
 };
 var TP={
  ru:{photoCam:'Сфотографировать',photoPick:'Загрузить фото',photos:'Фото',send:'Отправить',cancel:'Отмена',preparing:'Готовлю фото…',uploading:'Отправляю…',uploaded:'Фото сохранено',photoFail:'Не удалось отправить фото. Попробуйте ещё раз.',tooBig:'Фото слишком большое.',unsupported:'Этот формат не подходит. Нужны JPEG, PNG или WebP.',heic:'Браузер не смог открыть это фото (возможно, HEIC). Сделайте снимок камерой или выберите JPEG, PNG, WebP.',dup:'Это фото уже прикреплено к пункту.',limit:'К одному пункту можно прикрепить не больше 10 фото.',storageDown:'Хранилище фото сейчас недоступно. Попробуйте позже.',del:'Удалить фото',delConfirm:'Удалить это фото?',close:'Закрыть',viewerAlt:'Фото осмотра',previewAlt:'Предпросмотр',kb:'КБ',mb:'МБ'},
  sr:{photoCam:'Slikaj',photoPick:'Otpremi fotografiju',photos:'Fotografije',send:'Pošalji',cancel:'Otkaži',preparing:'Pripremam fotografiju…',uploading:'Šaljem…',uploaded:'Fotografija je sačuvana',photoFail:'Slanje nije uspelo. Pokušajte ponovo.',tooBig:'Fotografija je prevelika.',unsupported:'Format nije podržan. Potrebni su JPEG, PNG ili WebP.',heic:'Pregledač nije mogao da otvori fotografiju (možda HEIC). Slikajte kamerom ili izaberite JPEG, PNG, WebP.',dup:'Ova fotografija je već priložena stavci.',limit:'Uz jednu stavku može najviše 10 fotografija.',storageDown:'Skladište fotografija trenutno nije dostupno. Pokušajte kasnije.',del:'Obriši fotografiju',delConfirm:'Obrisati ovu fotografiju?',close:'Zatvori',viewerAlt:'Fotografija pregleda',previewAlt:'Pregled',kb:'KB',mb:'MB'},
- en:{photoCam:'Take a photo',photoPick:'Upload photo',photos:'Photos',send:'Send',cancel:'Cancel',preparing:'Preparing photo…',uploading:'Uploading…',uploaded:'Photo saved',photoFail:'Could not send the photo. Please retry.',tooBig:'The photo is too large.',unsupported:'Unsupported format. Use JPEG, PNG or WebP.',heic:'The browser could not open this photo (maybe HEIC). Take a new photo with the camera or pick JPEG, PNG, WebP.',dup:'This photo is already attached to the item.',limit:'At most 10 photos per item.',storageDown:'Photo storage is unavailable right now. Please try later.',del:'Delete photo',delConfirm:'Delete this photo?',close:'Close',viewerAlt:'Inspection photo',previewAlt:'Preview',kb:'KB',mb:'MB'}
+ en:{photoCam:'Take a photo',photoPick:'Upload photo',photos:'Photos',send:'Send',cancel:'Cancel',preparing:'Preparing photo…',uploading:'Uploading…',uploaded:'Photo saved',photoFail:'Could not send the photo. Please retry.',tooBig:'The photo is too large.',unsupported:'Unsupported format. Use JPEG, PNG or WebP.',heic:'The browser could not open this photo (maybe HEIC). Take a new photo with the camera or pick JPEG, PNG, WebP.',dup:'This photo is already attached to the item.',limit:'At most 10 photos per item.',storageDown:'Photo storage is unavailable right now. Please try later.',del:'Delete photo',delConfirm:'Delete this photo?',close:'Close',viewerAlt:'Inspection photo',previewAlt:'Preview',kb:'KB',mb:'MB'},
+ he:{photoCam:"צילום",photoPick:"העלאת תמונה",photos:"תמונות",send:"שליחה",cancel:"ביטול",preparing:"מכין את התמונה…",uploading:"מעלה…",uploaded:"התמונה נשמרה",photoFail:"שליחת התמונה נכשלה. נסו שוב.",tooBig:"התמונה גדולה מדי.",unsupported:"הפורמט אינו נתמך. השתמשו ב־JPEG, PNG או WebP.",heic:"הדפדפן לא הצליח לפתוח את התמונה (אולי HEIC). צלמו מחדש במצלמה או בחרו JPEG, PNG, WebP.",dup:"התמונה הזו כבר מצורפת לפריט.",limit:"עד 10 תמונות לפריט.",storageDown:"אחסון התמונות אינו זמין כרגע. נסו מאוחר יותר.",del:"מחיקת התמונה",delConfirm:"למחוק את התמונה?",close:"סגירה",viewerAlt:"תמונה מהבדיקה",previewAlt:"תצוגה מקדימה",kb:"ק״ב",mb:"מ״ב"}
 };
 var KEY='yle.v1';
 var st={lang:'ru',caseId:null,token:null,sessionId:null,data:null,view:'start',element:null,busy:false,bubble:null,flash:null,pending:null,photoMsg:null,viewer:null,overview:null,rpMsg:null,demoMsg:null,questions:null,qFail:false,qDraft:{text:'',itemId:'',priority:'normal',lang:''},qEdit:null,qEditText:'',qAnswering:null,aDraft:{},qMsg:null,aLang:{},qTarget:{},trEdit:null,trText:'',showIdx:0,showMode:'seller',script:'lat'};
 try{var s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s.lang)st.lang=s.lang;st.caseId=s.caseId||null;st.token=s.token||null;st.sessionId=s.sessionId||null;}catch(e){}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify({lang:st.lang,caseId:st.caseId,token:st.token,sessionId:st.sessionId}));}catch(e){}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({lang:st.lang,caseId:st.caseId,token:st.token,sessionId:st.sessionId,uiScript:st.uiScript}));}catch(e){}}
 var TQ={
  ru:{questions:'Вопросы продавцу',qNote:'Ответы продавца это сведения со слов продавца. Они не проверены и не являются подтверждёнными фактами.',qNew:'Новый вопрос',qPlaceholder:'О чём спросить продавца?',qItem:'Пункт осмотра',qNoItem:'Без привязки к пункту',qPriority:'Важность',pr_low:'Низкая',pr_normal:'Обычная',pr_high:'Высокая',qAdd:'Добавить вопрос',qEmpty:'Вопросов пока нет. Запишите то, что хотите уточнить.',qs_open:'Без ответа',qs_answered:'Есть ответ',qs_no_answer:'Продавец не ответил',qAnswer:'Ответ продавца',qAnswerPlaceholder:'Что сказал продавец?',qSaveAnswer:'Сохранить ответ',qNoAnswerBtn:'Продавец не ответил',qEdit:'Изменить',qSave:'Сохранить',qCancel:'Отмена',qDelete:'Удалить',qDeleteConfirm:'Удалить этот вопрос? Записи об ответах останутся в истории кейса.',qClaim:'Со слов продавца, не проверено',qEarlier:'Прежние ответы',qBack:'К списку элементов',qLoadFail:'Не удалось загрузить вопросы. Остальной осмотр работает.',qSaveFail:'Не удалось сохранить. Попробуйте ещё раз.',qConflict:'Запись уже изменили. Список обновлён, повторите действие.',qInvalid:'Проверьте текст: он не должен быть пустым или слишком длинным.',qLink:'Вопрос продавцу',qOpenWord:'без ответа',qRetry:'Повторить',qLang:'Язык текста',qAnswerLang:'Язык ответа',l_ru:'русский',l_sr:'сербский',l_en:'английский',qTranslateSeller:'Перевести для продавца',qTranslateTo:'Перевести на',qTranslating:'Перевожу…',qTranslation:'Перевод',trMachine:'машинный перевод',trManual:'введён вручную',trMock:'тестовый перевод',trNote:'Перевод помогает понять текст, но не подтверждает, что ответ правдив.',trStale:'Текст изменили после перевода. Переведите заново.',trManualBtn:'Ввести перевод вручную',trEdit:'Исправить перевод',trNotConfigured:'Автоперевод пока не подключён. Перевод можно ввести вручную.',trUnavailable:'Сервис перевода сейчас недоступен. Попробуйте позже или введите перевод вручную.',trLimit:'Достигнут лимит переводов. Введите перевод вручную.',showSeller:'Показать продавцу',showBack:'Назад к осмотру',showOther:'Показать оригинал',showSerbian:'Показать по-сербски',showCyr:'Ћирилица',showLat:'Latinica',showNone:'Нет перевода на сербский. Переведите вопрос и вернитесь сюда.',showNoOther:'У этого вопроса нет перевода.',showPrev:'Предыдущий вопрос',showNext:'Следующий вопрос'},
  sr:{questions:'Pitanja za prodavca',qNote:'Odgovori prodavca su podaci sa reči prodavca. Nisu provereni i nisu potvrđene činjenice.',qNew:'Novo pitanje',qPlaceholder:'Šta želite da pitate prodavca?',qItem:'Stavka pregleda',qNoItem:'Bez veze sa stavkom',qPriority:'Važnost',pr_low:'Niska',pr_normal:'Uobičajena',pr_high:'Visoka',qAdd:'Dodaj pitanje',qEmpty:'Još nema pitanja. Zapišite šta želite da razjasnite.',qs_open:'Bez odgovora',qs_answered:'Ima odgovor',qs_no_answer:'Prodavac nije odgovorio',qAnswer:'Odgovor prodavca',qAnswerPlaceholder:'Šta je rekao prodavac?',qSaveAnswer:'Sačuvaj odgovor',qNoAnswerBtn:'Prodavac nije odgovorio',qEdit:'Izmeni',qSave:'Sačuvaj',qCancel:'Otkaži',qDelete:'Obriši',qDeleteConfirm:'Obrisati ovo pitanje? Zapisi o odgovorima ostaju u istoriji slučaja.',qClaim:'Prema prodavcu, nije provereno',qEarlier:'Raniji odgovori',qBack:'Nazad na elemente',qLoadFail:'Pitanja nije moguće učitati. Ostatak pregleda radi.',qSaveFail:'Čuvanje nije uspelo. Pokušajte ponovo.',qConflict:'Zapis je već izmenjen. Lista je osvežena, ponovite radnju.',qInvalid:'Proverite tekst: ne sme biti prazan ni predugačak.',qLink:'Pitanje za prodavca',qOpenWord:'bez odgovora',qRetry:'Pokušaj ponovo',qLang:'Jezik teksta',qAnswerLang:'Jezik odgovora',l_ru:'ruski',l_sr:'srpski',l_en:'engleski',qTranslateSeller:'Prevedi za prodavca',qTranslateTo:'Prevedi na',qTranslating:'Prevodim…',qTranslation:'Prevod',trMachine:'mašinski prevod',trManual:'ručno uneto',trMock:'probni prevod',trNote:'Prevod pomaže da se tekst razume, ali ne potvrđuje da je odgovor tačan.',trStale:'Tekst je izmenjen posle prevoda. Prevedite ponovo.',trManualBtn:'Unesi prevod ručno',trEdit:'Ispravi prevod',trNotConfigured:'Automatski prevod još nije uključen. Prevod možete uneti ručno.',trUnavailable:'Servis za prevod trenutno nije dostupan. Pokušajte kasnije ili unesite prevod ručno.',trLimit:'Dostignuto je ograničenje prevoda. Unesite prevod ručno.',showSeller:'Prikaži prodavcu',showBack:'Nazad na pregled',showOther:'Prikaži original',showSerbian:'Prikaži na srpskom',showCyr:'Ћирилица',showLat:'Latinica',showNone:'Nema prevoda na srpski. Prevedite pitanje i vratite se ovde.',showNoOther:'Ovo pitanje nema prevod.',showPrev:'Prethodno pitanje',showNext:'Sledeće pitanje'},
- en:{questions:'Seller questions',qNote:'The answers are what the seller said. They are not verified and are not confirmed facts.',qNew:'New question',qPlaceholder:'What do you want to ask the seller?',qItem:'Inspection item',qNoItem:'Not linked to an item',qPriority:'Priority',pr_low:'Low',pr_normal:'Normal',pr_high:'High',qAdd:'Add question',qEmpty:'No questions yet. Write down what you want to clarify.',qs_open:'No answer yet',qs_answered:'Answered',qs_no_answer:'Seller did not answer',qAnswer:'Seller answer',qAnswerPlaceholder:'What did the seller say?',qSaveAnswer:'Save answer',qNoAnswerBtn:'Seller did not answer',qEdit:'Edit',qSave:'Save',qCancel:'Cancel',qDelete:'Delete',qDeleteConfirm:'Delete this question? Answer records stay in the case history.',qClaim:'Seller claim, not verified',qEarlier:'Earlier answers',qBack:'Back to elements',qLoadFail:'Could not load the questions. The rest of the inspection works.',qSaveFail:'Could not save. Please retry.',qConflict:'The record was changed meanwhile. The list is refreshed, please repeat.',qInvalid:'Check the text: it must not be empty or too long.',qLink:'Seller question',qOpenWord:'unanswered',qRetry:'Retry',qLang:'Text language',qAnswerLang:'Answer language',l_ru:'Russian',l_sr:'Serbian',l_en:'English',qTranslateSeller:'Translate for the seller',qTranslateTo:'Translate to',qTranslating:'Translating…',qTranslation:'Translation',trMachine:'machine translation',trManual:'entered by hand',trMock:'test translation',trNote:'A translation helps to understand the text. It does not confirm that the answer is true.',trStale:'The text was edited after it was translated. Translate again.',trManualBtn:'Enter translation by hand',trEdit:'Correct translation',trNotConfigured:'Automatic translation is not connected yet. You can enter the translation by hand.',trUnavailable:'The translation service is unavailable right now. Try later or enter the translation by hand.',trLimit:'The translation limit is reached. Enter the translation by hand.',showSeller:'Show to the seller',showBack:'Back to the inspection',showOther:'Show original',showSerbian:'Show in Serbian',showCyr:'Ћирилица',showLat:'Latinica',showNone:'No Serbian translation yet. Translate the question and come back.',showNoOther:'This question has no translation.',showPrev:'Previous question',showNext:'Next question'}
+ en:{questions:'Seller questions',qNote:'The answers are what the seller said. They are not verified and are not confirmed facts.',qNew:'New question',qPlaceholder:'What do you want to ask the seller?',qItem:'Inspection item',qNoItem:'Not linked to an item',qPriority:'Priority',pr_low:'Low',pr_normal:'Normal',pr_high:'High',qAdd:'Add question',qEmpty:'No questions yet. Write down what you want to clarify.',qs_open:'No answer yet',qs_answered:'Answered',qs_no_answer:'Seller did not answer',qAnswer:'Seller answer',qAnswerPlaceholder:'What did the seller say?',qSaveAnswer:'Save answer',qNoAnswerBtn:'Seller did not answer',qEdit:'Edit',qSave:'Save',qCancel:'Cancel',qDelete:'Delete',qDeleteConfirm:'Delete this question? Answer records stay in the case history.',qClaim:'Seller claim, not verified',qEarlier:'Earlier answers',qBack:'Back to elements',qLoadFail:'Could not load the questions. The rest of the inspection works.',qSaveFail:'Could not save. Please retry.',qConflict:'The record was changed meanwhile. The list is refreshed, please repeat.',qInvalid:'Check the text: it must not be empty or too long.',qLink:'Seller question',qOpenWord:'unanswered',qRetry:'Retry',qLang:'Text language',qAnswerLang:'Answer language',l_ru:'Russian',l_sr:'Serbian',l_en:'English',qTranslateSeller:'Translate for the seller',qTranslateTo:'Translate to',qTranslating:'Translating…',qTranslation:'Translation',trMachine:'machine translation',trManual:'entered by hand',trMock:'test translation',trNote:'A translation helps to understand the text. It does not confirm that the answer is true.',trStale:'The text was edited after it was translated. Translate again.',trManualBtn:'Enter translation by hand',trEdit:'Correct translation',trNotConfigured:'Automatic translation is not connected yet. You can enter the translation by hand.',trUnavailable:'The translation service is unavailable right now. Try later or enter the translation by hand.',trLimit:'The translation limit is reached. Enter the translation by hand.',showSeller:'Show to the seller',showBack:'Back to the inspection',showOther:'Show original',showSerbian:'Show in Serbian',showCyr:'Ћирилица',showLat:'Latinica',showNone:'No Serbian translation yet. Translate the question and come back.',showNoOther:'This question has no translation.',showPrev:'Previous question',showNext:'Next question'},
+ he:{questions:"שאלות למוכר",qNote:"התשובות הן דברי המוכר. הן לא אומתו ואינן עובדות מאושרות.",qNew:"שאלה חדשה",qPlaceholder:"מה תרצו לשאול את המוכר?",qItem:"פריט בדיקה",qNoItem:"לא מקושר לפריט",qPriority:"חשיבות",pr_low:"נמוכה",pr_normal:"רגילה",pr_high:"גבוהה",qAdd:"הוספת שאלה",qEmpty:"אין עדיין שאלות. רשמו מה תרצו לברר.",qs_open:"אין תשובה עדיין",qs_answered:"נענתה",qs_no_answer:"המוכר לא ענה",qAnswer:"תשובת המוכר",qAnswerPlaceholder:"מה אמר המוכר?",qSaveAnswer:"שמירת התשובה",qNoAnswerBtn:"המוכר לא ענה",qEdit:"עריכה",qSave:"שמירה",qCancel:"ביטול",qDelete:"מחיקה",qDeleteConfirm:"למחוק את השאלה? רישומי התשובות נשארים בהיסטוריית התיק.",qClaim:"טענת המוכר, לא אומתה",qEarlier:"תשובות קודמות",qBack:"חזרה לאזורים",qLoadFail:"לא ניתן לטעון את השאלות. שאר הבדיקה עובדת.",qSaveFail:"השמירה נכשלה. נסו שוב.",qConflict:"הרשומה שונתה בינתיים. הרשימה רועננה, חזרו על הפעולה.",qInvalid:"בדקו את הטקסט: הוא לא יכול להיות ריק או ארוך מדי.",qLink:"שאלה למוכר",qOpenWord:"בלי תשובה",qRetry:"לנסות שוב",qLang:"שפת הטקסט",qAnswerLang:"שפת התשובה",l_ru:"רוסית",l_sr:"סרבית",l_en:"אנגלית",qTranslateSeller:"תרגום למוכר",qTranslateTo:"תרגום אל",qTranslating:"מתרגם…",qTranslation:"תרגום",trMachine:"תרגום מכונה",trManual:"הוזן ידנית",trMock:"תרגום בדיקה",trNote:"התרגום עוזר להבין את הטקסט. הוא לא מאשר שהתשובה נכונה.",trStale:"הטקסט נערך אחרי התרגום. תרגמו שוב.",trManualBtn:"הזנת תרגום ידנית",trEdit:"תיקון התרגום",trNotConfigured:"תרגום אוטומטי עדיין לא מחובר. אפשר להזין תרגום ידנית.",trUnavailable:"שירות התרגום אינו זמין כרגע. נסו מאוחר יותר או הזינו תרגום ידנית.",trLimit:"הגעתם למגבלת התרגומים. הזינו תרגום ידנית.",showSeller:"להציג למוכר",showBack:"חזרה לבדיקה",showOther:"הצגת המקור",showSerbian:"הצגה בסרבית",showCyr:"Ћирилица",showLat:"Latinica",showNone:"אין עדיין תרגום לסרבית. תרגמו את השאלה וחזרו לכאן.",showNoOther:"לשאלה הזו אין תרגום.",showPrev:"השאלה הקודמת",showNext:"השאלה הבאה"}
 };
 var TO={
  ru:{demoBusy:'Сейчас создано слишком много демо-дел. Попробуйте позже.',demoOff:'Демо здесь недоступно.',demoFail:'Не удалось открыть демо. Попробуйте ещё раз.',rpTitle:'Протокол осмотра',rpNote:'Протокол собирается из записей этого осмотра. Сейчас он только на английском.',rpOpen:'Открыть протокол',rpPdf:'Скачать PDF',rpMaking:'Готовлю протокол…',rpDone:'Протокол готов.',rpFail:'Не удалось подготовить протокол. Попробуйте ещё раз.',ovDemoApt:'Открыть демонстрационную квартиру',ovTitle:'Что мы узнали',ovNote:'Сводка по присланным материалам. Это не осмотр и не заключение. Тексты объявления и продавца — непроверенные заявления.',ov_confirmed:'подтверждено',ov_reported:'со слов',ov_inferred:'вывод',ov_unknown:'неизвестно',ov_characteristics:'Что известно',ov_uncertain:'Заявлено, но не проверено',ov_contradictions:'Противоречия',ov_missing:'Чего не хватает до покупки',ov_focus:'На что посмотреть',ov_next:'Следующие шаги',ov_unsupported:'Не обработано',ovSrc:'Источник',ovGen:'Сформировано'},
  sr:{demoBusy:'Trenutno je napravljeno previše demo slučajeva. Pokušajte kasnije.',demoOff:'Demo ovde nije dostupan.',demoFail:'Demo nije moguće otvoriti. Pokušajte ponovo.',rpTitle:'Zapisnik pregleda',rpNote:'Zapisnik se pravi iz beležaka ovog pregleda. Za sada je samo na engleskom.',rpOpen:'Otvori zapisnik',rpPdf:'Preuzmi PDF',rpMaking:'Pripremam zapisnik…',rpDone:'Zapisnik je spreman.',rpFail:'Zapisnik nije moguće pripremiti. Pokušajte ponovo.',ovDemoApt:'Otvori demo stan',ovTitle:'Šta smo saznali',ovNote:'Sažetak dostavljenih materijala. Ovo nije pregled ni nalaz. Tekst oglasa i reči prodavca su neprovereni navodi.',ov_confirmed:'potvrđeno',ov_reported:'prema navodima',ov_inferred:'zaključak',ov_unknown:'nepoznato',ov_characteristics:'Šta je poznato',ov_uncertain:'Navedeno, ali nije provereno',ov_contradictions:'Protivrečnosti',ov_missing:'Šta nedostaje pre kupovine',ov_focus:'Na šta obratiti pažnju',ov_next:'Sledeći koraci',ov_unsupported:'Nije obrađeno',ovSrc:'Izvor',ovGen:'Generisano'},
- en:{demoBusy:'Too many demo cases were created just now. Please try later.',demoOff:'The demo is not available here.',demoFail:'Could not open the demo. Please retry.',rpTitle:'Inspection protocol',rpNote:'The protocol is built from the notes of this inspection. English only for now.',rpOpen:'Open protocol',rpPdf:'Download PDF',rpMaking:'Preparing the protocol…',rpDone:'Protocol ready.',rpFail:'Could not prepare the protocol. Please retry.',ovDemoApt:'Open the demo apartment',ovTitle:'What we learned',ovNote:'Summary of the supplied material. Not an inspection or an opinion. Listing and seller texts are unverified claims.',ov_confirmed:'confirmed',ov_reported:'reported',ov_inferred:'inferred',ov_unknown:'unknown',ov_characteristics:'What is known',ov_uncertain:'Claimed, not verified',ov_contradictions:'Contradictions',ov_missing:'Missing before purchase',ov_focus:'What to look at',ov_next:'Next steps',ov_unsupported:'Not processed',ovSrc:'Source',ovGen:'Generated by'}
+ en:{demoBusy:'Too many demo cases were created just now. Please try later.',demoOff:'The demo is not available here.',demoFail:'Could not open the demo. Please retry.',rpTitle:'Inspection protocol',rpNote:'The protocol is built from the notes of this inspection. English only for now.',rpOpen:'Open protocol',rpPdf:'Download PDF',rpMaking:'Preparing the protocol…',rpDone:'Protocol ready.',rpFail:'Could not prepare the protocol. Please retry.',ovDemoApt:'Open the demo apartment',ovTitle:'What we learned',ovNote:'Summary of the supplied material. Not an inspection or an opinion. Listing and seller texts are unverified claims.',ov_confirmed:'confirmed',ov_reported:'reported',ov_inferred:'inferred',ov_unknown:'unknown',ov_characteristics:'What is known',ov_uncertain:'Claimed, not verified',ov_contradictions:'Contradictions',ov_missing:'Missing before purchase',ov_focus:'What to look at',ov_next:'Next steps',ov_unsupported:'Not processed',ovSrc:'Source',ovGen:'Generated by'},
+ he:{demoBusy:"נוצרו עכשיו יותר מדי תיקי הדגמה. נסו מאוחר יותר.",demoOff:"ההדגמה אינה זמינה כאן.",demoFail:"לא ניתן לפתוח את ההדגמה. נסו שוב.",rpTitle:"פרוטוקול בדיקה",rpNote:"הפרוטוקול נבנה מההערות של הבדיקה הזו, בשפת הממשק.",rpOpen:"פתיחת הפרוטוקול",rpPdf:"הורדת PDF",rpMaking:"מכין את הפרוטוקול…",rpDone:"הפרוטוקול מוכן.",rpFail:"לא ניתן להכין את הפרוטוקול. נסו שוב.",ovDemoApt:"פתיחת דירה לדוגמה",ovTitle:"מה למדנו",ovNote:"סיכום של החומרים שנמסרו. זו לא בדיקה ולא חוות דעת. טקסטים של מודעה ומוכר הם טענות שלא אומתו.",ov_confirmed:"אומת",ov_reported:"נטען",ov_inferred:"הוסק",ov_unknown:"לא ידוע",ov_characteristics:"מה ידוע",ov_uncertain:"נטען — לא אומת",ov_contradictions:"סתירות",ov_missing:"חסר לפני רכישה",ov_focus:"מה לבדוק",ov_next:"הצעדים הבאים",ov_unsupported:"לא עובד",ovSrc:"מקור",ovGen:"נוצר על ידי"}
 };
 // K-016: sign-in, portfolio and account texts. No technical token is ever shown or asked for.
 var TA={
  ru:{acTitle:'Вход или регистрация',acWhy:'Нужен только email. Мы пришлём ссылку для входа, пароль не нужен. Новый адрес — новый аккаунт.',acEmail:'Email',acSend:'Получить ссылку для входа',acSent:'Если адрес верный, письмо со ссылкой уже отправлено. Ссылка действует 15 минут и работает один раз. Ссылка потерялась — запросите новую.',acBadEmail:'Проверьте адрес email.',acBusy:'Слишком много попыток. Попробуйте позже.',acFail:'Не получилось. Попробуйте ещё раз.',acLinkBad:'Ссылка недействительна или устарела. Запросите новую.',acPrivacy:'Условия использования и политика конфиденциальности ещё готовятся. Не загружайте чужие документы и лишние личные данные.',pfTitle:'Мои объекты',pfEmpty:'Пока пусто. Начните новое исследование.',pfNew:'Новое исследование',pfNewNote:'Добавьте свои материалы или подготовленный пример. Тип объекта система определит сама.',pfApt:'Пример материалов: квартира',pfHouse:'Пример материалов: дом',pfBack:'← Мои объекты',pfFail:'Не удалось создать исследование. Попробуйте ещё раз.',pfOpenFail:'Не удалось открыть объект.',acAccount:'Аккаунт',acSince:'С нами с',acExport:'Скачать мои данные (JSON)',acDelete:'Запросить удаление аккаунта',acDelConfirm:'Отправить запрос на удаление аккаунта? Удаление выполняется вручную после проверки.',acDelDone:'Запрос записан. Удаление выполняется вручную после проверки, пока не автоматически.',acSignOut:'Выйти',t_house:'Дом',t_apartment:'Квартира',t_other:'Объект'},
  sr:{acTitle:'Prijava ili registracija',acWhy:'Potreban je samo email. Poslaćemo link za prijavu, lozinka nije potrebna. Nova adresa — novi nalog.',acEmail:'Email',acSend:'Pošalji link za prijavu',acSent:'Ako je adresa ispravna, poruka sa linkom je poslata. Link važi 15 minuta i radi jednom. Izgubili ste link — zatražite novi.',acBadEmail:'Proverite email adresu.',acBusy:'Previše pokušaja. Pokušajte kasnije.',acFail:'Nije uspelo. Pokušajte ponovo.',acLinkBad:'Link nije važeći ili je istekao. Zatražite novi.',acPrivacy:'Uslovi korišćenja i politika privatnosti su još u pripremi. Ne otpremajte tuđa dokumenta i suvišne lične podatke.',pfTitle:'Moje nekretnine',pfEmpty:'Još ništa. Započnite novo istraživanje.',pfNew:'Novo istraživanje',pfNewNote:'Dodajte svoje materijale ili pripremljeni primer. Tip nekretnine sistem određuje sam.',pfApt:'Primer materijala: stan',pfHouse:'Primer materijala: kuća',pfBack:'← Moje nekretnine',pfFail:'Istraživanje nije napravljeno. Pokušajte ponovo.',pfOpenFail:'Nekretnina nije otvorena.',acAccount:'Nalog',acSince:'Sa nama od',acExport:'Preuzmi moje podatke (JSON)',acDelete:'Zatraži brisanje naloga',acDelConfirm:'Poslati zahtev za brisanje naloga? Brisanje se radi ručno posle provere.',acDelDone:'Zahtev je zabeležen. Brisanje se radi ručno posle provere, još ne automatski.',acSignOut:'Odjava',t_house:'Kuća',t_apartment:'Stan',t_other:'Nekretnina'},
- en:{acTitle:'Sign in or create an account',acWhy:'Only an email is needed. We send a sign-in link; no password. A new address creates a new account.',acEmail:'Email',acSend:'Send me a sign-in link',acSent:'If the address is valid, an email with a link is on its way. The link works once for 15 minutes. Lost it? Ask for a new one.',acBadEmail:'Please check the email address.',acBusy:'Too many attempts. Please try later.',acFail:'That did not work. Please try again.',acLinkBad:'The link is invalid or expired. Ask for a new one.',acPrivacy:'Terms of use and the privacy policy are still being prepared. Do not upload other people\u2019s documents or extra personal data.',pfTitle:'My properties',pfEmpty:'Nothing yet. Start a new research.',pfNew:'New research',pfNewNote:'Add your own materials or a prepared sample. The system works out the property type itself.',pfApt:'Sample materials: apartment',pfHouse:'Sample materials: house',pfBack:'← My properties',pfFail:'Could not create the research. Please retry.',pfOpenFail:'Could not open the property.',acAccount:'Account',acSince:'Member since',acExport:'Download my data (JSON)',acDelete:'Request account deletion',acDelConfirm:'Send a request to delete your account? Deletion is done manually after a check.',acDelDone:'Request recorded. Deletion is done manually after a check; not automatic yet.',acSignOut:'Sign out',t_house:'House',t_apartment:'Apartment',t_other:'Property'}
+ en:{acTitle:'Sign in or create an account',acWhy:'Only an email is needed. We send a sign-in link; no password. A new address creates a new account.',acEmail:'Email',acSend:'Send me a sign-in link',acSent:'If the address is valid, an email with a link is on its way. The link works once for 15 minutes. Lost it? Ask for a new one.',acBadEmail:'Please check the email address.',acBusy:'Too many attempts. Please try later.',acFail:'That did not work. Please try again.',acLinkBad:'The link is invalid or expired. Ask for a new one.',acPrivacy:'Terms of use and the privacy policy are still being prepared. Do not upload other people\u2019s documents or extra personal data.',pfTitle:'My properties',pfEmpty:'Nothing yet. Start a new research.',pfNew:'New research',pfNewNote:'Add your own materials or a prepared sample. The system works out the property type itself.',pfApt:'Sample materials: apartment',pfHouse:'Sample materials: house',pfBack:'← My properties',pfFail:'Could not create the research. Please retry.',pfOpenFail:'Could not open the property.',acAccount:'Account',acSince:'Member since',acExport:'Download my data (JSON)',acDelete:'Request account deletion',acDelConfirm:'Send a request to delete your account? Deletion is done manually after a check.',acDelDone:'Request recorded. Deletion is done manually after a check; not automatic yet.',acSignOut:'Sign out',t_house:'House',t_apartment:'Apartment',t_other:'Property'},
+ he:{acTitle:"כניסה או הרשמה",acWhy:"צריך רק כתובת דוא״ל. נשלח קישור כניסה, בלי סיסמה. כתובת חדשה יוצרת חשבון חדש.",acEmail:"דוא״ל",acSend:"שלחו לי קישור כניסה",acSent:"אם הכתובת תקינה, נשלח אליה מכתב עם קישור. הקישור עובד פעם אחת במשך 15 דקות. אבד? בקשו קישור חדש.",acBadEmail:"בדקו את כתובת הדוא״ל.",acBusy:"יותר מדי ניסיונות. נסו מאוחר יותר.",acFail:"זה לא הצליח. נסו שוב.",acLinkBad:"הקישור אינו תקף או שפג תוקפו. בקשו קישור חדש.",acPrivacy:"תנאי השימוש ומדיניות הפרטיות עדיין בהכנה. אל תעלו מסמכים של אנשים אחרים או מידע אישי מיותר.",pfTitle:"הנכסים שלי",pfEmpty:"עדיין אין כלום. התחילו בחינה חדשה.",pfNew:"בחינה חדשה",pfNewNote:"הוסיפו חומרים משלכם או דוגמה מוכנה. המערכת קובעת בעצמה את סוג הנכס.",pfApt:"חומרים לדוגמה: דירה",pfHouse:"חומרים לדוגמה: בית",pfBack:"→ הנכסים שלי",pfFail:"לא ניתן ליצור את הבחינה. נסו שוב.",pfOpenFail:"לא ניתן לפתוח את הנכס.",acAccount:"חשבון",acSince:"חבר מאז",acExport:"הורדת הנתונים שלי (JSON)",acDelete:"בקשה למחיקת החשבון",acDelConfirm:"לשלוח בקשה למחיקת החשבון? המחיקה מתבצעת ידנית אחרי בדיקה.",acDelDone:"הבקשה נרשמה. המחיקה מתבצעת ידנית אחרי בדיקה, עדיין לא אוטומטית.",acSignOut:"יציאה",t_house:"בית",t_apartment:"דירה",t_other:"נכס"}
 };
 // K-017: materials and analysis texts (RU/SR/EN; Hebrew UI is not built yet).
 var TM={
  ru:{tipLook:'Выбирайте, что посмотреть. Порядок любой.',tipItem:'Отметьте, что видно. Скрытое я не вижу.',tipQuestions:'Спросите продавца. Его ответы я запишу как слова продавца.',tabOverview:'Обзор',tabLook:'Осмотр',tabQuestions:'Вопросы',tabReport:'Протокол',tabMore:'Объекты',tabSections:'Разделы',rpSay:'Протокол собирается из ваших записей. Я не ставлю диагнозов.',pfEmptySay:'Здесь будут ваши объекты. Начнём с первого.',mTitle:'Материалы об объекте',mAddTo:'Добавить материалы к объекту',mIntro:'Добавьте описание, документы PDF или фото. Тип объекта система определит сама.',mText:'Текст объявления или заметки',mRole:'Чей это текст',r_listing:'Объявление / агент',r_seller:'Слова продавца',r_official:'Официальный документ (реестр, кадастр)',mAddText:'Добавить текст',mFile:'Файл: PDF, JPEG, PNG или WebP, до 3 МБ',mUrl:'Ссылка на объявление',mAddUrl:'Добавить ссылку',mSampleApt:'Пример материалов: квартира',mSampleHouse:'Пример материалов: дом',mList:'Добавлено',mNone:'Пока ничего не добавлено.',mRemove:'Убрать',mRun:'Проанализировать',mBusy:'Анализирую материалы… Это может занять до минуты.',mPrivacy:'Перед анализом мы скрываем email, телефоны и номера документов. Фото и ссылки не отправляются в AI. Оригиналы хранятся приватно.',mNotEnough:'Пока не хватает сведений: тип объекта или площадь неизвестны. Добавьте материалы. Ничего не сохранено.',mTooBig:'Слишком большой файл или запрос (до 3 МБ на файл, до 4 МБ всего).',mBadFile:'Этот файл не подходит. Можно PDF, JPEG, PNG или WebP.',mNoStore:'Хранилище файлов сейчас недоступно. Текст можно добавить.',mFail:'Анализ не удался. Попробуйте ещё раз.',mEmpty:'Добавьте хотя бы один материал.',mReadFail:'Не удалось прочитать файл.',m_text:'Текст',m_pdf:'PDF',m_image:'Фото',m_url:'Ссылка',m_sample:'Пример',aiUsed:'Анализ выполнен AI',aiRules:'Анализ по правилам (не AI)',ai_not_configured:'AI не подключён.',ai_failed:'AI сейчас недоступен, показан результат по правилам. Можно повторить позже.',ai_limit_reached:'Дневной лимит AI исчерпан, показан результат по правилам.',ai_used:'',aiMasked:'Скрыто перед анализом',aiNotSent:'Не отправлено в AI',ov_ai_risks:'Возможные риски (вывод AI, не осмотр)',ov_ai_questions:'Вопросы продавцу (предложение AI)',ov_ai_directions:'Что проверить на осмотре (предложение AI)',ov_unconfirmed:'без подтверждения',ovAddMat:'Добавить материалы и пересчитать',ovInspect:'Перейти к осмотру',mRerun:'Пересчитать анализ'},
  sr:{tipLook:'Birajte šta gledate. Redosled je slobodan.',tipItem:'Označite šta se vidi. Skriveno ne vidim.',tipQuestions:'Pitajte prodavca. Odgovore beležim kao reči prodavca.',tabOverview:'Pregled',tabLook:'Obilazak',tabQuestions:'Pitanja',tabReport:'Zapisnik',tabMore:'Nekretnine',tabSections:'Odeljci',rpSay:'Zapisnik se pravi iz vaših beležaka. Ne postavljam dijagnoze.',pfEmptySay:'Ovde će biti vaše nekretnine. Počnimo od prve.',mTitle:'Materijali o nekretnini',mAddTo:'Dodaj materijale nekretnini',mIntro:'Dodajte opis, PDF dokumenta ili fotografije. Tip nekretnine sistem određuje sam.',mText:'Tekst oglasa ili beleške',mRole:'Čiji je ovo tekst',r_listing:'Oglas / agent',r_seller:'Reči prodavca',r_official:'Zvaničan dokument (katastar, registar)',mAddText:'Dodaj tekst',mFile:'Fajl: PDF, JPEG, PNG ili WebP, do 3 MB',mUrl:'Link oglasa',mAddUrl:'Dodaj link',mSampleApt:'Primer materijala: stan',mSampleHouse:'Primer materijala: kuća',mList:'Dodato',mNone:'Još ništa nije dodato.',mRemove:'Ukloni',mRun:'Analiziraj',mBusy:'Analiziram materijale… Može trajati do jednog minuta.',mPrivacy:'Pre analize skrivamo email, telefone i brojeve dokumenata. Fotografije i linkovi se ne šalju AI-ju. Originali se čuvaju privatno.',mNotEnough:'Još nema dovoljno podataka: tip nekretnine ili površina nisu poznati. Dodajte materijale. Ništa nije sačuvano.',mTooBig:'Fajl ili zahtev je prevelik (do 3 MB po fajlu, do 4 MB ukupno).',mBadFile:'Ovaj fajl nije podržan. Može PDF, JPEG, PNG ili WebP.',mNoStore:'Skladište fajlova trenutno nije dostupno. Tekst možete dodati.',mFail:'Analiza nije uspela. Pokušajte ponovo.',mEmpty:'Dodajte bar jedan materijal.',mReadFail:'Fajl nije moguće pročitati.',m_text:'Tekst',m_pdf:'PDF',m_image:'Fotografija',m_url:'Link',m_sample:'Primer',aiUsed:'Analizu je uradio AI',aiRules:'Analiza po pravilima (nije AI)',ai_not_configured:'AI nije povezan.',ai_failed:'AI trenutno nije dostupan, prikazan je rezultat po pravilima. Pokušajte kasnije.',ai_limit_reached:'Dnevni AI limit je potrošen, prikazan je rezultat po pravilima.',ai_used:'',aiMasked:'Skriveno pre analize',aiNotSent:'Nije poslato AI-ju',ov_ai_risks:'Mogući rizici (zaključak AI, nije pregled)',ov_ai_questions:'Pitanja za prodavca (predlog AI)',ov_ai_directions:'Šta proveriti na pregledu (predlog AI)',ov_unconfirmed:'bez potvrde',ovAddMat:'Dodaj materijale i ponovi analizu',ovInspect:'Idi na pregled',mRerun:'Ponovi analizu'},
- en:{tipLook:'Pick what to look at. Any order.',tipItem:'Mark what you can see. I cannot see hidden things.',tipQuestions:'Ask the seller. I record answers as the seller\u2019s words.',tabOverview:'Overview',tabLook:'Look at',tabQuestions:'Questions',tabReport:'Report',tabMore:'Properties',tabSections:'Sections',rpSay:'The protocol is built from your notes. I do not diagnose.',pfEmptySay:'Your properties will be here. Let us start with the first one.',mTitle:'Materials about the property',mAddTo:'Add materials to this property',mIntro:'Add a description, PDF documents or photos. The system works out the property type itself.',mText:'Listing text or notes',mRole:'Whose text is it',r_listing:'Listing / agent',r_seller:'Seller\u2019s words',r_official:'Official document (register, cadastre)',mAddText:'Add text',mFile:'File: PDF, JPEG, PNG or WebP, up to 3 MB',mUrl:'Listing link',mAddUrl:'Add link',mSampleApt:'Sample materials: apartment',mSampleHouse:'Sample materials: house',mList:'Added',mNone:'Nothing added yet.',mRemove:'Remove',mRun:'Analyse',mBusy:'Analysing the materials… This can take up to a minute.',mPrivacy:'Before the analysis we hide e-mails, phone numbers and document numbers. Photos and links are not sent to the AI. Originals are stored privately.',mNotEnough:'Not enough information yet: the property type or area is unknown. Add materials. Nothing was saved.',mTooBig:'The file or request is too large (3 MB per file, 4 MB in total).',mBadFile:'This file is not supported. Use PDF, JPEG, PNG or WebP.',mNoStore:'File storage is not available right now. You can still add text.',mFail:'The analysis failed. Please try again.',mEmpty:'Add at least one material.',mReadFail:'Could not read the file.',m_text:'Text',m_pdf:'PDF',m_image:'Photo',m_url:'Link',m_sample:'Sample',aiUsed:'Analysed by AI',aiRules:'Analysed by rules (not AI)',ai_not_configured:'AI is not connected.',ai_failed:'AI is not available right now; the rules result is shown. Try again later.',ai_limit_reached:'The daily AI limit is used up; the rules result is shown.',ai_used:'',aiMasked:'Hidden before the analysis',aiNotSent:'Not sent to the AI',ov_ai_risks:'Possible risks (AI inference, not an inspection)',ov_ai_questions:'Questions for the seller (AI suggestion)',ov_ai_directions:'What to check at the visit (AI suggestion)',ov_unconfirmed:'not confirmed',ovAddMat:'Add materials and analyse again',ovInspect:'Go to the inspection',mRerun:'Analyse again'}
+ en:{tipLook:'Pick what to look at. Any order.',tipItem:'Mark what you can see. I cannot see hidden things.',tipQuestions:'Ask the seller. I record answers as the seller\u2019s words.',tabOverview:'Overview',tabLook:'Look at',tabQuestions:'Questions',tabReport:'Report',tabMore:'Properties',tabSections:'Sections',rpSay:'The protocol is built from your notes. I do not diagnose.',pfEmptySay:'Your properties will be here. Let us start with the first one.',mTitle:'Materials about the property',mAddTo:'Add materials to this property',mIntro:'Add a description, PDF documents or photos. The system works out the property type itself.',mText:'Listing text or notes',mRole:'Whose text is it',r_listing:'Listing / agent',r_seller:'Seller\u2019s words',r_official:'Official document (register, cadastre)',mAddText:'Add text',mFile:'File: PDF, JPEG, PNG or WebP, up to 3 MB',mUrl:'Listing link',mAddUrl:'Add link',mSampleApt:'Sample materials: apartment',mSampleHouse:'Sample materials: house',mList:'Added',mNone:'Nothing added yet.',mRemove:'Remove',mRun:'Analyse',mBusy:'Analysing the materials… This can take up to a minute.',mPrivacy:'Before the analysis we hide e-mails, phone numbers and document numbers. Photos and links are not sent to the AI. Originals are stored privately.',mNotEnough:'Not enough information yet: the property type or area is unknown. Add materials. Nothing was saved.',mTooBig:'The file or request is too large (3 MB per file, 4 MB in total).',mBadFile:'This file is not supported. Use PDF, JPEG, PNG or WebP.',mNoStore:'File storage is not available right now. You can still add text.',mFail:'The analysis failed. Please try again.',mEmpty:'Add at least one material.',mReadFail:'Could not read the file.',m_text:'Text',m_pdf:'PDF',m_image:'Photo',m_url:'Link',m_sample:'Sample',aiUsed:'Analysed by AI',aiRules:'Analysed by rules (not AI)',ai_not_configured:'AI is not connected.',ai_failed:'AI is not available right now; the rules result is shown. Try again later.',ai_limit_reached:'The daily AI limit is used up; the rules result is shown.',ai_used:'',aiMasked:'Hidden before the analysis',aiNotSent:'Not sent to the AI',ov_ai_risks:'Possible risks (AI inference, not an inspection)',ov_ai_questions:'Questions for the seller (AI suggestion)',ov_ai_directions:'What to check at the visit (AI suggestion)',ov_unconfirmed:'not confirmed',ovAddMat:'Add materials and analyse again',ovInspect:'Go to the inspection',mRerun:'Analyse again'},
+ he:{tipLook:"בחרו מה לבדוק. בכל סדר.",tipItem:"סמנו מה רואים. דברים נסתרים אני לא רואה.",tipQuestions:"שאלו את המוכר. אני רושם את התשובות כדברי המוכר.",tabOverview:"סקירה",tabLook:"מה לבדוק",tabQuestions:"שאלות",tabReport:"דוח",tabMore:"עוד",tabSections:"חלקים",rpSay:"הפרוטוקול נבנה מההערות שלכם. אני לא מאבחן.",pfEmptySay:"כאן יופיעו הנכסים שלכם. נתחיל מהראשון.",mTitle:"חומרים על הנכס",mAddTo:"הוספת חומרים לנכס הזה",mIntro:"הוסיפו תיאור, מסמכי PDF או תמונות. המערכת קובעת בעצמה את סוג הנכס.",mText:"טקסט המודעה או הערות",mRole:"של מי הטקסט",r_listing:"מודעה / סוכן",r_seller:"דברי המוכר",r_official:"מסמך רשמי (טאבו, מרשם)",mAddText:"הוספת טקסט",mFile:"קובץ: PDF, JPEG, PNG או WebP, עד 3 מ״ב",mUrl:"קישור למודעה",mAddUrl:"הוספת קישור",mSampleApt:"חומרים לדוגמה: דירה",mSampleHouse:"חומרים לדוגמה: בית",mList:"נוסף",mNone:"עדיין לא נוסף כלום.",mRemove:"הסרה",mRun:"ניתוח",mBusy:"מנתח את החומרים… זה יכול לקחת עד דקה.",mPrivacy:"לפני הניתוח אנחנו מסתירים כתובות דוא״ל, מספרי טלפון ומספרי מסמכים. תמונות וקישורים לא נשלחים ל־AI. המקורות נשמרים באופן פרטי.",mNotEnough:"עדיין אין מספיק מידע: סוג הנכס או השטח לא ידועים. הוסיפו חומרים. שום דבר לא נשמר.",mTooBig:"הקובץ או הבקשה גדולים מדי (3 מ״ב לקובץ, 4 מ״ב בסך הכול).",mBadFile:"הקובץ הזה אינו נתמך. השתמשו ב־PDF, JPEG, PNG או WebP.",mNoStore:"אחסון הקבצים אינו זמין כרגע. עדיין אפשר להוסיף טקסט.",mFail:"הניתוח נכשל. נסו שוב.",mEmpty:"הוסיפו לפחות חומר אחד.",mReadFail:"לא ניתן לקרוא את הקובץ.",m_text:"טקסט",m_pdf:"PDF",m_image:"תמונה",m_url:"קישור",m_sample:"דוגמה",aiUsed:"נותח על ידי AI",aiRules:"נותח לפי כללים (לא AI)",ai_not_configured:"ה־AI לא מחובר.",ai_failed:"ה־AI אינו זמין כרגע; מוצגת תוצאה לפי כללים. נסו מאוחר יותר.",ai_limit_reached:"מכסת ה־AI היומית נוצלה; מוצגת תוצאה לפי כללים.",ai_used:"",aiMasked:"הוסתר לפני הניתוח",aiNotSent:"לא נשלח ל־AI",ov_ai_risks:"סיכונים אפשריים (הסקת AI, לא בדיקה)",ov_ai_questions:"שאלות למוכר (הצעת AI)",ov_ai_directions:"מה לבדוק בביקור (הצעת AI)",ov_unconfirmed:"לא אומת",ovAddMat:"הוספת חומרים וניתוח מחדש",ovInspect:"מעבר לבדיקה",mRerun:"ניתוח מחדש"}
 };
-function t(k){return (TM[st.lang]&&TM[st.lang][k])||(TA[st.lang]&&TA[st.lang][k])||(TO[st.lang]&&TO[st.lang][k])||(TQ[st.lang]&&TQ[st.lang][k])||(TP[st.lang]&&TP[st.lang][k])||T[st.lang][k]||k;}
+var TX={
+ ru:{skipIntro:'Пропустить заставку',splashSay:'Привет! Я цифровой помощник, а не лицензированный инженер. Помогу ничего не забыть на осмотре.',ss_saving:'Сохраняю…',ss_saved:'✓ Сохранено',ss_fail:'Не сохранено',ss_offline:'Нет сети — изменения не сохраняются',larger:'Крупнее',removePhoto:'Удалить фото',f_all:'Все',f_critical:'Проверить первым',f_open:'Не проверено',f_done:'Готово',critOpen:'Важных пунктов не проверено: ',critical:'Проверить первым',filterLabel:'Фильтр',scriptGroup:'Письмо',langGroup:'Язык',mk_email:'e-mail',mk_phone:'телефоны',mk_iban:'IBAN',mk_card:'номера карт',mk_id_number:'длинные номера',mk_url_query:'параметры ссылок',m2:'м²'},
+ sr:{skipIntro:'Preskoči uvod',splashSay:'Zdravo! Ja sam digitalni pomoćnik, a ne licencirani inženjer. Pomoći ću da ništa ne zaboravite na pregledu.',ss_saving:'Čuvam…',ss_saved:'✓ Sačuvano',ss_fail:'Nije sačuvano',ss_offline:'Nema mreže — izmene se ne čuvaju',larger:'Veća slova',removePhoto:'Obriši fotografiju',f_all:'Sve',f_critical:'Proveriti prvo',f_open:'Nije provereno',f_done:'Završeno',critOpen:'Važnih stavki nije provereno: ',critical:'Proveriti prvo',filterLabel:'Filter',scriptGroup:'Pismo',langGroup:'Jezik',mk_email:'e-mail',mk_phone:'telefoni',mk_iban:'IBAN',mk_card:'brojevi kartica',mk_id_number:'dugi brojevi',mk_url_query:'parametri linkova',m2:'m²'},
+ en:{skipIntro:'Skip intro',splashSay:'Hi! I am a digital assistant, not a licensed engineer. I help you not to forget anything at a viewing.',ss_saving:'Saving…',ss_saved:'✓ Saved',ss_fail:'Not saved',ss_offline:'Offline — changes are not saved',larger:'Larger text',removePhoto:'Remove photo',f_all:'All',f_critical:'Check first',f_open:'Open',f_done:'Done',critOpen:'Critical items not checked yet: ',critical:'Check first',filterLabel:'Filter',scriptGroup:'Script',langGroup:'Language',mk_email:'e-mails',mk_phone:'phone numbers',mk_iban:'IBAN',mk_card:'card numbers',mk_id_number:'long numbers',mk_url_query:'link parameters',m2:'m²'},
+ he:{skipIntro:'דילוג על הפתיח',splashSay:'שלום! אני עוזר דיגיטלי, לא מהנדס מוסמך. אעזור לכם לא לשכוח כלום בביקור בנכס.',ss_saving:'שומר…',ss_saved:'✓ נשמר',ss_fail:'לא נשמר',ss_offline:'אין חיבור — השינויים לא נשמרים',larger:'טקסט גדול יותר',removePhoto:'הסרת תמונה',f_all:'הכול',f_critical:'לבדוק קודם',f_open:'פתוח',f_done:'הושלם',critOpen:'פריטים חשובים שעדיין לא נבדקו: ',critical:'לבדוק קודם',filterLabel:'סינון',scriptGroup:'כתב',langGroup:'שפה',mk_email:'כתובות דוא״ל',mk_phone:'מספרי טלפון',mk_iban:'IBAN',mk_card:'מספרי כרטיסים',mk_id_number:'מספרים ארוכים',mk_url_query:'פרמטרים של קישורים',m2:'מ״ר'}
+};
+var LANGS=['ru','sr','en','he'],LANG_NAME={ru:'Русский',sr:'Srpski',en:'English',he:'עברית'},LOCALE={ru:'ru-RU',sr:'sr-Latn-RS',en:'en-GB',he:'he-IL'};
+if(LANGS.indexOf(st.lang)<0)st.lang='ru';
+// Hebrew is a display language: stored case/session/account language stays ru/sr/en until a migration widens the DB check (owner decision).
+function srv(){return st.lang==='he'?'en':st.lang;}
+st.saveState=null;st.filter='all';
+try{st.splash=!localStorage.getItem('yle.splash');}catch(e){st.splash=false;}
+st.large=false;st.lastView=null;
+try{var s0=JSON.parse(localStorage.getItem(KEY)||'{}');st.uiScript=s0.uiScript==='cyr'?'cyr':'lat';}catch(e){st.uiScript='lat';}
+window.addEventListener('online',function(){render();});window.addEventListener('offline',function(){render();});
+function rtl(){return st.lang==='he';}
+// Data inside localized text (numbers, names, e-mails, ids) is isolated so it keeps its own direction in RTL.
+function iso(v){return rtl()?'\u2068'+v+'\u2069':String(v);}
+function arrow(){return rtl()?' \u2190 ':' \u2192 ';}
+function fmtDate(v){try{return new Date(v).toLocaleDateString(LOCALE[st.lang]);}catch(e){return new Date(v).toLocaleDateString();}}
+function t(k){return (TX[st.lang]&&TX[st.lang][k])||(TM[st.lang]&&TM[st.lang][k])||(TA[st.lang]&&TA[st.lang][k])||(TO[st.lang]&&TO[st.lang][k])||(TQ[st.lang]&&TQ[st.lang][k])||(TP[st.lang]&&TP[st.lang][k])||T[st.lang][k]||k;}
 function el(tag,attrs,kids){var n=document.createElement(tag);for(var k in (attrs||{})){if(k==='class')n.className=attrs[k];else if(k==='text')n.textContent=attrs[k];else if(k.slice(0,2)==='on')n.addEventListener(k.slice(2),attrs[k]);else n.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){if(c)n.append(c);});return n;}
 function say(kind){var list=D.phrases[kind]||[];if(!list.length)return;st.bubble=list[Math.floor(Math.random()*list.length)];}
 function bubbleText(){return st.bubble?st.bubble[st.lang]:'';}
@@ -195,7 +265,7 @@ async function load(){
  st.data=await api('GET','?id='+encodeURIComponent(st.caseId));
  var sess=st.data.sessions.filter(function(s){return s.status==='active';});
  st.sessionId=sess.length?sess[sess.length-1].id:null;
- if(!st.sessionId){var ns=await api('POST','?id='+st.caseId+'&action=session',{lang:st.lang});st.sessionId=ns.id;await api('POST','?action=seed&session_id='+st.sessionId);st.data=await api('GET','?id='+encodeURIComponent(st.caseId));}
+ if(!st.sessionId){var ns=await api('POST','?id='+st.caseId+'&action=session',{lang:srv()});st.sessionId=ns.id;await api('POST','?action=seed&session_id='+st.sessionId);st.data=await api('GET','?id='+encodeURIComponent(st.caseId));}
  persist();
  await Promise.all([loadQuestions(),loadOverview()]);
 }
@@ -206,7 +276,7 @@ async function loadQuestions(){
 async function getReport(format){
  st.rpMsg={text:t('rpMaking'),err:false};render();
  try{
-  var r=await fetch('/api/report?id='+encodeURIComponent(st.caseId)+'&format='+format+'&lang=en',{headers:{'x-case-token':st.token||''}});
+  var r=await fetch('/api/report?id='+encodeURIComponent(st.caseId)+'&format='+format+'&lang='+st.lang,{headers:{'x-case-token':st.token||''}});
   if(!r.ok)throw new Error('HTTP '+r.status);
   var u=URL.createObjectURL(await r.blob());
   if(format==='pdf'){var a=document.createElement('a');a.href=u;a.download='inspection-protocol.pdf';document.body.append(a);a.click();a.remove();}
@@ -217,18 +287,18 @@ async function getReport(format){
  render();
 }
 async function loadOverview(){
- try{st.overview=await api('GET','?id='+encodeURIComponent(st.caseId)+'&action=overview');}catch(e){st.overview=null;} // older cases have none
+ try{st.overview=await api('GET','?id='+encodeURIComponent(st.caseId)+'&action=overview&display_lang='+st.lang);}catch(e){st.overview=null;} // older cases have none
 }
 async function openDemo(kind){
  st.busy=true;st.demoMsg=null;render();
  try{
   // Public demo: no server token. The server answers with this case's own access token only.
-  var r=await fetch('/api/case?action=demo',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({fixture:kind==='apartment'?'apartment':'house',lang:st.lang})});
+  var r=await fetch('/api/case?action=demo',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({fixture:kind==='apartment'?'apartment':'house',lang:srv(),display_lang:st.lang})});
   var c=null;try{c=await r.json();}catch(e){}
   if(!r.ok){var er=new Error('HTTP '+r.status);er.status=r.status;throw er;}
   st.overview=c.overview||null;
   st.caseId=c.case.id;st.token=c.accessToken;
-  var s=await api('POST','?id='+st.caseId+'&action=session',{lang:st.lang});
+  var s=await api('POST','?id='+st.caseId+'&action=session',{lang:srv()});
   st.sessionId=s.id;
   await api('POST','?action=seed&session_id='+s.id);
   persist();await load();say('start');st.view='elements';
@@ -239,16 +309,18 @@ async function save(item,patch,node){
  var prev={status:item.status,comment:item.comment};
  if(patch.status!==undefined)item.status=patch.status;if(patch.comment!==undefined)item.comment=patch.comment;
  function show(text,err){st.flash={id:item.id,text:text,err:err};if(node&&node.isConnected){node.className='saved'+(err?' err':'');node.textContent=text;}}
- show(t('saving'),false);
+ show(t('saving'),false);st.saveState='saving';paintSave();
  try{
   var u=await api('PATCH','?action=item&item_id='+item.id,patch);
   item.status=u.status;item.comment=u.comment;
-  show(t('saved'),false);
+  show(t('saved'),false);st.saveState='saved';paintSave();
  }catch(e){
   item.status=prev.status;item.comment=prev.comment;
-  show(t('fail'),true);
+  show(t('fail'),true);st.saveState='fail';paintSave();
  }
 }
+function saveText(){if(navigator.onLine===false)return t('ss_offline');return st.saveState?t('ss_'+st.saveState):'';}
+function paintSave(){var n=document.querySelector('header .savestate');if(n){n.textContent=saveText();n.className='savestate'+(st.saveState==='fail'||navigator.onLine===false?' err':'');}}
 var MAXPX=2048,MAXSEND=3500000,blobUrls={};
 function loadImg(file){return new Promise(function(res,rej){var u=URL.createObjectURL(file),i=new Image();i.onload=function(){URL.revokeObjectURL(u);res(i);};i.onerror=function(){URL.revokeObjectURL(u);rej(new Error('decode'));};i.src=u;});}
 async function defaultCompress(file){
@@ -329,7 +401,8 @@ function photoBlock(item){
    var img=el('img',{alt:t('viewerAlt'),loading:'lazy'});
    var b=el('button',{class:'thumb',type:'button','aria-label':t('viewerAlt'),onclick:function(){st.viewer=e.id;render();}},[img]);
    photoUrl(e.id).then(function(u){img.src=u;}).catch(function(){b.append(document.createTextNode('!'));});
-   th.append(b);
+   var n=th.children.length+1;
+   th.append(el('div',{class:'thumbw'},[b,el('button',{class:'thumbx',type:'button','aria-label':t('removePhoto')+' '+n,text:'×',onclick:function(){deletePhoto(e.id);}})]));
   });
   box.append(th);
  }
@@ -345,7 +418,7 @@ function photoBlock(item){
  }else{
   box.append(fileButton(item,'photoCam',true),fileButton(item,'photoPick',false));
  }
- if(st.photoMsg&&st.photoMsg.id===item.id)box.append(el('div',{class:'saved'+(st.photoMsg.err?' err':''),role:'status',text:st.photoMsg.text}));
+ if(st.photoMsg&&st.photoMsg.id===item.id)box.append(el('div',{class:'saved'+(st.photoMsg.err?' err':''),role:st.photoMsg.err?'alert':'status',text:st.photoMsg.text}));
  return box;
 }
 function viewerEl(){
@@ -402,8 +475,8 @@ function trBlock(q,answer){
  var cur=trFor(q,aid,target);
  if(cur){
   var origin=cur.origin==='manual'?t('trManual'):(cur.provider==='mock'?t('trMock'):t('trMachine'));
-  box.append(el('div',{class:'trmeta',text:t('qTranslation')+' → '+t('l_'+target)+' · '+origin}));
-  var tx=el('div',{class:'trtext',text:cur.text});tx.setAttribute('lang',target);box.append(tx);
+  box.append(el('div',{class:'trmeta',text:t('qTranslation')+arrow()+t('l_'+target)+' · '+origin}));
+  var tx=el('div',{class:'trtext',dir:'auto',text:cur.text});tx.setAttribute('lang',target);box.append(tx);
   if(cur.stale)box.append(el('div',{class:'stale',role:'status',text:t('trStale')}));
   if(answer)box.append(el('div',{class:'trmeta',text:t('trNote')}));
  }
@@ -437,7 +510,8 @@ function showScreen(){
  bar.append(el('button',{type:'button','data-show':'toggle',text:seller?t('showOther'):t('showSerbian'),onclick:function(){st.showMode=seller?'other':'seller';render();}}));
  if(seller&&txt)bar.append(el('button',{type:'button','data-show':'script',text:st.script==='cyr'?t('showLat'):t('showCyr'),onclick:function(){st.script=st.script==='cyr'?'lat':'cyr';render();}}));
  var shown=txt?(seller?(st.script==='cyr'?toCyr(txt):toLat(txt)):txt):(seller?t('showNone'):t('showNoOther'));
- var big=el('div',{class:'showtext'+(txt?'':' none'),'data-show':'text',text:shown});
+ bar.append(el('button',{type:'button','data-show':'larger','aria-pressed':String(st.large),text:t('larger'),onclick:function(){st.large=!st.large;render();}}));
+ var big=el('div',{class:'showtext'+(txt?'':' none')+(st.large?' large':''),'data-show':'text',dir:txt?'auto':null,text:shown});if(!txt)big.removeAttribute('dir');
  if(txt)big.setAttribute('lang',seller?'sr':(q.lang==='sr'?'ru':q.lang));
  wrap.append(big);
  var nav=el('div',{class:'shownav'});
@@ -464,19 +538,19 @@ function questionCard(q){
    el('button',{class:'sec',type:'button',text:t('qCancel'),onclick:function(){st.qEdit=null;render();}})
   ]));
  }else{
-  card.append(el('p',{class:'qtext',text:q.text}),trBlock(q,null));
+  card.append(el('p',{class:'qtext',dir:'auto',lang:q.lang,text:q.text}),trBlock(q,null));
   card.append(el('div',{class:'trrow'},[el('button',{class:'sec','data-show':'open',type:'button',text:t('showSeller'),onclick:function(){
    st.showIdx=Math.max(0,(st.questions||[]).indexOf(q));st.showMode='seller';st.view='show';render();window.scrollTo(0,0);}})]));
  }
  if(q.answers.length){
   var last=q.answers[q.answers.length-1];
-  card.append(el('span',{class:'claim',text:t('qClaim')}),el('div',{class:'ans',text:last.text}),trBlock(q,last));
+  card.append(el('span',{class:'claim',text:t('qClaim')}),el('div',{class:'ans',dir:'auto',lang:last.lang,text:last.text}),trBlock(q,last));
   if(q.answers.length>1){
    var det=el('details',{},[el('summary',{text:t('qEarlier')+' ('+(q.answers.length-1)+')'})]);
    q.answers.slice(0,-1).reverse().forEach(function(a){
-    det.append(el('div',{class:'ans',text:a.text}));
+    det.append(el('div',{class:'ans',dir:'auto',lang:a.lang,text:a.text}));
     var old=(q.translations||[]).filter(function(x){return x.answerId===a.id;}).pop();
-    if(old)det.append(el('div',{class:'trmeta',text:t('qTranslation')+' → '+t('l_'+old.targetLang)+': '+old.text}));
+    if(old)det.append(el('div',{class:'trmeta',text:t('qTranslation')+arrow()+t('l_'+old.targetLang)+': '+iso(old.text)}));
    });
    card.append(det);
   }
@@ -500,7 +574,7 @@ function questionCard(q){
    await qApi('DELETE','?id='+q.id);st.questions=st.questions.filter(function(x){return x.id!==q.id;});});}}));
   card.append(row);
  }
- if(st.qMsg&&st.qMsg.id===q.id)card.append(el('div',{class:'saved err',role:'status',text:st.qMsg.text}));
+ if(st.qMsg&&st.qMsg.id===q.id)card.append(el('div',{class:'saved'+(st.qMsg.err?' err':''),role:st.qMsg.err?'alert':'status',text:st.qMsg.text}));
  return card;
 }
 function viewQuestions(m){
@@ -518,10 +592,10 @@ function viewQuestions(m){
  var prOpts=['low','normal','high'].map(function(p){return [p,t('pr_'+p)];});
  f.append(ta,selectEl(t('qItem'),itemOpts,st.qDraft.itemId,function(v){st.qDraft.itemId=v;}),
   selectEl(t('qPriority'),prOpts,st.qDraft.priority,function(v){st.qDraft.priority=v;}),
-  selectEl(t('qLang'),[['ru',t('l_ru')],['sr',t('l_sr')],['en',t('l_en')]],st.qDraft.lang||st.lang,function(v){st.qDraft.lang=v;}),
+  selectEl(t('qLang'),[['ru',t('l_ru')],['sr',t('l_sr')],['en',t('l_en')]],st.qDraft.lang||srv(),function(v){st.qDraft.lang=v;}),
   el('button',{class:'primary',type:'button',text:t('qAdd'),onclick:function(){qRun('new',async function(){
    var text=st.qDraft.text.trim();if(!text)throw invalid();
-   var v=await qApi('POST','?case_id='+encodeURIComponent(st.caseId),{text:text,item_id:st.qDraft.itemId||null,priority:st.qDraft.priority,lang:st.qDraft.lang||st.lang});
+   var v=await qApi('POST','?case_id='+encodeURIComponent(st.caseId),{text:text,item_id:st.qDraft.itemId||null,priority:st.qDraft.priority,lang:st.qDraft.lang||srv()});
    st.questions=(st.questions||[]).concat([v]);st.qDraft={text:'',itemId:'',priority:'normal',lang:''};say('question');});}}));
  if(st.qMsg&&st.qMsg.id==='new')f.append(el('div',{class:'saved err',role:'status',text:st.qMsg.text}));
  m.append(f);
@@ -530,10 +604,17 @@ function viewQuestions(m){
 }
 function header(){
  var logo=charEl('greet','Little Engineer');logo.setAttribute('class','char logo');
- var langs=el('div',{class:'langs',role:'group','aria-label':'Language'},['ru','sr','en'].map(function(l){return el('button',{type:'button','aria-pressed':String(st.lang===l),text:l.toUpperCase(),onclick:function(){st.lang=l;persist();render();}});}));
- return el('header',{},[logo,el('div',{class:'title'},[document.createTextNode(t('app')),el('small',{text:t('sub')})]),langs]);
+ var langs=el('div',{class:'langs',role:'group','aria-label':t('langGroup')},LANGS.map(function(l){return el('button',{type:'button',lang:l,'data-lang':l,'aria-label':t('langGroup')+': '+LANG_NAME[l],translate:'no','aria-pressed':String(st.lang===l),text:l.toUpperCase(),onclick:function(){if(st.lang===l)return;st.lang=l;persist();render();if(st.caseId&&st.data&&st.overview)loadOverview().then(render);}});}));
+ var ss=el('span',{class:'savestate'+(st.saveState==='fail'||navigator.onLine===false?' err':''),role:'status','aria-live':'polite',text:saveText()});
+ var kids=[logo,el('div',{class:'title'},[el('span',{class:'brand',translate:'no',text:t('app')}),el('small',{text:t('sub')}),ss]),langs];
+ if(st.lang==='sr')kids.push(el('div',{class:'langs script',role:'group','aria-label':t('scriptGroup'),translate:'no'},[el('button',{type:'button','data-script':'cyr','aria-label':'Ћирилица','aria-pressed':String(st.uiScript==='cyr'),text:'Ћир',onclick:function(){st.uiScript=st.uiScript==='cyr'?'lat':'cyr';persist();render();}})]));
+ return el('header',{},kids);
 }
-function progress(){var all=items(),d=all.filter(isDone).length;return el('div',{},[el('p',{class:'small',text:t('done')+': '+d+' '+t('of')+' '+all.length}),el('div',{class:'meter',role:'progressbar','aria-valuemin':'0','aria-valuemax':String(all.length),'aria-valuenow':String(d)},[el('div',{style:'width:'+(all.length?Math.round(d*100/all.length):0)+'%'})])]);}
+function critCodes(){var c={};((st.overview&&st.overview.focusAreas)||[]).forEach(function(f){(f.checklistCodes||[]).forEach(function(x){c[x]=1;});});return c;}
+function critOpenOf(list){var c=critCodes();return list.filter(function(i){return c[i.code]&&i.status==='not_checked';}).length;}
+var CRIT_SVG='<svg viewBox="0 0 16 16" aria-hidden="true" class="crit"><path d="M8 1.5 15 14H1z" fill="#c2491a"/><path d="M8 6v4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="12" r="1" fill="#fff"/></svg>';
+function critMark(){var w=el('span',{class:'critm'});w.innerHTML=CRIT_SVG;w.append(el('span',{class:'sr',text:t('critical')}));return w;}
+function progress(){var all=items(),d=all.filter(isDone).length,co=critOpenOf(all);return el('div',{},[el('p',{class:'small',text:t('done')+': '+d+' '+t('of')+' '+all.length}),co?el('p',{class:'small crittext',text:t('critOpen')+co}):null,el('div',{class:'meter',role:'progressbar','aria-valuemin':'0','aria-valuemax':String(all.length),'aria-valuenow':String(d)},[el('div',{style:'width:'+(all.length?Math.round(d*100/all.length):0)+'%'})])]);}
 // ---- K-016 accounts: the session lives in an HttpOnly cookie the page cannot read; only the server sees it. ----
 function signedIn(){return !!(st.acct&&typeof st.acct==='object'&&st.acct.account);}
 async function acctApi(method,action,body){
@@ -550,7 +631,7 @@ async function initAccount(){
   var m=/^#signin=([A-Za-z0-9_-]{43})$/.exec(location.hash||'');
   if(m){
    history.replaceState(null,'',location.pathname+location.search); // the one-time token leaves the address bar at once
-   var c=await acctApi('POST','complete',{token:m[1],lang:st.lang});
+   var c=await acctApi('POST','complete',{token:m[1],lang:srv()});
    if(c.ok&&c.body&&c.body.account)acct=c.body;else st.acctMsg=t('acLinkBad');
   }
   if(!acct){
@@ -570,7 +651,7 @@ async function initAccount(){
 async function requestLink(email){
  st.busy=true;st.acctMsg=null;render();
  try{
-  var r=await acctApi('POST','request',{email:email,lang:st.lang});
+  var r=await acctApi('POST','request',{email:email,lang:srv()});
   st.acctMsg=r.status===202?t('acSent'):r.status===400?t('acBadEmail'):r.status===429?t('acBusy'):t('acFail');
   st.acctSent=r.status===202;
  }catch(e){st.acctMsg=t('acFail');}
@@ -600,12 +681,12 @@ async function requestDeletion(){
 }
 function entryLabel(e){
  var s=e.summary||{},parts=[t('t_'+(s.type||'other'))];
- if(s.area)parts.push(s.area+' m²');if(s.city)parts.push(s.city);
+ if(s.area)parts.push(iso(s.area+' '+t('m2')));if(s.city)parts.push(iso(s.city));
  return parts.join(' · ');
 }
 function viewSignIn(m){
  m.append(el('div',{class:'bubble',text:bubbleText()||D.phrases.start[0][st.lang]}));
- var input=el('input',{type:'email',name:'email',autocomplete:'email',inputmode:'email','aria-label':t('acEmail'),placeholder:'name@example.com'});
+ var input=el('input',{type:'email',dir:'ltr',translate:'no',name:'email',autocomplete:'email',inputmode:'email','aria-label':t('acEmail'),placeholder:'name@example.com'});
  var form=el('form',{class:'card','data-acct':'signin',onsubmit:function(ev){ev.preventDefault();requestLink(input.value);}},[
   el('h2',{text:t('acTitle')}),el('p',{class:'small',text:t('acWhy')}),el('label',{class:'small',text:t('acEmail')}),input,
   el('button',{class:'primary',type:'submit','data-acct':'send',text:t('acSend')})]);
@@ -619,17 +700,17 @@ function viewPortfolio(m){
  var list=st.entries||[];
  if(!list.length)m.append(el('div',{class:'empty','data-empty':'portfolio'},[charEl('empty'),el('p',{class:'hand',text:t('pfEmptySay')}),el('p',{class:'small',text:t('pfEmpty')})]));
  list.forEach(function(e){
-  m.append(el('button',{class:'el',type:'button','data-entry':e.caseId,onclick:function(){openCase(e.caseId);}},[el('span',{class:'dot'}),el('b',{text:entryLabel(e)}),el('small',{text:new Date(e.createdAt).toLocaleDateString()})]));
+  m.append(el('button',{class:'el',type:'button','data-entry':e.caseId,onclick:function(){openCase(e.caseId);}},[el('span',{class:'dot'}),el('b',{text:entryLabel(e)}),el('small',{text:fmtDate(e.createdAt)})]));
  });
  var c=el('div',{class:'card'},[el('h2',{text:t('pfNew')}),el('p',{class:'small',text:t('pfNewNote')}),
   el('button',{class:'primary',type:'button','data-new':'research',text:t('pfNew'),onclick:function(){openResearch(null);}})]);
  if(st.pfMsg)c.append(el('div',{class:'saved err',role:'alert',text:st.pfMsg}));
  m.append(c);
- m.append(el('button',{class:'link',type:'button','data-acct':'account',text:t('acAccount')+': '+st.acct.account.email,onclick:function(){st.view='account';st.acctMsg=null;render();}}));
+ m.append(el('button',{class:'link',type:'button','data-acct':'account',text:t('acAccount')+': '+iso(st.acct.account.email),onclick:function(){st.view='account';st.acctMsg=null;render();}}));
 }
 function viewAccount(m){
  var a=st.acct.account;
- var c=el('div',{class:'card','data-acct':'panel'},[el('h2',{text:t('acAccount')}),el('p',{text:a.email}),el('p',{class:'small',text:t('acSince')+' '+new Date(a.createdAt).toLocaleDateString()}),
+ var c=el('div',{class:'card','data-acct':'panel'},[el('h2',{text:t('acAccount')}),el('p',{dir:'ltr',text:a.email}),el('p',{class:'small',text:t('acSince')+' '+fmtDate(a.createdAt)}),
   el('button',{class:'primary',type:'button','data-acct':'export',text:t('acExport'),onclick:exportData}),
   el('button',{class:'link',type:'button','data-acct':'delete',text:t('acDelete'),onclick:requestDeletion}),
   el('button',{class:'link',type:'button','data-acct':'signout',text:t('acSignOut'),onclick:signOut})]);
@@ -653,7 +734,7 @@ async function runAnalysis(){
  if(!list.length&&!st.addTo){st.mMsg=t('mEmpty');render();return;}
  st.busy=true;st.busyText=t('mBusy');st.mMsg=null;render();
  try{
-  var r=await fetch('/api/materials?action=analyze'+(st.addTo?'&case_id='+encodeURIComponent(st.addTo):''),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({materials:list,lang:st.lang})});
+  var r=await fetch('/api/materials?action=analyze'+(st.addTo?'&case_id='+encodeURIComponent(st.addTo):''),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({materials:list,lang:srv(),display_lang:st.lang})});
   var j=null;try{j=await r.json();}catch(e){}
   if(r.status===201||r.status===200){
    st.caseId=j.caseId;st.token=null;st.overview=j.overview;st.mat=[];persist();
@@ -667,11 +748,11 @@ async function runAnalysis(){
 function viewResearch(m){
  m.append(el('h2',{text:st.addTo?t('mAddTo'):t('mTitle')}));
  m.append(el('p',{class:'small',text:t('mIntro')}));
- var ta=el('textarea',{'data-m':'text','aria-label':t('mText'),placeholder:t('mText'),maxlength:'20000'}),rs=roleSelect();
+ var ta=el('textarea',{dir:'auto','data-m':'text','aria-label':t('mText'),placeholder:t('mText'),maxlength:'20000'}),rs=roleSelect();
  m.append(el('div',{class:'card'},[ta,rs,el('button',{class:'primary',type:'button','data-m':'add-text',text:t('mAddText'),onclick:function(){var v=ta.value.trim();if(v)addMat({kind:'text',role:rs.value,label:v.slice(0,40),text:v});}})]));
  var fs=roleSelect(),fi=el('input',{type:'file','data-m':'file',accept:'application/pdf,image/jpeg,image/png,image/webp','aria-label':t('mFile'),onchange:function(){if(fi.files&&fi.files[0])readFile(fi.files[0],fs.value);}});
  m.append(el('div',{class:'card'},[el('p',{class:'small',text:t('mFile')}),fi,fs]));
- var ui=el('input',{type:'url','data-m':'url','aria-label':t('mUrl'),placeholder:'https://'});
+ var ui=el('input',{type:'url',dir:'ltr','data-m':'url','aria-label':t('mUrl'),placeholder:'https://'});
  m.append(el('div',{class:'card'},[ui,el('button',{class:'link',type:'button','data-m':'add-url',text:t('mAddUrl'),onclick:function(){var v=ui.value.trim();if(v)addMat({kind:'url',url:v,label:v.slice(0,60)});}})]));
  m.append(el('div',{class:'card'},[
   el('button',{class:'link',type:'button','data-m':'sample-apartment',text:t('mSampleApt'),onclick:function(){addMat({kind:'sample',sample:'apartment',label:t('mSampleApt')});}}),
@@ -721,35 +802,36 @@ function viewOverview(m){
  }
  function stmt(s){
   var row=el('div',{class:'ovrow'},[el('span',{class:'tag'+(s.status==='unknown'?' unknown':''),'data-k':s.status,text:t('ov_'+s.status)}),document.createTextNode(' '+s.text)]);
-  if(s.citations&&s.citations.length)row.append(el('div',{class:'trmeta',text:t('ovSrc')+': '+s.citations.map(function(c){return c.sourceId;}).filter(function(v,i,a){return a.indexOf(v)===i;}).join(', ')}));
+  if(s.citations&&s.citations.length)row.append(el('div',{class:'trmeta',text:t('ovSrc')+': '+s.citations.map(function(c){return c.sourceId;}).filter(function(v,i,a){return a.indexOf(v)===i;}).map(iso).join(', ')}));
   return row;
  }
- section('characteristics',o.characteristics,stmt);
+ var focusRow=function(f){return el('div',{class:'ovrow'},[el('span',{class:'tag'+(f.status==='unknown'?' unknown':''),'data-k':f.status,text:t('ov_'+f.status)}),el('b',{text:' '+f.title}),el('div',{class:'small',text:f.why})]);};
+ section('focus',o.focusAreas,focusRow);
  section('uncertain',o.uncertain,stmt);
+ section('characteristics',o.characteristics,stmt);
  section('contradictions',o.contradictions,function(c){return el('div',{class:'ovrow'},[el('span',{class:'tag unknown','data-k':'unknown',text:t('ov_unknown')}),document.createTextNode(' '+c.text)]);});
  section('missing',o.missing,function(x){return el('div',{class:'ovrow',text:x.question});});
- section('focus',o.focusAreas,function(f){return el('div',{class:'ovrow'},[el('span',{class:'tag'+(f.status==='unknown'?' unknown':''),'data-k':f.status,text:t('ov_'+f.status)}),el('b',{text:' '+f.title}),el('div',{class:'small',text:f.why})]);});
  section('next',o.nextActions,function(x){return el('div',{class:'ovrow',text:'• '+x});});
- section('unsupported',o.unsupportedInputs,function(u){return el('div',{class:'ovrow small',text:u.sourceId+': '+u.reason});});
+ section('unsupported',o.unsupportedInputs,function(u){return el('div',{class:'ovrow small',text:iso(u.sourceId)+': '+u.reason});});
  // K-017: AI reasoning, always labelled as inference or suggestion; never shown as an observed defect.
  var ai=o.ai||{};
  function finding(f){var row=el('div',{class:'ovrow'},[el('span',{class:'tag'+(f.status==='unconfirmed'?' unknown':''),'data-k':f.status,text:f.status==='unconfirmed'?t('ov_unconfirmed'):t('ov_inferred')}),el('b',{text:' '+(f.title||f.text)})]);
   if(f.why)row.append(el('div',{class:'small',text:f.why}));
-  if(f.citations&&f.citations.length)row.append(el('div',{class:'trmeta',text:t('ovSrc')+': '+f.citations.map(function(c){return c.sourceId+' «'+c.quote+'»';}).join('; ')}));
+  if(f.citations&&f.citations.length)row.append(el('div',{class:'trmeta',text:t('ovSrc')+': '+f.citations.map(function(c){return iso(c.sourceId)+' «'+iso(c.quote)+'»';}).join('; ')}));
   return row;}
  section('ai_risks',ai.risks,finding);
  section('ai_questions',ai.sellerQuestions,finding);
  section('ai_directions',ai.directions,finding);
  if(st.data&&signedIn())m.append(el('button',{class:'link',type:'button','data-nav':'addmat',text:t('ovAddMat'),onclick:function(){openResearch(st.caseId);}}));
  if(st.data)m.append(el('button',{class:'primary',type:'button','data-nav':'inspect',text:t('ovInspect'),onclick:function(){st.view='elements';render();window.scrollTo(0,0);}}));
- m.append(el('footer',{text:o.disclaimer+' · '+t('ovGen')+': '+o.generator.provider+' ('+o.generator.kind+')'}));
+ m.append(el('footer',{text:o.disclaimer+' · '+t('ovGen')+': '+iso(o.generator.provider)}));
 }
 function analysisCard(o){
  var a=o.analysis;
- var c=el('div',{class:'notice','data-ov':'analysis',role:'note'},[el('b',{text:o.generator.kind==='ai'?t('aiUsed')+(a&&a.model?' ('+a.model+')':''):t('aiRules')})]);
+ var c=el('div',{class:'notice','data-ov':'analysis',role:'note'},[el('b',{text:o.generator.kind==='ai'?t('aiUsed')+(a&&a.model?' ('+iso(a.model)+')':''):t('aiRules')})]);
  if(a&&a.aiStatus&&a.aiStatus!=='used')c.append(el('div',{class:'small',text:t('ai_'+a.aiStatus)}));
- if(a&&a.masked){var parts=[];for(var k in a.masked)parts.push(k.replace(/_/g,' ')+': '+a.masked[k]);if(parts.length)c.append(el('div',{class:'small',text:t('aiMasked')+': '+parts.join(', ')}));}
- if(a&&a.notSent&&a.notSent.length)c.append(el('div',{class:'small',text:t('aiNotSent')+': '+a.notSent.map(function(x){return x.sourceId;}).join(', ')}));
+ if(a&&a.masked){var parts=[];for(var k in a.masked)parts.push(t('mk_'+k)+': '+a.masked[k]);if(parts.length)c.append(el('div',{class:'small',text:t('aiMasked')+': '+parts.join(', ')}));}
+ if(a&&a.notSent&&a.notSent.length)c.append(el('div',{class:'small',text:t('aiNotSent')+': '+a.notSent.map(function(x){return iso(x.sourceId);}).join(', ')}));
  return c;
 }
 function viewElements(m){
@@ -759,15 +841,18 @@ function viewElements(m){
  if(st.overview)m.append(el('button',{class:'el',type:'button','data-nav':'overview',onclick:function(){st.view='overview';render();window.scrollTo(0,0);}},[el('span',{class:'dot done'}),el('b',{text:t('ovTitle')}),el('span',{class:'cnt',text:String((st.overview.focusAreas||[]).length)})]));
  var qn=st.questions?st.questions.length:0,qo=openCount();
  m.append(el('button',{class:'el',type:'button','data-nav':'questions',onclick:function(){st.view='questions';st.qMsg=null;render();window.scrollTo(0,0);}},[el('span',{class:'dot'+(qn&&!qo?' done':'')}),el('b',{text:t('questions')}),el('span',{class:'cnt',text:qn?(qo?qo+' '+t('qOpenWord'):String(qn)):''})]));
+ var chips=el('div',{class:'chips',role:'group','aria-label':t('filterLabel')},['all','critical','open','done'].map(function(f){return el('button',{type:'button','data-filter':f,'aria-pressed':String(st.filter===f),text:t('f_'+f),onclick:function(){st.filter=f;render();}});}));
+ m.append(chips);
  elementKeys().forEach(function(k){
   var its=items().filter(function(i){return (i.element||'general')===k;});
-  var d=its.filter(isDone).length,warn=its.some(function(i){return i.status==='attention';});
-  m.append(el('button',{class:'el',type:'button',onclick:function(){st.element=k;st.view='element';render();window.scrollTo(0,0);}},[el('span',{class:'dot'+(warn?' warn':(d===its.length?' done':''))}),el('b',{text:elLabel(k)}),el('span',{class:'cnt',text:d+'/'+its.length})]));
+  var d=its.filter(isDone).length,warn=its.some(function(i){return i.status==='attention';}),co=critOpenOf(its);
+  if(st.filter==='critical'&&!co)return;if(st.filter==='open'&&d===its.length)return;if(st.filter==='done'&&d<its.length)return;
+  m.append(el('button',{class:'el',type:'button','data-el':k,onclick:function(){st.element=k;st.view='element';render();window.scrollTo(0,0);}},[el('span',{class:'dot'+(warn?' warn':(d===its.length?' done':''))}),co?critMark():null,el('b',{text:elLabel(k)}),el('span',{class:'cnt',text:d+'/'+its.length}),el('span',{class:'chev','aria-hidden':'true',text:'›'})]));
  });
  var rp=el('div',{class:'card','data-report':'1'},[el('h3',{text:t('rpTitle')}),el('p',{class:'small',text:t('rpNote')})]);
  rp.append(el('button',{class:'primary',type:'button','data-report':'html',text:t('rpOpen'),onclick:function(){getReport('html');}}),
   el('button',{class:'sec',type:'button','data-report':'pdf',style:'margin-top:8px;width:100%',text:t('rpPdf'),onclick:function(){getReport('pdf');}}));
- if(st.rpMsg)rp.append(el('div',{class:'saved'+(st.rpMsg.err?' err':''),role:'status',text:st.rpMsg.text}));
+ if(st.rpMsg)rp.append(el('div',{class:'saved'+(st.rpMsg.err?' err':''),role:st.rpMsg.err?'alert':'status',text:st.rpMsg.text}));
  m.append(rp);
  m.append(el('footer',{text:t('disc')}));
 }
@@ -778,17 +863,22 @@ function viewElement(m){
   var fl=st.flash&&st.flash.id===it.id?st.flash:null;
   var saved=el('div',{class:'saved'+(fl&&fl.err?' err':''),'aria-live':'polite',text:fl?fl.text:''});
   var card=el('div',{class:'card'});
+  if(critCodes()[it.code])card.append(el('span',{class:'tag hi','data-k':'critical',text:t('critical')}));
   card.append(el('span',{class:'tag'+(it.basis==='unknown'?' unknown':''),text:t(it.basis)}),el('h3',{text:lt(it,'title')}),el('p',{class:'small',text:lt(it,'guidance')}));
-  var row=el('div',{class:'st',role:'group','aria-label':lt(it,'title')});
-  ['not_checked','ok','attention','not_applicable'].forEach(function(s){
-   row.append(el('button',{type:'button','data-s':s,'aria-pressed':String(it.status===s),text:t('st_'+s),onclick:async function(){
+  var row=el('fieldset',{class:'st'},[el('legend',{class:'sr',text:lt(it,'title')})]);
+  ['ok','attention','not_applicable','not_checked'].forEach(function(s){
+   var inp=el('input',{type:'radio',name:'st-'+it.id,value:s,'data-s':s});inp.checked=it.status===s;
+   inp.addEventListener('change',async function(){if(!inp.checked)return;
     await save(it,{status:s},saved);say(s);
     var allDone=items().every(isDone);if(allDone)say('done');
     render();
-   }}));
+   });
+   row.append(el('label',{class:'tile','data-s':s},[inp,el('span',{text:t('st_'+s)})]));
   });
   var ta=el('textarea',{maxlength:'3000',placeholder:t('comment'),'aria-label':t('comment')});ta.value=it.comment||'';
-  ta.addEventListener('blur',async function(){if(ta.value!==(it.comment||'')){await save(it,{comment:ta.value},saved);say('comment');var b=document.querySelector('.bubble');if(b)b.textContent=bubbleText();}});
+  var tmr=null;var flush=async function(){clearTimeout(tmr);tmr=null;if(ta.value!==(it.comment||'')){await save(it,{comment:ta.value},saved);say('comment');var b=document.querySelector('.bubble');if(b)b.textContent=bubbleText();}};
+  ta.addEventListener('input',function(){clearTimeout(tmr);tmr=setTimeout(flush,600);});
+  ta.addEventListener('blur',flush);
   card.append(row,ta,saved,photoBlock(it),el('button',{class:'link',type:'button','data-q':'link',text:t('qLink'),onclick:function(){st.qDraft.itemId=it.id;st.view='questions';st.qMsg=null;render();window.scrollTo(0,0);}}));m.append(card);
  });
 }
@@ -905,9 +995,24 @@ function viewReport(m){
  m.append(rp);
  m.append(el('p',{class:'small',text:t('disc')}));
 }
+// Serbian UI in Cyrillic: transliterated at render (content stays Latin). Brands, acronyms, e-mails, links and blocks in
+// another language (lang attribute) are left as they are.
+function cyrWord(w){if(/[@\/]|\.[a-z]/i.test(w)||/[A-Z].*[A-Z]/.test(w)||/^[a-z]*[A-Z]/.test(w)&&/[a-z][A-Z]/.test(w))return w;return toCyr(w);}
+function cyrText(s){return s.replace(/\S+/g,cyrWord);}
+function cyrUi(root){
+ var skip=function(n){for(var e=n.nodeType===1?n:n.parentNode;e&&e!==root.parentNode;e=e.parentNode){if(e.getAttribute&&(e.getAttribute('translate')==='no'||(e.getAttribute('lang')&&e.getAttribute('lang')!=='sr')||e.getAttribute('dir')==='ltr'))return true;}return false;};
+ var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n,list=[];while((n=w.nextNode()))list.push(n);
+ list.forEach(function(x){if(x.nodeValue.trim()&&!skip(x))x.nodeValue=cyrText(x.nodeValue);});
+ root.querySelectorAll('[placeholder],[aria-label]').forEach(function(e){if(skip(e))return;['placeholder','aria-label'].forEach(function(a){var v=e.getAttribute(a);if(v)e.setAttribute(a,cyrText(v));});});
+}
+// First run only: character + one sentence + Skip intro (focused); auto-dismiss after 1.6 s; static under reduced motion.
+function endSplash(){if(!st.splash)return;st.splash=false;try{localStorage.setItem('yle.splash','1');}catch(e){}var o=document.querySelector('.splash');if(o)o.remove();}
+function splashEl(){var o=el('div',{class:'splash',role:'dialog','aria-modal':'true','aria-label':t('app')},[charEl('greet',t('app')),el('p',{class:'splash-t',translate:'no',text:t('app')}),el('p',{class:'hand',text:t('splashSay')})]);
+ var b=el('button',{class:'sec',type:'button','data-splash':'skip',text:t('skipIntro'),onclick:endSplash});o.append(b);setTimeout(function(){try{b.focus();}catch(e){}},0);setTimeout(endSplash,1600);return o;}
 function render(){
  var root=document.getElementById('app');root.textContent='';
- if(st.view==='show'&&st.data){root.append(showScreen());document.documentElement.lang=st.lang;return;}
+ document.documentElement.lang=st.lang;document.documentElement.dir=rtl()?'rtl':'ltr';
+ if(st.view==='show'&&st.data){root.append(showScreen());return;}
  root.append(header());
  var m=el('main',{});
  if(st.busy){m.append(el('div',{class:'say'},[charEl('thinking'),el('p',{class:'bubble',role:'status','data-m':'busy',text:st.busyText||'…'})]));}
@@ -924,8 +1029,13 @@ function render(){
  sayWrap(m);
  root.append(m);
  var vw=viewerEl();if(vw)root.append(vw);
- if(st.data&&['element','elements','questions','overview','report'].indexOf(st.view)>=0)root.append(tabs());
- document.documentElement.lang=st.lang;
+ if(st.splash&&!document.querySelector('.splash'))root.append(splashEl());
+ var hasTabs=st.data&&['element','elements','questions','overview','report'].indexOf(st.view)>=0;
+ if(hasTabs)root.append(tabs());
+ document.body.classList.toggle('has-tabs',!!hasTabs);
+ if(st.lang==='sr'&&st.uiScript==='cyr')cyrUi(root);
+ if(st.lastView!==null&&st.lastView!==st.view){var h=m.querySelector('h1,h2');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true});}catch(e){}}}
+ st.lastView=st.view;
 }
 render();
 initAccount();

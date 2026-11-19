@@ -30,3 +30,64 @@ Backend APIs, data model, authorization, approved architecture (v0.3 hashes), de
 | state-case | none | no status change |
 | state-evidence | none | no lifecycle change |
 | target `uml/v0.3/*` | none | presentation only |
+
+## Rework 1 (2026-11-19) — Hebrew / RTL and design conformity
+
+### MANDATORY — DOCUMENT CONFORMITY GATE (re-run)
+Re-read: `docs/architecture/v0.3/` 01 §4 p.0 and the scope table, 03 (browser languages), 04, 05 S3, 06 (privacy rules for logs), 08, 09 P08/D02, 10 M4; `APPROVAL.md` Q1–Q8; steering; contracts; design package `HANDOFF.md` §1–§10, `MICROCOPY.md`, `tokens.json`, `prototype/i18n.js` (he), `prototype/index.html` RTL rules; code of ui.ts, checklist-rules.ts, overview.ts, report/*. Base SHA `e1f3d9d`.
+
+#### Architecture conformity
+| Requirement | Document / section | Action | Result |
+|---|---|---|---|
+| EN/HE/RU/SR, full RTL for HE | v0.3 01 §4 p.0; 03; 04; 08; 09 P08 | HE UI (all 6 dictionaries + new keys), `dir=rtl`, RTL CSS | OK |
+| SR Latin and Cyrillic | 01 §4 p.0; 04; HANDOFF §6 | Cyrillic UI switch (render-time transliteration, content stays Latin) | OK |
+| RTL is not text-align:right | 04 «Приёмка» | logical properties, mirrored layout, isolates, bidi PDF | OK |
+| UI language ≠ seller language ≠ report language | 04; HANDOFF §5 | report requested in the UI language; question text language stays its own field | OK |
+| Stored language values | contract/migrations K-005…K-017 (`lang` CHECK ru/sr/en) | HE is display-only; server receives `en` for stored `lang` | OK (limit, see below) |
+| No change of persisted contracts | contracts steering; overview-v0.2 | overview stays English in storage; translated display copy via optional `display_lang` (response only) | OK |
+| Report and PDF | 01 §8; 05 S3 | complete RU/SR/HE `ReportStrings`; HE PDF with own bidi/RTL layout | OK |
+| Privacy in logs | 06; privacy steering | no new logging | OK |
+| Stretch label for "Hebrew RTL fully" | 01 scope table (stretch) | built because MASTER required it in the rework | OK |
+| Hebrew question/answer language label | DB CHECK `seller_questions.lang` ru/sr/en | not widened (migration needs owner approval) | **LIMIT → MASTER** |
+| Hebrew sign-in e-mail | K-016 mailer, O1 | no mailer configured; account `lang` CHECK ru/sr/en | **LIMIT → MASTER** |
+| AI output in Hebrew | O4 (AI off) | AI text shown as produced; not translated | **LIMIT (AI off)** |
+
+#### Design conformity (HANDOFF v0.1)
+| Item | Section | Before | Action | Result |
+|---|---|---|---|---|
+| Hebrew UI strings | §0, §6, i18n.js | missing | full HE dictionaries (agent-written, terminology from i18n.js he) | OK (native review: §11.4) |
+| `<html lang dir>` | §6 | lang only | `dir` set from UI language | OK |
+| Logical properties | §6 | 2 physical margins | `.tag`, `.pbtn` → `margin-inline/block` | OK |
+| Mirror chevrons, not other icons | §6 | — | chevrons are bidi-mirrored characters; icons not mirrored | OK |
+| Character mirrors in RTL | §4, §6 | no | `[dir=rtl] .char{transform:scaleX(-1)}` | OK |
+| HE: no letter-spacing/uppercase; mono → Plex Sans Hebrew 600 | §6 | no | RTL overrides for tags, labels, save state, counters | OK |
+| Bubble font in HE | §4 | Caveat (no Hebrew) | Plex Sans Hebrew 500 | OK |
+| Hebrew font self-hosted, OFL | ASSETS-LICENSE | not included | 4 woff2 (Hebrew subset) + README | OK |
+| `dir=ltr` on URL/e-mail inputs; `lang`/`dir` on other-language blocks | §6 | no | inputs `dir=ltr`; seller texts `dir=auto` + `lang` | OK |
+| LanguageButton `aria-label="Language: <name>"` | §4 | code only | added | OK |
+| SaveState in the top bar (`role=status`, polite) | §1.4, §4 | per item only | top-bar save state; offline shown honestly ("changes are not saved") | OK (offline queue: not built, see below) |
+| NoteField autosave ~600 ms | §4 | on blur | debounced input + blur | OK |
+| StatusTiles = native radios in fieldset/legend | §4, §7 | buttons `aria-pressed` | radio group | OK |
+| Filter chips, critical triangle + sr text, "n critical not checked" | §4 ChecklistRow | none | chips All/Check first/Open/Done; marks; coverage line | OK |
+| PhotoGrid remove button per thumbnail | §4 | only in viewer | 36 px × button "Remove photo n" | OK |
+| SellerDisplay "Larger text" | §4 | none | toggle | OK |
+| Focus to heading on route change | §7 | none | heading `tabindex=-1` focused | OK |
+| Errors `role=alert` | §7 | some `status` | photo/question/report errors → alert | OK |
+| Desktop ≥1024 sidebar | §2, §8 | bottom tabs everywhere | tabs become inline-start sidebar | OK |
+| Overview order Check first → Claimed → known → Not known yet | §3 | facts first | reordered | OK |
+| First-run splash, Skip intro, ≤1.6 s, "not a licensed engineer" | §1.7, §5, §10 | none | splash overlay, once | OK |
+| Generated texts in UI language | §0 (i18n), 04 | EN overview, EN report body | overview display localizer (RU/SR/HE); report strings complete | OK |
+| ≥1280 companion column | §2, §8 | — | not built | **GAP (layout extra; reported)** |
+| Offline queue (IndexedDB), photo retry veil | §9 | — | not built; needs an offline sync design | **NO BASIS in K-018 → MASTER** |
+| Thinking stage events, plans teaser, costs, versions, delegate, agents, risks, progress routes | §2, §5 | — | outside the K-018 screen list; costs/versions/delegate are roadmap in v0.3 | **NOT IN SCOPE** |
+| Language suggestion from `navigator.language` | §5 | default RU | not changed (would change the default of existing tests/users) | **GAP (reported)** |
+
+### UML impact (rework)
+| Diagram | Impact | Reason |
+|---|---|---|
+| component | none | no new endpoint or module; `overview-i18n.ts` (property-intake) and `bidi.ts` (report) are internal files |
+| domain | none | no data change; HE is display-only |
+| sequence-intake-to-report | none | same calls; optional `display_lang` / `lang=he` parameters on existing endpoints |
+| state-case | none | no status change |
+| state-evidence | none | no lifecycle change |
+| target `uml/v0.3/*` | none | presentation only |

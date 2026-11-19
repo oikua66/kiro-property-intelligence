@@ -14,3 +14,21 @@
   - Evidence required: SHA, deployment ID, URL, results. Verified by: `RUN.md`
 - [ ] 7. Owner acceptance
   - Evidence required: owner confirmation. Verified by: owner
+
+## Rework 1 (MASTER: REWORK REQUIRED — Hebrew)
+- [x] 8. Gate re-run; architecture + design conformity matrices
+  - Evidence required: tables. Verified by: `design.md` (Rework 1)
+- [x] 9. Hebrew UI (dictionaries, switch, `dir`, server language fallback), RTL CSS, Hebrew font
+  - Evidence required: page diff, tests. Verified by: `tests/modules/report/hebrew-rtl.test.ts`
+- [x] 10. Checklist, phrases, overview display localization (HE/RU/SR), errors
+  - Evidence required: tests. Verified by: `tests/modules/report/hebrew-rtl.test.ts`, `npm test`
+- [x] 11. Report: complete RU/SR/HE strings; HE PDF (bidi, RTL layout)
+  - Evidence required: tests, PDF pages. Verified by: `tests/modules/report/hebrew-rtl.test.ts`, `screens/he-pdf-he-p*.png`
+- [x] 12. Other HANDOFF gaps fixed (list in `design.md`)
+  - Evidence required: tests, screenshots. Verified by: `tests/modules/report/hebrew-rtl.test.ts`, `screens/he-*`
+- [x] 13. Checks: tsc, docs:uml, npm test, esbuild; Hebrew screenshots 390/1280 px
+  - Evidence required: counts, exit codes, PNG. Verified by: `RUN.md`
+- [x] 14. Local commit, new Preview deployment
+  - Evidence required: SHA, deployment ID. Verified by: `RUN.md`
+- [ ] 15. Owner acceptance of the rework
+  - Evidence required: owner confirmation. Verified by: owner
