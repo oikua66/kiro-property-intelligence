@@ -276,6 +276,11 @@ export class NeonCaseRepository implements CaseRepository {
     return mapItem(rows[0]);
   }
 
+  /** K-017: a later analysis of the same case. History is kept: getOverview returns the newest. */
+  async appendOverview(caseId: string, overview: FreeOverview): Promise<void> {
+    await this.pool.query("insert into public.case_events(case_id, event_type, payload) values ($1,'intake.analyzed',$2::jsonb)", [caseId, JSON.stringify({ overview })]);
+  }
+
   protected async event(c: PoolClient, caseId: string, type: string, payload: Record<string, unknown>): Promise<void> {
     await c.query('insert into public.case_events(case_id, event_type, payload) values ($1,$2,$3::jsonb)', [caseId, type, JSON.stringify(payload)]);
   }

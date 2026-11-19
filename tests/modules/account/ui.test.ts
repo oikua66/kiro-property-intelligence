@@ -8,6 +8,12 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const CASE = '11111111-1111-4111-8111-111111111111';
 const SESSION = '55555555-5555-4555-8555-555555555555';
 const TOKEN = 'A'.repeat(43);
+const OVERVIEW = {
+  schemaVersion: 'overview-v0.2', generatedAt: '2026-11-19T00:00:00Z', generator: { provider: 'deterministic-rules', kind: 'deterministic', version: 'x' },
+  identity: { title: 'House, 160 m², Novi Sad', propertyType: 'house', subtype: null, location: 'Novi Sad', status: 'reported', citations: [] },
+  characteristics: [], uncertain: [], contradictions: [], missing: [], focusAreas: [], nextActions: [], sources: [], unsupportedInputs: [], disclaimer: 'Preliminary.',
+  analysis: { provider: 'deterministic-rules', kind: 'deterministic', model: null, aiStatus: 'not_configured', maskingVersion: 'mask-v0.1', masked: {}, sent: [], notSent: [] },
+};
 
 function page(opts: { me: 'in' | 'out' | 'off'; hash?: string }) {
   const calls: Array<{ url: string; method: string; body: any; headers: Headers }> = [];
@@ -37,6 +43,10 @@ function page(opts: { me: 'in' | 'out' | 'off'; hash?: string }) {
           return json({}, 404);
         }
         if (u.startsWith('/api/questions')) return json([]);
+        if (u.startsWith('/api/materials')) {
+          entries.push({ id: 'e1', caseId: CASE, propertyId: 'p', createdAt: '2026-11-19T00:00:00Z', status: 'open', lang: 'en', summary: { type: 'house', area: 160, city: 'Novi Sad' } });
+          return json({ ...agg, caseId: CASE, overview: OVERVIEW, analysis: OVERVIEW.analysis, materials: [] }, 201);
+        }
         if (u.startsWith('/api/case')) {
           if (method === 'POST' && u === '/api/case') {
             entries.push({ id: 'e1', caseId: CASE, propertyId: 'p', createdAt: '2026-11-19T00:00:00Z', status: 'open', lang: 'en', summary: { type: 'house', area: 160, city: 'Novi Sad' } });
@@ -71,18 +81,23 @@ test('signed out: the sign-in screen asks for an email only; no token or passwor
 
 test('link in the fragment: completes once, leaves the address bar, opens the portfolio; new research uses the standard path', async () => {
   const p = page({ me: 'out', hash: '#signin=' + TOKEN });
-  await p.until(() => !!p.d.querySelector('[data-new=house]'), 'portfolio');
+  await p.until(() => !!p.d.querySelector('[data-new=research]'), 'portfolio');
   const done = p.calls.find((c) => c.url === '/api/account?action=complete')!;
   assert.equal(done.body.token, TOKEN);
   assert.equal(p.w.location.hash, '', 'token removed from the address bar');
   assert.match(p.d.body.textContent!, /My properties/);
   assert.match(p.d.body.textContent!, /anna\.test@example\.org/);
-  (p.d.querySelector('[data-new=house]') as HTMLElement).click();
-  await p.until(() => !!p.d.querySelector('[data-nav=portfolio]'), 'case opened');
-  const create = p.calls.find((c) => c.url === '/api/case' && c.method === 'POST')!;
-  assert.deepEqual(create.body.intake, { fixture: 'house' });
+  (p.d.querySelector('[data-new=research]') as HTMLElement).click();
+  await p.until(() => !!p.d.querySelector('[data-m=sample-house]'), 'materials view');
+  (p.d.querySelector('[data-m=sample-house]') as HTMLElement).click();
+  (p.d.querySelector('[data-m=run]') as HTMLElement).click();
+  await p.until(() => !!p.d.querySelector('[data-nav=inspect]'), 'overview after analysis');
+  const create = p.calls.find((c) => c.url === '/api/materials?action=analyze')!;
+  assert.deepEqual(create.body.materials.map((m: any) => m.kind + ':' + m.sample), ['sample:house'], 'samples go through the standard materials path (K-017)');
   assert.ok(!create.headers.get('x-case-token'), 'no token header on the standard path');
   assert.equal(p.calls.filter((c) => c.url.includes('action=demo')).length, 0, 'the demo API is not used');
+  (p.d.querySelector('[data-nav=inspect]') as HTMLElement).click();
+  await p.until(() => !!p.d.querySelector('[data-nav=portfolio]'), 'case opened');
   (p.d.querySelector('[data-nav=portfolio]') as HTMLElement).click();
   await p.until(() => !!p.d.querySelector(`[data-entry="${CASE}"]`), 'entry listed');
   assert.match(p.d.querySelector(`[data-entry="${CASE}"]`)!.textContent!, /House · 160 m² · Novi Sad/);

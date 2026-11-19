@@ -80,7 +80,7 @@ package "Property and Inspection Case (existing)" {
     HTML and PDF built per request
     .. versions planned; inspection_reports unused ..
   }
-  class SourceMaterial <<planned>> {
+  class SourceMaterial <<migration_pending>> {
     kind : text, url, pdf, image, email, prepared sample
     support : supported, tested, unsupported
     .. own contract, not the photo key regex ..
@@ -130,7 +130,7 @@ package "Personal data processing (planned)" {
   }
   class AuditEvent <<planned>>
   class DataDeletionRequest <<migration_pending>>
-  class AIAnalysis <<planned>> {
+  class AIAnalysis <<migration_pending>> {
     model, parameters, masking version
     .. no raw personal data, no full prompts ..
   }

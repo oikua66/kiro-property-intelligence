@@ -167,7 +167,7 @@ test('input validation: empty, too many, bad kind, duplicate ids, oversized text
   await assert.rejects(svc.analyze('x'), /non-empty/);
   await assert.rejects(svc.analyze([{ id: 'a', kind: 'scrape', label: 'x' }]), /unknown kind/);
   await assert.rejects(svc.analyze([{ id: 'a', kind: 'listing_text', text: 'x' }, { id: 'a', kind: 'listing_text', text: 'y' }]), /duplicate/);
-  await assert.rejects(svc.analyze(Array.from({ length: 11 }, (_, i) => ({ id: `s${i}`, kind: 'listing_text', text: 'x' }))), /at most/);
+  await assert.rejects(svc.analyze(Array.from({ length: 21 }, (_, i) => ({ id: `s${i}`, kind: 'listing_text', text: 'x' }))), /at most/);
   await assert.rejects(svc.analyze([{ id: 'a', kind: 'listing_text', text: 'x'.repeat(20_001) }]), /too long/);
 });
 

@@ -1,0 +1,103 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { JSDOM } from 'jsdom';
+import { renderInspectionPage } from '../../../modules/inspection-case/ui';
+import { IntakeService, OpenAIAnalysisProvider } from '../../../modules/property-intake';
+import { DEMO_APARTMENT } from '../../../fixtures/intake/demo-properties';
+import { fakeAI } from '../property-intake/fake-ai';
+
+// K-017 AC10, offline: real page script in jsdom; /api/* answered by a fake that returns a real overview made with the FAKE AI.
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const CASE = '11111111-1111-4111-8111-111111111111';
+
+async function page(answer: 'ok' | '422' | '415' = 'ok') {
+  const r = await new IntakeService(new OpenAIAnalysisProvider({ apiKey: 'test-key-not-real', fetchImpl: fakeAI().fetch })).analyze(DEMO_APARTMENT);
+  const overview = { ...r.overview, analysis: { provider: 'openai', kind: 'ai', model: 'gpt-4o-mini', aiStatus: 'used', maskingVersion: 'mask-v0.1', masked: { email: 1 }, sent: [], notSent: [{ sourceId: 'm-photo', reason: 'stored only' }] } };
+  const agg = { case: { id: CASE, propertyId: 'p', status: 'open', lang: 'en', profile: r.profile, version: 1 }, propertyRecord: null,
+    sessions: [{ id: 'sess', caseId: CASE, status: 'active', lang: 'en', startedAt: '', endedAt: null }], checklist: [], evidence: [], events: [] };
+  const calls: Array<{ url: string; body: any }> = [];
+  const dom = new JSDOM(renderInspectionPage(), {
+    url: 'http://page.local/', runScripts: 'dangerously', pretendToBeVisual: true,
+    beforeParse(w: any) {
+      w.alert = () => undefined; w.scrollTo = () => undefined;
+      w.localStorage.setItem('yle.v1', JSON.stringify({ lang: 'en' }));
+      w.fetch = async (u: string, o: RequestInit = {}) => {
+        const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json' } });
+        calls.push({ url: u, body: o.body ? JSON.parse(String(o.body)) : null });
+        if (u.startsWith('/api/account')) {
+          const a = new URL(u, 'http://x').searchParams.get('action');
+          if (a === 'me') return json({ account: { email: 'anna.test@example.org', lang: 'en', emailVerified: true, createdAt: '2026-11-19T00:00:00Z' }, portfolio: { id: 'pf' } });
+          return json({ entries: [] });
+        }
+        if (u.startsWith('/api/materials')) {
+          if (answer === '422') return json({ error: 'not_enough_information', overview: { ...overview, missing: [{ field: 'property_type', question: 'Is this an apartment or a house?' }] }, stored: false }, 422);
+          if (answer === '415') return json({ error: 'unsupported_file', detail: 'x' }, 415);
+          return json({ ...agg, caseId: CASE, overview, analysis: overview.analysis, materials: [] }, u.includes('case_id=') ? 200 : 201);
+        }
+        if (u.startsWith('/api/questions')) return json([]);
+        if (u.startsWith('/api/case')) return u.includes('action=overview') ? json(overview) : json(agg);
+        return json({}, 404);
+      };
+    },
+  });
+  const d = dom.window.document, w = dom.window as any;
+  const until = async (fn: () => boolean, label: string) => { const t = Date.now(); while (Date.now() - t < 4000) { if (fn()) return; await sleep(15); } throw new Error('timeout ' + label + ': ' + d.getElementById('app')!.textContent!.slice(0, 300)); };
+  const click = (sel: string) => (d.querySelector(sel) as HTMLElement).click();
+  await until(() => !!d.querySelector('[data-new=research]'), 'portfolio');
+  click('[data-new=research]');
+  await until(() => !!d.querySelector('[data-m=run]'), 'materials view');
+  return { d, w, calls, until, click };
+}
+
+test('add text, a PDF and a sample; remove one; analyse; see the AI result and go to the inspection', async () => {
+  const p = await page();
+  assert.equal(p.d.querySelectorAll('[data-demo], [data-type]').length, 0, 'no apartment/house type choice');
+  (p.d.querySelector('[data-m=text]') as HTMLTextAreaElement).value = 'Stan 58 m2, Novi Sad';
+  p.click('[data-m=add-text]');
+  const fi = p.d.querySelector('[data-m=file]') as HTMLInputElement;
+  Object.defineProperty(fi, 'files', { value: [new p.w.File([new Uint8Array(Buffer.from('%PDF-1.4 test'))], 'register.pdf', { type: 'application/pdf' })], configurable: true });
+  fi.dispatchEvent(new p.w.Event('change'));
+  await p.until(() => /register\.pdf/.test(p.d.querySelector('[data-m=list]')!.textContent!), 'pdf listed');
+  p.click('[data-m=sample-apartment]');
+  (p.d.querySelector('[data-m=url]') as HTMLInputElement).value = 'https://example.org/ad/1';
+  p.click('[data-m=add-url]');
+  assert.equal(p.d.querySelectorAll('[data-m=list] .ovrow').length, 4);
+  (p.d.querySelectorAll('[data-m=remove]')[3] as HTMLElement).click();
+  assert.equal(p.d.querySelectorAll('[data-m=list] .ovrow').length, 3);
+  assert.match(p.d.getElementById('app')!.textContent!, /hide e-mails, phone numbers/);
+  p.click('[data-m=run]');
+  await p.until(() => !!p.d.querySelector('[data-ov=analysis]'), 'result');
+  const req = p.calls.find((c) => c.url === '/api/materials?action=analyze')!;
+  assert.deepEqual(req.body.materials.map((m: any) => m.kind), ['text', 'file', 'sample']);
+  assert.equal(req.body.materials[1].content_base64, Buffer.from('%PDF-1.4 test').toString('base64'));
+  assert.equal(req.body.materials[1].size, undefined, 'only the needed fields are sent');
+  assert.match(p.d.querySelector('[data-ov=analysis]')!.textContent!, /Analysed by AI \(gpt-4o-mini\).*Hidden before the analysis: email: 1.*Not sent to the AI: m-photo/);
+  assert.match(p.d.querySelector('[data-ov=contradictions]')!.textContent!, /58 m²/);
+  assert.match(p.d.querySelector('[data-ov=ai_risks]')!.textContent!, /Possible risks \(AI inference, not an inspection\).*Possible roof leaks/);
+  assert.match(p.d.querySelector('[data-ov=ai_risks]')!.textContent!, /not confirmed/, 'an AI item without a quote is marked');
+  assert.ok(p.d.querySelector('[data-ov=ai_questions]') && p.d.querySelector('[data-ov=ai_directions]') && p.d.querySelector('[data-ov=focus]'));
+  // add later materials to the same case
+  p.click('[data-nav=addmat]');
+  await p.until(() => /Add materials to this property/.test(p.d.getElementById('app')!.textContent!), 'add view');
+  assert.match(p.d.querySelector('[data-m=run]')!.textContent!, /Analyse again/);
+  p.click('[data-m=run]');
+  await p.until(() => p.calls.some((c) => c.url === `/api/materials?action=analyze&case_id=${CASE}`), 're-analysis');
+  await p.until(() => !!p.d.querySelector('[data-nav=inspect]'), 'back to result');
+  p.click('[data-nav=inspect]');
+  await p.until(() => !!p.d.querySelector('[data-nav=questions]'), 'inspection elements');
+});
+
+test('honest messages: not enough information (with what is missing), unsupported file, nothing added', async () => {
+  const a = await page('422');
+  a.click('[data-m=run]');
+  assert.match(a.d.querySelector('[data-m=msg]')!.textContent!, /Add at least one material/);
+  a.click('[data-m=sample-house]');
+  a.click('[data-m=run]');
+  await a.until(() => !!a.d.querySelector('[data-m=draft]'), '422 draft');
+  assert.match(a.d.querySelector('[data-m=msg]')!.textContent!, /Nothing was saved/);
+  assert.match(a.d.querySelector('[data-m=draft]')!.textContent!, /apartment or a house/);
+  const b = await page('415');
+  b.click('[data-m=sample-house]');
+  b.click('[data-m=run]');
+  await b.until(() => /not supported. Use PDF, JPEG, PNG or WebP/.test(b.d.getElementById('app')!.textContent!), '415 message');
+});

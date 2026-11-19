@@ -8,13 +8,15 @@ import type { QuestionRepository } from '../../../modules/inspection-case/questi
 import { createReportHandler } from '../../../modules/report';
 import { NeonPropertyMemoryRepository } from '../../../modules/storage/neon';
 import { createCasePool } from '../property-intake/case-pgmem';
+import { createMaterialsHandler, NeonMaterialRepository } from '../../../modules/materials';
+import { OpenAIAnalysisProvider } from '../../../modules/property-intake/openai';
 
 // Offline world for K-016: pg-mem database, real handlers, real EmailLinkAuthProvider, in-memory mailer and photo store.
 // Not live: no real email is sent, no remote database is touched.
 export const SERVER_TOKEN = 'k016-test-server-token';
 export const BASE_PLACEHOLDER = 'http://127.0.0.1';
 
-export async function startWorld(opts: { perClient?: number; perEmail?: number } = {}) {
+export async function startWorld(opts: { perClient?: number; perEmail?: number; aiFetch?: typeof fetch; dailyRuns?: number; noStorage?: boolean } = {}) {
   const pool = createCasePool();
   const accounts = new NeonAccountRepository(pool);
   const mailer = new MemoryMailer();
@@ -33,7 +35,12 @@ export async function startWorld(opts: { perClient?: number; perEmail?: number }
     list: async () => [],
     create: async (caseId: string, q: { text: string }) => ({ id: 'q', caseId, text: q.text }),
   } as unknown as QuestionRepository;
+  const materials = new NeonMaterialRepository(pool);
+  const logs: string[] = [];
+  const aiProvider = opts.aiFetch ? new OpenAIAnalysisProvider({ apiKey: 'test-key-not-real', fetchImpl: opts.aiFetch }) : null;
   const routes: Record<string, ReturnType<typeof createCaseHandler>> = {
+    '/api/materials': createMaterialsHandler({ apiToken: () => SERVER_TOKEN, cases: () => cases, materials: () => materials, storage: () => (opts.noStorage ? null : storage),
+      ai: () => ({ provider: aiProvider, dailyRuns: opts.dailyRuns ?? 100 }), auth: () => auth, log: (m) => logs.push(m) }),
     '/api/account': createAccountHandler({ auth: () => auth, serverSecret: () => SERVER_TOKEN }),
     '/api/case': createCaseHandler({ apiToken: () => SERVER_TOKEN, repo: () => cases, auth: () => auth }),
     '/api/evidence': createEvidenceHandler({ apiToken: () => SERVER_TOKEN, repo: () => cases, service: () => evidence, auth: () => auth }),
@@ -47,7 +54,7 @@ export async function startWorld(opts: { perClient?: number; perEmail?: number }
   });
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  return { pool, accounts, mailer, cases, storage, server, base: () => base, close: () => new Promise<void>((r) => server.close(() => r())) };
+  return { pool, accounts, mailer, cases, storage, materials, logs, server, base: () => base, close: () => new Promise<void>((r) => server.close(() => r())) };
 }
 
 export type World = Awaited<ReturnType<typeof startWorld>>;

@@ -12,6 +12,8 @@ import { createReportHandler } from '../modules/report';
 import { renderInspectionPage } from '../modules/inspection-case/ui';
 import { assertTestBranch } from './neon-guard';
 import { authFromEnv, createAccountHandler } from '../modules/account';
+import { createMaterialsHandler, NeonMaterialRepository } from '../modules/materials';
+import { createAnalysisProvider } from '../modules/property-intake/openai';
 
 const pool = createNeonPool(assertTestBranch(process.env.K002_DATABASE_URL), 3);
 const repo = new NeonCaseRepository(pool, new NeonPropertyMemoryRepository(pool));
@@ -44,10 +46,17 @@ const auth = authFromEnv(pool, {
   AUTH_INSECURE_COOKIE: process.env.AUTH_INSECURE_COOKIE ?? 'true',
 });
 const accountApi = createAccountHandler({ auth: () => auth, serverSecret: () => token });
+// K-017: needs migration 20261119010000; real AI only with the full AI_ANALYSIS_* configuration (owner decision O4).
+const aiChoice = createAnalysisProvider();
+const materialsApi = createMaterialsHandler({
+  apiToken: () => token, cases: () => repo, materials: () => new NeonMaterialRepository(pool),
+  storage: () => new FileEvidenceStorage('.local-evidence'), ai: () => aiChoice, auth: () => auth,
+});
 
 createServer((req, res) => {
   const path = new URL(req.url ?? '/', 'http://x').pathname;
   if (path === '/api/account') return void accountApi(req, res);
+  if (path === '/api/materials') return void materialsApi(req, res);
   if (path === '/api/case') return void api(req, res);
   if (path === '/api/report') return void reportApi(req, res);
   if (path === '/api/questions') return void questionsApi(req, res);

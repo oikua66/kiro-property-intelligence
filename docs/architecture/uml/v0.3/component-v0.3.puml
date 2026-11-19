@@ -20,10 +20,10 @@ package "Vercel server API" {
   component "AuthSession + Authorization\nsession -> account/workspace -> case -> asset/report" as Authz <<migration_pending>>
   component "Client Portfolio service (list, export)\nmodules/account" as Portfolio <<migration_pending>>
   component "Private Portfolio Search\n(filters within the owner)" as PSearch <<planned>>
-  component "Material ingestion\nMIME/signature, size, quarantine, SSRF guard" as Ingest <<planned>>
-  component "Privacy processing\nminimize, pseudonymize, PII tests" as Privacy <<planned>>
+  component "Material ingestion modules/materials\nmagic bytes, size, PDF text layer;\nplanned: malware scan, quarantine, URL fetch with SSRF guard" as Ingest <<migration_pending>>
+  component "Privacy processing minimizeForAI\nmask contacts and ID numbers (not anonymisation)" as Privacy <<implemented>>
   component "IntakeService + PropertyTypeClassifier\nmodules/property-intake" as Intake <<implemented>>
-  component "AIAnalysisProvider\nreal provider, server-side" as AI <<planned>>
+  component "OpenAIAnalysisProvider\nserver-side, quotes verified" as AI <<off_by_default>>
   component "DeterministicAnalysisProvider\n(today)" as Det <<implemented>>
   component "Assessment / question suggestion" as Assess <<planned>>
   component "TranslationProvider\nmodules/inspection-case/translation" as Tr <<partial>>

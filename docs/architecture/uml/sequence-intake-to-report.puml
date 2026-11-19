@@ -10,6 +10,7 @@ autonumber
 actor Buyer
 participant "Mobile page\n(ui.ts)" as UI
 participant "/api/account" as ApiAcc
+participant "/api/materials" as ApiMat
 participant "/api/case" as ApiCase
 participant "IntakeService" as Intake
 participant "Deterministic\nAnalysisProvider" as Rules
@@ -36,6 +37,26 @@ UI -> ApiCase : POST {intake:{fixture | sources}} (cookie, no token)
 ApiCase -> Cases : createCase(..., {portfolioId}) — case + portfolio entry in one transaction
 ApiCase --> UI : 201 case + overview, no access token
 note over ApiCase, DB : every later call: session -> account -> portfolio -> case -> evidence/report;\na case in a portfolio ignores case tokens; foreign case = 404
+
+== 0b. Materials and analysis (K-017; code + offline tests; migration not applied; real AI off) ==
+UI -> ApiMat : POST ?action=analyze {materials: text | file(base64) | url | sample} (cookie)
+ApiMat -> ApiMat : prepare: magic bytes, PDF text layer, limits; images and links not analysed
+ApiMat -> ApiMat : minimize: mask e-mail, phone, IBAN, card, ID numbers
+alt AI configured and daily cap left
+  ApiMat -> Intake : OpenAIAnalysisProvider (masked text only)
+  note right of ApiMat : server keeps a claim only if its quote is in the cited source;\nstatus from source kind; AI failure -> rules result + aiStatus
+else
+  ApiMat -> Intake : DeterministicAnalysisProvider (labelled as rules)
+end
+alt new research, type and area known
+  ApiMat -> Cases : createCase(..., {portfolioId}) + case_materials rows; originals -> EvidenceStorage
+  ApiMat --> UI : 201 overview-v0.2 + materials
+else type or area unknown
+  ApiMat --> UI : 422 overview, nothing stored
+else existing case (case_id, canAccessCase)
+  ApiMat -> DB : append intake.analyzed (history kept)
+  ApiMat --> UI : 200 newest overview
+end
 
 == 1. Intake (public demo, no server token — K-012b; kept per Q1, shown only when sign-in is off) ==
 Buyer -> UI : open demo apartment / house

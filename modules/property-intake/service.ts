@@ -26,7 +26,7 @@ export interface IntakeResult {
   sources: IntakeSourceRecord[];
 }
 
-const MAX_SOURCES = 10;
+const MAX_SOURCES = 20; // K-017: a case can collect materials over time
 const MAX_TEXT = 20_000;
 const KINDS = ['listing_text', 'structured', 'seller_statement', 'official_record', 'url', 'document'];
 
@@ -56,12 +56,13 @@ export function validateSources(input: unknown): IntakeSourceInput[] {
 
 /** IntakeService: sources -> understanding -> case profile + free overview. No network, no database. */
 export class IntakeService {
+  get providerInfo(): { name: string; kind: 'deterministic' | 'ai'; version: string } { return { name: this.provider.name, kind: this.provider.kind, version: this.provider.version }; }
   constructor(private readonly provider: AIAnalysisProvider = new DeterministicAnalysisProvider(), private readonly now: () => Date = () => new Date()) {}
 
   async analyze(rawSources: unknown): Promise<IntakeResult> {
     const sources = validateSources(rawSources);
-    const { records, understanding } = await this.provider.analyze(sources);
-    const overview = buildOverview(understanding, records, { provider: this.provider.name, kind: this.provider.kind, version: this.provider.version }, this.now());
+    const { records, understanding, findings } = await this.provider.analyze(sources);
+    const overview = buildOverview(understanding, records, { provider: this.provider.name, kind: this.provider.kind, version: this.provider.version }, this.now(), findings);
     return { overview, understanding, profile: profileFromUnderstanding(understanding), sources: records };
   }
 }

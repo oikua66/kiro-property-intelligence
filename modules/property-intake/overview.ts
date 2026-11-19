@@ -1,7 +1,7 @@
 import { generateAdaptiveChecklist } from '../inspection-case/checklist-rules';
 import type { PropertyProfile } from '../inspection-case/types';
 import type {
-  Citation, FieldName, FieldValue, FocusArea, FreeOverview, IntakeSourceRecord, OverviewStatement, PropertyUnderstanding,
+  AIFindings, Citation, FieldName, FieldValue, FocusArea, FreeOverview, IntakeSourceRecord, OverviewStatement, PropertyUnderstanding,
 } from './types';
 
 const LABEL: Record<FieldName, string> = {
@@ -89,7 +89,7 @@ export function profileFromUnderstanding(u: PropertyUnderstanding): PropertyProf
 }
 
 export function buildOverview(
-  u: PropertyUnderstanding, records: IntakeSourceRecord[], generator: FreeOverview['generator'], now = new Date(),
+  u: PropertyUnderstanding, records: IntakeSourceRecord[], generator: FreeOverview['generator'], now = new Date(), findings?: AIFindings,
 ): FreeOverview {
   const profile = profileFromUnderstanding(u);
   const codes = new Set(profile ? generateAdaptiveChecklist(profile).map((i) => i.code) : []);
@@ -127,7 +127,8 @@ export function buildOverview(
   next.push('Order an independent check by a qualified specialist before deciding.');
 
   return {
-    schemaVersion: 'overview-v0.1',
+    schemaVersion: findings ? 'overview-v0.2' : 'overview-v0.1',
+    ...(findings ? { ai: findings } : {}),
     generatedAt: now.toISOString(),
     generator,
     identity: { title, propertyType: u.propertyType, subtype: u.subtype, location, status: u.fields.property_type?.status ?? 'unknown', citations: u.typeBasis },

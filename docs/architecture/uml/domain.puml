@@ -102,7 +102,7 @@ package "Seller dialogue" {
 
 package "Values (not stored as tables)" {
   class FreeOverview <<value>> {
-    schemaVersion : 'overview-v0.1'
+    schemaVersion : 'overview-v0.1' | 'overview-v0.2' (K-017: + ai findings, analysis record)
     identity, characteristics, uncertain
     contradictions, missing, focusAreas
     nextActions, sources, unsupportedInputs
@@ -139,6 +139,21 @@ package "Schema only — tables exist, no code uses them" {
   }
   class InspectionReport <<schema_only>> {
     .. table: inspection_reports ..
+  }
+}
+
+package "Case materials and AI runs (K-017; migration 20261119010000 not applied)" {
+  class CaseMaterial <<migration_pending>> {
+    .. table: case_materials ..
+    kind : text | pdf | image | url | sample
+    role : listing | seller | official
+    extraction, sent_to_ai, status
+    original only in EvidenceStorage
+  }
+  class AIAnalysisRun <<migration_pending>> {
+    .. table: ai_analysis_runs ..
+    provider, model, input_chars, outcome : used | failed
+    no prompt, no answer
   }
 }
 
@@ -213,4 +228,7 @@ PortfolioEntry "0..1" -- "1" InspectionCase : owner of
 PortfolioEntry "*" -- "1" PropertyRecordRow
 Account "1" -- "*" AccountDeletionRequest
 SignInLink ..> Account : creates on first use
+InspectionCase "1" -- "*" CaseMaterial
+CaseMaterial ..> FreeOverview : masked text becomes a source
+AIAnalysisRun ..> InspectionCase
 @enduml

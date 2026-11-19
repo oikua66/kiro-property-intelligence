@@ -101,12 +101,17 @@ export async function buildReportSnapshot(input: SnapshotInput): Promise<ReportS
   const reasoning: ReportEntry[] = [];
   for (const s of ov?.characteristics ?? []) if (s.status === 'inferred') reasoning.push({ kind: 'inferred', critical: false, title: s.text.replace(/ \(inferred\)$/, ''), source: [...new Set(s.citations.map((x) => x.sourceId))].join(', ') });
   for (const f of ov?.focusAreas ?? []) if (f.status === 'inferred' || f.status === 'reported') reasoning.push({ kind: 'inferred', critical: true, title: f.title, detail: f.why, source: f.basis.join(', ').replace(/_/g, ' ') });
+  // K-017: AI reasoning stays "inferred"; it is never an observation. Marker text is English for now (PDF is English only).
+  const aiSrc = (cs: Array<{ sourceId: string }>) => (cs.length ? `AI analysis · ${[...new Set(cs.map((c) => c.sourceId))].join(', ')}` : 'AI analysis · no source quote');
+  for (const r of ov?.ai?.risks ?? []) reasoning.push({ kind: 'inferred', critical: false, title: `Possible risk (AI): ${r.title}`, detail: `${r.why} Not observed; to be checked.`.trim(), source: aiSrc(r.citations) });
+  for (const d of ov?.ai?.directions ?? []) reasoning.push({ kind: 'inferred', critical: false, title: `Suggested check (AI): ${d.title}`, detail: d.why || undefined, source: aiSrc(d.citations) });
 
   const unknown: ReportEntry[] = [];
   for (const i of items.filter((x) => x.status === 'not_checked' && crit(x))) unknown.push({ kind: 'not_checked', critical: true, title: `${S.entry.criticalNotChecked}: ${textOf(i, lang)}` });
   for (const x of ov?.contradictions ?? []) unknown.push({ kind: 'unknown', critical: true, title: `${S.entry.contradiction}: ${x.text}` });
   for (const i of items.filter((x) => x.status === 'not_applicable')) unknown.push({ kind: 'couldnt_check', critical: crit(i), title: textOf(i, lang), detail: S.entry.couldntCheck(i.comment.trim()) });
   for (const m of ov?.missing ?? []) unknown.push({ kind: 'unknown', critical: false, title: m.question, detail: S.entry.missing });
+  for (const q of ov?.ai?.sellerQuestions ?? []) unknown.push({ kind: 'unknown', critical: false, title: q.text, detail: `Suggested question (AI), not asked yet.${q.why ? ` ${q.why}` : ''}`, source: aiSrc(q.citations) });
   for (const q of input.questions) {
     if (q.answers.length) continue;
     unknown.push({ kind: 'unknown', critical: false, title: q.text, detail: q.status === 'no_answer' ? S.entry.noAnswer : S.entry.unanswered, lang: q.lang !== lang ? q.lang : undefined });

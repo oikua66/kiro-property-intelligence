@@ -111,11 +111,17 @@ var TO={
 };
 // K-016: sign-in, portfolio and account texts. No technical token is ever shown or asked for.
 var TA={
- ru:{acTitle:'Вход или регистрация',acWhy:'Нужен только email. Мы пришлём ссылку для входа, пароль не нужен. Новый адрес — новый аккаунт.',acEmail:'Email',acSend:'Получить ссылку для входа',acSent:'Если адрес верный, письмо со ссылкой уже отправлено. Ссылка действует 15 минут и работает один раз. Ссылка потерялась — запросите новую.',acBadEmail:'Проверьте адрес email.',acBusy:'Слишком много попыток. Попробуйте позже.',acFail:'Не получилось. Попробуйте ещё раз.',acLinkBad:'Ссылка недействительна или устарела. Запросите новую.',acPrivacy:'Условия использования и политика конфиденциальности ещё готовятся. Не загружайте чужие документы и лишние личные данные.',pfTitle:'Мои объекты',pfEmpty:'Пока пусто. Начните новое исследование.',pfNew:'Новое исследование',pfNewNote:'Пока доступны подготовленные примеры материалов. Тип объекта система определит сама.',pfApt:'Пример материалов: квартира',pfHouse:'Пример материалов: дом',pfBack:'← Мои объекты',pfFail:'Не удалось создать исследование. Попробуйте ещё раз.',pfOpenFail:'Не удалось открыть объект.',acAccount:'Аккаунт',acSince:'С нами с',acExport:'Скачать мои данные (JSON)',acDelete:'Запросить удаление аккаунта',acDelConfirm:'Отправить запрос на удаление аккаунта? Удаление выполняется вручную после проверки.',acDelDone:'Запрос записан. Удаление выполняется вручную после проверки, пока не автоматически.',acSignOut:'Выйти',t_house:'Дом',t_apartment:'Квартира',t_other:'Объект'},
- sr:{acTitle:'Prijava ili registracija',acWhy:'Potreban je samo email. Poslaćemo link za prijavu, lozinka nije potrebna. Nova adresa — novi nalog.',acEmail:'Email',acSend:'Pošalji link za prijavu',acSent:'Ako je adresa ispravna, poruka sa linkom je poslata. Link važi 15 minuta i radi jednom. Izgubili ste link — zatražite novi.',acBadEmail:'Proverite email adresu.',acBusy:'Previše pokušaja. Pokušajte kasnije.',acFail:'Nije uspelo. Pokušajte ponovo.',acLinkBad:'Link nije važeći ili je istekao. Zatražite novi.',acPrivacy:'Uslovi korišćenja i politika privatnosti su još u pripremi. Ne otpremajte tuđa dokumenta i suvišne lične podatke.',pfTitle:'Moje nekretnine',pfEmpty:'Još ništa. Započnite novo istraživanje.',pfNew:'Novo istraživanje',pfNewNote:'Za sada su dostupni pripremljeni primeri materijala. Tip nekretnine sistem određuje sam.',pfApt:'Primer materijala: stan',pfHouse:'Primer materijala: kuća',pfBack:'← Moje nekretnine',pfFail:'Istraživanje nije napravljeno. Pokušajte ponovo.',pfOpenFail:'Nekretnina nije otvorena.',acAccount:'Nalog',acSince:'Sa nama od',acExport:'Preuzmi moje podatke (JSON)',acDelete:'Zatraži brisanje naloga',acDelConfirm:'Poslati zahtev za brisanje naloga? Brisanje se radi ručno posle provere.',acDelDone:'Zahtev je zabeležen. Brisanje se radi ručno posle provere, još ne automatski.',acSignOut:'Odjava',t_house:'Kuća',t_apartment:'Stan',t_other:'Nekretnina'},
- en:{acTitle:'Sign in or create an account',acWhy:'Only an email is needed. We send a sign-in link; no password. A new address creates a new account.',acEmail:'Email',acSend:'Send me a sign-in link',acSent:'If the address is valid, an email with a link is on its way. The link works once for 15 minutes. Lost it? Ask for a new one.',acBadEmail:'Please check the email address.',acBusy:'Too many attempts. Please try later.',acFail:'That did not work. Please try again.',acLinkBad:'The link is invalid or expired. Ask for a new one.',acPrivacy:'Terms of use and the privacy policy are still being prepared. Do not upload other people\u2019s documents or extra personal data.',pfTitle:'My properties',pfEmpty:'Nothing yet. Start a new research.',pfNew:'New research',pfNewNote:'For now, prepared sample materials are available. The system works out the property type itself.',pfApt:'Sample materials: apartment',pfHouse:'Sample materials: house',pfBack:'← My properties',pfFail:'Could not create the research. Please retry.',pfOpenFail:'Could not open the property.',acAccount:'Account',acSince:'Member since',acExport:'Download my data (JSON)',acDelete:'Request account deletion',acDelConfirm:'Send a request to delete your account? Deletion is done manually after a check.',acDelDone:'Request recorded. Deletion is done manually after a check; not automatic yet.',acSignOut:'Sign out',t_house:'House',t_apartment:'Apartment',t_other:'Property'}
+ ru:{acTitle:'Вход или регистрация',acWhy:'Нужен только email. Мы пришлём ссылку для входа, пароль не нужен. Новый адрес — новый аккаунт.',acEmail:'Email',acSend:'Получить ссылку для входа',acSent:'Если адрес верный, письмо со ссылкой уже отправлено. Ссылка действует 15 минут и работает один раз. Ссылка потерялась — запросите новую.',acBadEmail:'Проверьте адрес email.',acBusy:'Слишком много попыток. Попробуйте позже.',acFail:'Не получилось. Попробуйте ещё раз.',acLinkBad:'Ссылка недействительна или устарела. Запросите новую.',acPrivacy:'Условия использования и политика конфиденциальности ещё готовятся. Не загружайте чужие документы и лишние личные данные.',pfTitle:'Мои объекты',pfEmpty:'Пока пусто. Начните новое исследование.',pfNew:'Новое исследование',pfNewNote:'Добавьте свои материалы или подготовленный пример. Тип объекта система определит сама.',pfApt:'Пример материалов: квартира',pfHouse:'Пример материалов: дом',pfBack:'← Мои объекты',pfFail:'Не удалось создать исследование. Попробуйте ещё раз.',pfOpenFail:'Не удалось открыть объект.',acAccount:'Аккаунт',acSince:'С нами с',acExport:'Скачать мои данные (JSON)',acDelete:'Запросить удаление аккаунта',acDelConfirm:'Отправить запрос на удаление аккаунта? Удаление выполняется вручную после проверки.',acDelDone:'Запрос записан. Удаление выполняется вручную после проверки, пока не автоматически.',acSignOut:'Выйти',t_house:'Дом',t_apartment:'Квартира',t_other:'Объект'},
+ sr:{acTitle:'Prijava ili registracija',acWhy:'Potreban je samo email. Poslaćemo link za prijavu, lozinka nije potrebna. Nova adresa — novi nalog.',acEmail:'Email',acSend:'Pošalji link za prijavu',acSent:'Ako je adresa ispravna, poruka sa linkom je poslata. Link važi 15 minuta i radi jednom. Izgubili ste link — zatražite novi.',acBadEmail:'Proverite email adresu.',acBusy:'Previše pokušaja. Pokušajte kasnije.',acFail:'Nije uspelo. Pokušajte ponovo.',acLinkBad:'Link nije važeći ili je istekao. Zatražite novi.',acPrivacy:'Uslovi korišćenja i politika privatnosti su još u pripremi. Ne otpremajte tuđa dokumenta i suvišne lične podatke.',pfTitle:'Moje nekretnine',pfEmpty:'Još ništa. Započnite novo istraživanje.',pfNew:'Novo istraživanje',pfNewNote:'Dodajte svoje materijale ili pripremljeni primer. Tip nekretnine sistem određuje sam.',pfApt:'Primer materijala: stan',pfHouse:'Primer materijala: kuća',pfBack:'← Moje nekretnine',pfFail:'Istraživanje nije napravljeno. Pokušajte ponovo.',pfOpenFail:'Nekretnina nije otvorena.',acAccount:'Nalog',acSince:'Sa nama od',acExport:'Preuzmi moje podatke (JSON)',acDelete:'Zatraži brisanje naloga',acDelConfirm:'Poslati zahtev za brisanje naloga? Brisanje se radi ručno posle provere.',acDelDone:'Zahtev je zabeležen. Brisanje se radi ručno posle provere, još ne automatski.',acSignOut:'Odjava',t_house:'Kuća',t_apartment:'Stan',t_other:'Nekretnina'},
+ en:{acTitle:'Sign in or create an account',acWhy:'Only an email is needed. We send a sign-in link; no password. A new address creates a new account.',acEmail:'Email',acSend:'Send me a sign-in link',acSent:'If the address is valid, an email with a link is on its way. The link works once for 15 minutes. Lost it? Ask for a new one.',acBadEmail:'Please check the email address.',acBusy:'Too many attempts. Please try later.',acFail:'That did not work. Please try again.',acLinkBad:'The link is invalid or expired. Ask for a new one.',acPrivacy:'Terms of use and the privacy policy are still being prepared. Do not upload other people\u2019s documents or extra personal data.',pfTitle:'My properties',pfEmpty:'Nothing yet. Start a new research.',pfNew:'New research',pfNewNote:'Add your own materials or a prepared sample. The system works out the property type itself.',pfApt:'Sample materials: apartment',pfHouse:'Sample materials: house',pfBack:'← My properties',pfFail:'Could not create the research. Please retry.',pfOpenFail:'Could not open the property.',acAccount:'Account',acSince:'Member since',acExport:'Download my data (JSON)',acDelete:'Request account deletion',acDelConfirm:'Send a request to delete your account? Deletion is done manually after a check.',acDelDone:'Request recorded. Deletion is done manually after a check; not automatic yet.',acSignOut:'Sign out',t_house:'House',t_apartment:'Apartment',t_other:'Property'}
 };
-function t(k){return (TA[st.lang]&&TA[st.lang][k])||(TO[st.lang]&&TO[st.lang][k])||(TQ[st.lang]&&TQ[st.lang][k])||(TP[st.lang]&&TP[st.lang][k])||T[st.lang][k]||k;}
+// K-017: materials and analysis texts (RU/SR/EN; Hebrew UI is not built yet).
+var TM={
+ ru:{mTitle:'Материалы об объекте',mAddTo:'Добавить материалы к объекту',mIntro:'Добавьте описание, документы PDF или фото. Тип объекта система определит сама.',mText:'Текст объявления или заметки',mRole:'Чей это текст',r_listing:'Объявление / агент',r_seller:'Слова продавца',r_official:'Официальный документ (реестр, кадастр)',mAddText:'Добавить текст',mFile:'Файл: PDF, JPEG, PNG или WebP, до 3 МБ',mUrl:'Ссылка на объявление',mAddUrl:'Добавить ссылку',mSampleApt:'Пример материалов: квартира',mSampleHouse:'Пример материалов: дом',mList:'Добавлено',mNone:'Пока ничего не добавлено.',mRemove:'Убрать',mRun:'Проанализировать',mBusy:'Анализирую материалы… Это может занять до минуты.',mPrivacy:'Перед анализом мы скрываем email, телефоны и номера документов. Фото и ссылки не отправляются в AI. Оригиналы хранятся приватно.',mNotEnough:'Пока не хватает сведений: тип объекта или площадь неизвестны. Добавьте материалы. Ничего не сохранено.',mTooBig:'Слишком большой файл или запрос (до 3 МБ на файл, до 4 МБ всего).',mBadFile:'Этот файл не подходит. Можно PDF, JPEG, PNG или WebP.',mNoStore:'Хранилище файлов сейчас недоступно. Текст можно добавить.',mFail:'Анализ не удался. Попробуйте ещё раз.',mEmpty:'Добавьте хотя бы один материал.',mReadFail:'Не удалось прочитать файл.',m_text:'Текст',m_pdf:'PDF',m_image:'Фото',m_url:'Ссылка',m_sample:'Пример',aiUsed:'Анализ выполнен AI',aiRules:'Анализ по правилам (не AI)',ai_not_configured:'AI не подключён.',ai_failed:'AI сейчас недоступен, показан результат по правилам. Можно повторить позже.',ai_limit_reached:'Дневной лимит AI исчерпан, показан результат по правилам.',ai_used:'',aiMasked:'Скрыто перед анализом',aiNotSent:'Не отправлено в AI',ov_ai_risks:'Возможные риски (вывод AI, не осмотр)',ov_ai_questions:'Вопросы продавцу (предложение AI)',ov_ai_directions:'Что проверить на осмотре (предложение AI)',ov_unconfirmed:'без подтверждения',ovAddMat:'Добавить материалы и пересчитать',ovInspect:'Перейти к осмотру',mRerun:'Пересчитать анализ'},
+ sr:{mTitle:'Materijali o nekretnini',mAddTo:'Dodaj materijale nekretnini',mIntro:'Dodajte opis, PDF dokumenta ili fotografije. Tip nekretnine sistem određuje sam.',mText:'Tekst oglasa ili beleške',mRole:'Čiji je ovo tekst',r_listing:'Oglas / agent',r_seller:'Reči prodavca',r_official:'Zvaničan dokument (katastar, registar)',mAddText:'Dodaj tekst',mFile:'Fajl: PDF, JPEG, PNG ili WebP, do 3 MB',mUrl:'Link oglasa',mAddUrl:'Dodaj link',mSampleApt:'Primer materijala: stan',mSampleHouse:'Primer materijala: kuća',mList:'Dodato',mNone:'Još ništa nije dodato.',mRemove:'Ukloni',mRun:'Analiziraj',mBusy:'Analiziram materijale… Može trajati do jednog minuta.',mPrivacy:'Pre analize skrivamo email, telefone i brojeve dokumenata. Fotografije i linkovi se ne šalju AI-ju. Originali se čuvaju privatno.',mNotEnough:'Još nema dovoljno podataka: tip nekretnine ili površina nisu poznati. Dodajte materijale. Ništa nije sačuvano.',mTooBig:'Fajl ili zahtev je prevelik (do 3 MB po fajlu, do 4 MB ukupno).',mBadFile:'Ovaj fajl nije podržan. Može PDF, JPEG, PNG ili WebP.',mNoStore:'Skladište fajlova trenutno nije dostupno. Tekst možete dodati.',mFail:'Analiza nije uspela. Pokušajte ponovo.',mEmpty:'Dodajte bar jedan materijal.',mReadFail:'Fajl nije moguće pročitati.',m_text:'Tekst',m_pdf:'PDF',m_image:'Fotografija',m_url:'Link',m_sample:'Primer',aiUsed:'Analizu je uradio AI',aiRules:'Analiza po pravilima (nije AI)',ai_not_configured:'AI nije povezan.',ai_failed:'AI trenutno nije dostupan, prikazan je rezultat po pravilima. Pokušajte kasnije.',ai_limit_reached:'Dnevni AI limit je potrošen, prikazan je rezultat po pravilima.',ai_used:'',aiMasked:'Skriveno pre analize',aiNotSent:'Nije poslato AI-ju',ov_ai_risks:'Mogući rizici (zaključak AI, nije pregled)',ov_ai_questions:'Pitanja za prodavca (predlog AI)',ov_ai_directions:'Šta proveriti na pregledu (predlog AI)',ov_unconfirmed:'bez potvrde',ovAddMat:'Dodaj materijale i ponovi analizu',ovInspect:'Idi na pregled',mRerun:'Ponovi analizu'},
+ en:{mTitle:'Materials about the property',mAddTo:'Add materials to this property',mIntro:'Add a description, PDF documents or photos. The system works out the property type itself.',mText:'Listing text or notes',mRole:'Whose text is it',r_listing:'Listing / agent',r_seller:'Seller\u2019s words',r_official:'Official document (register, cadastre)',mAddText:'Add text',mFile:'File: PDF, JPEG, PNG or WebP, up to 3 MB',mUrl:'Listing link',mAddUrl:'Add link',mSampleApt:'Sample materials: apartment',mSampleHouse:'Sample materials: house',mList:'Added',mNone:'Nothing added yet.',mRemove:'Remove',mRun:'Analyse',mBusy:'Analysing the materials… This can take up to a minute.',mPrivacy:'Before the analysis we hide e-mails, phone numbers and document numbers. Photos and links are not sent to the AI. Originals are stored privately.',mNotEnough:'Not enough information yet: the property type or area is unknown. Add materials. Nothing was saved.',mTooBig:'The file or request is too large (3 MB per file, 4 MB in total).',mBadFile:'This file is not supported. Use PDF, JPEG, PNG or WebP.',mNoStore:'File storage is not available right now. You can still add text.',mFail:'The analysis failed. Please try again.',mEmpty:'Add at least one material.',mReadFail:'Could not read the file.',m_text:'Text',m_pdf:'PDF',m_image:'Photo',m_url:'Link',m_sample:'Sample',aiUsed:'Analysed by AI',aiRules:'Analysed by rules (not AI)',ai_not_configured:'AI is not connected.',ai_failed:'AI is not available right now; the rules result is shown. Try again later.',ai_limit_reached:'The daily AI limit is used up; the rules result is shown.',ai_used:'',aiMasked:'Hidden before the analysis',aiNotSent:'Not sent to the AI',ov_ai_risks:'Possible risks (AI inference, not an inspection)',ov_ai_questions:'Questions for the seller (AI suggestion)',ov_ai_directions:'What to check at the visit (AI suggestion)',ov_unconfirmed:'not confirmed',ovAddMat:'Add materials and analyse again',ovInspect:'Go to the inspection',mRerun:'Analyse again'}
+};
+function t(k){return (TM[st.lang]&&TM[st.lang][k])||(TA[st.lang]&&TA[st.lang][k])||(TO[st.lang]&&TO[st.lang][k])||(TQ[st.lang]&&TQ[st.lang][k])||(TP[st.lang]&&TP[st.lang][k])||T[st.lang][k]||k;}
 function el(tag,attrs,kids){var n=document.createElement(tag);for(var k in (attrs||{})){if(k==='class')n.className=attrs[k];else if(k==='text')n.textContent=attrs[k];else if(k.slice(0,2)==='on')n.addEventListener(k.slice(2),attrs[k]);else n.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){if(c)n.append(c);});return n;}
 function say(kind){var list=D.phrases[kind]||[];if(!list.length)return;st.bubble=list[Math.floor(Math.random()*list.length)];}
 function bubbleText(){return st.bubble?st.bubble[st.lang]:'';}
@@ -517,16 +523,6 @@ async function requestLink(email){
  }catch(e){st.acctMsg=t('acFail');}
  st.busy=false;render();
 }
-async function newResearch(fixture){
- st.busy=true;st.pfMsg=null;render();
- try{
-  // Standard client path: intake materials into the user's portfolio. No token is sent or returned.
-  var c=await api('POST','',{intake:{fixture:fixture},lang:st.lang});
-  st.caseId=c.case.id;st.token=null;st.overview=c.overview||null;st.sessionId=null;persist();
-  await load();say('start');st.view='elements';
- }catch(e){st.pfMsg=t('pfFail');}
- st.busy=false;render();
-}
 async function openCase(caseId){
  st.busy=true;st.pfMsg=null;render();
  try{st.caseId=caseId;st.token=null;st.sessionId=null;st.data=null;persist();await load();say('resume');st.view='elements';}
@@ -572,8 +568,7 @@ function viewPortfolio(m){
   m.append(el('button',{class:'el',type:'button','data-entry':e.caseId,onclick:function(){openCase(e.caseId);}},[el('span',{class:'dot'}),el('b',{text:entryLabel(e)}),el('small',{text:new Date(e.createdAt).toLocaleDateString()})]));
  });
  var c=el('div',{class:'card'},[el('h2',{text:t('pfNew')}),el('p',{class:'small',text:t('pfNewNote')}),
-  el('button',{class:'primary',type:'button','data-new':'apartment',text:t('pfApt'),onclick:function(){newResearch('apartment');}}),
-  el('button',{class:'primary',type:'button','data-new':'house',style:'margin-top:8px',text:t('pfHouse'),onclick:function(){newResearch('house');}})]);
+  el('button',{class:'primary',type:'button','data-new':'research',text:t('pfNew'),onclick:function(){openResearch(null);}})]);
  if(st.pfMsg)c.append(el('div',{class:'saved err',role:'alert',text:st.pfMsg}));
  m.append(c);
  m.append(el('button',{class:'link',type:'button','data-acct':'account',text:t('acAccount')+': '+st.acct.account.email,onclick:function(){st.view='account';st.acctMsg=null;render();}}));
@@ -588,6 +583,62 @@ function viewAccount(m){
  c.append(el('p',{class:'small',text:t('acPrivacy')}));
  m.append(c);
  m.append(el('button',{class:'link',type:'button',text:t('pfBack'),onclick:function(){st.view='portfolio';loadPortfolio().then(render);}}));
+}
+// ---- K-017 materials: one flow for samples and own materials; the server decides the property type. ----
+function openResearch(caseId){st.mat=[];st.mMsg=null;st.addTo=caseId||null;st.view='research';render();window.scrollTo(0,0);}
+function roleSelect(){return selectEl(t('mRole'),[['listing',t('r_listing')],['seller',t('r_seller')],['official',t('r_official')]],'listing',function(){});}
+function addMat(x){st.mat=(st.mat||[]).concat([x]);st.mMsg=null;render();}
+function readFile(file,role){
+ var fr=new FileReader();
+ fr.onload=function(){var s=String(fr.result||''),i=s.indexOf(',');addMat({kind:'file',role:role,name:file.name,content_base64:i>=0?s.slice(i+1):'',size:file.size});};
+ fr.onerror=function(){st.mMsg=t('mReadFail');render();};
+ fr.readAsDataURL(file);
+}
+async function runAnalysis(){
+ var list=(st.mat||[]).map(function(x){var y={};for(var k in x)if(k!=='size')y[k]=x[k];return y;});
+ if(!list.length&&!st.addTo){st.mMsg=t('mEmpty');render();return;}
+ st.busy=true;st.busyText=t('mBusy');st.mMsg=null;render();
+ try{
+  var r=await fetch('/api/materials?action=analyze'+(st.addTo?'&case_id='+encodeURIComponent(st.addTo):''),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({materials:list,lang:st.lang})});
+  var j=null;try{j=await r.json();}catch(e){}
+  if(r.status===201||r.status===200){
+   st.caseId=j.caseId;st.token=null;st.overview=j.overview;st.mat=[];persist();
+   if(r.status===201){st.sessionId=null;await load();st.overview=j.overview;}
+   st.view='overview';st.addTo=null;
+  }else st.mMsg=r.status===422?t('mNotEnough'):r.status===413?t('mTooBig'):r.status===415?t('mBadFile'):r.status===503&&j&&j.error==='storage_unavailable'?t('mNoStore'):r.status===400&&j&&/at least one/.test(j.error||'')?t('mEmpty'):t('mFail');
+  if(r.status===422)st.draft=j.overview;
+ }catch(e){st.mMsg=t('mFail');}
+ st.busy=false;st.busyText=null;render();window.scrollTo(0,0);
+}
+function viewResearch(m){
+ m.append(el('h2',{text:st.addTo?t('mAddTo'):t('mTitle')}));
+ m.append(el('p',{class:'small',text:t('mIntro')}));
+ var ta=el('textarea',{'data-m':'text','aria-label':t('mText'),placeholder:t('mText'),maxlength:'20000'}),rs=roleSelect();
+ m.append(el('div',{class:'card'},[ta,rs,el('button',{class:'primary',type:'button','data-m':'add-text',text:t('mAddText'),onclick:function(){var v=ta.value.trim();if(v)addMat({kind:'text',role:rs.value,label:v.slice(0,40),text:v});}})]));
+ var fs=roleSelect(),fi=el('input',{type:'file','data-m':'file',accept:'application/pdf,image/jpeg,image/png,image/webp','aria-label':t('mFile'),onchange:function(){if(fi.files&&fi.files[0])readFile(fi.files[0],fs.value);}});
+ m.append(el('div',{class:'card'},[el('p',{class:'small',text:t('mFile')}),fi,fs]));
+ var ui=el('input',{type:'url','data-m':'url','aria-label':t('mUrl'),placeholder:'https://'});
+ m.append(el('div',{class:'card'},[ui,el('button',{class:'link',type:'button','data-m':'add-url',text:t('mAddUrl'),onclick:function(){var v=ui.value.trim();if(v)addMat({kind:'url',url:v,label:v.slice(0,60)});}})]));
+ m.append(el('div',{class:'card'},[
+  el('button',{class:'link',type:'button','data-m':'sample-apartment',text:t('mSampleApt'),onclick:function(){addMat({kind:'sample',sample:'apartment',label:t('mSampleApt')});}}),
+  el('button',{class:'link',type:'button','data-m':'sample-house',text:t('mSampleHouse'),onclick:function(){addMat({kind:'sample',sample:'house',label:t('mSampleHouse')});}})]));
+ var lc=el('div',{class:'card','data-m':'list'},[el('h3',{text:t('mList')})]);
+ if(!(st.mat||[]).length)lc.append(el('p',{class:'small',text:t('mNone')}));
+ (st.mat||[]).forEach(function(x,i){
+  var kind=x.kind==='file'?(/\.pdf$/i.test(x.name||'')?'pdf':'image'):x.kind;
+  lc.append(el('div',{class:'ovrow'},[el('span',{class:'tag',text:t('m_'+kind)}),document.createTextNode(' '+(x.name||x.label||'')+(x.role&&x.kind!=='sample'&&x.kind!=='url'?' · '+t('r_'+x.role):'')),
+   el('button',{class:'link',type:'button','data-m':'remove',text:t('mRemove'),onclick:function(){st.mat.splice(i,1);render();}})]));
+ });
+ m.append(lc);
+ m.append(el('p',{class:'small',text:t('mPrivacy')}));
+ m.append(el('button',{class:'primary',type:'button','data-m':'run',text:st.addTo&&!(st.mat||[]).length?t('mRerun'):t('mRun'),onclick:runAnalysis}));
+ if(st.mMsg)m.append(el('div',{class:'saved err',role:'alert','data-m':'msg',text:st.mMsg}));
+ if(st.draft&&st.mMsg===t('mNotEnough')){
+  var dc=el('div',{class:'card','data-m':'draft'},[el('h3',{text:t('ov_missing')})]);
+  (st.draft.missing||[]).forEach(function(x){dc.append(el('div',{class:'ovrow',text:x.question}));});
+  m.append(dc);
+ }
+ m.append(el('button',{class:'link',type:'button',text:t('pfBack'),onclick:function(){st.view=st.addTo&&st.data?'overview':'portfolio';st.addTo=null;if(st.view==='portfolio')loadPortfolio().then(render);else render();}}));
 }
 function viewStart(m){
  m.append(el('div',{class:'bubble',text:bubbleText()||(st.caseId?D.phrases.resume[0][st.lang]:D.phrases.start[0][st.lang])}));
@@ -604,6 +655,7 @@ function viewOverview(m){
  var o=st.overview;
  m.append(el('h2',{text:t('ovTitle')}));
  m.append(el('div',{class:'notice',role:'note',text:t('ovNote')}));
+ m.append(analysisCard(o));
  var idc=el('div',{class:'card','data-ov':'identity'},[el('h3',{text:o.identity.title}),el('span',{class:'tag'+(o.identity.status==='unknown'?' unknown':''),text:t('ov_'+o.identity.status)})]);
  if(o.identity.subtype)idc.append(el('p',{class:'small',text:o.identity.subtype}));
  m.append(idc);
@@ -625,7 +677,26 @@ function viewOverview(m){
  section('focus',o.focusAreas,function(f){return el('div',{class:'ovrow'},[el('span',{class:'tag'+(f.status==='unknown'?' unknown':''),text:t('ov_'+f.status)}),el('b',{text:' '+f.title}),el('div',{class:'small',text:f.why})]);});
  section('next',o.nextActions,function(x){return el('div',{class:'ovrow',text:'• '+x});});
  section('unsupported',o.unsupportedInputs,function(u){return el('div',{class:'ovrow small',text:u.sourceId+': '+u.reason});});
+ // K-017: AI reasoning, always labelled as inference or suggestion; never shown as an observed defect.
+ var ai=o.ai||{};
+ function finding(f){var row=el('div',{class:'ovrow'},[el('span',{class:'tag'+(f.status==='unconfirmed'?' unknown':''),text:f.status==='unconfirmed'?t('ov_unconfirmed'):t('ov_inferred')}),el('b',{text:' '+(f.title||f.text)})]);
+  if(f.why)row.append(el('div',{class:'small',text:f.why}));
+  if(f.citations&&f.citations.length)row.append(el('div',{class:'trmeta',text:t('ovSrc')+': '+f.citations.map(function(c){return c.sourceId+' «'+c.quote+'»';}).join('; ')}));
+  return row;}
+ section('ai_risks',ai.risks,finding);
+ section('ai_questions',ai.sellerQuestions,finding);
+ section('ai_directions',ai.directions,finding);
+ if(st.data&&signedIn())m.append(el('button',{class:'link',type:'button','data-nav':'addmat',text:t('ovAddMat'),onclick:function(){openResearch(st.caseId);}}));
+ if(st.data)m.append(el('button',{class:'primary',type:'button','data-nav':'inspect',text:t('ovInspect'),onclick:function(){st.view='elements';render();window.scrollTo(0,0);}}));
  m.append(el('footer',{text:o.disclaimer+' · '+t('ovGen')+': '+o.generator.provider+' ('+o.generator.kind+')'}));
+}
+function analysisCard(o){
+ var a=o.analysis;
+ var c=el('div',{class:'notice','data-ov':'analysis',role:'note'},[el('b',{text:o.generator.kind==='ai'?t('aiUsed')+(a&&a.model?' ('+a.model+')':''):t('aiRules')})]);
+ if(a&&a.aiStatus&&a.aiStatus!=='used')c.append(el('div',{class:'small',text:t('ai_'+a.aiStatus)}));
+ if(a&&a.masked){var parts=[];for(var k in a.masked)parts.push(k.replace(/_/g,' ')+': '+a.masked[k]);if(parts.length)c.append(el('div',{class:'small',text:t('aiMasked')+': '+parts.join(', ')}));}
+ if(a&&a.notSent&&a.notSent.length)c.append(el('div',{class:'small',text:t('aiNotSent')+': '+a.notSent.map(function(x){return x.sourceId;}).join(', ')}));
+ return c;
 }
 function viewElements(m){
  if(signedIn())m.append(el('button',{class:'link',type:'button','data-nav':'portfolio',text:t('pfBack'),onclick:function(){st.view='portfolio';loadPortfolio().then(render);}}));
@@ -672,12 +743,13 @@ function render(){
  if(st.view==='show'&&st.data){root.append(showScreen());document.documentElement.lang=st.lang;return;}
  root.append(header());
  var m=el('main',{});
- if(st.busy)m.append(el('p',{class:'small',text:'…'}));
+ if(st.busy)m.append(el('p',{class:'small',role:'status','data-m':'busy',text:st.busyText||'…'}));
  else if(st.view==='element'&&st.data)viewElement(m);
  else if(st.view==='overview'&&st.data&&st.overview)viewOverview(m);
  else if(st.view==='questions'&&st.data)viewQuestions(m);
  else if(st.view==='elements'&&st.data)viewElements(m);
  else if(st.view==='portfolio'&&signedIn())viewPortfolio(m);
+ else if(st.view==='research'&&signedIn())viewResearch(m);
  else if(st.view==='account'&&signedIn())viewAccount(m);
  else if(st.acct==='out')viewSignIn(m);
  else viewStart(m);

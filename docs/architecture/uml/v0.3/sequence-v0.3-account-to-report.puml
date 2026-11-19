@@ -25,7 +25,7 @@ group K-016 code (pg-mem tested), migration pending — registration and session
   Authz --> UI : HttpOnly session cookie, no token shown
 end
 
-group planned — portfolio and materials
+group K-017 code (offline tested), migration pending — portfolio and materials
   Buyer -> UI : New research
   UI -> Pf : create entry (session)
   Pf -> Authz : session -> account -> portfolio
@@ -36,7 +36,7 @@ group planned — portfolio and materials
   Ing -> DB : checksum, MIME, size, owner, source
 end
 
-group planned — privacy before AI
+group K-017 code (offline tested) — privacy before AI
   Ing -> Priv : extracted text and metadata
   Priv -> Priv : mask people data not needed for engineering
 end
@@ -44,7 +44,7 @@ end
 Priv -> Intake : minimized sources
 note right of Intake : implemented today with the deterministic provider only
 
-group planned — real AI
+group K-017 code, OFF until owner O4 (key, budget, DPA) — real AI
   Intake -> AI : minimized content
   AI --> Intake : claims with citations, type, contradictions
   Intake -> DB : AI analysis record without raw personal data

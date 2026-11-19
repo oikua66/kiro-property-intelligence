@@ -93,9 +93,38 @@ export interface FocusArea {
   checklistCodes: string[];      // codes of the planned checklist items that cover it
 }
 
+/**
+ * K-017 AI findings. Every item is AI reasoning, never an observation. `inferred` = backed by at least one quote that
+ * was found in the cited source; `unconfirmed` = the AI gave no valid quote.
+ */
+export interface AIFinding { title: string; why: string; element: string | null; status: 'inferred' | 'unconfirmed'; citations: Citation[] }
+export interface AIQuestion { text: string; why: string; status: 'inferred' | 'unconfirmed'; citations: Citation[] }
+export interface AIFindings {
+  risks: AIFinding[];
+  sellerQuestions: AIQuestion[];
+  directions: AIFinding[];
+  /** what the server refused from the AI output (quotes not found, unknown fields, bad values) */
+  rejected: { claims: number; items: number };
+}
+
+/** K-017 record of one analysis run: what was sent, how it was masked, which provider. No content. */
+export interface AnalysisRecord {
+  provider: string;
+  kind: 'deterministic' | 'ai';
+  model: string | null;
+  aiStatus: 'used' | 'not_configured' | 'failed' | 'limit_reached';
+  maskingVersion: string;
+  masked: Partial<Record<string, number>>;
+  sent: Array<{ sourceId: string; chars: number }>;
+  notSent: Array<{ sourceId: string; reason: string }>;
+}
+
 /** One-page "What we learned" result. Stable contract for the future Field Notebook UI. */
 export interface FreeOverview {
-  schemaVersion: 'overview-v0.1';
+  /** v0.2 (K-017) = v0.1 + optional `ai` and `analysis`; readers of v0.1 ignore them. */
+  schemaVersion: 'overview-v0.1' | 'overview-v0.2';
+  ai?: AIFindings;
+  analysis?: AnalysisRecord;
   generatedAt: string;
   generator: { provider: string; kind: 'deterministic' | 'ai'; version: string };
   identity: { title: string; propertyType: PropertyUnderstanding['propertyType']; subtype: string | null; location: string | null; status: ClaimStatus; citations: Citation[] };
@@ -114,5 +143,8 @@ export interface AIAnalysisProvider {
   readonly name: string;
   readonly kind: 'deterministic' | 'ai';
   readonly version: string;
-  analyze(sources: IntakeSourceInput[]): Promise<{ records: IntakeSourceRecord[]; understanding: PropertyUnderstanding }>;
+  analyze(sources: IntakeSourceInput[]): Promise<{ records: IntakeSourceRecord[]; understanding: PropertyUnderstanding; findings?: AIFindings; model?: string }>;
 }
+
+/** The provider could not give a usable answer (network, HTTP, timeout, invalid output). Message has no content. */
+export class AIAnalysisUnavailableError extends Error {}

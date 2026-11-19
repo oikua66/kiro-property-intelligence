@@ -53,6 +53,13 @@ export function createCasePool(): Pool {
     create table portfolio_entries (id uuid primary key default gen_random_uuid(), portfolio_id uuid not null references client_portfolios(id) on delete cascade,
       case_id uuid not null unique references inspection_cases(id) on delete cascade, property_id uuid not null references properties(id),
       created_at timestamptz not null default clock_timestamp());
+    -- K-017 (mirrors infra/database/neon/20261119010000_case_materials_v0_1.sql)
+    create table case_materials (id uuid primary key default gen_random_uuid(), case_id uuid not null references inspection_cases(id) on delete cascade,
+      source_id text not null, kind text not null, role text not null, label text not null, mime_type text, size_bytes integer, sha256 text,
+      storage_key text, storage_backend text, extraction text not null, note text not null default '', sent_to_ai boolean not null default false,
+      status text not null default 'stored', created_at timestamptz not null default clock_timestamp(), unique (case_id, source_id));
+    create table ai_analysis_runs (id uuid primary key default gen_random_uuid(), created_at timestamptz not null default clock_timestamp(),
+      account_id uuid, case_id uuid, provider text not null, model text, input_chars integer not null, outcome text not null);
     create table account_deletion_requests (id uuid primary key default gen_random_uuid(), account_id uuid not null references accounts(id) on delete cascade,
       status text not null default 'requested', requested_at timestamptz not null default clock_timestamp());
   `);

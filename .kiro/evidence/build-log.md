@@ -148,3 +148,14 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Page: sign-in, portfolio, new research from sample materials via the standard intake path, account panel; demo buttons only when sign-in is not available.
 - UML: component, domain (6 tables `<<migration_pending>>`), sequence step 0; target `uml/v0.3/` stereotypes updated.
 - Verified offline only (pg-mem, in-memory mailer, jsdom). Real email delivery, the production provider and live Neon are not verified.
+
+## 2026-11-19 — K-017 Real AI property intake and analysis (Kiro Crew)
+
+- Base SHA `c57e9ed` (local-only). End SHA: local-only, see `.kiro/evidence/runs/K-017/RUN.md`.
+- Kiro Crew actually used: YES — coordinator session (dashboard agent `kirocrew`); no sub-agents; no hooks. Session evidence: agent-written run note, no export → EVIDENCE INCOMPLETE (v0.3 07).
+- Spec first: `.kiro/specs/k017-ai-property-intake/` (gate table incl. Just2Digi infrastructure method, AC1–AC10, UML impact).
+- One materials pipeline (`modules/materials`, `api/materials.ts`): text, PDF text layer (built-in reader, no OCR), images (stored, not analysed, never sent), links (kept, not fetched), prepared samples as ordinary materials. Masking of contacts/ID numbers before any provider; only masked text in Neon; originals in EvidenceStorage `cases/<case>/materials/`.
+- `OpenAIAnalysisProvider` behind `AIAnalysisProvider`: claims kept only with quotes found in the cited source, status from source kind, findings (risks, seller questions, directions) labelled as AI inference; off unless `AI_ANALYSIS_PROVIDER/ENABLED`, `OPENAI_API_KEY`, `AI_ANALYSIS_DAILY_RUNS`; failure or cap → rules result with `aiStatus`.
+- Overview contract `overview-v0.2` (= v0.1 + optional `ai`, `analysis`); report shows AI items as inferred / suggested questions.
+- Migration `infra/database/neon/20261119010000_case_materials_v0_1.sql` prepared, **not applied**.
+- Verified offline only (pg-mem, in-memory storage, fake OpenAI endpoint, jsdom). No real AI call, no Neon, no OVH S3.

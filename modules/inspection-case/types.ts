@@ -127,6 +127,8 @@ export interface CaseRepository {
   createDemoCase(input: { profile: PropertyProfile; lang?: Lang; intake: IntakeResult; fixture: string; clientKey: string; limits: DemoLimits }): Promise<CreatedCase>;
   /** Latest free overview of the case, or null when the case was created without intake. */
   getOverview(caseId: string): Promise<FreeOverview | null>;
+  /** K-017: store a newer overview after a re-analysis (append-only). */
+  appendOverview(caseId: string, overview: FreeOverview): Promise<void>;
   /** True if `token` is the access token of this case. */
   verifyAccess(caseId: string, token: string): Promise<boolean>;
   caseIdOf(ref: { sessionId?: string; itemId?: string; evidenceId?: string }): Promise<string | null>;
