@@ -12,5 +12,5 @@
   - Evidence required: 5 diagrams. Verified by: `npm run docs:uml`
 - [x] 6. Checks: statuses, archives, links, matrices, docs:uml, tsc, npm test (req 9)
   - Evidence required: commands, counts, exit codes. Verified by: `.kiro/evidence/runs/K-015/RUN.md`
-- [ ] 7. Evidence run note, build-log section, local commit, SHA follow-up (req 8, 10)
+- [x] 7. Evidence run note, build-log section, local commit, SHA follow-up (req 8, 10)
   - Evidence required: SHA. Verified by: MASTER

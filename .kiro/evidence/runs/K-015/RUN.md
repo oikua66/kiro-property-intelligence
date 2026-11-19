@@ -46,4 +46,4 @@ Date: 2026-11-19. Branch `feat/k-002-neon`, base `9b54cc1` (local-only; remote `
 PlantUML rendering (no Java); live Neon/S3/Preview tests; push; deploy.
 
 ## Commit
-- K-015 commit SHA: recorded in a follow-up commit (a commit cannot contain its own SHA).
+- K-015 commit SHA: `9519d3e` (local-only; 38 files, +1684 / −56). This line was added in a follow-up evidence commit, because a commit cannot contain its own SHA.
