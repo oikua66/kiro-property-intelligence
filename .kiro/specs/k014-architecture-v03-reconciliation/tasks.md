@@ -16,7 +16,7 @@
   - Evidence required: draft diff. Verified by: `npm run docs:uml`
 - [x] 8. Checks: traceability, links, statuses, `npm run docs:uml`, `npm test` (req 10)
   - Evidence required: commands, counts, exit codes. Verified by: `.kiro/evidence/runs/K-014/RUN.md`
-- [ ] 9. Evidence run note, build-log section, local commit (req 9, 11)
+- [x] 9. Evidence run note, build-log section, local commit (req 9, 11)
   - Evidence required: SHA in report. Verified by: MASTER
 - [ ] 10. Owner decision on v0.3 rev1
   - Evidence required: approval record in `docs/architecture/README.md`. Verified by: owner

@@ -49,4 +49,4 @@ Date: 2026-11-19. Branch `feat/k-002-neon`, base `aea1878` (local-only; remote `
 See `git show --stat` of the commit below.
 
 ## Commit
-- K-014 commit SHA: recorded in a follow-up commit (a commit cannot contain its own SHA).
+- K-014 commit SHA: `5e0172c` (local-only; 42 files, +1454 / −70; the −70 are moved rev0 files and replaced draft lines). This note was added in a follow-up evidence commit, because a commit cannot contain its own SHA.
