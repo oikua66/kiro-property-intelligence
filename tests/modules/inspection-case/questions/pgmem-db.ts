@@ -11,6 +11,9 @@ export function createTestPool(): { pool: Pool; caseId: string; otherCaseId: str
   const db = newDb({ autoCreateForeignKeyIndices: true });
   db.public.registerFunction({ name: 'gen_random_uuid', returns: DataType.uuid, implementation: () => randomUUID(), impure: true });
   db.public.registerFunction({ name: 'char_length', args: [DataType.text], returns: DataType.integer, implementation: (t: string) => [...t].length });
+  // K-018: the repository checks whether seller_translations exists (Postgres to_regclass)
+  db.public.registerFunction({ name: 'to_regclass', args: [DataType.text], returns: DataType.text, impure: true,
+    implementation: (n: string) => { try { return db.public.getTable(n.replace(/^public\./, ''), true) ? n : null; } catch { return null; } } });
   let tick = 0;
   db.public.registerFunction({ name: 'clock_timestamp', returns: DataType.timestamptz, implementation: () => new Date(Date.now() + ++tick), impure: true });
   db.public.none(`

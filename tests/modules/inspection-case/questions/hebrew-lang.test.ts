@@ -65,3 +65,18 @@ test('migration 20261120000000 widens every language CHECK to ru/sr/en/he and is
   assert.doesNotMatch(sql, /\b(drop table|delete from|update |truncate)\b/i, 'constraints only');
   void MockTranslationProvider;
 });
+
+test('without the K-006b translations table: questions, answers and the list still work (published Preview case)', async () => {
+  const w = createTestPool();
+  await w.pool.query('drop table seller_translations');
+  await withServer(() => new NeonQuestionRepository(w.pool), async (call, caseId) => {
+    const q = await call('POST', `?case_id=${caseId}`, { text: 'מתי הוחלף הגג?', lang: 'he' });
+    assert.equal(q.status, 201); assert.deepEqual(q.json.translations, []);
+    const a = await call('POST', `?id=${q.json.id}&action=answer`, { text: 'ב־2009', source: 'typed', lang: 'he', expected_version: 1 });
+    assert.equal(a.status, 201); assert.equal(a.json.answers[0].lang, 'he');
+    const l = await call('GET', `?case_id=${caseId}`);
+    assert.equal(l.status, 200); assert.equal(l.json.length, 1);
+    const tr = await call('POST', `?id=${q.json.id}&action=set_translation`, { to: 'sr', text: 'Kada je menjan krov?' });
+    assert.equal(tr.status, 503); assert.match(tr.json.error, /^translation_(unavailable|not_configured)$/, 'said openly, nothing half-stored');
+  }, w.caseId);
+});

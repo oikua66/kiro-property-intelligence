@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
-import { MAX_TRANSLATIONS_PER_QUESTION, MAX_TRANSLATION_CHARS, type TranslationView } from '../translation/types';
+import { MAX_TRANSLATIONS_PER_QUESTION, MAX_TRANSLATION_CHARS, TranslationUnavailableError, type TranslationView } from '../translation/types';
 import { ConflictError, NotFoundError, ValidationError, type Lang } from '../types';
 import {
   MAX_ANSWERS_PER_QUESTION, MAX_QUESTIONS_PER_CASE,
@@ -44,7 +44,7 @@ export class NeonQuestionRepository implements QuestionRepository {
         where q.case_id = $1 and q.deleted_at is null order by a.created_at, a.id`,
       [caseId],
     );
-    const t = await this.pool.query(
+    const t = !(await this.hasTranslations(this.pool)) ? { rows: [] as any[] } : await this.pool.query(
       `select t.* from public.seller_translations t join public.seller_questions q on q.id = t.question_id
         where q.case_id = $1 and q.deleted_at is null order by t.created_at, t.id`,
       [caseId],
@@ -164,6 +164,7 @@ export class NeonQuestionRepository implements QuestionRepository {
     if (!text) throw new ValidationError('translation must not be empty');
     if (text.length > MAX_TRANSLATION_CHARS) throw new ValidationError(`translation must be at most ${MAX_TRANSLATION_CHARS} characters`);
     if (input.sourceLang === input.targetLang) throw new ValidationError('source and target languages must differ');
+    if (!(await this.hasTranslations(this.pool))) throw new TranslationUnavailableError('translations table is not migrated');
     return this.tx(async (c) => {
       const q = await this.lock(c, input.questionId); // row lock: serialises with edits of the same question
       let original: string;
@@ -193,6 +194,7 @@ export class NeonQuestionRepository implements QuestionRepository {
   }
 
   async translationUsage(caseId: string): Promise<{ caseMachineCount: number; dayMachineChars: number }> {
+    if (!(await this.hasTranslations(this.pool))) return { caseMachineCount: 0, dayMachineChars: 0 };
     const dayStart = new Date(); dayStart.setUTCHours(0, 0, 0, 0); // the cap counts per UTC day, independent of the session time zone
     const r = await this.pool.query(
       `select (select count(*) from public.seller_translations where case_id = $1 and origin = 'machine') as case_count,
@@ -202,9 +204,21 @@ export class NeonQuestionRepository implements QuestionRepository {
     return { caseMachineCount: Number(r.rows[0].case_count), dayMachineChars: Number(r.rows[0].day_chars) };
   }
 
+  /**
+   * K-018: a database without migration 20261111050000 (K-006b) has no seller_translations table.
+   * Questions and answers then work without translations instead of failing; a present table is remembered.
+   */
+  private trReady = false;
+  private async hasTranslations(c: Pick<Pool, 'query'> | PoolClient): Promise<boolean> {
+    if (this.trReady) return true;
+    const r = await c.query("select to_regclass('public.seller_translations') is not null as ok");
+    this.trReady = !!r.rows[0]?.ok;
+    return this.trReady;
+  }
+
   private async hydrate(c: PoolClient, q: any): Promise<SellerQuestionView> {
     const a = await c.query('select * from public.seller_answers where question_id = $1 order by created_at, id', [q.id]);
-    const t = await c.query('select * from public.seller_translations where question_id = $1 order by created_at, id', [q.id]);
+    const t = !(await this.hasTranslations(c)) ? { rows: [] as any[] } : await c.query('select * from public.seller_translations where question_id = $1 order by created_at, id', [q.id]);
     const answerText = new Map<string, string>(a.rows.map((r) => [String(r.id), String(r.answer_text)]));
     return mapQuestion(q, a.rows.map(mapAnswer), t.rows.map((r) => mapTranslation(r, r.answer_id ? answerText.get(String(r.answer_id)) : String(q.question_text))));
   }
