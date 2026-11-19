@@ -36,4 +36,4 @@
 - Session evidence: **unavailable as export** — this agent-written note only; no session ledger exists (checked in K-014).
 - Evidence status: **INCOMPLETE** (no session export; v0.3 07 class "agent note without export").
 - Not executed: migration on Neon, live tests, real email, Neon Auth enablement, push, deploy.
-- Commit: SHA recorded in a follow-up evidence commit.
+- Commit: `8f0b351` (local-only; 40 files, +1681 / −68). Recorded here in a follow-up evidence commit, because a commit cannot contain its own SHA.

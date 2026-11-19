@@ -14,5 +14,5 @@
   - Evidence required: diagram diff. Verified by: `npm run docs:uml`
 - [x] 7. Checks: `npm run docs:uml`, `npx tsc --noEmit`, `npm test`, esbuild of `api/*.ts`
   - Evidence required: commands, counts, exit codes. Verified by: `RUN.md`
-- [ ] 8. Evidence: `RUN.md`, build-log, local commit, SHA follow-up
+- [x] 8. Evidence: `RUN.md`, build-log, local commit, SHA follow-up
   - Evidence required: SHA. Verified by: MASTER
