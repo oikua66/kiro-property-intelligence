@@ -48,4 +48,4 @@
 - Session evidence: **unavailable as export**; this agent-written note only.
 - Evidence status: **INCOMPLETE**.
 - Blocked / not executed: real AI calls (no agreed key, budget, transfer terms — O4), migrations K-006b/K-016/K-017 on Neon, live Neon and OVH S3 tests, push, deploy.
-- Commit: SHA recorded in a follow-up evidence commit.
+- Commit: `a4eed16` (local-only; 42 files, +1907 / −47). Recorded here in a follow-up evidence commit, because a commit cannot contain its own SHA.
