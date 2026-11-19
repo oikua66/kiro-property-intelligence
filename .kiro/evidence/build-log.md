@@ -126,3 +126,13 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Owner original moved unchanged to `docs/architecture/v0.3-proposed/rev0-owner/` (hashes kept); rev1 in `docs/architecture/v0.3-proposed/` with PROPOSED banner in every file; new `10_GLOSSARY_AND_MODULE_MAP.md`; 09 sections K (G-01…G-10) and L (C-01…C-12).
 - Review in `docs/architecture/k014/`: traceability (80 IDs + 10 gaps + 12 contradictions, no unexplained loss), reconciliation register, Legal/B2B/Search review, owner questions Q0–Q8.
 - Proposed UML drafts aligned with the glossary. Baseline UML, v0.2 archive, steering and application code unchanged.
+
+## 2026-11-19 — K-015 Activation of approved architecture v0.3 rev1 (Kiro Crew)
+
+- Owner decision (via MASTER, K-015 task): v0.3 rev1 APPROVED with Q1–Q8. Base SHA `9b54cc1` (local-only). End SHA: local-only, see `.kiro/evidence/runs/K-015/RUN.md`.
+- Executed by: Kiro Crew coordinator session (dashboard agent `kirocrew`); no sub-agents; no hooks. Evidence class: agent note without session export → `EVIDENCE INCOMPLETE` (v0.3 07).
+- Spec first: `.kiro/specs/k015-activate-architecture-v03/`.
+- Approved text `docs/architecture/v0.3/` = candidate rev1 with status lines changed only; hashes pinned; `APPROVAL.md` = approval record + Q1–Q8 register. v0.2 marked ARCHIVED (manifest only); candidate, rev0, K-013, K-014 unchanged.
+- Steering activated (STEERING_PROPOSAL §2): `development-pipeline.md`, `architecture.md`, `contracts.md`, `safety.md` updated; new `evidence-policy.md`, `privacy.md`.
+- Target UML `docs/architecture/uml/v0.3/` (5 diagrams, APPROVED header); drafts and implemented-state diagrams kept.
+- No application code, Neon, S3, Vercel, push or deploy.

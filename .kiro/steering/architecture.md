@@ -1,13 +1,21 @@
 # Architecture Steering
 
-- Approved architecture: package v0.2 (`docs/architecture/v0.2/`). Package v0.3 (`docs/architecture/v0.3-proposed/`) is PROPOSED and not binding until the owner approves it.
-- Keep the existing infrastructure: Vercel (web/API), Neon PostgreSQL, private OVHcloud S3. VPS/Coolify only on measured need (v0.2 03).
+- Architecture in force: v0.3 rev1, APPROVED 2026-11-19 (`docs/architecture/v0.3/`), with owner decisions Q1–Q8 (`APPROVAL.md`). v0.2 is archived.
+- Keep the existing infrastructure: Vercel (web/API), Neon PostgreSQL, private OVHcloud S3. VPS/Coolify only on measured need (v0.3 03).
 - Working category: Frankenstein.
 - Preserve modular boundaries.
-- Kiro orchestrates the system; product modules remain independently reusable.
+- Kiro orchestrates development, not the application runtime; Coordinator/Scout/Normalizer/Verifier/Inspector are development roles (v0.3 03, C-07). Product modules remain independently reusable.
 - M0 Property Record v0.1 is frozen for initial implementation.
 - Optional modules must never become required dependencies of P0.
 - HTML is presentation, never the source of truth.
 - Search must not write directly to persistent Property Record.
 - Cross-module persistent data must conform to versioned contracts.
-- Roadmap items (delegates, agencies/B2B, report resale, specialists, M11 legal review, payments) stay in the architecture; never remove one without an owner decision.
+- Roadmap items (delegates, Agency Portal/B2B, Reusable Property Intelligence and report resale, specialists, M10, M11 legal screening, M12, payments) stay in the architecture; never remove one without an owner decision.
+- Users sign in with a normal account; no technical token on any screen. Authorization is checked server-side on every operation: session -> account/workspace -> case -> evidence/report (v0.3 01 §3, 03).
+- Three access layers stay separate: internal technical tokens (server only), user authorization (account session), prepared demo materials (normal intake input) (v0.3 03, C-02).
+- Prepared apartment/house materials enter through the normal intake. The K-012b demo path (`?action=demo`) stays in the code as a temporary path and is not the main user entry (Q1). The property type is determined by the system.
+- Property identity may be shared across clients; client portfolios, cases and private materials are isolated; a match never discloses another client's dossier (Q4, v0.3 01 §6).
+- Searches stay separate: Buyer Property Discovery (market + own materials), Private Portfolio Search, Agency search of the permitted catalogue; Reusable Property Intelligence is its own block (v0.3 01 §5, §5a).
+- Inherited rule: Russia is excluded from search sources, fixtures and demos; only the owner can change it (v0.3 01 §5a, C-09).
+- Judging deployment: fixed SHA, own Neon data, S3 prefix, IAM and AI budget; a normal push never updates it (v0.3 02, 03).
+- Module numbers M0–M12 are kept; new services are mapped in v0.3 `10_GLOSSARY_AND_MODULE_MAP.md` (Q6).

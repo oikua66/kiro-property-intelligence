@@ -129,12 +129,14 @@ export function checkProposedUml(root = process.cwd()): Finding[] {
   if (!existsSync(base)) return out;
   const apis = readdirSync(join(root, 'api')).filter((x) => x.endsWith('.ts')).map((x) => x.replace(/\.ts$/, ''));
   const tables = migrationTables(migrations(root));
-  for (const d of readdirSync(base).filter((x) => x.startsWith('proposed-') && statSync(join(base, x)).isDirectory())) {
+  // K-015: target diagrams of an approved version (v<major>.<minor>/) follow the same rules with an APPROVED header.
+  for (const d of readdirSync(base).filter((x) => (x.startsWith('proposed-') || /^v\d+\.\d+$/.test(x)) && statSync(join(base, x)).isDirectory())) {
+    const marker = d.startsWith('proposed-') ? 'PROPOSED' : 'APPROVED';
     for (const x of readdirSync(join(base, d)).filter((y) => y.endsWith('.puml'))) {
       const file = `${d}/${x}`;
       const text = readFileSync(join(base, d, x), 'utf8');
       out.push(...lintPuml(file, text));
-      if (!/PROPOSED/.test(text.split('\n').slice(0, 4).join('\n'))) out.push({ file, message: 'draft must say PROPOSED in its first lines' });
+      if (!new RegExp(marker).test(text.split('\n').slice(0, 4).join('\n'))) out.push({ file, message: `diagram must say ${marker} in its first lines` });
       const lines = text.split('\n');
       let cls: { stereo: string; existing: boolean; line: number } | null = null;
       lines.forEach((raw, i) => {
@@ -164,6 +166,9 @@ export const DOC_FILES = [
   'docs/architecture/k013/UML_IMPACT.md', 'docs/architecture/k013/STEERING_PROPOSAL.md', 'docs/architecture/k013/EVIDENCE_AUDIT.md',
   'docs/architecture/v0.3-proposed/rev0-owner/MANIFEST.md', 'docs/architecture/k014/README.md', 'docs/architecture/k014/TRACEABILITY_K014.md',
   'docs/architecture/k014/RECONCILIATION.md', 'docs/architecture/k014/REVIEW_LEGAL_B2B_SEARCH.md', 'docs/architecture/k014/OWNER_DECISIONS.md',
+  'docs/architecture/v0.3/MANIFEST.md', 'docs/architecture/v0.3/APPROVAL.md', 'docs/architecture/v0.3/README.md', 'docs/architecture/uml/v0.3/README.md',
+  ...['01_PRODUCT_AND_SCOPE', '02_HACKATHON_COMPLIANCE', '03_ARCHITECTURE', '04_DESIGN_BRIEF_FOR_CLAUDE', '05_EXECUTION_AND_ACCEPTANCE', '06_LEGAL_AND_PRIVACY',
+    '07_KIRO_CREW_EVIDENCE_AND_TASK_STANDARD', '08_CHANGE_CONTROL_AND_TRACEABILITY', '09_V02_V03_TRACEABILITY_FULL', '10_GLOSSARY_AND_MODULE_MAP'].map((f) => `docs/architecture/v0.3/${f}.md`),
 ];
 export function checkDocLinks(root = process.cwd(), files = DOC_FILES): Finding[] {
   const out: Finding[] = [];

@@ -1,7 +1,7 @@
 # Kiro Property Intelligence Platform
 
 > **Documentation entry point:** [docs/architecture/README.md](docs/architecture/README.md).
-> Approved architecture: v0.2. Architecture v0.3 is PROPOSED (not approved).
+> Architecture in force: **v0.3 rev1** (APPROVED 2026-11-19), [docs/architecture/v0.3/](docs/architecture/v0.3/MANIFEST.md). v0.2 is archived.
 > The text below is the original P0 plan from 2026-11-03 and does not describe the current product; it will be rewritten before submission.
 
 Hackathon project for Kiroween 2026. Working category: **Frankenstein**.

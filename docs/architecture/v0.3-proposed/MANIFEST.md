@@ -1,6 +1,8 @@
 # Architecture package v0.3 rev1 (K-014 reconciliation) — PROPOSED / НЕ УТВЕРЖДЕНО
 
-Status: **PROPOSED — approval candidate**. Not binding. The approved baseline is [v0.2](../v0.2/MANIFEST.md) until the owner explicitly approves v0.3.
+> **HISTORY (K-015, 2026-11-19):** this candidate was APPROVED by the owner and activated as [../v0.3/](../v0.3/MANIFEST.md). The files in this folder are kept unchanged as the approved candidate (hashes in [../v0.3/APPROVAL.md](../v0.3/APPROVAL.md)); their PROPOSED banners describe the state before approval. Use [../v0.3/](../v0.3/MANIFEST.md) as the source of truth.
+
+Status at the time of K-014: **PROPOSED — approval candidate**. Not binding. The approved baseline was [v0.2](../v0.2/MANIFEST.md) until the owner explicitly approved v0.3.
 
 - rev0 — owner original, unchanged, hashes: [rev0-owner/MANIFEST.md](rev0-owner/MANIFEST.md).
 - rev1 — this folder: rev0 + K-014 changes. Every change is marked `K-014` and carries a basis label:

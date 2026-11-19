@@ -1,7 +1,7 @@
-# Architecture package v0.2 — archive (APPROVED, read-only)
+# Architecture package v0.2 — ARCHIVED (read-only)
 
-Status: **APPROVED WORKING BASELINE** (owner, 2026-11-18). It stays in force until the owner explicitly approves v0.3.
-Do not edit these files. Changes go into a new package version.
+Status: **ARCHIVED** since 2026-11-19 (K-015): superseded by the approved [v0.3 rev1](../v0.3/MANIFEST.md). Historically: approved working baseline (owner, 2026-11-18), in force 2026-11-18 … 2026-11-19.
+Do not edit these files. They remain the source for traceability (v0.3 09 matrix).
 
 Source: owner upload `your_little_engineer_architecture_2026-11-18 (1).zip`
 (SHA-256 `9a26b38a8ef5f9d774185b9893bd6aabdbb216414d1c2ee4ab05708db7f409ba`).

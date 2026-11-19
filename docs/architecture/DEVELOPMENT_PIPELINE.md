@@ -4,7 +4,7 @@
 Architecture conformity -> UML impact assessment -> Kiro Spec -> Implementation -> Tests (+ UML reconciliation) -> Evidence -> MASTER acceptance
 ```
 
-The binding rules are in `.kiro/steering/development-pipeline.md`. Approved architecture: [v0.2](v0.2/MANIFEST.md); [v0.3](v0.3-proposed/MANIFEST.md) is PROPOSED.
+The binding rules are in `.kiro/steering/development-pipeline.md` and `.kiro/steering/evidence-policy.md`. Architecture in force: [v0.3 rev1](v0.3/MANIFEST.md) (APPROVED 2026-11-19, decisions in [v0.3/APPROVAL.md](v0.3/APPROVAL.md)); [v0.2](v0.2/MANIFEST.md) is archived. Every task starts with `MANDATORY — DOCUMENT CONFORMITY GATE`.
 
 | Step | Output | Who |
 |---|---|---|

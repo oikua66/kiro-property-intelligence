@@ -25,19 +25,58 @@ test('approved v0.2 archive and v0.3 rev0 owner original are byte-identical to t
   }
 });
 
-test('v0.2 is the approved baseline and v0.3 is PROPOSED everywhere', () => {
-  assert.match(read('docs/architecture/v0.2/README.md'), /Status: APPROVED WORKING BASELINE/);
-  assert.match(read('docs/architecture/v0.3-proposed/README.md'), /PROPOSED \/ НЕ УТВЕРЖДЕНО/);
+test('K-015: v0.3 rev1 is the only architecture in force; v0.2 is archived; history keeps its own status', () => {
+  // v0.2 content unchanged (hash test above); only its manifest is marked archived
+  assert.match(read('docs/architecture/v0.2/README.md'), /Status: APPROVED WORKING BASELINE/, 'v0.2 content is history, unchanged');
+  assert.match(read('docs/architecture/v0.2/MANIFEST.md'), /^# Architecture package v0\.2 — ARCHIVED/m);
+  assert.match(read('docs/architecture/v0.3-proposed/MANIFEST.md'), /HISTORY \(K-015, 2026-11-19\)/);
   const entry = read('docs/architecture/README.md');
-  assert.match(entry, /\| \*\*v0\.2\*\* \| \*\*APPROVED — in force\*\*/);
-  assert.match(entry, /\| v0\.3 \| \*\*PROPOSED — not binding\*\*/);
-  assert.match(read('README.md'), /docs\/architecture\/README\.md/);
+  assert.match(entry, /\| \*\*v0\.3 rev1\*\* \| \*\*APPROVED — in force\*\*/);
+  assert.match(entry, /\| v0\.2 \| \*\*ARCHIVED\*\*/);
+  assert.equal((entry.match(/in force\*\*/g) ?? []).length, 1, 'exactly one version in force');
+  const rootReadme = read('README.md');
+  assert.match(rootReadme, /docs\/architecture\/README\.md/);
+  assert.match(rootReadme, /Architecture in force: \*\*v0\.3 rev1\*\*/);
+  assert.doesNotMatch(rootReadme, /v0\.3 is PROPOSED/);
   for (const f of readdirSync(join(root, '.kiro/steering'))) {
     const t = read(`.kiro/steering/${f}`);
-    assert.doesNotMatch(t, /v0\.3[^.\n]*\b(is|are) (approved|in force|active|binding)\b/i, `${f} must not declare v0.3 in force`);
-    assert.doesNotMatch(t, /In force:[^\n]*v0\.3/i, `${f} must not declare v0.3 in force`);
+    assert.doesNotMatch(t, /in force:\s*(architecture\s*(package\s*)?)?(\*\*)?v0\.2/i, `${f} must not declare v0.2 in force`);
+    assert.doesNotMatch(t, /v0\.3[^.\n]*\b(is|are) (PROPOSED|not binding)\b/i, `${f}: stale PROPOSED wording`);
   }
-  assert.match(read('.kiro/steering/development-pipeline.md'), /In force: architecture package \*\*v0\.2\*\*/);
+  assert.match(read('.kiro/steering/development-pipeline.md'), /In force: architecture \*\*v0\.3 rev1\*\*, APPROVED by the owner on 2026-11-19/);
+  assert.match(read('.kiro/steering/architecture.md'), /Architecture in force: v0\.3 rev1, APPROVED 2026-11-19/);
+});
+
+test('K-015: approved v0.3 equals the approved candidate except the status lines, and both are hash-pinned', () => {
+  const cand = 'docs/architecture/v0.3-proposed', appr = 'docs/architecture/v0.3';
+  const candRows = [...read(`${appr}/APPROVAL.md`).matchAll(/^\| ([\w.]+\.md) \| `([0-9a-f]{64})` \|$/gm)].map((m) => [m[1], m[2]]);
+  assert.equal(candRows.length, 11, 'approved candidate hashes');
+  for (const [f, h] of candRows) assert.equal(sha(`${cand}/${f}`), h, `${cand}/${f}: the approved candidate must not change`);
+  const rows = manifest(appr);
+  assert.equal(rows.length, 11);
+  for (const [f, h] of rows) assert.equal(sha(`${appr}/${f}`), h, `${appr}/${f}: approved text is locked; changes need an owner change request and a new revision`);
+  assert.deepEqual(readdirSync(join(root, appr)).filter((x) => x.endsWith('.md') && !['MANIFEST.md', 'APPROVAL.md'].includes(x)).sort(), rows.map((r) => r[0]).sort());
+  const allowed = new Set([
+    '> **Статус: PROPOSED rev1 (K-014). Не действует до утверждения владельцем. Действует v0.2.**',
+    '**Дата:** 19 ноября 2026. **Статус:** `PROPOSED / НЕ УТВЕРЖДЕНО`.  ',
+    '# 03 — Целевая техническая архитектура (не утверждённый проект)',
+    '**Статус:** ПРОЕКТ ДЛЯ СОГЛАСОВАНИЯ. Не заменяет утверждённый пакет v0.2.  ',
+  ]);
+  for (const [f] of rows) {
+    const a = read(`${appr}/${f}`).split('\n'), c = read(`${cand}/${f}`).split('\n');
+    assert.equal(a.length, c.length, `${f}: same number of lines`);
+    c.forEach((line, i) => { if (line !== a[i]) assert.ok(allowed.has(line), `${f}:${i + 1} changed outside status lines: ${line.slice(0, 80)}`); });
+    assert.match(a.slice(0, 4).join('\n'), /Статус: APPROVED — v0\.3 rev1, утверждено владельцем 2026-11-19 \(K-015\)/, `${f}: APPROVED banner`);
+    assert.doesNotMatch(a.join('\n'), /Не действует до утверждения/, `${f}: stale PROPOSED banner`);
+  }
+});
+
+test('K-015: owner decision register records the approval and Q1–Q8', () => {
+  const t = read('docs/architecture/v0.3/APPROVAL.md');
+  assert.match(t, /Your Little Engineer Architecture v0\.3 rev1 — APPROVED/);
+  assert.match(t, /\| Дата \| 2026-11-19 \|/);
+  for (let i = 1; i <= 8; i++) assert.match(t, new RegExp(`^\\| Q${i} \\| \\S`, 'm'), `Q${i} recorded`);
+  assert.match(t, /28 ноября 2026/, 'Q3 freeze date');
 });
 
 test('v0.3 rev1: every file carries the PROPOSED banner, is listed in the manifest, and no file claims approval', () => {
@@ -97,9 +136,16 @@ test('glossary and M0–M12 map are complete', () => {
 
 test('steering keeps the conformity gate and the full pipeline with evidence', () => {
   const p = read('.kiro/steering/development-pipeline.md');
-  assert.match(p, /Document Conformity Gate/);
+  assert.match(p, /MANDATORY — DOCUMENT CONFORMITY GATE/);
   assert.match(p, /Architecture conformity -> UML impact assessment -> Kiro Spec -> Implementation -> Tests \(\+ UML reconciliation\) -> Evidence -> MASTER acceptance/);
+  assert.match(p, /Kiro Crew never edits the approved architecture/);
   assert.match(p, /EVIDENCE INCOMPLETE/);
+  const ev = read('.kiro/steering/evidence-policy.md');
+  assert.match(ev, /EVIDENCE INCOMPLETE/);
+  assert.match(ev, /Never invent session IDs/);
+  assert.match(ev, /never rewritten/);
+  assert.match(read('.kiro/steering/privacy.md'), /never fill these in by guessing/);
+  assert.match(read('.kiro/steering/safety.md'), /no real or simulated successful payment/);
   // earlier rules are kept, not rewritten (K-013 §0.5)
   assert.match(read('.kiro/steering/architecture.md'), /M0 Property Record v0\.1 is frozen/);
   assert.match(read('.kiro/steering/safety.md'), /Preliminary legal review is not legal advice/);
@@ -131,6 +177,7 @@ test('v0.3 UML drafts lint clean and claim nothing as implemented that does not 
   const found = checkProposedUml();
   assert.deepEqual(found, [], found.map((f) => `${f.file}:${f.line ?? ''} ${f.message}`).join('\n'));
   assert.ok(readdirSync(join(root, 'docs/architecture/uml/proposed-v0.3')).filter((x) => x.endsWith('.puml')).length >= 5);
+  assert.equal(readdirSync(join(root, 'docs/architecture/uml/v0.3')).filter((x) => x.endsWith('.puml')).length, 5, 'K-015 target diagrams');
 });
 
 test('draft checker catches a missing PROPOSED marker, unstereotyped elements, fake endpoints and fake tables', () => {
