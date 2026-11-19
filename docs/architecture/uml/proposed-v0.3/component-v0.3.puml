@@ -1,7 +1,7 @@
 @startuml component-v0.3
-' PROPOSED v0.3 draft (K-013). Existing parts keep their real status; everything new is planned or roadmap.
+' PROPOSED v0.3 rev1 draft (K-013, terms aligned in K-014). Existing parts keep their real status; everything new is planned or roadmap.
 ' Source: docs/architecture/v0.3-proposed/03_ARCHITECTURE.md "Contours", "AI analysis", "Search and B2B", "Two deployments".
-title PROPOSED v0.3 — components (draft)
+title PROPOSED v0.3 rev1 — components (draft)
 
 skinparam componentStyle rectangle
 skinparam shadowing false
@@ -18,7 +18,7 @@ node "Browser EN/RU/SR/HE-RTL" {
 package "Vercel server API" {
   component "/api/case /api/evidence\n/api/questions /api/report /api/inspect" as Apis <<implemented>>
   component "AuthSession + Authorization\nsession -> account/workspace -> case -> asset/report" as Authz <<planned>>
-  component "Portfolio service\n+ Private Portfolio Search" as Portfolio <<planned>>
+  component "Client Portfolio service\n+ Private Portfolio Search" as Portfolio <<planned>>
   component "Material ingestion\nMIME/signature, size, quarantine, SSRF guard" as Ingest <<planned>>
   component "Privacy processing\nminimize, pseudonymize, PII tests" as Privacy <<planned>>
   component "IntakeService + PropertyTypeClassifier\nmodules/property-intake" as Intake <<implemented>>
@@ -29,8 +29,11 @@ package "Vercel server API" {
   component "ReportService HTML/PDF\nmodules/report" as Report <<implemented>>
   component "ReportRightsService" as Rights <<roadmap>>
   component "AgencyDiscovery\n(permitted catalogue only)" as AgencyDisc <<roadmap>>
-  component "Buyer Property Discovery\nmodules/search (M1 adapters)" as Market <<legacy>>
-  component "M11 Preliminary Legal Review" as Legal <<roadmap>>
+  component "Buyer Property Discovery\nmodules/search (M1 adapters)\nRussia excluded (inherited rule)" as Market <<legacy>>
+  component "Reusable Property Intelligence\nobject matching, history, reuse rights" as Reuse <<roadmap>>
+  component "Abuse protection\ndemo rate limit (K-012b, dev/Preview values)" as Abuse <<implemented>>
+  component "Legal Screening (M11)" as Legal <<roadmap>>
+  component "Agent cooperation (M12)\nno payments in the contest build" as M12 <<roadmap>>
   component "Specialist directory" as Experts <<roadmap>>
 }
 
@@ -63,6 +66,11 @@ Apis --> Report
 Report --> Rights
 AgencyUI --> AgencyDisc
 AgencyDisc --> Rights
+AgencyDisc --> Reuse
+Reuse --> Rights
+AgencyUI ..> Portfolio : research request (roadmap)
+Apis --> Abuse
+AgencyUI ..> M12 : roadmap
 Portfolio ..> Market : choose a listing, then normal intake
 Intake ..> Legal : roadmap
 Report ..> Experts : recommended specialist type

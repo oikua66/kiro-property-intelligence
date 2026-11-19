@@ -15,8 +15,8 @@ function manifest(dir: string): Array<[string, string]> {
   return [...read(`${dir}/MANIFEST.md`).matchAll(/^\| ([\w.]+\.md) \| `([0-9a-f]{64})` \|$/gm)].map((m) => [m[1], m[2]]);
 }
 
-test('approved v0.2 archive and proposed v0.3 package are byte-identical to the owner packages', () => {
-  for (const [dir, count] of [['docs/architecture/v0.2', 6], ['docs/architecture/v0.3-proposed', 10]] as const) {
+test('approved v0.2 archive and v0.3 rev0 owner original are byte-identical to the owner packages', () => {
+  for (const [dir, count] of [['docs/architecture/v0.2', 6], ['docs/architecture/v0.3-proposed/rev0-owner', 10]] as const) {
     const rows = manifest(dir);
     assert.equal(rows.length, count, `${dir}: manifest rows`);
     for (const [f, h] of rows) assert.equal(sha(`${dir}/${f}`), h, `${dir}/${f} changed; edits go into a new package version`);
@@ -38,6 +38,61 @@ test('v0.2 is the approved baseline and v0.3 is PROPOSED everywhere', () => {
     assert.doesNotMatch(t, /In force:[^\n]*v0\.3/i, `${f} must not declare v0.3 in force`);
   }
   assert.match(read('.kiro/steering/development-pipeline.md'), /In force: architecture package \*\*v0\.2\*\*/);
+});
+
+test('v0.3 rev1: every file carries the PROPOSED banner, is listed in the manifest, and no file claims approval', () => {
+  const dir = 'docs/architecture/v0.3-proposed';
+  const files = readdirSync(join(root, dir)).filter((x) => x.endsWith('.md') && x !== 'MANIFEST.md').sort();
+  assert.equal(files.length, 11, 'rev1 = README + 01–10');
+  const man = read(`${dir}/MANIFEST.md`);
+  assert.match(man, /PROPOSED — approval candidate/);
+  for (const f of files) {
+    const t = read(`${dir}/${f}`);
+    assert.match(t.split('\n').slice(0, 4).join('\n'), /Статус: PROPOSED rev1 \(K-014\)\. Не действует до утверждения владельцем\. Действует v0\.2\./, `${f}: rev1 banner`);
+    assert.ok(man.includes(`| ${f} |`), `${f} listed in rev1 manifest`);
+    for (const line of t.split('\n')) {
+      if (/Статус/i.test(line) && /(APPROVED|УТВЕРЖДЕНО)/.test(line)) assert.match(line, /НЕ УТВЕРЖДЕНО/, `${f}: status line claims approval: ${line}`);
+    }
+  }
+});
+
+test('traceability K-014: every v0.2 ID from 09, every gap and every contradiction has a status and nothing is lost', () => {
+  const src = read('docs/architecture/v0.3-proposed/rev0-owner/09_V02_V03_TRACEABILITY_FULL.md');
+  const ids = [...new Set([...src.matchAll(/^\| ([PHADER]\d\d) \|/gm)].map((m) => m[1]))];
+  assert.equal(ids.length, 80, '80 IDs in sections A–F');
+  const all = [...ids, ...Array.from({ length: 10 }, (_, i) => `G-${String(i + 1).padStart(2, '0')}`), ...Array.from({ length: 12 }, (_, i) => `C-${String(i + 1).padStart(2, '0')}`)];
+  const tr = read('docs/architecture/k014/TRACEABILITY_K014.md');
+  const allowed = /^(СОХРАНИТЬ|УТОЧНИТЬ|ИЗМЕНИТЬ|ДОБАВИТЬ|ROADMAP|ВОССТАНОВЛЕНО|ЗАКРЫТО ДОКУМЕНТАЛЬНО)/;
+  for (const id of all) {
+    const row = tr.split('\n').find((l) => l.startsWith(`| ${id} |`));
+    assert.ok(row, `${id} missing in TRACEABILITY_K014.md`);
+    const cells = row!.split('|').map((c) => c.trim());
+    assert.match(cells[2], allowed, `${id}: status`);
+    assert.ok(cells[3].length > 0, `${id}: place in rev1`);
+    assert.equal(cells[4], 'нет', `${id}: unexplained loss`);
+  }
+  const rec = read('docs/architecture/k014/RECONCILIATION.md');
+  for (let i = 1; i <= 12; i++) assert.match(rec, new RegExp(`^\\| C-${String(i).padStart(2, '0')} \\|`, 'm'));
+  const rev1 = read('docs/architecture/v0.3-proposed/09_V02_V03_TRACEABILITY_FULL.md');
+  for (const id of all.slice(80)) assert.ok(rev1.includes(`| ${id} |`), `${id} in 09 rev1 sections K/L`);
+});
+
+test('rev1 keeps every rev0 line verbatim (changes are additions only)', () => {
+  const dir = 'docs/architecture/v0.3-proposed';
+  for (const [f] of manifest(`${dir}/rev0-owner`)) {
+    const rev1 = read(`${dir}/${f}`);
+    for (const line of read(`${dir}/rev0-owner/${f}`).split('\n').filter((l) => l.trim())) {
+      assert.ok(rev1.includes(line), `${f}: rev0 line lost or edited: ${line.slice(0, 80)}`);
+    }
+  }
+});
+
+test('glossary and M0–M12 map are complete', () => {
+  const g = read('docs/architecture/v0.3-proposed/10_GLOSSARY_AND_MODULE_MAP.md');
+  for (const term of ['User', 'Account', 'Organization', 'Client Portfolio', 'Property', 'Inspection Case', 'Evidence', 'Report', 'Redistributable Report', 'AI Analysis', 'Legal Screening']) {
+    assert.match(g, new RegExp(`^\\| \\*\\*${term}\\*\\* \\|`, 'm'), `glossary: ${term}`);
+  }
+  for (let i = 0; i <= 12; i++) assert.match(g, new RegExp(`^\\| M${i} \\|`, 'm'), `module map: M${i}`);
 });
 
 test('steering keeps the conformity gate and the full pipeline with evidence', () => {

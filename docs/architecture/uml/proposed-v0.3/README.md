@@ -1,5 +1,7 @@
 # UML drafts for architecture v0.3 — PROPOSED
 
+Rev1 (K-014): names follow the glossary in `docs/architecture/v0.3-proposed/10_GLOSSARY_AND_MODULE_MAP.md` (User, Account, Organization, Client Portfolio, Property, Inspection Case, Evidence, Report, Redistributable Report, AI Analysis, Legal Screening); added Reusable Property Intelligence, research request, M12, abuse protection (K-012b code, dev/Preview values).
+
 Not approved, not the implemented baseline. The implemented baseline is [../README.md](../README.md).
 Everything new is `<<planned>>` or `<<roadmap>>`. Existing parts keep their real stereotype (`implemented`, `partial`, `untested_live`, `legacy`).
 

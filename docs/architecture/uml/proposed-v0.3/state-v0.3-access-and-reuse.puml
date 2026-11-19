@@ -1,7 +1,7 @@
 @startuml state-v0.3-access-and-reuse
-' PROPOSED v0.3 draft (K-013). No state here exists in code or schema.
+' PROPOSED v0.3 rev1 draft (K-013, terms aligned in K-014). No state here exists in code or schema.
 ' Source: v0.3 01 sections 3 and 6, 03 "Registration", 06 sections 4-6.
-title PROPOSED v0.3 — account, delegated access, report reuse, deletion (draft)
+title PROPOSED v0.3 rev1 — account, delegated access, report reuse, deletion (draft)
 
 skinparam shadowing false
 

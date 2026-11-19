@@ -162,6 +162,8 @@ export const DOC_FILES = [
   'docs/architecture/v0.2/MANIFEST.md', 'docs/architecture/v0.3-proposed/MANIFEST.md', 'docs/architecture/uml/proposed-v0.3/README.md',
   'docs/architecture/k013/README.md', 'docs/architecture/k013/CONFORMITY_MATRIX.md', 'docs/architecture/k013/CONTRADICTIONS.md',
   'docs/architecture/k013/UML_IMPACT.md', 'docs/architecture/k013/STEERING_PROPOSAL.md', 'docs/architecture/k013/EVIDENCE_AUDIT.md',
+  'docs/architecture/v0.3-proposed/rev0-owner/MANIFEST.md', 'docs/architecture/k014/README.md', 'docs/architecture/k014/TRACEABILITY_K014.md',
+  'docs/architecture/k014/RECONCILIATION.md', 'docs/architecture/k014/REVIEW_LEGAL_B2B_SEARCH.md', 'docs/architecture/k014/OWNER_DECISIONS.md',
 ];
 export function checkDocLinks(root = process.cwd(), files = DOC_FILES): Finding[] {
   const out: Finding[] = [];

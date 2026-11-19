@@ -3,7 +3,7 @@
 | Version | Status | Where | Use it for |
 |---|---|---|---|
 | **v0.2** | **APPROVED — in force** | [v0.2/](v0.2/MANIFEST.md) (read-only archive, hashes checked) | every task until the owner approves v0.3 |
-| v0.3 | **PROPOSED — not binding** | [v0.3-proposed/](v0.3-proposed/MANIFEST.md) (owner package, Russian) | discussion and approval only |
+| v0.3 | **PROPOSED — not binding** | [v0.3-proposed/](v0.3-proposed/MANIFEST.md) rev1 (K-014 reconciliation, approval candidate); owner original rev0 in [v0.3-proposed/rev0-owner/](v0.3-proposed/rev0-owner/MANIFEST.md) | discussion and approval only |
 | v0.1 (P0 plan) | historical | [../architecture.md](../architecture.md) | history of the M0–M12 plan |
 
 Rule: a v0.3 statement is not a requirement until the owner approves v0.3 in writing. No answer is not approval.
@@ -13,6 +13,7 @@ Approval is recorded in this table (date, owner, package hash) and in `.kiro/evi
 1. Approved package: [v0.2/README.md](v0.2/README.md), then `01`–`05`.
 2. Proposed package (for review): [v0.3-proposed/README.md](v0.3-proposed/README.md), then `01`–`09`.
 3. K-013 review of v0.3 against the repository: [k013/README.md](k013/README.md) (conformity matrix, contradictions, UML draft, evidence audit).
+4. K-014 reconciliation (rev1): [k014/README.md](k014/README.md) (full traceability, closed contradictions, Legal/B2B/Search review, owner questions).
 
 ## Implemented state and process
 | Document | Content |

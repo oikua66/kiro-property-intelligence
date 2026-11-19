@@ -1,8 +1,8 @@
 @startuml domain-v0.3
-' PROPOSED v0.3 draft (K-013). NOT approved, NOT implemented unless stereotyped implemented.
-' Source: docs/architecture/v0.3-proposed/03_ARCHITECTURE.md "Entities and rights", 01 sections 2-6, 06.
+' PROPOSED v0.3 rev1 draft (K-013, terms aligned in K-014). NOT approved, NOT implemented unless stereotyped implemented.
+' Source: docs/architecture/v0.3-proposed/03_ARCHITECTURE.md, 01 sections 2-6, 06, 10 (glossary).
 ' Existing tables are shown by name only; the binding table list is ../domain.puml.
-title PROPOSED v0.3 — accounts, portfolios, organizations, rights, privacy (draft)
+title PROPOSED v0.3 rev1 — users, portfolios, organizations, rights, privacy (draft)
 
 skinparam shadowing false
 skinparam class {
@@ -13,6 +13,9 @@ skinparam class {
 }
 
 package "User and registration (planned)" {
+  class User <<planned>> {
+    person: buyer, delegate, agency staff, operator
+  }
   class Account <<planned>> {
     email (verified)
     status
@@ -25,9 +28,10 @@ package "User and registration (planned)" {
   }
 }
 
-package "Client portfolio (planned)" {
-  class Portfolio <<planned>> {
-    owner : Account
+package "Client Portfolio (planned)" {
+  class ClientPortfolio <<planned>> {
+    owner : Account or workspace
+    .. private ..
   }
   class PortfolioEntry <<planned>> {
     added_at
@@ -35,25 +39,28 @@ package "Client portfolio (planned)" {
   }
 }
 
-package "Organization and agency (roadmap)" {
+package "Organization and Agency Portal (roadmap)" {
   class Organization <<roadmap>>
   class OrganizationMembership <<roadmap>> {
     role
   }
   class AgencyWorkspace <<roadmap>>
+  class ResearchRequest <<roadmap>> {
+    agency asks for a new inspection
+  }
 }
 
-package "Property and inspection (existing)" {
-  class PropertyIdentity <<implemented>> {
+package "Property and Inspection Case (existing)" {
+  class Property <<implemented>> {
     .. existing: properties + M0 v0.1 record ..
-    .. sharing across owners: open (C-08) ..
+    .. no client data; one row per case today ..
   }
   class PropertySource <<implemented>> {
     .. existing: property_sources ..
   }
   class InspectionCase <<implemented>> {
     .. existing: inspection_cases ..
-    access_hash (bearer case token today)
+    access_hash (bearer case token, temporary)
   }
   class VisitSession <<implemented>> {
     .. existing: inspection_sessions ..
@@ -61,17 +68,20 @@ package "Property and inspection (existing)" {
   class ChecklistItem <<implemented>> {
     .. existing: case_checklist_items ..
   }
-  class EvidenceAsset <<implemented>> {
-    .. existing: inspection_evidence (photos only) ..
+  class Evidence <<implemented>> {
+    .. existing: inspection_evidence ..
+    photos only today; originals, documents planned
+    voice note: stretch (G-01)
   }
   class SellerQuestion <<implemented>> {
     .. existing: seller_questions, seller_answers, seller_translations ..
   }
-  class ReportVersion <<planned>> {
-    .. inspection_reports exists, unused ..
+  class Report <<partial>> {
+    HTML and PDF built per request
+    .. versions planned; inspection_reports unused ..
   }
   class SourceMaterial <<planned>> {
-    kind : text, url, pdf, image, email
+    kind : text, url, pdf, image, email, prepared sample
     support : supported, tested, unsupported
     .. own contract, not the photo key regex ..
   }
@@ -80,7 +90,7 @@ package "Property and inspection (existing)" {
 package "Access rights (planned)" {
   class AccessGrant <<planned>> {
     subject : Account or Membership
-    scope : case, asset, report
+    scope : case, evidence, report
     .. checked server-side on every operation ..
   }
   class DelegatedAccess <<roadmap>> {
@@ -88,7 +98,11 @@ package "Access rights (planned)" {
   }
 }
 
-package "Report reuse (roadmap)" {
+package "Reusable Property Intelligence (roadmap)" {
+  class PropertyMatch <<roadmap>> {
+    internal matching of the same object
+    .. never shown to other clients (Q4 open) ..
+  }
   class RedistributableReport <<roadmap>> {
     redacted version
     .. never the private dossier ..
@@ -98,9 +112,12 @@ package "Report reuse (roadmap)" {
     expiry, legal basis
   }
   class SpecialistDirectory <<roadmap>>
-  class LegalReviewM11 <<roadmap>> {
-    documents, claims, questions for notary
+  class LegalScreening <<roadmap>> {
+    M11: documents, claims, questions for notary
     .. not a legal opinion ..
+  }
+  class AgentCooperation <<roadmap>> {
+    M12: no payments in the contest build
   }
 }
 
@@ -113,34 +130,38 @@ package "Personal data processing (planned)" {
   }
   class AuditEvent <<planned>>
   class DataDeletionRequest <<planned>>
-  class AIAnalysisRecord <<planned>> {
+  class AIAnalysis <<planned>> {
     model, parameters, masking version
     .. no raw personal data, no full prompts ..
   }
 }
 
+User "1" -- "0..1" Account
 Account "1" -- "*" AuthSession
-Account "1" -- "*" Portfolio
-Portfolio "1" -- "*" PortfolioEntry
-PortfolioEntry "*" -- "1" PropertyIdentity
-PropertyIdentity "1" -- "*" PropertySource
-PropertyIdentity "1" -- "*" InspectionCase
+Account "1" -- "*" ClientPortfolio
+ClientPortfolio "1" -- "*" PortfolioEntry
+PortfolioEntry "*" -- "1" Property
+Property "1" -- "*" PropertySource
+Property "1" -- "*" InspectionCase
 InspectionCase "1" -- "*" VisitSession
 VisitSession "1" -- "*" ChecklistItem
-ChecklistItem "1" -- "*" EvidenceAsset
+ChecklistItem "1" -- "*" Evidence
 InspectionCase "1" -- "*" SellerQuestion
-InspectionCase "1" -- "*" ReportVersion
+InspectionCase "1" -- "*" Report
 InspectionCase "1" -- "*" SourceMaterial
 InspectionCase "1" -- "*" DelegatedAccess
 InspectionCase "1" -- "*" AccessGrant
 Organization "1" -- "*" OrganizationMembership
 Organization "1" -- "*" AgencyWorkspace
 OrganizationMembership "*" -- "1" Account
-PropertyIdentity "1" -- "*" RedistributableReport
+AgencyWorkspace "1" -- "*" ResearchRequest
+ResearchRequest ..> InspectionCase : may start
+Property "1" -- "*" PropertyMatch
+Report "1" -- "0..1" RedistributableReport : redacted copy
 RedistributableReport "1" -- "1" ReportLicense
 AgencyWorkspace ..> RedistributableReport : licensed read only
 SourceMaterial ..> ProcessingActivity : recorded
 ProcessingActivity "*" -- "1" LegalBasis
-SourceMaterial ..> AIAnalysisRecord : minimized input
+SourceMaterial ..> AIAnalysis : minimized input
 Account "1" -- "*" DataDeletionRequest
 @enduml

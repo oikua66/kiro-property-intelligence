@@ -1,7 +1,7 @@
 @startuml sequence-v0.3-search-and-reuse
-' PROPOSED v0.3 draft (K-013). Three separate searches; reuse needs recorded rights. Nothing here is implemented.
+' PROPOSED v0.3 rev1 draft (K-013, terms aligned in K-014). Three separate searches; reuse needs recorded rights. Nothing here is implemented.
 ' Source: v0.3 01 sections 5-6, 03 "Search and B2B", 06 section 6 item 8.
-title PROPOSED v0.3 — three searches and permitted report reuse (draft)
+title PROPOSED v0.3 rev1 — three searches and permitted report reuse (draft)
 
 skinparam shadowing false
 autonumber
@@ -11,7 +11,7 @@ actor "Agency staff" as Agency
 participant "Buyer Property Discovery\n(M1 adapters)" as Market
 participant "Private Portfolio Search" as PSearch
 participant "AgencyDiscovery" as ADisc
-participant "ReportRightsService" as Rights
+participant "ReportRightsService\n(Reusable Property Intelligence)" as Rights
 participant "Authorization" as Authz
 database "Neon" as DB <<implemented>>
 

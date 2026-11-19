@@ -117,3 +117,12 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Checks added: `checkProposedUml` in `scripts/uml-check.ts`; `tests/docs/architecture-package.test.ts`.
 - No application code, migrations, infrastructure, push or deploy.
 - Verified offline: `env -u K002_DATABASE_URL -u DATABASE_URL npm test` exit 0 — 198 tests, 191 pass, 0 fail, 7 skipped (live Neon); `npm run docs:uml` → `UML check: ok`. PlantUML not rendered (no Java).
+
+## 2026-11-19 — K-014 Architecture v0.3 reconciliation, rev1 approval candidate (Kiro Crew)
+
+- Base SHA `aea1878` (local-only). End SHA: local-only commit, recorded in `.kiro/evidence/runs/K-014/RUN.md` after commit and in the MASTER report.
+- Executed by: Kiro Crew coordinator session (dashboard agent `kirocrew`); no sub-agents; no hooks. Evidence class: agent-written run note, no session export → `EVIDENCE INCOMPLETE` in the strict sense of v0.3 07.
+- Spec written first: `.kiro/specs/k014-architecture-v03-reconciliation/`.
+- Owner original moved unchanged to `docs/architecture/v0.3-proposed/rev0-owner/` (hashes kept); rev1 in `docs/architecture/v0.3-proposed/` with PROPOSED banner in every file; new `10_GLOSSARY_AND_MODULE_MAP.md`; 09 sections K (G-01…G-10) and L (C-01…C-12).
+- Review in `docs/architecture/k014/`: traceability (80 IDs + 10 gaps + 12 contradictions, no unexplained loss), reconciliation register, Legal/B2B/Search review, owner questions Q0–Q8.
+- Proposed UML drafts aligned with the glossary. Baseline UML, v0.2 archive, steering and application code unchanged.
