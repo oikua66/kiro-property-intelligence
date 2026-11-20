@@ -121,7 +121,7 @@ Removing a staff member = `status='removed'`; cases stay in the workspace portfo
 
 | Table | Status | Purpose | Fields | FKs | Unique / indexes | Owner | Access |
 |---|---|---|---|---|---|---|---|
-| `case_materials` | P | original document metadata (original only in S3) | as K-017 + `masking_version text null`, `pd_status text check in ('not_scanned','clear','findings','blocked')`, `deleted_at timestamptz null` | → inspection_cases cascade | unique(case_id, source_id); idx(case_id, created_at) | case owner | case context; originals only via server, short-lived access |
+| `case_materials` | P | original document metadata (original only in S3) | as K-017 + `source_class text not null check in ('public','private','mixed')` (F.4), `masking_version text null`, `pd_status text check in ('not_scanned','clear','findings','blocked')`, `deleted_at timestamptz null` | → inspection_cases cascade | unique(case_id, source_id); idx(case_id, created_at) | case owner | case context; originals only via server, short-lived access |
 | `material_derivatives` | **N** | protected working copies | `material_id uuid not null`, `kind text check in ('extracted_text','masked_text','redacted_image','ocr_text')`, `storage_key text`, `sha256 text`, `masking_version text not null`, `detectors jsonb` (names, counts, no values), `ai_allowed boolean not null default false`, `reviewed_by_account_id uuid null`, `reviewed_at timestamptz null` | → case_materials cascade; → accounts set null | unique(material_id, kind, masking_version) | case owner | case context; only rows with `ai_allowed` may go to an external AI |
 | `ai_analysis_runs` | P | AI cost cap and audit, no content | as K-017 + `derivative_ids uuid[]` | → accounts set null; → inspection_cases set null | idx(created_at) | platform | operator; no prompt/answer stored |
 
@@ -282,6 +282,20 @@ upload ─> ORIGINAL (S3 cases/<case>/materials/<id>.<ext>, private; metadata ca
 | scanned PDF | "not analysed" | OCR locally + same masking (D5); else stays not analysed |
 | low confidence | — | `pd_status='blocked'`, `ai_allowed=false`, user sees "not sent to AI" |
 
+### F.4 Source classes (owner clarification 2026-11-20)
+Owner: mandatory anonymization of **private documents** does not extend automatically to listings and other **open sources**;
+address and property characteristics stay research data; a public source does not lift PD rules where PD is present.
+Basis: 06 §3 «Адрес/параметры недвижимости, источники — привязка и инженерный анализ»; 06 §4 «сохранить контекст свойства (регион, тип отопления, год, площадь), но проверить риск косвенной идентификации, включая точный адрес»; 06 §4 «убрать/маскировать сведения о людях, не необходимые для анализа». No conflict.
+
+| Class | Typical materials (K-017 kind/role) | Stored as research data | Before external AI |
+|---|---|---|---|
+| `public` | listing text, listing link, structured listing fields (`listing`, `url`) | all property facts: address, area, rooms, floor, year, heating, price, agency name | PD scan still runs; property facts never masked; private persons' identifiers found in the text (e.g. a private seller's phone/e-mail/name) masked; business contact of an agency kept [D10] |
+| `private` | user's own documents, photos, correspondence | original in vault; facts extracted | full protection (F.3); `ai_allowed` only after all detectors, low confidence → not sent |
+| `mixed` | official register/cadastre extract, seller message, documents with property facts + owners' PD (`official`, `seller`) | property facts (address, area, registered status) kept | full protection for persons (owner names, JMBG, birth dates, document numbers); property facts kept; unresolved finding → review, not sent |
+
+Model change (proposal): `case_materials.source_class text not null check in ('public','private','mixed')` set by the server from kind/role (user may raise it, never lower it); masking rules in `material_derivatives` per class (`masking_version` records the class rule set). Property facts go to `properties`/case profile as today and are not overwritten by masking. Address precision sent to AI (exact vs street/area) = [D11] (06 §4 indirect identification check).
+Current code note: `mask-v0.1` masks all sources the same way (contacts, long numbers); property facts are already protected from phone masking (`looksLikeFact`). The class split changes only what is masked and when, not which facts are kept.
+
 Deletion: material → original + derivatives + storage objects, overview marked stale; case → cascade; personal account → personal portfolio cases; workspace cases stay; fiscal records isolated. Periods only after O6/O7. Wording: "identifiers masked", never "anonymized" (06 §4).
 
 ---
@@ -310,6 +324,8 @@ Deletion: material → original + derivatives + storage objects, overview marked
 | D7 | Retire case tokens (`access_hash`) and K-012b path for new cases | RLS |
 | D8 | RLS now (with 6–10) or later | migration 11 |
 | D9 | One personal portfolio per account (K-016) or several (03 `Account 1--* Portfolio`) | migration 6 |
+| D10 | Class of register extracts and seller messages (`mixed` proposed); agency business contacts in listings kept | migration 7, masking rules |
+| D11 | Address precision sent to external AI (exact / street / area) | AI enable (O4) |
 | — | O6/O7 legal bases, processors, retention; financial model | 15, payments |
 
 ## I. Proposed execution plan (after approval)
