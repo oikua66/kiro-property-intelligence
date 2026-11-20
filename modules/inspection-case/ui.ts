@@ -1102,7 +1102,7 @@ function viewReport(m){
 }
 // Serbian UI in Cyrillic: transliterated at render (content stays Latin). Brands, acronyms, e-mails, links and blocks in
 // another language (lang attribute) are left as they are.
-function cyrWord(w){if(/[@\/]|\.[a-z]/i.test(w)||/[A-Z].*[A-Z]/.test(w)||/^[a-z]*[A-Z]/.test(w)&&/[a-z][A-Z]/.test(w))return w;return toCyr(w);}
+function cyrWord(w){var ac=/^([A-Z0-9]{2,}-)([a-zčćđšž]+)([^a-zčćđšž]*)$/.exec(w);if(ac)return ac[1]+toCyr(ac[2])+ac[3];if(/[@\/]|\.[a-z]/i.test(w)||/[A-Z].*[A-Z]/.test(w)||/^[a-z]*[A-Z]/.test(w)&&/[a-z][A-Z]/.test(w))return w;return toCyr(w);}
 function cyrText(s){return s.replace(/\S+/g,cyrWord);}
 function cyrUi(root){
  var skip=function(n){for(var e=n.nodeType===1?n:n.parentNode;e&&e!==root.parentNode;e=e.parentNode){if(e.getAttribute&&(e.getAttribute('translate')==='no'||(e.getAttribute('lang')&&e.getAttribute('lang')!=='sr')||e.getAttribute('dir')==='ltr'))return true;}return false;};
