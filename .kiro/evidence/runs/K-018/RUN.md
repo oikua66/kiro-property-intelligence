@@ -109,3 +109,4 @@
 - Not verified: live Neon Auth (endpoint names and cookie names are from the Neon Auth / Better Auth documentation and tested only against the fake); RLS through the application role at runtime; the published version.
 - Commit: local-only, see `git log` (SHA reported to MASTER).
 - Kiro Crew actually used: YES. Session evidence: this note only → EVIDENCE INCOMPLETE.
+- Code commit for the implementation order: `e053ed5` (local-only, not pushed).
