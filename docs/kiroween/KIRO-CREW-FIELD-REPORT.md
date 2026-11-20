@@ -18,6 +18,19 @@ Source of truth for Kiro credits is the owner's Kiro billing / usage view; this 
 figures for this session (no sub-agents were used, so no sub-agent credit records exist). Numbers below are only counts that can be
 proven from the repository and Vercel; credit amounts stay "not established" until the owner adds them from billing.
 
+#### Rework ledger (for matching billing periods to reworks; times = local commit times, CET)
+| Round | Cause (KCF) | Start → end commit | Time window | Deployment | Credits (from billing) |
+|---|---|---|---|---|---|
+| K-016 build | (KCF-002 origin) | `8f0b351` → `c57e9ed` | 2026-11-19 ≤10:00 | — | not established |
+| K-018 build | (KCF-001 origin) | `c2ec881` → `e1f3d9d` | 16:50–16:52 | `dpl_HoSmH4cXLf5biAXwRyL2emuz5uW3` | not established |
+| K-018 rework 1 (Hebrew) | owner rework, not KCF | `98651c4` → `b6e37dd` | 16:52–18:38 | `dpl_VZCuZHDZXHushP5QKj4CdshT1BBX` | not established |
+| K-018 rework 2 (stored language) | owner rework, not KCF | `ef31f81` → `02cbfbb` | 18:38–19:25 | `dpl_2KQzDD…`, `dpl_3k7Xd85pUZ531wAVXpYG4AMDVxEX` | not established |
+| K-018 rework 3 (entry) | KCF-001 | `efcb18b` → `1a7d6b6` | 19:25–20:38 | `dpl_4wFNfQCo3etsSC8SLaYMV6Qm33F5` | not established |
+| Review 2026-11-20 | KCF-002 | `2715bb1` | 2026-11-20 ≤09:22 | — | not established |
+| O11 concept | KCF-002 (observation) | `0b61137` | ≤09:31 | — | not established |
+| Final DB design | KCF-002 follow-up | see build-log | 2026-11-20 | — | not established |
+Window starts are the previous commit time (upper bound of the work start), not measured start times.
+
 ---
 
 ## KCF-001 — Failure to enforce approved architecture during UI implementation

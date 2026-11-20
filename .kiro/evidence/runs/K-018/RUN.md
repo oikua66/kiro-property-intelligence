@@ -85,3 +85,6 @@
 - Read-only catalog query on Neon development: `node --env-file=.env.k002 node_modules/.bin/tsx scripts/neon-schema-report.ts --confirm-test-branch` (one `read only` transaction, rolled back; no row content). Result: 17 tables; K-006b, K-016, K-017 tables absent; 4 language CHECKs with 'he'.
 - CheckOpp Core read with `gh api` (read-only) into the session scratch dir; nothing changed there.
 - Review: `.kiro/specs/k018-field-notebook-ui/review-2026-11-20-db-auth-privacy.md`. Field report: KCF-001 credit section, KCF-002.
+
+## Final DB design 2026-11-20 (design only)
+**Agent-written note.** No SQL, migration, Neon Auth, secret, push or deploy. Package: `.kiro/specs/k018-field-notebook-ui/final-db-design-2026-11-20.md`. Field report: rework ledger for credit matching.
