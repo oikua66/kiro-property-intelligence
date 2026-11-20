@@ -16,7 +16,7 @@ export interface FakeNeonAuth {
 
 export const COOKIE = '__Secure-neon-auth.session_token';
 
-export async function startFakeNeonAuth(opts: { ttlMs?: number; maxAttempts?: number } = {}): Promise<FakeNeonAuth> {
+export async function startFakeNeonAuth(opts: { ttlMs?: number; maxAttempts?: number; trusted?: string[] } = {}): Promise<FakeNeonAuth> {
   const ttl = opts.ttlMs ?? 5 * 60 * 1000, max = opts.maxAttempts ?? 3;
   const codes = new Map<string, { code: string; exp: number; attempts: number }>();
   const sessions = new Map<string, { userId: string; exp: number }>();
@@ -36,6 +36,12 @@ export async function startFakeNeonAuth(opts: { ttlMs?: number; maxAttempts?: nu
     const path = new URL(req.url ?? '/', 'http://x').pathname.replace(/^\/neondb\/auth/, '');
     const cookie = (req.headers.cookie ?? '').split(';').map((s) => s.trim()).find((s) => /^(__Secure-)?neon-auth\.session_token=/.test(s));
     const token = cookie ? cookie.slice(cookie.indexOf('=') + 1) : null;
+    // like the live branch (observed 2026-11-20): POST needs an Origin from the trusted domains
+    if (req.method === 'POST') {
+      const o = req.headers.origin;
+      if (!o) return json(res, 403, { code: 'MISSING_OR_NULL_ORIGIN', message: 'Missing or null Origin' });
+      if (opts.trusted && !opts.trusted.includes(o)) return json(res, 403, { code: 'INVALID_ORIGIN', message: 'Invalid origin' });
+    }
     if (req.method === 'POST' && path === '/email-otp/send-verification-otp') {
       const email = String(body.email).toLowerCase();
       const code = String(randomInt(0, 1_000_000)).padStart(6, '0');

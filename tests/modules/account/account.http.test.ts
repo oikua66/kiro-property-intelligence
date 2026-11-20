@@ -2,6 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { authConfig, authCookiesOf, firstParty } from '../../../modules/account';
 import { client, startWorld } from './world';
+import { NeonAuthOtpProvider } from '../../../modules/account/neon-auth';
+import { AuthUnavailableError } from '../../../modules/account/types';
+import { startFakeNeonAuth } from './fake-neon-auth';
 
 // K-016 v0.2 / K-018, offline: pg-mem + real handlers + real NeonAuthOtpProvider against a fake of the Neon Auth
 // email-OTP endpoints (codes generated and checked by the fake, as Neon does). Real Neon Auth and e-mail are NOT tested here.
@@ -195,4 +198,18 @@ test('cookie helpers: only auth cookies are forwarded; provider cookies become f
   assert.equal(authCookiesOf('_vercel_jwt=x; __Secure-neon-auth.session_token=abc.sig; theme=dark'), '__Secure-neon-auth.session_token=abc.sig');
   assert.equal(firstParty('__Secure-neon-auth.session_token=a; Domain=auth.neon.tech; Path=/neondb/auth; HttpOnly; Secure; SameSite=None; Partitioned', true),
     '__Secure-neon-auth.session_token=a; Path=/; HttpOnly; Secure; SameSite=Lax');
+});
+
+test('OTP: an app origin the auth branch does not trust → 503 auth_unavailable, not a fake "code sent"', async () => {
+  const neon = await startFakeNeonAuth({ trusted: ['https://trusted.example.org'] });
+  const errs: unknown[] = []; const orig = console.error; console.error = (...a: unknown[]) => { errs.push(a.join(' ')); };
+  try {
+    const bad = new NeonAuthOtpProvider({ baseUrl: neon.url, appOrigin: 'https://other.example.org', secureCookie: true });
+    await assert.rejects(bad.sendCode('anna.test@example.org', { clientKey: 'k', lang: 'en' }), (e: Error) => e instanceof AuthUnavailableError);
+    assert.equal(neon.inbox.size, 0, 'nothing sent');
+    assert.ok(errs.some((x) => /origin is not trusted/.test(String(x))) && !errs.some((x) => /anna/.test(String(x))), 'logged without the e-mail');
+    const good = new NeonAuthOtpProvider({ baseUrl: neon.url, appOrigin: 'https://trusted.example.org', secureCookie: true });
+    await good.sendCode('anna.test@example.org', { clientKey: 'k', lang: 'en' });
+    assert.equal(neon.inbox.size, 1);
+  } finally { console.error = orig; await neon.close(); }
 });

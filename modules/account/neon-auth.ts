@@ -100,7 +100,13 @@ export class NeonAuthOtpProvider implements AuthProvider {
     const r = await this.call('POST', '/email-otp/send-verification-otp', { email, type: 'sign-in' });
     if (r.status === 429) throw new AuthRateLimitError('auth service rate limit');
     if (r.status >= 500) throw new AuthUnavailableError('auth service error');
-    // 4xx for an unknown or blocked address is not reported to the caller (no enumeration).
+    if (r.status === 403) {
+      // A configuration fault (this app's origin is not a trusted domain of the branch) is not about the address:
+      // say "unavailable" instead of pretending a code was sent. The log line carries no e-mail and no content.
+      const c = String(((await r.json().catch(() => null)) as any)?.code ?? '');
+      if (/ORIGIN/.test(c)) { console.error('neon auth: app origin is not trusted by the auth branch'); throw new AuthUnavailableError('origin not trusted'); }
+    }
+    // other 4xx for an unknown or blocked address is not reported to the caller (no enumeration).
   }
 
   async verifyCode(email: string, code: string): Promise<{ identity: VerifiedIdentity; setCookies: string[] }> {
