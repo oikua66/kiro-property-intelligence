@@ -167,6 +167,9 @@ fieldset.st{border:0;padding:0;min-width:0}
 h1:focus,h2:focus{outline:none}
 .langs.script button{min-width:var(--touch);padding:0 10px}
 .langs.script{align-items:center}.script-legend{font-weight:600;margin-inline-end:4px}
+/* the Serbian script group takes its own row under the header on narrow screens: no sideways scroll */
+header{flex-wrap:wrap}header .langs.script{flex:1 0 100%;justify-content:flex-end}
+@media(min-width:900px){header{flex-wrap:nowrap}header .langs.script{flex:0 0 auto}}
 label.check{display:flex;gap:8px;align-items:center;min-height:var(--touch)}label.check input{width:20px;height:20px}
 /* desktop ≥1024: tabs become a left sidebar (inline-start), content beside it (HANDOFF §2, §8) */
 @media(min-width:1024px){body.has-tabs nav.tabs{top:61px;bottom:0;inset-inline-start:0;inset-inline-end:auto;width:248px;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:start;border-top:0;border-inline-end:var(--border);padding:12px 0}
