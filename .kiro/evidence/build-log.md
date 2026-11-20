@@ -200,3 +200,11 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Neon Auth email OTP replaces the unapplied K-016 sign-in links; accounts by `auth_user_id`; several portfolios; RLS migration + helper (helper not wired yet); protection classes public / private / mixed with `ai_allowed` and the D11 address rule; «Pismo: Latinica | Ћирилица».
 - Migrations prepared, not applied: `20261111050000`, `20261119000000`, `20261119010000`, `20261120010000`.
 - Verified offline only (pg-mem, PGlite, fake Neon Auth, fake OpenAI, jsdom): 267 tests, 260 pass, 0 fail, 7 skipped. No live Neon Auth, no published check.
+
+## 2026-11-20 — K-018 production delivery order: RLS in the API, development migrations, Preview (Kiro Crew)
+
+- Base SHA `2399b36`. Commits `5bfabc5`, `a53d2e3`, `d9ef023`, `fa14fa7` (local-only, not pushed).
+- Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence: agent-written run note → EVIDENCE INCOMPLETE (v0.3 07).
+- RLS wired into the API (`DB_RLS=on`). Four migrations applied to Neon development only; RLS checked read-only there.
+- Preview deployed and checked without sign-in (Neon Auth not enabled yet). Production not deployed: privacy gate 06 §9–§10 and environment decision open.
+- Tests: offline 267 / 260 pass / 0 fail / 7 skipped; live development 140 / 138 / 0 / 2 skipped.

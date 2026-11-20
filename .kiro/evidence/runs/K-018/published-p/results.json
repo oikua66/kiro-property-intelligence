@@ -1,0 +1,58 @@
+[
+  {
+    "result" : "{\"account\":\"503 {\\\"error\\\":\\\"sign_in_not_available\\\"}\",\"caseNoAuth\":401}",
+    "step" : "p-00-api"
+  },
+  {
+    "result" : "reload",
+    "step" : "p-ru-set"
+  },
+  {
+    "result" : "{\"lang\":\"ru\",\"dir\":\"ltr\",\"demoButtons\":0,\"research\":true,\"sw\":\"390\/390\",\"script\":\"\",\"text\":\" Your Little Engineer ОСМОТР НЕДВИЖИМОСТИ RU SR EN HE Каска на месте. Идём смотреть дом, а не гадать по картинкам. Материалы об объекте Добавьте описание, документы PDF или фото. Тип объекта система определит сама. Прива\"}",
+    "step" : "p-ru-start"
+  },
+  {
+    "result" : "reload",
+    "step" : "p-en-set"
+  },
+  {
+    "result" : "{\"lang\":\"en\",\"dir\":\"ltr\",\"demoButtons\":0,\"research\":true,\"sw\":\"390\/390\",\"script\":\"\",\"text\":\" Your Little Engineer PROPERTY WALK-THROUGH RU SR EN HE Helmet on. Let us look at the house instead of guessing from pictures. Materials about the property Add a description, PDF documents or photos. The system works out\"}",
+    "step" : "p-en-start"
+  },
+  {
+    "result" : "reload",
+    "step" : "p-he-set"
+  },
+  {
+    "result" : "{\"lang\":\"he\",\"dir\":\"rtl\",\"demoButtons\":0,\"research\":true,\"sw\":\"390\/390\",\"script\":\"\",\"text\":\" Your Little Engineer בדיקת נכס RU SR EN HE הקסדה על הראש. בואו נראה את הבית במקום לנחש לפי תמונות. חומרים על הנכס הוסיפו תיאור, מסמכי PDF או תמונות. המערכת קובעת בעצמה את סוג הנכס. חומר פרטי: לא לשלוח ל־AI הוספת טקסט קו\"}",
+    "step" : "p-he-start"
+  },
+  {
+    "result" : "reload",
+    "step" : "p-sr-set"
+  },
+  {
+    "result" : "{\"lang\":\"sr\",\"dir\":\"ltr\",\"demoButtons\":0,\"research\":true,\"sw\":\"390\/390\",\"script\":\"Latinica:true|Ћирилица:false\",\"text\":\" Your Little Engineer PREGLED NEKRETNINE RU SR EN HE Pismo: Latinica Ћирилица Kaciga na glavi. Idemo da vidimo kuću, ne da nagađamo po slikama. Materijali o nekretnini Dodajte opis, PDF dokumenta ili fotografije. Tip nek\"}",
+    "step" : "p-sr-lat"
+  },
+  {
+    "result" : "{\"lang\":\"sr\",\"dir\":\"ltr\",\"demoButtons\":0,\"research\":true,\"sw\":\"390\/390\",\"script\":\"Latinica:false|Ћирилица:true\",\"text\":\" Your Little Engineer ПРЕГЛЕД НЕКРЕТНИНЕ RU SR EN HE Писмо: Latinica Ћирилица Кацига на глави. Идемо да видимо кућу, не да нагађамо по сликама. Материјали о некретнини Додајте опис, PDF документа или фотографије. Тип нек\"}",
+    "step" : "p-sr-cyr"
+  },
+  {
+    "result" : "{\"msg\":\"Da biste sačuvali istraživanje svojih materijala, potrebna je prijava. Prijava ovde još nije povezana, pa ništa nije sačuvano. Možete probati na primeru ispod.\"}",
+    "step" : "p-sr-own"
+  },
+  {
+    "result" : "{\"lang\":\"sr\",\"dir\":\"ltr\",\"demoButtons\":0,\"research\":false,\"sw\":\"390\/390\",\"script\":\"Latinica:true|Ћирилица:false\",\"text\":\" Your Little Engineer PREGLED NEKRETNINE RU SR EN HE Pismo: Latinica Ћирилица Šta smo saznali Sažetak dostavljenih materijala. Ovo nije pregled ni nalaz. Tekst oglasa i reči prodavca su neprovereni navodi. Analiza po pra\"} type:potvrđeno title:Kuća, 142 m², Kragujevac, Serbia",
+    "step" : "p-sr-example"
+  },
+  {
+    "result" : "{\"items\":2,\"saved\":\"Sačuvano\"}",
+    "step" : "p-sr-inspect"
+  },
+  {
+    "result" : "{\"pdf\":\"200 application\/pdf 54812\",\"html\":200}",
+    "step" : "p-sr-report"
+  }
+]

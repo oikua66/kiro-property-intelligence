@@ -116,3 +116,16 @@
 - `modules/storage/rls.ts`: `rlsRequestScope` (every handler), `actAsAccount` (after the session is verified), `rlsPool` (API pool; `DB_RLS=on`), `outsideRls` (global AI budget counter). New property and case ids are set as `app.new_property` / `app.new_case` inside their creation transaction.
 - `api/*.ts` use `createAppPool` (guarded pool + RLS flag).
 - Verified offline on PGlite with RLS on: `own-materials.e2e.test.ts` (now also photo upload; a query without any owner predicate in B's scope returns no rows). `npm test` exit 0 — 267 tests, 260 pass, 0 fail, 7 skipped; docs:uml ok.
+
+## Production delivery order 2026-11-20 — steps 2b–3 (development, Preview, Production gate)
+**Agent-written note.** Gate: v0.3 README §5, 03 «Два deployment», 06 §9–§10, 09 E08/O8, APPROVAL Q1–Q8, steering.
+- Migrations applied to Neon **development** only (`scripts/neon-apply-one.ts`, endpoint-guarded, one transaction each): `20261111050000`, `20261119000000`, `20261119010000`, `20261120010000` — all "applied". Schema report afterwards: new tables present.
+- RLS on development, read-only check `scripts/neon-rls-check.ts` (rolled back): owner sees 11 cases / 11 properties / 54 events / 256 items; `yle_app` with an unknown account sees 0 of each; `yle_app` bypassrls = false.
+- `npm run test:live` on development: 140 tests, 138 pass, 0 fail, 2 skipped (two jsdom page tests stale since Rework 1, skipped with the reason in the test).
+- Neon Auth: **not enabled**. Browser tool not installed on this host; Neon API key / CLI not used (owner preference). Needs the owner in Neon Console.
+- Vercel Preview env: `DB_RLS=on` added (Preview only). Deploys (`npx vercel deploy --yes`, Preview, no git push): https://kiro-property-intelligence-c42bevade-oikua66.vercel.app (`a53d2e3`), then https://kiro-property-intelligence-ifpnxgkm4-oikua66.vercel.app (`d9ef023`).
+- Published check (WebKit driver, 390 px, automation bypass; `published-p/`): account API 503 `sign_in_not_available` (auth off); case API without auth 401; RU/EN/HE/SR start without demo buttons, HE `dir=rtl`, no sideways scroll (390/390); «Pismo: Latinica | Ћирилица» switches; own text → "needs sign-in, nothing saved"; house example → overview "Kuća, 142 m², Kragujevac", inspection item saved, PDF 200 (54 812 bytes), HTML 200.
+- Defect found on the first Preview and fixed: the script group widened the header at 390 px (sideways scroll) → `d9ef023`. Cyrillic acronym endings → `fa14fa7` (not yet deployed).
+- Production (read-only facts): `kiro-property-intelligence.vercel.app` answers 404; Vercel Production env has only legacy `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `DIM_RIA_API_KEY`; no `DATABASE_URL`, `CASE_API_TOKEN`, S3, auth. The production Neon endpoint is blocked by the K-002 endpoint guard by design. Neon Auth production checklist requires own SMTP, trusted domain, localhost off.
+- Gate result for Production: conflicts with 06 §9 (no real client documents until DPA, deletion, storage documentation are ready) and 06 §10 (controller O6, legal bases, processor roles, retention not decided); environment mapping "Production" vs Judging / Commercial (03, O8) not decided. Production deploy not done.
+- Kiro Crew actually used: YES. Session evidence: this note only → EVIDENCE INCOMPLETE.
