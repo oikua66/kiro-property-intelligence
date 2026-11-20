@@ -1,5 +1,6 @@
 import type { Pool } from 'pg';
 import type { Extraction, MaterialKind, Role } from './pipeline';
+import type { PdStatus, SourceClass } from '../property-intake/privacy';
 
 /** What the page sees about a material. No storage key, no content. */
 export interface MaterialView {
@@ -12,6 +13,9 @@ export interface MaterialView {
   sizeBytes: number | null;
   extraction: Extraction;
   note: string;
+  sourceClass: SourceClass;
+  pdStatus: PdStatus | 'not_scanned';
+  aiAllowed: boolean;
   sentToAI: boolean;
   status: 'stored' | 'failed' | 'not_stored';
   createdAt: string;
@@ -22,17 +26,25 @@ export interface MaterialRow extends Omit<MaterialView, 'createdAt'> {
   sha256: string | null;
   storageKey: string | null;
   storageBackend: string | null;
+  maskingVersion: string | null;
+}
+
+/** Protected working copy (metadata only; the text itself is in private storage). */
+export interface DerivativeRow {
+  materialId: string; kind: 'masked_text'; storageKey: string | null; sha256: string | null; maskingVersion: string;
+  detectors: Record<string, number>; aiAllowed: boolean;
 }
 
 const iso = (v: unknown) => (v instanceof Date ? v.toISOString() : String(v));
 const view = (r: Record<string, unknown>): MaterialView => ({
   id: String(r.id), sourceId: String(r.source_id), kind: r.kind as MaterialKind, role: r.role as Role, label: String(r.label),
   mime: (r.mime_type as string) ?? null, sizeBytes: r.size_bytes == null ? null : Number(r.size_bytes), extraction: r.extraction as Extraction,
-  note: String(r.note ?? ''), sentToAI: !!r.sent_to_ai, status: r.status as MaterialView['status'], createdAt: iso(r.created_at),
+  note: String(r.note ?? ''), sourceClass: (r.source_class as SourceClass) ?? 'private', pdStatus: (r.pd_status as MaterialView['pdStatus']) ?? 'not_scanned', aiAllowed: r.ai_allowed === true, sentToAI: !!r.sent_to_ai, status: r.status as MaterialView['status'], createdAt: iso(r.created_at),
 });
 
 export interface MaterialStore {
   insert(row: MaterialRow): Promise<void>;
+  insertDerivative(row: DerivativeRow): Promise<void>;
   list(caseId: string): Promise<MaterialView[]>;
   markSent(caseId: string, sourceIds: string[]): Promise<void>;
   aiRunsSince(since: Date): Promise<number>;
@@ -45,9 +57,19 @@ export class NeonMaterialRepository implements MaterialStore {
 
   async insert(r: MaterialRow): Promise<void> {
     await this.pool.query(
-      `insert into public.case_materials(id, case_id, source_id, kind, role, label, mime_type, size_bytes, sha256, storage_key, storage_backend, extraction, note, sent_to_ai, status)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
-      [r.id, r.caseId, r.sourceId, r.kind, r.role, r.label, r.mime, r.sizeBytes, r.sha256, r.storageKey, r.storageBackend, r.extraction, r.note, r.sentToAI, r.status],
+      `insert into public.case_materials(id, case_id, source_id, kind, role, source_class, label, mime_type, size_bytes, sha256, storage_key, storage_backend, extraction, note,
+         masking_version, pd_status, ai_allowed, sent_to_ai, status)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`,
+      [r.id, r.caseId, r.sourceId, r.kind, r.role, r.sourceClass, r.label, r.mime, r.sizeBytes, r.sha256, r.storageKey, r.storageBackend, r.extraction, r.note,
+        r.maskingVersion, r.pdStatus, r.aiAllowed, r.sentToAI, r.status],
+    );
+  }
+
+  async insertDerivative(d: DerivativeRow): Promise<void> {
+    await this.pool.query(
+      `insert into public.material_derivatives(material_id, kind, storage_key, sha256, masking_version, detectors, ai_allowed) values ($1,$2,$3,$4,$5,$6,$7)
+       on conflict (material_id, kind, masking_version) do nothing`,
+      [d.materialId, d.kind, d.storageKey, d.sha256, d.maskingVersion, JSON.stringify(d.detectors), d.aiAllowed],
     );
   }
 

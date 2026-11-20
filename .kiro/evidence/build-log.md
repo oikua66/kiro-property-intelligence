@@ -192,3 +192,11 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Start screen = one research screen (text, PDF, photos, link); demo buttons removed; examples in one secondary section through the server intake (v0.3 01 §3–§4, 04 screen 4, Q1).
 - KCF-001 in `docs/kiroween/KIRO-CREW-FIELD-REPORT.md`; pipeline step 0a, steering and doc test for traceable gate.
 - Published Preview `dpl_4wFNfQCo3etsSC8SLaYMV6Qm33F5` checked; own materials need sign-in (blocker B1: O1 + pending migrations).
+
+## 2026-11-20 — K-018 implementation order: OTP, accounts, RLS, material protection, script switch (Kiro Crew)
+
+- Base SHA `30f5e82`. Commit SHA: local-only, see `.kiro/evidence/runs/K-018/RUN.md`. Not pushed, not deployed.
+- Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence: agent-written run note → EVIDENCE INCOMPLETE (v0.3 07).
+- Neon Auth email OTP replaces the unapplied K-016 sign-in links; accounts by `auth_user_id`; several portfolios; RLS migration + helper (helper not wired yet); protection classes public / private / mixed with `ai_allowed` and the D11 address rule; «Pismo: Latinica | Ћирилица».
+- Migrations prepared, not applied: `20261111050000`, `20261119000000`, `20261119010000`, `20261120010000`.
+- Verified offline only (pg-mem, PGlite, fake Neon Auth, fake OpenAI, jsdom): 267 tests, 260 pass, 0 fail, 7 skipped. No live Neon Auth, no published check.

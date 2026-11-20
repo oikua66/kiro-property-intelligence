@@ -1,15 +1,17 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { isLangCheckViolation, LANG_NOT_READY } from '../storage/lang-check';
-import { canAccessCase, resolvePrincipal, type AuthRuntime } from '../account/access';
+import { createHash } from 'node:crypto';
+import { canAccessCase, resolvePrincipal, targetPortfolio, type AuthRuntime } from '../account/access';
 import { UUID_RE } from '../inspection-case/auth';
-import { materialKey, type EvidenceStorage } from '../inspection-case/evidence/storage';
+import { derivedKey, materialKey, type EvidenceStorage } from '../inspection-case/evidence/storage';
+import { MASKING_VERSION, type SourceClass } from '../property-intake/privacy';
 import { parseLang } from '../inspection-case/profile';
 import { NotFoundError, PayloadTooLargeError, UnsupportedMediaError, ValidationError, type CaseRepository } from '../inspection-case/types';
 import { IntakeError } from '../property-intake/service';
 import { localizeOverview, parseDisplayLang } from '../property-intake/overview-i18n';
 import type { AIAnalysisProvider } from '../property-intake/types';
 import type { MaterialStore } from './neon';
-import { analyze, prepareMaterials, sourcesFromOverview, withAnalysis, type AIGate, type PreparedMaterial } from './pipeline';
+import { analyze, prepareMaterials, protectSources, sourcesFromOverview, withAnalysis, type AIGate, type PreparedMaterial } from './pipeline';
 
 export interface MaterialsHandlerDeps {
   apiToken: () => string | undefined;
@@ -90,10 +92,28 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
 
       const cases = deps.cases();
       const previous = caseId ? sourcesFromOverview(await cases.getOverview(caseId)) : [];
-      const known = new Set(previous.map((s) => s.id));
+      const rows = caseId ? await deps.materials().list(caseId) : [];
+      // A source whose text was not sent to an AI is kept in the overview without content; its protected copy
+      // (private storage) brings the text back for the next analysis.
+      if (caseId && storage) {
+        for (const s of previous) {
+          if (s.text || s.fields) continue;
+          const row = rows.find((r) => r.sourceId === s.id && (r.kind === 'text' || r.kind === 'pdf' || r.kind === 'sample'));
+          if (!row) continue;
+          const got = await storage.get(derivedKey(caseId, row.id, MASKING_VERSION)).catch(() => null);
+          if (got) { const t = got.bytes.toString('utf8'); if (t.startsWith('{')) { try { s.fields = JSON.parse(t); } catch { s.text = t; } } else s.text = t; }
+        }
+      }
+      const known = new Set([...previous.map((s) => s.id), ...rows.map((r) => r.sourceId)]);
       const fresh: PreparedMaterial[] = [];
       for (const m of prepared) if (!known.has(m.sourceId)) { known.add(m.sourceId); fresh.push(m); }
       const sources = [...previous, ...fresh.map((m) => m.source!).filter(Boolean)];
+      // D10: class of every source from its material row (earlier ones) or the new material
+      const classes = new Map<string, SourceClass>();
+      for (const v of rows) classes.set(v.sourceId, v.sourceClass);
+      for (const m of fresh) classes.set(m.sourceId, m.sourceClass);
+      const portfolioId = owner && !caseId ? targetPortfolio(owner, body.portfolio_id) : null;
+      if (owner && !caseId && !portfolioId) throw new NotFoundError('portfolio not found');
       if (!sources.length) throw new ValidationError('add at least one material');
 
       const ai = deps.ai();
@@ -107,7 +127,7 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
         record: (outcome, inputChars, model) => deps.materials().recordAiRun({ accountId: owner?.account.id ?? null, caseId, provider: ai.provider!.name, model, inputChars, outcome }),
       };
       let ran;
-      try { ran = await analyze(sources, gate, log); } catch (e) { if (e instanceof IntakeError) throw new ValidationError(e.message); throw e; }
+      try { ran = await analyze(sources, gate, log, { classes, exactAddressForAI: body.exact_address_for_ai === true }); } catch (e) { if (e instanceof IntakeError) throw new ValidationError(e.message); throw e; }
       const result = withAnalysis(ran.result, ran.analysis);
       const sent = new Set(ran.analysis.sent.map((s) => s.sourceId));
 
@@ -118,7 +138,7 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
           // Type or area unknown: nothing is stored. The user sees what is missing and can add materials.
           return send(res, 422, { error: 'not_enough_information', overview: localizeOverview(result.overview, shown), analysis: ran.analysis, stored: false });
         }
-        const c = await cases.createCase({ profile: result.profile, lang, intake: result }, owner ? { portfolioId: owner.portfolio.id } : undefined);
+        const c = await cases.createCase({ profile: result.profile, lang, intake: result }, owner ? { portfolioId: portfolioId! } : undefined);
         const { accessToken, ...rest } = c;
         created = owner ? rest : c; // a portfolio case never hands a token to the browser
         targetCase = c.case.id;
@@ -136,11 +156,26 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
           try { await storage.put(key, m.bytes, m.mime ?? 'application/octet-stream'); status = 'stored'; }
           catch { status = 'failed'; log('material store failed'); }
         }
+        const prot = ran.analysis.protection?.find((p) => p.sourceId === m.sourceId);
         await deps.materials().insert({
           id: m.id, caseId: targetCase, sourceId: m.sourceId, kind: m.kind, role: m.role, label: m.label, mime: m.mime, sizeBytes: m.bytes?.length ?? null,
           sha256: m.sha256, storageKey: status === 'stored' ? key : null, storageBackend: status === 'stored' ? storage!.backend : null,
           extraction: m.extraction, note: m.note, sentToAI: sent.has(m.sourceId), status,
+          sourceClass: m.sourceClass, maskingVersion: MASKING_VERSION, pdStatus: prot?.pdStatus ?? 'blocked', aiAllowed: prot?.aiAllowed ?? false,
         });
+        // Protected working copy: private storage, metadata only in Neon (06 §4). Not when there is nothing to protect.
+        if (m.source && (m.source.text || m.source.fields)) {
+          const p = protectSources([m.source], new Map([[m.sourceId, m.sourceClass]]));
+          const s0 = p.sources[0];
+          const copy = Buffer.from(s0.text ?? JSON.stringify(s0.fields ?? {}), 'utf8');
+          let dkey: string | null = null;
+          if (storage) {
+            const k = derivedKey(targetCase, m.id, MASKING_VERSION);
+            try { await storage.put(k, copy, 'text/plain; charset=utf-8'); dkey = k; } catch { log('derived copy store failed'); }
+          }
+          await deps.materials().insertDerivative({ materialId: m.id, kind: 'masked_text', storageKey: dkey, sha256: createHash('sha256').update(copy).digest('hex'),
+            maskingVersion: MASKING_VERSION, detectors: p.protection[0].counts, aiAllowed: p.protection[0].aiAllowed });
+        }
       }
       const materials = await deps.materials().list(targetCase);
       return send(res, caseId ? 200 : 201, { ...(created ? created as object : {}), caseId: targetCase, overview: localizeOverview(result.overview, shown), analysis: ran.analysis, materials });

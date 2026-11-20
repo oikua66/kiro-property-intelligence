@@ -10,6 +10,7 @@ autonumber
 actor Buyer
 participant "Mobile page\n(ui.ts)" as UI
 participant "/api/account" as ApiAcc
+participant "Neon Auth\n(email OTP; not enabled yet)" as NeonAuth
 participant "/api/materials" as ApiMat
 participant "/api/case" as ApiCase
 participant "IntakeService" as Intake
@@ -23,16 +24,19 @@ participant "/api/report" as ApiRep
 participant "ReportService" as Rep
 database "Neon\n(development)" as DB
 
-== 0. Sign-in and portfolio (K-016; code + pg-mem tests; migration not applied, OFF unless AUTH_ENABLED) ==
+== 0. Sign-in and portfolio (K-016 revised in K-018: Neon Auth email OTP; tested against a fake Neon Auth only; migration not applied, OFF unless AUTH_ENABLED + NEON_AUTH_BASE_URL) ==
 Buyer -> UI : email
-UI -> ApiAcc : POST ?action=request {email}
-ApiAcc -> DB : sign-in link hash (limits per client and per email)
+UI -> ApiAcc : POST ?action=send_code {email}
+ApiAcc -> ApiAcc : in-process limits per client and per email
+ApiAcc -> NeonAuth : POST /email-otp/send-verification-otp {email, type: sign-in}
 ApiAcc --> UI : 202 same answer for every email
-note right of ApiAcc : link sent by the mailer (provider = owner decision);\ntoken in the URL fragment #signin=
-Buyer -> UI : open link
-UI -> ApiAcc : POST ?action=complete {token from fragment}
-ApiAcc -> DB : use link once; account + portfolio on first use; new session
-ApiAcc --> UI : 200 + Set-Cookie yle_session (HttpOnly, SameSite=Lax, Secure)
+note right of NeonAuth : Neon Auth sends and checks the 6-digit code;\nno codes and no sessions in our tables
+Buyer -> UI : 6-digit code
+UI -> ApiAcc : POST ?action=verify_code {email, code}
+ApiAcc -> NeonAuth : POST /sign-in/email-otp {email, otp}
+NeonAuth --> ApiAcc : user (verified email) + session cookie\nor code_invalid | code_expired | too_many_attempts
+ApiAcc -> DB : account by auth_user_id (link existing email once); default portfolio
+ApiAcc --> UI : 200 + Neon Auth session cookie (first-party, HttpOnly, Secure)
 UI -> ApiCase : POST {intake:{fixture | sources}} (cookie, no token)
 ApiCase -> Cases : createCase(..., {portfolioId}) — case + portfolio entry in one transaction
 ApiCase --> UI : 201 case + overview, no access token

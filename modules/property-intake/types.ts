@@ -112,9 +112,14 @@ export interface AnalysisRecord {
   provider: string;
   kind: 'deterministic' | 'ai';
   model: string | null;
-  aiStatus: 'used' | 'not_configured' | 'failed' | 'limit_reached';
+  /** blocked_privacy (K-018): an AI is configured, but no material's protected copy was allowed to it */
+  aiStatus: 'used' | 'not_configured' | 'failed' | 'limit_reached' | 'blocked_privacy';
   maskingVersion: string;
   masked: Partial<Record<string, number>>;
+  /** K-018 (D10): per source class, PD status and the AI decision; no content */
+  protection?: Array<{ sourceId: string; sourceClass: 'public' | 'private' | 'mixed'; pdStatus: 'clear' | 'findings' | 'blocked'; aiAllowed: boolean; reasons: string[] }>;
+  /** K-018 (D11): exact street address sent to an external AI, or withheld */
+  addressForAI?: 'exact' | 'withheld';
   sent: Array<{ sourceId: string; chars: number }>;
   notSent: Array<{ sourceId: string; reason: string }>;
 }

@@ -41,23 +41,25 @@ export function createCasePool(): Pool {
       storage_backend text not null default 'unknown', storage_removed boolean not null default false);
     create table case_events (id uuid primary key default gen_random_uuid(), case_id uuid not null references inspection_cases(id) on delete cascade,
       event_type text not null, payload jsonb not null default '{}', created_at timestamptz not null default clock_timestamp());
-    -- K-016 (mirrors infra/database/neon/20261119000000_accounts_portfolios_v0_1.sql)
-    create table accounts (id uuid primary key default gen_random_uuid(), email text not null unique, email_verified_at timestamptz,
+    -- K-016 v0.2 (mirrors infra/database/neon/20261119000000_accounts_portfolios_v0_1.sql; the partial unique index on the
+    -- default portfolio is not supported by pg-mem and is enforced by the repository code path that creates it)
+    create table accounts (id uuid primary key default gen_random_uuid(), auth_user_id text not null unique, email text not null unique, email_verified_at timestamptz,
       lang text not null default 'ru', status text not null default 'active', created_at timestamptz not null default clock_timestamp());
-    create table auth_sessions (id uuid primary key default gen_random_uuid(), account_id uuid not null references accounts(id) on delete cascade,
-      token_hash text not null unique, created_at timestamptz not null default clock_timestamp(), expires_at timestamptz not null, revoked_at timestamptz);
-    create table auth_email_tokens (id uuid primary key default gen_random_uuid(), email text not null, token_hash text not null unique, client_key text not null,
-      created_at timestamptz not null default clock_timestamp(), expires_at timestamptz not null, used_at timestamptz);
     create table client_portfolios (id uuid primary key default gen_random_uuid(), owner_type text not null default 'account',
-      owner_account_id uuid not null unique references accounts(id) on delete cascade, created_at timestamptz not null default clock_timestamp());
+      owner_account_id uuid references accounts(id) on delete cascade, owner_workspace_id uuid, name text not null default '',
+      is_default boolean not null default false, created_at timestamptz not null default clock_timestamp());
     create table portfolio_entries (id uuid primary key default gen_random_uuid(), portfolio_id uuid not null references client_portfolios(id) on delete cascade,
       case_id uuid not null unique references inspection_cases(id) on delete cascade, property_id uuid not null references properties(id),
-      created_at timestamptz not null default clock_timestamp());
-    -- K-017 (mirrors infra/database/neon/20261119010000_case_materials_v0_1.sql)
+      created_by_account_id uuid references accounts(id) on delete set null, created_at timestamptz not null default clock_timestamp());
+    -- K-017 v0.2 (mirrors infra/database/neon/20261119010000_case_materials_v0_1.sql)
     create table case_materials (id uuid primary key default gen_random_uuid(), case_id uuid not null references inspection_cases(id) on delete cascade,
-      source_id text not null, kind text not null, role text not null, label text not null, mime_type text, size_bytes integer, sha256 text,
-      storage_key text, storage_backend text, extraction text not null, note text not null default '', sent_to_ai boolean not null default false,
-      status text not null default 'stored', created_at timestamptz not null default clock_timestamp(), unique (case_id, source_id));
+      source_id text not null, kind text not null, role text not null, source_class text not null, label text not null, mime_type text, size_bytes integer, sha256 text,
+      storage_key text, storage_backend text, extraction text not null, note text not null default '', masking_version text,
+      pd_status text not null default 'not_scanned', ai_allowed boolean not null default false, sent_to_ai boolean not null default false,
+      status text not null default 'stored', deleted_at timestamptz, created_at timestamptz not null default clock_timestamp(), unique (case_id, source_id));
+    create table material_derivatives (id uuid primary key default gen_random_uuid(), material_id uuid not null references case_materials(id) on delete cascade,
+      kind text not null, storage_key text, sha256 text, masking_version text not null, detectors jsonb not null default '{}', ai_allowed boolean not null default false,
+      reviewed_by_account_id uuid, reviewed_at timestamptz, created_at timestamptz not null default clock_timestamp(), unique (material_id, kind, masking_version));
     create table ai_analysis_runs (id uuid primary key default gen_random_uuid(), created_at timestamptz not null default clock_timestamp(),
       account_id uuid, case_id uuid, provider text not null, model text, input_chars integer not null, outcome text not null);
     create table account_deletion_requests (id uuid primary key default gen_random_uuid(), account_id uuid not null references accounts(id) on delete cascade,

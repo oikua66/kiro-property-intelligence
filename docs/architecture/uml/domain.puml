@@ -142,13 +142,21 @@ package "Schema only — tables exist, no code uses them" {
   }
 }
 
-package "Case materials and AI runs (K-017; migration 20261119010000 not applied)" {
+package "Case materials and AI runs (K-017 + K-018 D10/D11; migration 20261119010000 not applied)" {
   class CaseMaterial <<migration_pending>> {
     .. table: case_materials ..
     kind : text | pdf | image | url | sample
-    role : listing | seller | official
+    role : listing | seller | official | private
+    source_class : public | private | mixed
+    masking_version, pd_status : clear | findings | blocked
+    ai_allowed (false unless protection confirmed)
     extraction, sent_to_ai, status
     original only in EvidenceStorage
+  }
+  class MaterialDerivative <<migration_pending>> {
+    .. table: material_derivatives ..
+    kind : masked_text; masking_version
+    storage key cases/<case>/derived/...; detector counts only
   }
   class AIAnalysisRun <<migration_pending>> {
     .. table: ai_analysis_runs ..
@@ -157,34 +165,33 @@ package "Case materials and AI runs (K-017; migration 20261119010000 not applied
   }
 }
 
-package "Accounts and portfolios (K-016; migration 20261119000000 not applied)" {
+package "Accounts and portfolios (K-016 revised in K-018; migrations 20261119000000 + RLS 20261120010000 not applied)" {
+  class NeonAuthUser <<untested_live>> {
+    external: not our table; not enabled on Neon yet
+    Neon Auth (Managed Better Auth), email OTP 6 digits
+    codes and sessions live in Neon Auth only
+  }
   class Account <<migration_pending>> {
     .. table: accounts ..
-    email (unique, verified on first sign-in)
-    lang : ru | sr | en | he (he: migration 20261120000000 pending)
-    status : active | disabled
-  }
-  class AuthSession <<migration_pending>> {
-    .. table: auth_sessions ..
-    token_hash (sha256 of the HttpOnly cookie)
-    expires_at, revoked_at
-  }
-  class SignInLink <<migration_pending>> {
-    .. table: auth_email_tokens ..
-    token_hash, client_key (HMAC), expires_at, used_at
+    auth_user_id (unique, Neon Auth user id)
+    email (verified by Neon Auth; kept for fiscal documents)
+    lang : ru | sr | en | he
+    status : active | disabled | deletion_requested
   }
   class ClientPortfolio <<migration_pending>> {
     .. table: client_portfolios ..
-    owner_type : account (organization = roadmap)
+    owner_type : account | workspace (workspace reserved, O11)
+    name, is_default (one default per account; max 20)
   }
   class PortfolioEntry <<migration_pending>> {
     .. table: portfolio_entries ..
-    case_id unique; property_id
+    case_id unique; property_id; created_by_account_id
   }
   class AccountDeletionRequest <<migration_pending>> {
     .. table: account_deletion_requests ..
     status : requested (execution manual)
   }
+  note "RLS (20261120010000): role yle_app without BYPASSRLS;\napp.account_id per transaction; withAccountRls helper\n(tested on PGlite, not yet wired into handlers)" as RlsNote
 }
 
 package "Planned (architecture v0.2, no table, no code)" {
@@ -221,14 +228,14 @@ ReportSnapshot ..> SellerQuestion
 ReportSnapshot ..> InspectionEvidence : bytes via EvidenceService
 ReportVersion ..> ReportSnapshot : would store
 CaseChecklistItem ..> Observation : would split into
-Account "1" -- "*" AuthSession
-Account "1" -- "1" ClientPortfolio
+NeonAuthUser "1" -- "0..1" Account : auth_user_id
+Account "1" -- "1..*" ClientPortfolio
 ClientPortfolio "1" -- "*" PortfolioEntry
 PortfolioEntry "0..1" -- "1" InspectionCase : owner of
 PortfolioEntry "*" -- "1" PropertyRecordRow
 Account "1" -- "*" AccountDeletionRequest
-SignInLink ..> Account : creates on first use
 InspectionCase "1" -- "*" CaseMaterial
+CaseMaterial "1" -- "*" MaterialDerivative : protected copy
 CaseMaterial ..> FreeOverview : masked text becomes a source
 AIAnalysisRun ..> InspectionCase
 @enduml

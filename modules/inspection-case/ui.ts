@@ -165,7 +165,9 @@ fieldset.st{border:0;padding:0;min-width:0}
 .thumbw{position:relative}.thumbx{position:absolute;top:4px;inset-inline-end:4px;width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);background:var(--surface);font-size:20px;line-height:1;cursor:pointer}
 .showtext.large{font-size:clamp(34px,10vw,68px)}
 h1:focus,h2:focus{outline:none}
-.langs.script button{min-width:var(--touch)}
+.langs.script button{min-width:var(--touch);padding:0 10px}
+.langs.script{align-items:center}.script-legend{font-weight:600;margin-inline-end:4px}
+label.check{display:flex;gap:8px;align-items:center;min-height:var(--touch)}label.check input{width:20px;height:20px}
 /* desktop ≥1024: tabs become a left sidebar (inline-start), content beside it (HANDOFF §2, §8) */
 @media(min-width:1024px){body.has-tabs nav.tabs{top:61px;bottom:0;inset-inline-start:0;inset-inline-end:auto;width:248px;grid-template-columns:1fr;grid-auto-rows:min-content;align-content:start;border-top:0;border-inline-end:var(--border);padding:12px 0}
  body.has-tabs nav.tabs button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:52px;padding-inline:20px;font-size:15px}
@@ -217,10 +219,17 @@ var TO={
 };
 // K-016: sign-in, portfolio and account texts. No technical token is ever shown or asked for.
 var TA={
- ru:{acTitle:'Вход или регистрация',acWhy:'Нужен только email. Мы пришлём ссылку для входа, пароль не нужен. Новый адрес — новый аккаунт.',acEmail:'Email',acSend:'Получить ссылку для входа',acSent:'Если адрес верный, письмо со ссылкой уже отправлено. Ссылка действует 15 минут и работает один раз. Ссылка потерялась — запросите новую.',acBadEmail:'Проверьте адрес email.',acBusy:'Слишком много попыток. Попробуйте позже.',acFail:'Не получилось. Попробуйте ещё раз.',acLinkBad:'Ссылка недействительна или устарела. Запросите новую.',acPrivacy:'Условия использования и политика конфиденциальности ещё готовятся. Не загружайте чужие документы и лишние личные данные.',pfTitle:'Мои объекты',pfEmpty:'Пока пусто. Начните новое исследование.',pfNew:'Новое исследование',pfNewNote:'Добавьте свои материалы или подготовленный пример. Тип объекта система определит сама.',pfApt:'Пример материалов: квартира',pfHouse:'Пример материалов: дом',pfBack:'← Мои объекты',pfFail:'Не удалось создать исследование. Попробуйте ещё раз.',pfOpenFail:'Не удалось открыть объект.',acAccount:'Аккаунт',acSince:'С нами с',acExport:'Скачать мои данные (JSON)',acDelete:'Запросить удаление аккаунта',acDelConfirm:'Отправить запрос на удаление аккаунта? Удаление выполняется вручную после проверки.',acDelDone:'Запрос записан. Удаление выполняется вручную после проверки, пока не автоматически.',acSignOut:'Выйти',t_house:'Дом',t_apartment:'Квартира',t_other:'Объект'},
- sr:{acTitle:'Prijava ili registracija',acWhy:'Potreban je samo email. Poslaćemo link za prijavu, lozinka nije potrebna. Nova adresa — novi nalog.',acEmail:'Email',acSend:'Pošalji link za prijavu',acSent:'Ako je adresa ispravna, poruka sa linkom je poslata. Link važi 15 minuta i radi jednom. Izgubili ste link — zatražite novi.',acBadEmail:'Proverite email adresu.',acBusy:'Previše pokušaja. Pokušajte kasnije.',acFail:'Nije uspelo. Pokušajte ponovo.',acLinkBad:'Link nije važeći ili je istekao. Zatražite novi.',acPrivacy:'Uslovi korišćenja i politika privatnosti su još u pripremi. Ne otpremajte tuđa dokumenta i suvišne lične podatke.',pfTitle:'Moje nekretnine',pfEmpty:'Još ništa. Započnite novo istraživanje.',pfNew:'Novo istraživanje',pfNewNote:'Dodajte svoje materijale ili pripremljeni primer. Tip nekretnine sistem određuje sam.',pfApt:'Primer materijala: stan',pfHouse:'Primer materijala: kuća',pfBack:'← Moje nekretnine',pfFail:'Istraživanje nije napravljeno. Pokušajte ponovo.',pfOpenFail:'Nekretnina nije otvorena.',acAccount:'Nalog',acSince:'Sa nama od',acExport:'Preuzmi moje podatke (JSON)',acDelete:'Zatraži brisanje naloga',acDelConfirm:'Poslati zahtev za brisanje naloga? Brisanje se radi ručno posle provere.',acDelDone:'Zahtev je zabeležen. Brisanje se radi ručno posle provere, još ne automatski.',acSignOut:'Odjava',t_house:'Kuća',t_apartment:'Stan',t_other:'Nekretnina'},
- en:{acTitle:'Sign in or create an account',acWhy:'Only an email is needed. We send a sign-in link; no password. A new address creates a new account.',acEmail:'Email',acSend:'Send me a sign-in link',acSent:'If the address is valid, an email with a link is on its way. The link works once for 15 minutes. Lost it? Ask for a new one.',acBadEmail:'Please check the email address.',acBusy:'Too many attempts. Please try later.',acFail:'That did not work. Please try again.',acLinkBad:'The link is invalid or expired. Ask for a new one.',acPrivacy:'Terms of use and the privacy policy are still being prepared. Do not upload other people\u2019s documents or extra personal data.',pfTitle:'My properties',pfEmpty:'Nothing yet. Start a new research.',pfNew:'New research',pfNewNote:'Add your own materials or a prepared sample. The system works out the property type itself.',pfApt:'Sample materials: apartment',pfHouse:'Sample materials: house',pfBack:'← My properties',pfFail:'Could not create the research. Please retry.',pfOpenFail:'Could not open the property.',acAccount:'Account',acSince:'Member since',acExport:'Download my data (JSON)',acDelete:'Request account deletion',acDelConfirm:'Send a request to delete your account? Deletion is done manually after a check.',acDelDone:'Request recorded. Deletion is done manually after a check; not automatic yet.',acSignOut:'Sign out',t_house:'House',t_apartment:'Apartment',t_other:'Property'},
- he:{acTitle:"כניסה או הרשמה",acWhy:"צריך רק כתובת דוא״ל. נשלח קישור כניסה, בלי סיסמה. כתובת חדשה יוצרת חשבון חדש.",acEmail:"דוא״ל",acSend:"שלחו לי קישור כניסה",acSent:"אם הכתובת תקינה, נשלח אליה מכתב עם קישור. הקישור עובד פעם אחת במשך 15 דקות. אבד? בקשו קישור חדש.",acBadEmail:"בדקו את כתובת הדוא״ל.",acBusy:"יותר מדי ניסיונות. נסו מאוחר יותר.",acFail:"זה לא הצליח. נסו שוב.",acLinkBad:"הקישור אינו תקף או שפג תוקפו. בקשו קישור חדש.",acPrivacy:"תנאי השימוש ומדיניות הפרטיות עדיין בהכנה. אל תעלו מסמכים של אנשים אחרים או מידע אישי מיותר.",pfTitle:"הנכסים שלי",pfEmpty:"עדיין אין כלום. התחילו בחינה חדשה.",pfNew:"בחינה חדשה",pfNewNote:"הוסיפו חומרים משלכם או דוגמה מוכנה. המערכת קובעת בעצמה את סוג הנכס.",pfApt:"חומרים לדוגמה: דירה",pfHouse:"חומרים לדוגמה: בית",pfBack:"→ הנכסים שלי",pfFail:"לא ניתן ליצור את הבחינה. נסו שוב.",pfOpenFail:"לא ניתן לפתוח את הנכס.",acAccount:"חשבון",acSince:"חבר מאז",acExport:"הורדת הנתונים שלי (JSON)",acDelete:"בקשה למחיקת החשבון",acDelConfirm:"לשלוח בקשה למחיקת החשבון? המחיקה מתבצעת ידנית אחרי בדיקה.",acDelDone:"הבקשה נרשמה. המחיקה מתבצעת ידנית אחרי בדיקה, עדיין לא אוטומטית.",acSignOut:"יציאה",t_house:"בית",t_apartment:"דירה",t_other:"נכס"}
+ ru:{acTitle:'Вход или регистрация',acEmail:'Email',acBadEmail:'Проверьте адрес email.',acBusy:'Слишком много попыток. Попробуйте позже.',acFail:'Не получилось. Попробуйте ещё раз.',acPrivacy:'Условия использования и политика конфиденциальности ещё готовятся. Не загружайте чужие документы и лишние личные данные.',pfTitle:'Мои объекты',pfEmpty:'Пока пусто. Начните новое исследование.',pfNew:'Новое исследование',pfNewNote:'Добавьте свои материалы или подготовленный пример. Тип объекта система определит сама.',pfApt:'Пример материалов: квартира',pfHouse:'Пример материалов: дом',pfBack:'← Мои объекты',pfFail:'Не удалось создать исследование. Попробуйте ещё раз.',pfOpenFail:'Не удалось открыть объект.',acAccount:'Аккаунт',acSince:'С нами с',acExport:'Скачать мои данные (JSON)',acDelete:'Запросить удаление аккаунта',acDelConfirm:'Отправить запрос на удаление аккаунта? Удаление выполняется вручную после проверки.',acDelDone:'Запрос записан. Удаление выполняется вручную после проверки, пока не автоматически.',acSignOut:'Выйти',t_house:'Дом',t_apartment:'Квартира',t_other:'Объект'},
+ sr:{acTitle:'Prijava ili registracija',acEmail:'Email',acBadEmail:'Proverite email adresu.',acBusy:'Previše pokušaja. Pokušajte kasnije.',acFail:'Nije uspelo. Pokušajte ponovo.',acPrivacy:'Uslovi korišćenja i politika privatnosti su još u pripremi. Ne otpremajte tuđa dokumenta i suvišne lične podatke.',pfTitle:'Moje nekretnine',pfEmpty:'Još ništa. Započnite novo istraživanje.',pfNew:'Novo istraživanje',pfNewNote:'Dodajte svoje materijale ili pripremljeni primer. Tip nekretnine sistem određuje sam.',pfApt:'Primer materijala: stan',pfHouse:'Primer materijala: kuća',pfBack:'← Moje nekretnine',pfFail:'Istraživanje nije napravljeno. Pokušajte ponovo.',pfOpenFail:'Nekretnina nije otvorena.',acAccount:'Nalog',acSince:'Sa nama od',acExport:'Preuzmi moje podatke (JSON)',acDelete:'Zatraži brisanje naloga',acDelConfirm:'Poslati zahtev za brisanje naloga? Brisanje se radi ručno posle provere.',acDelDone:'Zahtev je zabeležen. Brisanje se radi ručno posle provere, još ne automatski.',acSignOut:'Odjava',t_house:'Kuća',t_apartment:'Stan',t_other:'Nekretnina'},
+ en:{acTitle:'Sign in or create an account',acEmail:'Email',acBadEmail:'Please check the email address.',acBusy:'Too many attempts. Please try later.',acFail:'That did not work. Please try again.',acPrivacy:'Terms of use and the privacy policy are still being prepared. Do not upload other people\u2019s documents or extra personal data.',pfTitle:'My properties',pfEmpty:'Nothing yet. Start a new research.',pfNew:'New research',pfNewNote:'Add your own materials or a prepared sample. The system works out the property type itself.',pfApt:'Sample materials: apartment',pfHouse:'Sample materials: house',pfBack:'← My properties',pfFail:'Could not create the research. Please retry.',pfOpenFail:'Could not open the property.',acAccount:'Account',acSince:'Member since',acExport:'Download my data (JSON)',acDelete:'Request account deletion',acDelConfirm:'Send a request to delete your account? Deletion is done manually after a check.',acDelDone:'Request recorded. Deletion is done manually after a check; not automatic yet.',acSignOut:'Sign out',t_house:'House',t_apartment:'Apartment',t_other:'Property'},
+ he:{acTitle:"כניסה או הרשמה",acEmail:"דוא״ל",acBadEmail:"בדקו את כתובת הדוא״ל.",acBusy:"יותר מדי ניסיונות. נסו מאוחר יותר.",acFail:"זה לא הצליח. נסו שוב.",acPrivacy:"תנאי השימוש ומדיניות הפרטיות עדיין בהכנה. אל תעלו מסמכים של אנשים אחרים או מידע אישי מיותר.",pfTitle:"הנכסים שלי",pfEmpty:"עדיין אין כלום. התחילו בחינה חדשה.",pfNew:"בחינה חדשה",pfNewNote:"הוסיפו חומרים משלכם או דוגמה מוכנה. המערכת קובעת בעצמה את סוג הנכס.",pfApt:"חומרים לדוגמה: דירה",pfHouse:"חומרים לדוגמה: בית",pfBack:"→ הנכסים שלי",pfFail:"לא ניתן ליצור את הבחינה. נסו שוב.",pfOpenFail:"לא ניתן לפתוח את הנכס.",acAccount:"חשבון",acSince:"חבר מאז",acExport:"הורדת הנתונים שלי (JSON)",acDelete:"בקשה למחיקת החשבון",acDelConfirm:"לשלוח בקשה למחיקת החשבון? המחיקה מתבצעת ידנית אחרי בדיקה.",acDelDone:"הבקשה נרשמה. המחיקה מתבצעת ידנית אחרי בדיקה, עדיין לא אוטומטית.",acSignOut:"יציאה",t_house:"בית",t_apartment:"דירה",t_other:"נכס"}
+};
+// K-018 implementation: e-mail code sign-in (Neon Auth email OTP), portfolios, material protection classes, Serbian script.
+var TK={
+ ru:{acWhy:'Нужен только email. Мы пришлём шестизначный код, пароль не нужен. Новый адрес — новый аккаунт.',acSendCode:'Получить код',acCodeSent:'Если адрес верный, код уже отправлен. Код действует несколько минут.',acCode:'Код из письма (6 цифр)',acVerify:'Войти',acResend:'Отправить код ещё раз',acResendIn:'Новый код можно запросить через ',acSec:' с',acOtherEmail:'Другой email',acCodeShape:'Введите 6 цифр из письма.',code_invalid:'Код неверный. Проверьте цифры и попробуйте ещё раз.',code_expired:'Код устарел. Запросите новый.',too_many_attempts:'Слишком много неверных попыток. Запросите новый код.',too_many_requests:'Слишком много запросов. Попробуйте позже.',auth_unavailable:'Вход сейчас недоступен. Попробуйте позже.',pfPortfolio:'Портфель',pfDefault:'Основной',pfNewPf:'Новый портфель',pfPfName:'Название портфеля',pfCreatePf:'Создать портфель',pfPfFail:'Не удалось создать портфель.',pfPfLimit:'Достигнут предел портфелей.',pfAll:'Все портфели',mPrivate:'Приватный материал: не отправлять в AI',mImgNote:'Фото считаются приватными: они хранятся закрыто и не отправляются в AI. Распознавания текста и лиц нет.',mExactAddr:'Точный адрес нужен для этого анализа (отправить его в AI)',mExactAddrNote:'Без отметки улица и номер дома в AI не уходят. В вашем отчёте адрес остаётся.',ai_blocked_privacy:'Ни один материал нельзя безопасно отправить в AI. Показан результат по правилам.',cls_public:'публичный',cls_private:'приватный',cls_mixed:'смешанный',prSent:'передан в AI в защищённом виде',prNotSent:'не передан в AI',prTitle:'Защита материалов',addrWithheld:'Точный адрес в AI не передавался.',addrSent:'Точный адрес передан в AI по вашей отметке.',srScript:'Сербский алфавит',scLat:'Latinica',scCyr:'Ћирилица'},
+ sr:{acWhy:'Potreban je samo email. Poslaćemo šestocifreni kod, lozinka nije potrebna. Nova adresa — novi nalog.',acSendCode:'Pošalji kod',acCodeSent:'Ako je adresa ispravna, kod je poslat. Kod važi nekoliko minuta.',acCode:'Kod iz poruke (6 cifara)',acVerify:'Prijavi se',acResend:'Pošalji kod ponovo',acResendIn:'Novi kod možete zatražiti za ',acSec:' s',acOtherEmail:'Drugi email',acCodeShape:'Unesite 6 cifara iz poruke.',code_invalid:'Kod nije tačan. Proverite cifre i pokušajte ponovo.',code_expired:'Kod je istekao. Zatražite novi.',too_many_attempts:'Previše netačnih pokušaja. Zatražite novi kod.',too_many_requests:'Previše zahteva. Pokušajte kasnije.',auth_unavailable:'Prijava trenutno nije dostupna. Pokušajte kasnije.',pfPortfolio:'Portfelj',pfDefault:'Osnovni',pfNewPf:'Novi portfelj',pfPfName:'Naziv portfelja',pfCreatePf:'Napravi portfelj',pfPfFail:'Portfelj nije napravljen.',pfPfLimit:'Dostignut je najveći broj portfelja.',pfAll:'Svi portfelji',mPrivate:'Privatan materijal: ne slati AI-ju',mImgNote:'Fotografije su privatne: čuvaju se zatvoreno i ne šalju se AI-ju. Nema prepoznavanja teksta ni lica.',mExactAddr:'Tačna adresa je potrebna za ovu analizu (poslati je AI-ju)',mExactAddrNote:'Bez oznake ulica i broj ne idu AI-ju. U vašem izveštaju adresa ostaje.',ai_blocked_privacy:'Nijedan materijal ne može bezbedno da se pošalje AI-ju. Prikazan je rezultat po pravilima.',cls_public:'javni',cls_private:'privatni',cls_mixed:'mešoviti',prSent:'poslat AI-ju u zaštićenom obliku',prNotSent:'nije poslat AI-ju',prTitle:'Zaštita materijala',addrWithheld:'Tačna adresa nije poslata AI-ju.',addrSent:'Tačna adresa je poslata AI-ju po vašoj oznaci.',srScript:'Pismo',scLat:'Latinica',scCyr:'Ћирилица'},
+ en:{acWhy:'Only an email is needed. We send a 6-digit code; no password. A new address creates a new account.',acSendCode:'Send me a code',acCodeSent:'If the address is valid, a code is on its way. The code works for a few minutes.',acCode:'Code from the email (6 digits)',acVerify:'Sign in',acResend:'Send the code again',acResendIn:'You can ask for a new code in ',acSec:' s',acOtherEmail:'Use another email',acCodeShape:'Enter the 6 digits from the email.',code_invalid:'The code is wrong. Check the digits and try again.',code_expired:'The code has expired. Ask for a new one.',too_many_attempts:'Too many wrong attempts. Ask for a new code.',too_many_requests:'Too many requests. Please try later.',auth_unavailable:'Sign-in is not available right now. Please try later.',pfPortfolio:'Portfolio',pfDefault:'Main',pfNewPf:'New portfolio',pfPfName:'Portfolio name',pfCreatePf:'Create portfolio',pfPfFail:'Could not create the portfolio.',pfPfLimit:'The portfolio limit is reached.',pfAll:'All portfolios',mPrivate:'Private material: do not send to the AI',mImgNote:'Photos count as private: they are stored privately and not sent to the AI. There is no text or face recognition.',mExactAddr:'The exact address is needed for this analysis (send it to the AI)',mExactAddrNote:'Without this mark the street and number do not go to the AI. Your report keeps the address.',ai_blocked_privacy:'No material can be sent to the AI safely. The rules result is shown.',cls_public:'public',cls_private:'private',cls_mixed:'mixed',prSent:'sent to the AI as a protected copy',prNotSent:'not sent to the AI',prTitle:'Material protection',addrWithheld:'The exact address was not sent to the AI.',addrSent:'The exact address was sent to the AI as you marked.',srScript:'Serbian script',scLat:'Latinica',scCyr:'Ћирилица'},
+ he:{acWhy:"צריך רק כתובת דוא״ל. נשלח קוד בן 6 ספרות, בלי סיסמה. כתובת חדשה יוצרת חשבון חדש.",acSendCode:"שלחו לי קוד",acCodeSent:"אם הכתובת תקינה, הקוד כבר נשלח. הקוד תקף כמה דקות.",acCode:"הקוד מהמכתב (6 ספרות)",acVerify:"כניסה",acResend:"שליחת הקוד שוב",acResendIn:"אפשר לבקש קוד חדש בעוד ",acSec:" שנ׳",acOtherEmail:"כתובת דוא״ל אחרת",acCodeShape:"הקלידו את 6 הספרות מהמכתב.",code_invalid:"הקוד שגוי. בדקו את הספרות ונסו שוב.",code_expired:"פג תוקף הקוד. בקשו קוד חדש.",too_many_attempts:"יותר מדי ניסיונות שגויים. בקשו קוד חדש.",too_many_requests:"יותר מדי בקשות. נסו מאוחר יותר.",auth_unavailable:"הכניסה אינה זמינה כרגע. נסו מאוחר יותר.",pfPortfolio:"תיק",pfDefault:"ראשי",pfNewPf:"תיק חדש",pfPfName:"שם התיק",pfCreatePf:"יצירת תיק",pfPfFail:"לא ניתן ליצור את התיק.",pfPfLimit:"הגעתם למספר התיקים המרבי.",pfAll:"כל התיקים",mPrivate:"חומר פרטי: לא לשלוח ל־AI",mImgNote:"תמונות נחשבות פרטיות: הן נשמרות באופן סגור ולא נשלחות ל־AI. אין זיהוי טקסט או פנים.",mExactAddr:"הכתובת המדויקת נחוצה לניתוח הזה (לשלוח אותה ל־AI)",mExactAddrNote:"בלי הסימון הרחוב ומספר הבית לא נשלחים ל־AI. בדוח שלכם הכתובת נשארת.",ai_blocked_privacy:"אי אפשר לשלוח אף חומר ל־AI בבטחה. מוצגת תוצאה לפי כללים.",cls_public:"ציבורי",cls_private:"פרטי",cls_mixed:"מעורב",prSent:"נשלח ל־AI כעותק מוגן",prNotSent:"לא נשלח ל־AI",prTitle:"הגנה על החומרים",addrWithheld:"הכתובת המדויקת לא נשלחה ל־AI.",addrSent:"הכתובת המדויקת נשלחה ל־AI לפי הסימון שלכם.",srScript:"כתב סרבי",scLat:'Latinica',scCyr:'Ћирилица'}
 };
 // K-017: materials and analysis texts (RU/SR/EN; Hebrew UI is not built yet).
 var TM={
@@ -254,7 +263,7 @@ function rtl(){return st.lang==='he';}
 function iso(v){return rtl()?'\u2068'+v+'\u2069':String(v);}
 function arrow(){return rtl()?' \u2190 ':' \u2192 ';}
 function fmtDate(v){try{return new Date(v).toLocaleDateString(LOCALE[st.lang]);}catch(e){return new Date(v).toLocaleDateString();}}
-function t(k){return (TX[st.lang]&&TX[st.lang][k])||(TM[st.lang]&&TM[st.lang][k])||(TA[st.lang]&&TA[st.lang][k])||(TO[st.lang]&&TO[st.lang][k])||(TQ[st.lang]&&TQ[st.lang][k])||(TP[st.lang]&&TP[st.lang][k])||T[st.lang][k]||k;}
+function t(k){return (TK[st.lang]&&TK[st.lang][k])||(TX[st.lang]&&TX[st.lang][k])||(TM[st.lang]&&TM[st.lang][k])||(TA[st.lang]&&TA[st.lang][k])||(TO[st.lang]&&TO[st.lang][k])||(TQ[st.lang]&&TQ[st.lang][k])||(TP[st.lang]&&TP[st.lang][k])||T[st.lang][k]||k;}
 function el(tag,attrs,kids){var n=document.createElement(tag);for(var k in (attrs||{})){if(k==='class')n.className=attrs[k];else if(k==='text')n.textContent=attrs[k];else if(k.slice(0,2)==='on')n.addEventListener(k.slice(2),attrs[k]);else n.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){if(c)n.append(c);});return n;}
 function say(kind){var list=D.phrases[kind]||[];if(!list.length)return;st.bubble=list[Math.floor(Math.random()*list.length)];}
 function bubbleText(){return st.bubble?st.bubble[st.lang]:'';}
@@ -617,7 +626,14 @@ function header(){
  var langs=el('div',{class:'langs',role:'group','aria-label':t('langGroup')},LANGS.map(function(l){return el('button',{type:'button',lang:l,'data-lang':l,'aria-label':t('langGroup')+': '+LANG_NAME[l],translate:'no','aria-pressed':String(st.lang===l),text:l.toUpperCase(),onclick:function(){if(st.lang===l)return;st.lang=l;st.acctMsg=null;st.mMsg=null;st.qMsg=null;st.photoMsg=null;st.demoMsg=null;st.pfMsg=null;st.flash=null;st.bubble=null;persist();render();saveAccountLang();if(st.caseId&&st.data&&st.overview)loadOverview().then(render);}});}));
  var ss=el('span',{class:'savestate'+(st.saveState==='fail'||navigator.onLine===false?' err':''),role:'status','aria-live':'polite',text:saveText()});
  var kids=[logo,el('div',{class:'title'},[el('span',{class:'brand',translate:'no',text:t('app')}),el('small',{text:t('sub')}),ss]),langs];
- if(st.lang==='sr')kids.push(el('div',{class:'langs script',role:'group','aria-label':t('scriptGroup'),translate:'no'},[el('button',{type:'button','data-script':'cyr','aria-label':'Ћирилица','aria-pressed':String(st.uiScript==='cyr'),text:'Ћир',onclick:function(){st.uiScript=st.uiScript==='cyr'?'lat':'cyr';persist();render();}})]));
+ // K-018: Serbian only — "Pismo: Latinica | Ћирилица" as one radio group; each option is written in its own script.
+ if(st.lang==='sr'){
+  var cur=st.uiScript==='cyr'?'cyr':'lat';
+  var opt=function(v,label){return el('button',{type:'button',role:'radio','data-script':v,translate:'no','aria-checked':String(cur===v),'aria-pressed':String(cur===v),tabindex:cur===v?'0':'-1',text:label,
+   onclick:function(){if(cur===v)return;st.uiScript=v;persist();render();var b=document.querySelector('[data-script='+v+']');if(b)try{b.focus();}catch(e){}},
+   onkeydown:function(ev){if(ev.key==='ArrowRight'||ev.key==='ArrowLeft'||ev.key==='ArrowUp'||ev.key==='ArrowDown'){ev.preventDefault();var n=v==='lat'?'cyr':'lat';st.uiScript=n;persist();render();var b=document.querySelector('[data-script='+n+']');if(b)try{b.focus();}catch(e){}}}});};
+  kids.push(el('div',{class:'langs script',role:'radiogroup','aria-label':t('srScript'),'data-script-group':'sr'},[el('span',{class:'small script-legend',translate:'no',text:cur==='cyr'?'Писмо:':'Pismo:'}),opt('lat',t('scLat')),opt('cyr',t('scCyr'))]));
+ }
  return el('header',{},kids);
 }
 function critCodes(){var c={};((st.overview&&st.overview.focusAreas)||[]).forEach(function(f){(f.checklistCodes||[]).forEach(function(x){c[x]=1;});});return c;}
@@ -633,22 +649,25 @@ async function acctApi(method,action,body){
  return {status:r.status,ok:r.ok,body:j};
 }
 async function loadPortfolio(){
- try{var r=await acctApi('GET','portfolio');st.entries=r.ok&&r.body?r.body.entries:[];}catch(e){st.entries=[];}
+ try{var r=await acctApi('GET','portfolio');st.entries=r.ok&&r.body?r.body.entries:[];st.portfolios=r.ok&&r.body&&r.body.portfolios?r.body.portfolios:(st.acct&&st.acct.portfolios)||[];}catch(e){st.entries=[];}
+ if(st.pfSel&&!(st.portfolios||[]).some(function(p){return p.id===st.pfSel;}))st.pfSel=null;
+}
+function pfName(p){return p.isDefault&&(!p.name||p.name==='Personal')?t('pfDefault'):p.name;}
+async function createPortfolio(name){
+ name=String(name||'').trim();if(!name||name.length>80){st.pfMsg=t('pfPfFail');render();return;}
+ st.busy=true;st.pfMsg=null;render();
+ try{var r=await acctApi('POST','portfolio_create',{name:name});
+  if(r.status===201){st.pfSel=r.body.id;await loadPortfolio();}else st.pfMsg=r.status===409?t('pfPfLimit'):t('pfPfFail');
+ }catch(e){st.pfMsg=t('pfPfFail');}
+ st.busy=false;render();
 }
 async function initAccount(){
  var acct=null;
  try{
-  var m=/^#signin=([A-Za-z0-9_-]{43})$/.exec(location.hash||'');
-  if(m){
-   history.replaceState(null,'',location.pathname+location.search); // the one-time token leaves the address bar at once
-   var c=await acctApi('POST','complete',{token:m[1],lang:srv()});
-   if(c.ok&&c.body&&c.body.account)acct=c.body;else st.acctMsg=t('acLinkBad');
-  }
-  if(!acct){
-   var me=await acctApi('GET','me');
-   // 200 = signed in, 401 = signed out; anything else = sign-in is not available here (the old demo start stays).
-   acct=me.ok&&me.body&&me.body.account?me.body:(me.status===401?'out':'off');
-  }
+  // K-018: sign-in is a 6-digit e-mail code checked by Neon Auth; there are no sign-in links.
+  var me=await acctApi('GET','me');
+  // 200 = signed in, 401 = signed out; anything else = sign-in is not available here (the start without saving stays).
+  acct=me.ok&&me.body&&me.body.account?me.body:(me.status===401?'out':'off');
  }catch(e){acct='off';}
  st.acct=acct;
  if(signedIn()&&acct.account.lang&&LANGS.indexOf(acct.account.lang)>=0&&acct.account.lang!==st.lang){var mine=false;try{mine=!!JSON.parse(localStorage.getItem(KEY)||'{}').lang;}catch(e){}if(mine)saveAccountLang();else{st.lang=acct.account.lang;persist();}}
@@ -659,14 +678,39 @@ async function initAccount(){
  }else if(acct==='out'&&(!st.data||st.view==='start')){st.view='signin';}
  render();
 }
-async function requestLink(email){
+var RESEND_S=30;
+function authMsg(r){var e=r.body&&r.body.error;if(notReady(r.body))return t('langNotReady');if(e==='email_invalid')return t('acBadEmail');
+ if(e==='code_invalid'||e==='code_expired'||e==='too_many_attempts'||e==='too_many_requests'||e==='auth_unavailable')return t(e);
+ if(r.status===429)return t('too_many_requests');if(r.status===503)return t('auth_unavailable');return t('acFail');}
+function resendLeft(){return st.otp&&st.otp.at?Math.max(0,Math.ceil((st.otp.at+RESEND_S*1000-Date.now())/1000)):0;}
+function tickResend(){clearTimeout(st.otpTimer);if(resendLeft()>0)st.otpTimer=setTimeout(function(){if(st.view==='signin'||st.acct==='out'){var b=document.querySelector('[data-acct=resend]');if(b){var n=resendLeft();b.disabled=n>0;b.textContent=n>0?t('acResendIn')+n+t('acSec'):t('acResend');}}tickResend();},1000);}
+async function sendCode(email){
+ email=String(email||'').trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){st.acctMsg=t('acBadEmail');st.acctOk=false;render();return;}
  st.busy=true;st.acctMsg=null;render();
  try{
-  var r=await acctApi('POST','request',{email:email,lang:srv()});
-  st.acctMsg=notReady(r.body)?t('langNotReady'):r.status===202?t('acSent'):r.status===400?t('acBadEmail'):r.status===429?t('acBusy'):t('acFail');
-  st.acctSent=r.status===202;
- }catch(e){st.acctMsg=t('acFail');}
- st.busy=false;render();
+  var r=await acctApi('POST','send_code',{email:email,lang:srv()});
+  if(r.status===202){st.otp={email:email,at:Date.now()};st.acctMsg=t('acCodeSent');st.acctOk=true;}
+  else{st.acctMsg=authMsg(r);st.acctOk=false;}
+ }catch(e){st.acctMsg=t('acFail');st.acctOk=false;}
+ st.busy=false;render();tickResend();
+ var c=document.querySelector('[data-acct=code]');if(c)try{c.focus();}catch(e){}
+}
+async function verifyCode(code){
+ code=String(code||'').replace(/\s+/g,'');
+ if(!/^\d{6}$/.test(code)){st.acctMsg=t('acCodeShape');st.acctOk=false;render();return;}
+ st.busy=true;st.acctMsg=null;render();
+ try{
+  var r=await acctApi('POST','verify_code',{email:st.otp.email,code:code,lang:srv()});
+  if(r.ok&&r.body&&r.body.account){
+   st.acct=r.body;st.otp=null;st.acctMsg=null;st.token=null;st.caseId=null;st.sessionId=null;st.data=null;st.overview=null;persist();
+   st.view='portfolio';await loadPortfolio();
+  }else{
+   var e=r.body&&r.body.error;st.acctMsg=authMsg(r);st.acctOk=false;
+   if(e==='code_expired'||e==='too_many_attempts')st.otp.at=0; // a new code is needed at once
+  }
+ }catch(x){st.acctMsg=t('acFail');st.acctOk=false;}
+ st.busy=false;render();tickResend();
 }
 async function openCase(caseId){
  st.busy=true;st.pfMsg=null;render();
@@ -677,7 +721,7 @@ async function openCase(caseId){
 async function signOut(){
  try{await acctApi('POST','signout');}catch(e){}
  st.acct='out';st.entries=[];st.caseId=null;st.token=null;st.sessionId=null;st.data=null;st.overview=null;st.questions=null;persist();
- st.view='signin';st.acctMsg=null;st.acctSent=false;render();
+ st.view='signin';st.acctMsg=null;st.otp=null;render();
 }
 async function exportData(){
  try{
@@ -697,26 +741,51 @@ function entryLabel(e){
 }
 function viewSignIn(m){
  m.append(el('div',{class:'bubble',text:bubbleText()||D.phrases.start[0][st.lang]}));
- var input=el('input',{type:'email',dir:'ltr',translate:'no',name:'email',autocomplete:'email',inputmode:'email','aria-label':t('acEmail'),placeholder:'name@example.com'});
- var form=el('form',{class:'card','data-acct':'signin',onsubmit:function(ev){ev.preventDefault();requestLink(input.value);}},[
-  el('h2',{text:t('acTitle')}),el('p',{class:'small',text:t('acWhy')}),el('label',{class:'small',text:t('acEmail')}),input,
-  el('button',{class:'primary',type:'submit','data-acct':'send',text:t('acSend')})]);
- if(st.acctMsg)form.append(el('div',{class:'saved'+(st.acctSent?'':' err'),role:'status',text:st.acctMsg}));
+ var form;
+ if(!st.otp){
+  // step 1: e-mail
+  var input=el('input',{id:'acct-email',type:'email',dir:'ltr',translate:'no',name:'email',autocomplete:'email',inputmode:'email','data-acct':'email',placeholder:'name@example.com'});
+  form=el('form',{class:'card','data-acct':'signin',novalidate:'',onsubmit:function(ev){ev.preventDefault();sendCode(input.value);}},[
+   el('h2',{text:t('acTitle')}),el('p',{class:'small',text:t('acWhy')}),el('label',{class:'small',for:'acct-email',text:t('acEmail')}),input,
+   el('button',{class:'primary',type:'submit','data-acct':'send',text:t('acSendCode')})]);
+ }else{
+  // step 2: the 6-digit code from the e-mail; Neon Auth sends and checks it
+  var code=el('input',{id:'acct-code',type:'text',dir:'ltr',translate:'no',name:'code',inputmode:'numeric',autocomplete:'one-time-code',pattern:'[0-9]{6}',maxlength:'6','data-acct':'code',placeholder:'123456'});
+  var n=resendLeft();
+  form=el('form',{class:'card','data-acct':'verify',novalidate:'',onsubmit:function(ev){ev.preventDefault();verifyCode(code.value);}},[
+   el('h2',{text:t('acTitle')}),el('p',{dir:'ltr',translate:'no','data-acct':'otp-email',text:st.otp.email}),
+   el('label',{class:'small',for:'acct-code',text:t('acCode')}),code,
+   el('button',{class:'primary',type:'submit','data-acct':'verify-btn',text:t('acVerify')}),
+   el('button',{class:'link',type:'button','data-acct':'resend',text:n>0?t('acResendIn')+n+t('acSec'):t('acResend'),onclick:function(){sendCode(st.otp.email);}}),
+   el('button',{class:'link',type:'button','data-acct':'other-email',text:t('acOtherEmail'),onclick:function(){st.otp=null;st.acctMsg=null;render();}})]);
+  if(n>0)form.querySelector('[data-acct=resend]').setAttribute('disabled','');
+ }
+ if(st.acctMsg)form.append(el('div',{class:'saved'+(st.acctOk?'':' err'),role:st.acctOk?'status':'alert','data-acct':'msg',text:st.acctMsg}));
  form.append(el('p',{class:'small',text:t('acPrivacy')}));
  m.append(form);
 }
 function viewPortfolio(m){
  m.append(el('h2',{text:t('pfTitle')}));
  if((st.entries||[]).length)m.append(el('div',{class:'bubble',text:D.phrases.resume[0][st.lang]}));
- var list=st.entries||[];
+ var pfs=st.portfolios||[],list=(st.entries||[]).filter(function(e){return !st.pfSel||e.portfolioId===st.pfSel;});
+ // K-018: one account, several portfolios; each case belongs to one portfolio.
+ if(pfs.length>1){
+  var opts=[['',t('pfAll')]].concat(pfs.map(function(p){return [p.id,pfName(p)];}));
+  var ps=selectEl(t('pfPortfolio'),opts,st.pfSel||'',function(v){st.pfSel=v||null;render();});ps.setAttribute('data-pf','select');m.append(ps);
+ }
  if(!list.length)m.append(el('div',{class:'empty','data-empty':'portfolio'},[charEl('empty'),el('p',{class:'hand',text:t('pfEmptySay')}),el('p',{class:'small',text:t('pfEmpty')})]));
+ var byId={};pfs.forEach(function(p){byId[p.id]=p;});
  list.forEach(function(e){
-  m.append(el('button',{class:'el',type:'button','data-entry':e.caseId,onclick:function(){openCase(e.caseId);}},[el('span',{class:'dot'}),el('b',{text:entryLabel(e)}),el('small',{text:fmtDate(e.createdAt)})]));
+  var p=byId[e.portfolioId];
+  m.append(el('button',{class:'el',type:'button','data-entry':e.caseId,'data-portfolio':e.portfolioId||'',onclick:function(){openCase(e.caseId);}},[el('span',{class:'dot'}),el('b',{text:entryLabel(e)}),el('small',{text:fmtDate(e.createdAt)+(pfs.length>1&&p?' · '+pfName(p):'')})]));
  });
  var c=el('div',{class:'card'},[el('h2',{text:t('pfNew')}),el('p',{class:'small',text:t('pfNewNote')}),
   el('button',{class:'primary',type:'button','data-new':'research',text:t('pfNew'),onclick:function(){openResearch(null);}})]);
  if(st.pfMsg)c.append(el('div',{class:'saved err',role:'alert',text:st.pfMsg}));
  m.append(c);
+ var pn=el('input',{id:'pf-name',type:'text',maxlength:'80','data-pf':'name',dir:'auto'});
+ m.append(el('details',{class:'card','data-pf':'new'},[el('summary',{text:t('pfNewPf')}),el('label',{class:'small',for:'pf-name',text:t('pfPfName')}),pn,
+  el('button',{class:'sec',type:'button','data-pf':'create',text:t('pfCreatePf'),onclick:function(){createPortfolio(pn.value);}})]));
  m.append(el('button',{class:'link',type:'button','data-acct':'account',text:t('acAccount')+': '+iso(st.acct.account.email),onclick:function(){st.view='account';st.acctMsg=null;render();}}));
 }
 function viewAccount(m){
@@ -734,9 +803,9 @@ function viewAccount(m){
 function openResearch(caseId){st.mat=[];st.mMsg=null;st.addTo=caseId||null;st.view='research';render();window.scrollTo(0,0);}
 function roleSelect(){return selectEl(t('mRole'),[['listing',t('r_listing')],['seller',t('r_seller')],['official',t('r_official')]],'listing',function(){});}
 function addMat(x){st.mat=(st.mat||[]).concat([x]);st.mMsg=null;render();}
-function readFile(file,role){
+function readFile(file,role,priv){
  var fr=new FileReader();
- fr.onload=function(){var s=String(fr.result||''),i=s.indexOf(',');addMat({kind:'file',role:role,name:file.name,content_base64:i>=0?s.slice(i+1):'',size:file.size});};
+ fr.onload=function(){var s=String(fr.result||''),i=s.indexOf(',');addMat({kind:'file',role:role,name:file.name,content_base64:i>=0?s.slice(i+1):'',size:file.size,private:!!priv});};
  fr.onerror=function(){st.mMsg=t('mReadFail');render();};
  fr.readAsDataURL(file);
 }
@@ -751,10 +820,10 @@ async function runAnalysis(){
  }
  st.busy=true;st.busyText=t('mBusy');st.mMsg=null;render();
  try{
-  var r=await fetch('/api/materials?action=analyze'+(st.addTo?'&case_id='+encodeURIComponent(st.addTo):''),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({materials:list,lang:srv(),display_lang:st.lang})});
+  var r=await fetch('/api/materials?action=analyze'+(st.addTo?'&case_id='+encodeURIComponent(st.addTo):''),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({materials:list,lang:srv(),display_lang:st.lang,exact_address_for_ai:!!st.exactAddr,portfolio_id:!st.addTo&&st.pfSel?st.pfSel:undefined})});
   var j=null;try{j=await r.json();}catch(e){}
   if(r.status===201||r.status===200){
-   st.caseId=j.caseId;st.token=null;st.overview=j.overview;st.mat=[];persist();
+   st.caseId=j.caseId;st.token=null;st.overview=j.overview;st.mat=[];st.exactAddr=false;persist();
    if(r.status===201){st.sessionId=null;await load();st.overview=j.overview;}
    st.view='overview';st.addTo=null;
   }else st.mMsg=notReady(j)?t('langNotReady'):r.status===422?t('mNotEnough'):r.status===413?t('mTooBig'):r.status===415?t('mBadFile'):r.status===503&&j&&j.error==='storage_unavailable'?t('mNoStore'):r.status===400&&j&&/at least one/.test(j.error||'')?t('mEmpty'):t('mFail');
@@ -765,21 +834,31 @@ async function runAnalysis(){
 function viewResearch(m){
  m.append(el('h2',{text:st.addTo?t('mAddTo'):t('mTitle')}));
  m.append(el('p',{class:'small',text:t('mIntro')}));
- var ta=el('textarea',{dir:'auto','data-m':'text','aria-label':t('mText'),placeholder:t('mText'),maxlength:'20000'}),rs=roleSelect();
- m.append(el('div',{class:'card'},[ta,rs,el('button',{class:'primary',type:'button','data-m':'add-text',text:t('mAddText'),onclick:function(){var v=ta.value.trim();if(v)addMat({kind:'text',role:rs.value,label:v.slice(0,40),text:v});}})]));
- var fs=roleSelect(),fi=el('input',{type:'file','data-m':'file',accept:'application/pdf,image/jpeg,image/png,image/webp','aria-label':t('mFile'),onchange:function(){if(fi.files&&fi.files[0])readFile(fi.files[0],fs.value);}});
- m.append(el('div',{class:'card'},[el('p',{class:'small',text:t('mFile')}),fi,fs]));
+ // K-018: a new research goes to the portfolio chosen here (default = the main one).
+ if(signedIn()&&!st.addTo&&(st.portfolios||[]).length>1){
+  var pp=selectEl(t('pfPortfolio'),(st.portfolios||[]).map(function(p){return [p.id,pfName(p)];}),st.pfSel||((st.portfolios||[]).filter(function(p){return p.isDefault;})[0]||{}).id||'',function(v){st.pfSel=v;});
+  pp.setAttribute('data-m','portfolio');m.append(el('label',{class:'small',text:t('pfPortfolio')}));m.append(pp);
+ }
+ function privBox(key){var cb=el('input',{type:'checkbox','data-m':key});return {box:cb,row:el('label',{class:'small check'},[cb,document.createTextNode(' '+t('mPrivate'))])};}
+ var ta=el('textarea',{dir:'auto','data-m':'text','aria-label':t('mText'),placeholder:t('mText'),maxlength:'20000'}),rs=roleSelect(),tp=privBox('text-private');
+ m.append(el('div',{class:'card'},[ta,rs,tp.row,el('button',{class:'primary',type:'button','data-m':'add-text',text:t('mAddText'),onclick:function(){var v=ta.value.trim();if(v)addMat({kind:'text',role:rs.value,label:v.slice(0,40),text:v,private:tp.box.checked});}})]));
+ var fs=roleSelect(),fp=privBox('file-private'),fi=el('input',{type:'file','data-m':'file',accept:'application/pdf,image/jpeg,image/png,image/webp','aria-label':t('mFile'),onchange:function(){if(fi.files&&fi.files[0])readFile(fi.files[0],fs.value,fp.box.checked);}});
+ m.append(el('div',{class:'card'},[el('p',{class:'small',text:t('mFile')}),fi,fs,fp.row,el('p',{class:'small','data-m':'image-note',text:t('mImgNote')})]));
  var ui=el('input',{type:'url',dir:'ltr','data-m':'url','aria-label':t('mUrl'),placeholder:'https://'});
  m.append(el('div',{class:'card'},[ui,el('p',{class:'small','data-m':'url-note',text:t('mUrlNote')}),el('button',{class:'link',type:'button','data-m':'add-url',text:t('mAddUrl'),onclick:function(){var v=ui.value.trim();if(v)addMat({kind:'url',url:v,label:v.slice(0,60)});}})]));
  var lc=el('div',{class:'card','data-m':'list'},[el('h3',{text:t('mList')})]);
  if(!(st.mat||[]).length)lc.append(el('p',{class:'small',text:t('mNone')}));
  (st.mat||[]).forEach(function(x,i){
   var kind=x.kind==='file'?(/\.pdf$/i.test(x.name||'')?'pdf':'image'):x.kind;
-  lc.append(el('div',{class:'ovrow'},[el('span',{class:'tag',text:t('m_'+kind)}),document.createTextNode(' '+(x.name||x.label||'')+(x.role&&x.kind!=='sample'&&x.kind!=='url'?' · '+t('r_'+x.role):'')),
+  lc.append(el('div',{class:'ovrow'},[el('span',{class:'tag',text:t('m_'+kind)}),document.createTextNode(' '+(x.name||x.label||'')+(x.role&&x.kind!=='sample'&&x.kind!=='url'?' · '+t('r_'+x.role):'')+(x.private||kind==='image'?' · '+t('cls_private'):'')),
    el('button',{class:'link',type:'button','data-m':'remove',text:t('mRemove'),onclick:function(){st.mat.splice(i,1);render();}})]));
  });
  m.append(lc);
  m.append(el('p',{class:'small',text:t('mPrivacy')}));
+ // D11: the exact street address goes to an external AI only when the user marks it as needed for this research.
+ var xa=el('input',{type:'checkbox','data-m':'exact-address',onchange:function(){st.exactAddr=xa.checked;}});if(st.exactAddr)xa.checked=true;
+ m.append(el('label',{class:'small check'},[xa,document.createTextNode(' '+t('mExactAddr'))]));
+ m.append(el('p',{class:'small',text:t('mExactAddrNote')}));
  m.append(el('button',{class:'primary',type:'button','data-m':'run',text:st.addTo&&!(st.mat||[]).length?t('mRerun'):t('mRun'),onclick:runAnalysis}));
  if(st.mMsg)m.append(el('div',{class:'saved err',role:'alert','data-m':'msg',text:st.mMsg}));
  if(st.draft&&st.mMsg===t('mNotEnough')){
@@ -847,6 +926,14 @@ function analysisCard(o){
  if(a&&a.aiStatus&&a.aiStatus!=='used')c.append(el('div',{class:'small',text:t('ai_'+a.aiStatus)}));
  if(a&&a.masked){var parts=[];for(var k in a.masked)parts.push(t('mk_'+k)+': '+a.masked[k]);if(parts.length)c.append(el('div',{class:'small',text:t('aiMasked')+': '+parts.join(', ')}));}
  if(a&&a.notSent&&a.notSent.length)c.append(el('div',{class:'small',text:t('aiNotSent')+': '+a.notSent.map(function(x){return iso(x.sourceId);}).join(', ')}));
+ // K-018: protection class per material and whether it went to the AI (only as a protected copy).
+ if(a&&a.protection&&a.protection.length){
+  var sent={};(a.sent||[]).forEach(function(x){sent[x.sourceId]=1;});
+  var pl=el('div',{class:'small','data-ov':'protection'},[el('b',{text:t('prTitle')+': '})]);
+  a.protection.forEach(function(p){pl.append(el('div',{'data-src':p.sourceId,'data-class':p.sourceClass,'data-ai':sent[p.sourceId]?'sent':'not_sent',text:iso(p.sourceId)+' — '+t('cls_'+p.sourceClass)+', '+(sent[p.sourceId]?t('prSent'):t('prNotSent'))}));});
+  c.append(pl);
+ }
+ if(a&&a.kind==='ai'&&a.addressForAI)c.append(el('div',{class:'small','data-ov':'address-ai',text:a.addressForAI==='exact'?t('addrSent'):t('addrWithheld')}));
  return c;
 }
 function viewElements(m){

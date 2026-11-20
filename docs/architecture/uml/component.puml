@@ -31,7 +31,7 @@ package "Vercel Functions — api/*.ts" {
   component "/api/questions\nquestions, answers,\ntranslate, set_translation" as ApiQuestions <<implemented>>
   component "/api/report\nhtml | pdf | json" as ApiReport <<implemented>>
   component "/api/materials\nanalyze (new | case_id), list" as ApiMaterials <<migration_pending>>
-  component "/api/account\nrequest, complete, me, signout,\nportfolio, profile, export, delete_request\n(OFF unless AUTH_ENABLED + mailer)" as ApiAccount <<migration_pending>>
+  component "/api/account\nsend_code, verify_code, me, signout,\nportfolio, portfolio_create, profile, export, delete_request\n(OFF unless AUTH_ENABLED + NEON_AUTH_BASE_URL)" as ApiAccount <<migration_pending>>
   component "/api/p0  /api/search  /api/inspection\n(P0 listing flow, M1 search, old M5 page)" as ApiLegacy <<legacy>>
 }
 
@@ -41,10 +41,9 @@ package "Domain modules (TypeScript, no Kiro runtime)" {
   component "Seller Questions\nmodules/inspection-case/questions" as Questions <<implemented>>
   component "Translation\nmodules/inspection-case/translation\nTranslationService" as Translation <<partial>>
   component "Property Intake\nmodules/property-intake\nIntakeService, PropertyTypeClassifier,\nminimizeForAI (mask), PDF text layer (no OCR)" as Intake <<implemented>>
-  component "Materials\nmodules/materials\nprepare -> minimize -> analyse -> case/portfolio,\nAI budget gate" as Materials <<migration_pending>>
-  component "Accounts and portfolios\nmodules/account\nEmailLinkAuthProvider, NeonAccountRepository,\nresolvePrincipal, canAccessCase" as Account <<migration_pending>>
+  component "Materials\nmodules/materials\nprepare -> protect by class (mask-v0.2, ai_allowed) -> analyse -> case/portfolio,\nprotected copy in storage, AI budget gate" as Materials <<migration_pending>>
+  component "Accounts and portfolios\nmodules/account\nNeonAuthOtpProvider, NeonAccountRepository,\nresolvePrincipal, canAccessCase, targetPortfolio" as Account <<migration_pending>>
   interface "AuthProvider" as IAuth
-  interface "AuthMailer" as IMailer
   component "Report\nmodules/report\nReportService, snapshot, HTML, PDF" as Report <<implemented>>
   component "Property Memory (M3)\nmodules/storage\nNeonPropertyMemoryRepository,\nendpoint guard" as M3 <<implemented>>
   component "Renderer (M9)\nmodules/renderer\nlisting page, shared escapeHtml" as M9 <<implemented>>
@@ -71,9 +70,7 @@ cloud "OVHcloud S3\njust2digi-infrastructure /\nkiro-property-intelligence/<env>
 cloud "Vercel Private Blob" as Blob <<legacy>>
 cloud "OpenAI API\n(translation)" as OpenAI <<off_by_default>>
 cloud "Supabase (old M3)" as Supabase <<legacy>>
-cloud "Email delivery provider\n(owner decision O1; tests: in-memory,\nlocal: dev console)" as Mailer <<planned>>
-cloud "Neon Auth (Managed Better Auth)\nrecommended provider, not enabled" as NeonAuth <<planned>>
-NeonAuth ..> IAuth : would implement
+cloud "Neon Auth (Managed Better Auth)\nemail OTP; sends and checks codes;\ntested against a fake only, not enabled" as NeonAuth <<untested_live>>
 
 Buyer --> UI
 UI --> ApiInspect : GET / (rewrite) or /api/inspect
@@ -84,9 +81,8 @@ UI --> ApiReport : x-case-token
 
 UI --> ApiAccount : session cookie (HttpOnly)
 ApiAccount --> Account
-Account ..> IAuth : EmailLinkAuthProvider implements
-Account --> IMailer
-IMailer --> Mailer
+Account ..> IAuth : NeonAuthOtpProvider implements
+Account --> NeonAuth : send-verification-otp, sign-in/email-otp, get-session
 ApiCase --> Account : session -> account -> portfolio -> case
 ApiEvidence --> Account : canAccessCase
 ApiQuestions --> Account : canAccessCase

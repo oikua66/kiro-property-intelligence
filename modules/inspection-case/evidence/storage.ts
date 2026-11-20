@@ -15,9 +15,16 @@ export interface EvidenceStorage {
 const SAFE_KEY = /^cases\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
 /** K-017: second explicit layout for case materials (originals of documents, texts, images, prepared sets). */
 const SAFE_MATERIAL_KEY = /^cases\/[0-9a-f-]{36}\/materials\/[0-9a-f-]{36}\.(txt|json|pdf|jpg|png|webp)$/;
+/** K-018: third explicit layout for protected working copies of materials (masked text). */
+const SAFE_DERIVED_KEY = /^cases\/[0-9a-f-]{36}\/derived\/[0-9a-f-]{36}\/masked_text-mask-v\d+\.\d+\.txt$/;
 export function assertSafeKey(key: string): void {
-  if (!SAFE_KEY.test(key) && !SAFE_MATERIAL_KEY.test(key)) throw new Error('invalid storage key');
+  if (!SAFE_KEY.test(key) && !SAFE_MATERIAL_KEY.test(key) && !SAFE_DERIVED_KEY.test(key)) throw new Error('invalid storage key');
 }
+export const derivedKey = (caseId: string, materialId: string, maskingVersion: string): string => {
+  const k = `cases/${caseId}/derived/${materialId}/masked_text-${maskingVersion}.txt`;
+  assertSafeKey(k);
+  return k;
+};
 export const materialKey = (caseId: string, id: string, ext: string): string => {
   const k = `cases/${caseId}/materials/${id}.${ext}`;
   assertSafeKey(k);

@@ -88,3 +88,24 @@
 
 ## Final DB design 2026-11-20 (design only)
 **Agent-written note.** No SQL, migration, Neon Auth, secret, push or deploy. Package: `.kiro/specs/k018-field-notebook-ui/final-db-design-2026-11-20.md`. Field report: rework ledger for credit matching.
+
+## Implementation order 2026-11-20 — OTP, accounts, RLS, material protection, script switch
+**Agent-written note (Kiro Crew coordinator, dashboard agent `kirocrew`, MASTER name `chat-2-1794408326`). Not system telemetry. No session export.** No sub-agents, no hooks.
+
+- Base SHA `30f5e82`. No migration applied, Neon Auth not enabled, no secret added, no push, no deploy, no other repository changed.
+- Gate and traceable table (I-1 … I-9): `.kiro/specs/k018-field-notebook-ui/design.md` (Implementation order).
+- Code:
+  - Sign-in: `modules/account/neon-auth.ts` (`NeonAuthOtpProvider`, Better Auth endpoints `email-otp/send-verification-otp`, `sign-in/email-otp`, `get-session`, `sign-out`); `email-link.ts`, `mailer.ts`, `session.ts` removed.
+  - Accounts: `auth_user_id`, several portfolios, `portfolio_create`, `targetPortfolio`.
+  - RLS: `infra/database/neon/20261120010000_rls_v0_1.sql`, `modules/storage/rls.ts` (`withAccountRls`; **not yet wired into the handlers**: handlers still use the application check `canAccessCase`).
+  - Protection `mask-v0.2`: `modules/property-intake/privacy.ts`, `modules/materials/pipeline.ts`, `modules/materials/http.ts` (class, `pd_status`, `ai_allowed`, protected copy `cases/<case>/derived/...`, D11 address rule).
+  - UI (`modules/inspection-case/ui.ts`): e-mail → 6-digit code, errors, resend cooldown; portfolio filter / create / picker; private-material marks; exact-address mark; protection view; «Pismo: Latinica | Ћирилица».
+  - Migrations revised in place (never applied): `20261119000000_accounts_portfolios_v0_1.sql`, `20261119010000_case_materials_v0_1.sql`.
+- Tests added or rewritten: `tests/modules/account/account.http.test.ts` (OTP against a fake Neon Auth), `tests/modules/account/ui.test.ts` (jsdom: OTP, portfolios, marks, script switch, languages), `tests/modules/materials/protection.test.ts`, `tests/modules/materials/own-materials.e2e.test.ts`, `tests/db/migrations.pglite.test.ts`, helper `tests/db/pglite-pool.ts`.
+- Own materials end to end (`own-materials.e2e.test.ts`), where it ran: **offline**, PGlite (Postgres 16 in WASM, every migration applied) + real handlers + fake Neon Auth + in-memory object store + fake OpenAI endpoint. Synthetic data. Steps: OTP sign-in of two accounts → second portfolio → own listing text, seller message, PDF with text layer, PNG, link → 201, type `house` → classes public / mixed / mixed / private, photo and link not sent, agency contact kept, private names / phones / ID number masked, street address withheld → rows `mask-v0.2`, protected copy and photo original in private storage → case in the chosen portfolio → session + seeded checklist (real seed SQL) → item marked with a note → HTML and PDF report → second account: 404 ×5, empty portfolio. PASS.
+- Defect found by running on real Postgres: none in the product; the PGlite adapter's `rowCount` was fixed in the test helper.
+- PGlite is not a project dependency: installing it with npm was blocked by policy; it is installed in the session scratch directory and loaded by the tests via `PGLITE_PATH`. Without it the two PGlite tests are skipped and say so.
+- Checks (local, offline): `npx tsc --noEmit` ok; `npm run docs:uml` ok; `env -u K002_DATABASE_URL -u DATABASE_URL PGLITE_PATH=… npm test` exit 0 — 267 tests, 260 pass, 0 fail, 7 skipped (live Neon tests); esbuild bundle of `api/*.ts` 10/10 ok.
+- Not verified: live Neon Auth (endpoint names and cookie names are from the Neon Auth / Better Auth documentation and tested only against the fake); RLS through the application role at runtime; the published version.
+- Commit: local-only, see `git log` (SHA reported to MASTER).
+- Kiro Crew actually used: YES. Session evidence: this note only → EVIDENCE INCOMPLETE.

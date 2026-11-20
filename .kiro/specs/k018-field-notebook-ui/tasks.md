@@ -58,3 +58,25 @@
   - Evidence required: step results, screenshots, deployment ID. Verified by: `RUN.md`, `.kiro/evidence/runs/K-018/published-r3/`
 - [ ] 26. Owner acceptance (needs B1 for own materials end to end)
   - Evidence required: owner confirmation. Verified by: owner
+
+## Implementation order (2026-11-20; D10, D11 accepted)
+- [x] 27. Gate + traceable table before code
+  - Evidence required: tables. Verified by: `design.md` (Implementation order)
+- [x] 28. Neon Auth email OTP (send / verify / session / sign-out); K-016 link code removed; UI e-mail → 6-digit code with errors and resend in RU/SR/EN/HE
+  - Evidence required: tests against a fake Neon Auth (offline). Verified by: `tests/modules/account/account.http.test.ts`, `tests/modules/account/ui.test.ts`
+- [x] 29. Accounts v0.2: `auth_user_id`, several portfolios, `portfolio_create`, `portfolio_id` on analyze; isolation
+  - Evidence required: tests. Verified by: `tests/modules/account/isolation.test.ts`, `tests/modules/materials/own-materials.e2e.test.ts`
+- [x] 30. RLS migration + `withAccountRls` helper (not wired into handlers yet)
+  - Evidence required: PGlite run. Verified by: `tests/db/migrations.pglite.test.ts`
+- [x] 31. Protection `mask-v0.2`: classes, `ai_allowed`, protected copy, D11 address rule; UI marks and protection view
+  - Evidence required: tests. Verified by: `tests/modules/materials/protection.test.ts`, `tests/modules/materials/own-materials.e2e.test.ts`, `tests/modules/account/ui.test.ts`
+- [x] 32. «Pismo: Latinica | Ћирилица» switch
+  - Evidence required: test. Verified by: `tests/modules/account/ui.test.ts`
+- [x] 33. Own-materials end-to-end test on Postgres 16 (PGlite, all migrations)
+  - Evidence required: PASS count. Verified by: `RUN.md`
+- [x] 34. UML, docs:uml, tsc, npm test, esbuild; local commit
+  - Evidence required: counts, exit codes, SHA. Verified by: `RUN.md`
+- [ ] 35. Enable Neon Auth on development, apply migrations, Preview env, deploy, published check (needs MASTER permission)
+  - Evidence required: apply output, deployment ID, published scenario. Verified by: `RUN.md`
+- [ ] 36. Owner acceptance
+  - Evidence required: owner confirmation. Verified by: owner

@@ -70,3 +70,6 @@ Denied → 404 (no existence leak). No principal → 401.
 | state-case | none | no status change |
 | state-evidence | none | lifecycle unchanged; only access check |
 | target `uml/v0.3/*` | updated | Account/Session, Client Portfolio, authorization move from planned to `untested_live`/`migration_pending` where code exists |
+
+## Later change (K-018 implementation order, 2026-11-20) — appended note, the text above is kept as history
+The sign-in-link part of this design (mailer, `auth_email_tokens`, `auth_sessions`, `#signin=` fragment) was replaced before any migration was applied: sign-in is now Neon Auth email OTP (6 digits), accounts carry `auth_user_id`, an account can have several portfolios. See `.kiro/specs/k018-field-notebook-ui/design.md` (Implementation order) and `final-db-design-2026-11-20.md`.

@@ -1,13 +1,14 @@
 /**
- * K-016 contracts (v0.3 rev1 03 «Регистрация и сессии», 01 §3/§6; owner decisions Q4, Q8).
- *  Account v0.1          — registered user identity: email (verified), preferred UI language. Nothing else is required.
- *  ClientPortfolio v0.1  — the private set of an owner's cases. One personal portfolio per account.
+ * K-016 contracts, v0.2 (K-018, 2026-11-20): sign-in by Neon Auth email OTP; several portfolios per account (O11).
+ *  Account v0.2          — one person: Neon Auth user id, verified e-mail, preferred UI language. Nothing else is required.
+ *  ClientPortfolio v0.2  — a private set of cases with one owner: an account (now) or an organization workspace (roadmap).
  *  Ownership lives outside M0 Property Record v0.1; Property identity may be shared, portfolio entries never are.
  */
 export type UiLang = 'ru' | 'sr' | 'en' | 'he';
 
 export interface Account {
   id: string;
+  authUserId: string;
   email: string;
   emailVerifiedAt: string | null;
   lang: UiLang;
@@ -16,14 +17,17 @@ export interface Account {
 
 export interface ClientPortfolio {
   id: string;
-  /** 'account' today; 'organization' is reserved for the Agency Portal (roadmap, not implemented). */
-  ownerType: 'account';
-  ownerAccountId: string;
+  /** 'workspace' is reserved for the Agency Portal (roadmap, O11); no code path creates it yet. */
+  ownerType: 'account' | 'workspace';
+  ownerAccountId: string | null;
+  name: string;
+  isDefault: boolean;
   createdAt: string;
 }
 
 export interface PortfolioEntry {
   id: string;
+  portfolioId: string;
   caseId: string;
   propertyId: string;
   createdAt: string;
@@ -32,11 +36,11 @@ export interface PortfolioEntry {
   summary: { type: string | null; area: number | null; city: string | null };
 }
 
-/** The signed-in user, resolved on the server from the session cookie. */
+/** The signed-in user, resolved on the server from the Neon Auth session. `portfolio` is the default personal one. */
 export interface SignedIn {
   account: Account;
   portfolio: ClientPortfolio;
-  sessionId: string;
+  portfolios: ClientPortfolio[];
 }
 
 export interface RequestContext {
@@ -45,41 +49,27 @@ export interface RequestContext {
   lang?: UiLang;
 }
 
+/** A verified identity as reported by the auth service (Neon Auth). */
+export interface VerifiedIdentity { authUserId: string; email: string; emailVerified: boolean }
+
 /**
- * Pluggable identity provider. The built-in EmailLinkAuthProvider implements it today (tests, local dev).
- * A managed provider (recommended: Neon Auth, owner decision O1 pending) can implement the same port.
- * requestSignIn must behave identically for known and unknown emails (no enumeration).
+ * Identity provider port. NeonAuthOtpProvider implements it (email -> 6-digit code -> session); codes and sessions
+ * live in the provider, the app keeps no copy. Cookies are the provider's own session cookies, passed through.
  */
 export interface AuthProvider {
   readonly name: string;
-  requestSignIn(email: string, ctx: RequestContext): Promise<void>;
-  completeSignIn(token: string, lang?: UiLang): Promise<{ sessionToken: string; expiresAt: Date; signedIn: SignedIn }>;
-  /** Session lifetime, used for the cookie Max-Age. */
-  readonly sessionTtlMs: number;
-  getSession(sessionToken: string): Promise<SignedIn | null>;
-  signOut(sessionToken: string): Promise<void>;
+  /** Sends a 6-digit code. Answers the same way whether or not an account exists. */
+  sendCode(email: string, ctx: RequestContext): Promise<void>;
+  /** Checks the code; on success returns the identity and the session cookies to set in the browser. */
+  verifyCode(email: string, code: string): Promise<{ identity: VerifiedIdentity; setCookies: string[] }>;
+  /** Identity of the session carried by the request cookies, or null. */
+  getIdentity(cookieHeader: string): Promise<VerifiedIdentity | null>;
+  /** Ends the session; returns cookies that clear it. */
+  signOut(cookieHeader: string): Promise<string[]>;
 }
 
-/** Delivers the sign-in link. The link carries the token in the URL fragment. */
-export interface AuthMailer {
-  readonly name: string;
-  sendSignInLink(to: string, link: string, lang: UiLang): Promise<void>;
-}
-
-export interface AuthLimits {
-  /** sign-in requests per client key per window (over → 429) */
-  perClient: number;
-  /** sign-in links per email per window (over → silently not sent) */
-  perEmail: number;
-  windowMs: number;
-  linkTtlMs: number;
-  sessionTtlMs: number;
-}
-
-export const DEFAULT_AUTH_LIMITS: AuthLimits = {
-  perClient: 10, perEmail: 3, windowMs: 60 * 60 * 1000, linkTtlMs: 15 * 60 * 1000, sessionTtlMs: 14 * 24 * 60 * 60 * 1000,
-};
-
-export class InvalidLinkError extends Error {}
+export class InvalidCodeError extends Error {}
+export class ExpiredCodeError extends Error {}
+export class TooManyAttemptsError extends Error {}
 export class AuthRateLimitError extends Error {}
-export class AuthNotConfiguredError extends Error {}
+export class AuthUnavailableError extends Error {}

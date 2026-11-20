@@ -39,12 +39,11 @@ const reportApi = createReportHandler({
   readPhoto: () => async (id) => { const r = await evidenceService.read(id); return { bytes: r.bytes, contentType: r.contentType }; },
 });
 const port = Number(process.env.PORT ?? 3010);
-// K-016 sign-in: only with AUTH_ENABLED=true AND after migration 20261119000000 is applied to the development branch
-// (owner approval). Locally the link is printed to this console (dev-console mailer), cookies work over http://127.0.0.1.
+// K-016/K-018 sign-in: Neon Auth email OTP, only with AUTH_ENABLED=true, NEON_AUTH_BASE_URL (Neon Auth enabled on the
+// development branch) AND migration 20261119000000 applied there (owner approval). Cookies work over http://127.0.0.1.
 const auth = authFromEnv(pool, {
   ...process.env,
   APP_BASE_URL: process.env.APP_BASE_URL ?? `http://127.0.0.1:${port}`,
-  AUTH_MAILER: process.env.AUTH_MAILER ?? 'dev-console',
   AUTH_INSECURE_COOKIE: process.env.AUTH_INSECURE_COOKIE ?? 'true',
 });
 const accountApi = createAccountHandler({ auth: () => auth, serverSecret: () => token });
