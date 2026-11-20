@@ -11,6 +11,12 @@ IDs: `KCF-001`, `KCF-002`, … in order.
 | ID | Date | Task | Title | Status |
 |---|---|---|---|---|
 | KCF-001 | 2026-11-19 | K-018 | Failure to enforce approved architecture during UI implementation | corrected in K-018 rework 3, awaiting owner acceptance |
+| KCF-002 | 2026-11-20 | K-016, K-018 | Failure to verify governing documents before task execution (registration without all user categories) | recorded; review 2026-11-20 done, no implementation |
+
+### Credit accounting (all entries)
+Source of truth for Kiro credits is the owner's Kiro billing / usage view; this agent has **no access** to it and no per-turn credit
+figures for this session (no sub-agents were used, so no sub-agent credit records exist). Numbers below are only counts that can be
+proven from the repository and Vercel; credit amounts stay "not established" until the owner adds them from billing.
 
 ---
 
@@ -66,6 +72,75 @@ Owner rejected K-018 three times in a row (Hebrew, stored language, entry). The 
 - `tests/docs/architecture-package.test.ts` fails for specs from K-018 on without that table.
 - This log: each significant case gets a KCF entry.
 
+### Credits (KCF-001)
+| Item | Proven count | Credits | Source |
+|---|---|---|---|
+| Initial K-018 build | 1 build (`c2ec881`), 1 deployment | not established | git, Vercel |
+| Rework rounds caused by the entry violation | 1 (rework 3: `efcb18b`, `1a7d6b6`) | not established | git, Vercel `dpl_4wFNfQCo3etsSC8SLaYMV6Qm33F5` |
+| Deployments shown with the wrong start screen | 4 (`dpl_HoSmH4…`, `dpl_VZCuZH…`, `dpl_2KQzDD…`, `dpl_3k7Xd8…`) | not established | Vercel `inspect`, run note |
+| Confirmed loss | the start screen of 4 deployments had to be rebuilt; the rest (Hebrew, report, PDF, design) was kept | — | spec rework 3 |
+| Not attributable | reworks 1–2 (Hebrew, stored language) are a different cause, not counted here | — | — |
+
 ### What worked
 - Driving the real published page (WebKit + Vercel automation bypass, owner-approved) found defects that HTTP 200 / READY did not show (KCF context: K-018 rework 2 found HTTP 500 on seller questions).
 - Keeping exact document references in the spec made the root cause traceable in minutes.
+
+---
+
+## KCF-002 — Failure to verify governing documents before task execution
+
+- **Date:** 20 November 2026 (recorded); cause dates back to K-016 (19 November 2026).
+- **Tasks:** K-016 (accounts and portfolios), K-018 rework 3 report (proposal to switch sign-in on).
+- **Crew session:** `chat-2-1794408326`.
+
+### Requirement (approved documents)
+| Document § | Requirement |
+|---|---|
+| `v0.3/01_PRODUCT_AND_SCOPE.md` §2 | user categories include **Agency (B2B roadmap)**: separate organization cabinet with staff and roles; no access to another client's private dossier |
+| `v0.3/03_ARCHITECTURE.md` «Сущности и права» | `Organization 1--* OrganizationMembership`, `Organization 1--* AgencyWorkspace` [B2B roadmap]; `ProcessingActivity, ConsentOrOtherLegalBasis` |
+| `v0.3/09_V02_V03_TRACEABILITY_FULL.md` P06, A12, A20, E06 | keep the separate organization B2B entry and workspace; add Organization/ownership/permissions; "не удалить при пересмотре регистрации; предусмотреть future organization rights" |
+| `v0.3/09` §H **O11** | B2B data boundary and licensed transfer: **design conceptually now**, implement in Stage 5 |
+| `v0.3/09` §H **O1** | auth provider and session model chosen after checking Neon's real capabilities |
+| `v0.3/01` §3; 09 P12 | email linked to the account for later fiscal documents |
+
+### Instruction
+- K-016 task as recorded in `.kiro/specs/k016-accounts-portfolios/requirements.md`: accounts, sign-in/registration, private portfolios; R14 "THE data model SHALL allow a future organization owner (Agency, roadmap) without implementing B2B". The MASTER task text itself is not stored in the repository; its wording beyond the spec cannot be quoted here.
+- Steering «MANDATORY — DOCUMENT CONFORMITY GATE».
+
+### Actual result
+- K-016 gate (`.kiro/specs/k016-accounts-portfolios/design.md`) has one row for agencies: "Future organization owner | v0.3 01 §2, 03 (B2B roadmap) | `owner_type` column with check `('account')`; Organization only in UML `<<roadmap>>` | OK". O11 (conceptual design now) is not cited; no Organization/Membership/Workspace/role/consent concept was written.
+- K-016 built a **magic-link** sign-in (`EmailLinkAuthProvider`, `auth_email_tokens`) and recommended "Neon Auth with email OTP or magic link". The owner has now decided: 6-digit email OTP, magic links forbidden (MASTER task 2026-11-20; the same choice is recorded in CheckOpp Core ADR-0002, a different project).
+- K-018 rework 3 report (this session) proposed "switch sign-in on: Neon Auth + 3 migrations" without re-checking the user categories and with the K-016 migration that still contains link-token tables.
+
+### Evidence
+K-016 spec and commits `8f0b351`, `c57e9ed`; migration `infra/database/neon/20261119000000_accounts_portfolios_v0_1.sql` (`owner_type check ('account')`); K-018 rework 3 report in this session; review `.kiro/specs/k018-field-notebook-ui/review-2026-11-20-db-auth-privacy.md`.
+
+### Impact
+- K-016: sign-in mechanism differs from the owner's decision; the link flow must stay OFF; part of K-016 (link tokens, own sessions) is likely to be replaced by Neon Auth OTP. Data model has no organization concept (O11 open).
+- K-018: the proposed next step (enable sign-in) was premature; it is withdrawn and replaced by the review.
+- No migration or sign-in was switched on, so nothing has to be rolled back.
+
+### Responsibility (separated)
+- **Task setting:** the K-016 task asked for accounts and portfolios; O1 was open and the sign-in mechanism (OTP vs link) was not fixed by the owner at that time; agency handling was limited to "allow a future organization owner" (R14 as recorded).
+- **Executor (Kiro Crew):** the gate did not cite 09 O11 and did not check all user categories of 01 §2; the agency row was marked OK on a single column; the provider recommendation left magic link open; the rework 3 proposal repeated the K-016 assumptions without a new gate.
+
+### Assumed mechanism (not proven)
+"Roadmap" was read as "nothing to do now", while O11 requires a conceptual design now. The gate table had no row per user category.
+
+### Correction
+Read-only review 2026-11-20 (DB, OTP, agency, anonymization, localization). Proposal to enable sign-in withdrawn until MASTER decides.
+
+### Prevention
+- Gate rows for sign-in/accounts tasks list **every user category of 01 §2** and every related O-item of 09 §H (O1, O11) with its status.
+- No proposal to enable a component without a fresh gate for that component.
+
+### Credits (KCF-002)
+| Item | Proven count | Credits | Source |
+|---|---|---|---|
+| K-016 initial work | 1 task, commits `8f0b351`, `c57e9ed` | not established | git |
+| Parts likely to be replaced | link-token flow, own sessions (`email-link.ts`, `auth_email_tokens`, `auth_sessions`) — **not yet confirmed** as lost | not established | review C |
+| Confirmed loss | none yet (nothing enabled, nothing applied) | — | — |
+| Review work | this review | not established | session |
+
+### What worked
+Reading the approved text again, including 09 §H, found the O11 gap before any table was created.

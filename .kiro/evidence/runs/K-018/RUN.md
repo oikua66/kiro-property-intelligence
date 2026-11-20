@@ -79,3 +79,9 @@
   - First example run: `429 too many demo cases from this client` (K-012b limit 5/h, used by earlier checks); after waiting 30 min the HE example ran: apartment detected by the intake (54 m², Novi Sad), "What we learned" in Hebrew, 18-item checklist, HTML report 200 `dir=rtl`, PDF 200 (57 584 bytes).
 - Checks: `npx tsc --noEmit` ok; `npm run docs:uml` ok; `npm test` exit 0 — 257 tests, 250 pass, 0 fail, 7 skipped; esbuild 10/10 ok.
 - Kiro Crew actually used: YES. Session evidence: this note only → EVIDENCE INCOMPLETE.
+
+## Continuation 2026-11-20 — read-only review (DB, OTP, agency, anonymization, localization)
+**Agent-written note.** No migration, no sign-in change, no secret, no deploy, no push.
+- Read-only catalog query on Neon development: `node --env-file=.env.k002 node_modules/.bin/tsx scripts/neon-schema-report.ts --confirm-test-branch` (one `read only` transaction, rolled back; no row content). Result: 17 tables; K-006b, K-016, K-017 tables absent; 4 language CHECKs with 'he'.
+- CheckOpp Core read with `gh api` (read-only) into the session scratch dir; nothing changed there.
+- Review: `.kiro/specs/k018-field-notebook-ui/review-2026-11-20-db-auth-privacy.md`. Field report: KCF-001 credit section, KCF-002.
