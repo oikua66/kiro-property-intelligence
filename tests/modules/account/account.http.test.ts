@@ -16,7 +16,7 @@ test('OTP: A and B sign up with a 6-digit e-mail code; separate accounts and por
     assert.equal(ra.json.account.emailVerified, true, 'the code verifies the e-mail');
     const set = ra.headers.getSetCookie();
     assert.equal(set.length, 1);
-    assert.match(set[0], /^neon-auth\.session_token=[^;]+; Path=\/; HttpOnly; SameSite=Lax; Max-Age=\d+$/, 'Domain removed, Path=/, local http drops Secure');
+    assert.match(set[0], /^neon-auth\.session_token=[^;]+; Path=\/; HttpOnly; Max-Age=\d+; SameSite=Lax$/, 'Domain removed, Path=/, local http drops Secure');
     assert.doesNotMatch(JSON.stringify(ra.json), /token|otp|code/i, 'no code or token in the body');
     assert.match(w.neon.inbox.get('alice.test@example.org')!, /^\d{6}$/, 'six digits');
     assert.equal(w.neon.sends[0].origin, w.base(), 'Origin = app origin (Neon trusted domain)');
@@ -193,6 +193,6 @@ test('configuration: OFF without AUTH_ENABLED, APP_BASE_URL and NEON_AUTH_BASE_U
 
 test('cookie helpers: only auth cookies are forwarded; provider cookies become first-party', () => {
   assert.equal(authCookiesOf('_vercel_jwt=x; __Secure-neon-auth.session_token=abc.sig; theme=dark'), '__Secure-neon-auth.session_token=abc.sig');
-  assert.equal(firstParty('__Secure-neon-auth.session_token=a; Domain=auth.neon.tech; Path=/neondb/auth; HttpOnly; Secure; SameSite=None', true),
-    '__Secure-neon-auth.session_token=a; Path=/; HttpOnly; Secure; SameSite=None');
+  assert.equal(firstParty('__Secure-neon-auth.session_token=a; Domain=auth.neon.tech; Path=/neondb/auth; HttpOnly; Secure; SameSite=None; Partitioned', true),
+    '__Secure-neon-auth.session_token=a; Path=/; HttpOnly; Secure; SameSite=Lax');
 });

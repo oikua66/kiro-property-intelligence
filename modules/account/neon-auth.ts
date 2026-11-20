@@ -46,10 +46,11 @@ export function authCookiesOf(cookieHeader: string): string {
 export function firstParty(setCookie: string, secure: boolean): string {
   const parts = setCookie.split(';').map((p) => p.trim()).filter(Boolean);
   const [nameValue, ...attrs] = parts;
-  const kept = attrs.filter((a) => !/^(domain|path)=/i.test(a) && !(!secure && /^secure$/i.test(a)));
+  // Neon sends SameSite=None; Partitioned (cross-site). On our own domain the cookie is first-party: SameSite=Lax.
+  const kept = attrs.filter((a) => !/^(domain|path|samesite)=/i.test(a) && !/^partitioned$/i.test(a) && !(!secure && /^secure$/i.test(a)));
   let nv = nameValue;
   if (!secure) nv = nv.replace(/^__(Secure|Host)-/, ''); // local http only: browsers refuse prefixed cookies without Secure
-  return [nv, 'Path=/', ...kept].join('; ');
+  return [nv, 'Path=/', ...kept, 'SameSite=Lax'].join('; ');
 }
 
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');

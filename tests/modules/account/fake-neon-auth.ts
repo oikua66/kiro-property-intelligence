@@ -56,7 +56,7 @@ export async function startFakeNeonAuth(opts: { ttlMs?: number; maxAttempts?: nu
       const t = randomBytes(24).toString('base64url') + '.sig';
       sessions.set(t, { userId: u.id, exp: now.ms + 7 * 24 * 3600 * 1000 });
       return json(res, 200, { token: t, user: { id: u.id, email: u.email, emailVerified: true } }, [
-        `${COOKIE}=${t}; Domain=auth.fake.invalid; Path=/neondb/auth; HttpOnly; Secure; SameSite=Lax; Max-Age=604800`,
+        `${COOKIE}=${t}; Domain=auth.fake.invalid; Path=/neondb/auth; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=604800`,
       ]);
     }
     if (req.method === 'GET' && path === '/get-session') {
