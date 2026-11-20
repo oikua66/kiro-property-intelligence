@@ -2,7 +2,7 @@ import { NeonCaseRepository } from '../modules/inspection-case';
 import { EvidenceService, NeonEvidenceRepository, selectEvidenceStorage } from '../modules/inspection-case/evidence';
 import { NeonQuestionRepository } from '../modules/inspection-case/questions';
 import { createReportHandler, type PhotoReader } from '../modules/report';
-import { createNeonPool, NeonPropertyMemoryRepository } from '../modules/storage/neon';
+import { createAppPool, NeonPropertyMemoryRepository } from '../modules/storage/neon';
 import { authFromEnv, type AuthRuntime } from '../modules/account';
 
 // Read-only report endpoint. Secrets are read on the server only; photos are read through EvidenceService
@@ -11,7 +11,7 @@ let cached: { cases: NeonCaseRepository; questions: NeonQuestionRepository; read
 
 function build() {
   if (!cached) {
-    const pool = createNeonPool(process.env.DATABASE_URL); // endpoint-guarded
+    const pool = createAppPool(process.env.DATABASE_URL); // endpoint-guarded
     const choice = selectEvidenceStorage();
     const evidence = choice.storage ? new EvidenceService(new NeonEvidenceRepository(pool), choice.storage) : null;
     cached = {

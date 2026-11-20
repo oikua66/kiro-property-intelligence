@@ -10,6 +10,8 @@ export function createCasePool(): Pool {
   const db = newDb({ autoCreateForeignKeyIndices: true });
   db.public.registerFunction({ name: 'gen_random_uuid', returns: DataType.uuid, implementation: () => randomUUID(), impure: true });
   db.public.registerFunction({ name: 'pg_advisory_xact_lock', args: [DataType.bigint], returns: DataType.integer, implementation: () => 0 });
+  // pg-mem has no GUCs: set_config is a no-op here (RLS itself is tested on PGlite)
+  db.public.registerFunction({ name: 'set_config', args: [DataType.text, DataType.text, DataType.bool], returns: DataType.text, implementation: (_k: string, v: string) => v, impure: true });
   let tick = 0;
   db.public.registerFunction({ name: 'clock_timestamp', returns: DataType.timestamptz, implementation: () => new Date(Date.now() + ++tick), impure: true });
   db.public.none(`

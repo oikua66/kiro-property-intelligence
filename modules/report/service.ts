@@ -1,3 +1,4 @@
+import { rlsRequestScope } from '../storage/rls';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { UUID_RE } from '../inspection-case/auth';
 import { canAccessCase, resolvePrincipal, type AuthRuntime } from '../account/access';
@@ -53,7 +54,7 @@ const json = (res: ServerResponse, status: number, body: unknown) => send(res, s
  */
 export function createReportHandler(deps: ReportDeps) {
   const service = new ReportService(deps);
-  return async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  return rlsRequestScope(async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
     try {
       if ((req.method ?? 'GET') !== 'GET') return json(res, 405, { error: 'Method not allowed' });
       const admin = deps.apiToken();
@@ -91,5 +92,5 @@ export function createReportHandler(deps: ReportDeps) {
       console.error('report api error:', e instanceof Error ? e.name : 'unknown');
       return json(res, 500, { error: 'Internal error' });
     }
-  };
+  });
 }

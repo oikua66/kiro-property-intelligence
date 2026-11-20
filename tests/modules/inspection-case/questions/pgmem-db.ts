@@ -10,6 +10,7 @@ import type { Pool } from 'pg';
 export function createTestPool(): { pool: Pool; caseId: string; otherCaseId: string; itemId: string; otherItemId: string } {
   const db = newDb({ autoCreateForeignKeyIndices: true });
   db.public.registerFunction({ name: 'gen_random_uuid', returns: DataType.uuid, implementation: () => randomUUID(), impure: true });
+  db.public.registerFunction({ name: 'set_config', args: [DataType.text, DataType.text, DataType.bool], returns: DataType.text, implementation: (_k: string, v: string) => v, impure: true });
   db.public.registerFunction({ name: 'char_length', args: [DataType.text], returns: DataType.integer, implementation: (t: string) => [...t].length });
   // K-018: the repository checks whether seller_translations exists (Postgres to_regclass)
   db.public.registerFunction({ name: 'to_regclass', args: [DataType.text], returns: DataType.text, impure: true,

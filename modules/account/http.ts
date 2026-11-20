@@ -1,3 +1,4 @@
+import { actAsAccount, rlsRequestScope } from '../storage/rls';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { isLangCheckViolation, LANG_NOT_READY } from '../storage/lang-check';
 import { clientAddress, clientKey, sameOrigin } from '../inspection-case/demo';
@@ -72,7 +73,7 @@ const publicAccount = (s: SignedIn) => ({
  *  POST  ?action=delete_request                  → 202, recorded for a manual, reviewed procedure (not executed automatically)
  */
 export function createAccountHandler(deps: AccountHandlerDeps) {
-  return async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  return rlsRequestScope(async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
     try {
       const auth = deps.auth();
       const secret = deps.serverSecret();
@@ -106,6 +107,7 @@ export function createAccountHandler(deps: AccountHandlerDeps) {
         return send(res, 200, { status: 'signed_out' }, cleared);
       }
       if (!me) return send(res, 401, { error: 'not_signed_in' });
+      actAsAccount(me.account.id); // K-018: account data below is read and written under RLS (DB_RLS=on)
 
       if (method === 'GET' && action === 'me') return send(res, 200, publicAccount(me));
       if (method === 'GET' && action === 'portfolio') return send(res, 200, { entries: await auth.accounts.listEntries(me.account.id), portfolios: publicAccount(me).portfolios });
@@ -149,5 +151,5 @@ export function createAccountHandler(deps: AccountHandlerDeps) {
       console.error('account api error:', e instanceof Error ? e.name : 'unknown'); // never the email, code or body
       return send(res, 500, { error: 'Internal error' });
     }
-  };
+  });
 }

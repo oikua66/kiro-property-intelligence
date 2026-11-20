@@ -1,3 +1,4 @@
+import { rlsRequestScope } from '../../storage/rls';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { isLangCheckViolation, LANG_NOT_READY } from '../../storage/lang-check';
 import { UUID_RE } from '../auth';
@@ -58,7 +59,7 @@ async function readJson(req: IncomingMessage): Promise<Record<string, unknown>> 
  * Auth: x-case-token = server token or the access token of the question's own case. Foreign data answers 404.
  */
 export function createQuestionsHandler(deps: QuestionsHandlerDeps) {
-  return async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  return rlsRequestScope(async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
     try {
       const admin = deps.apiToken();
       if (!admin) return json(res, 503, { error: 'API is not configured' });
@@ -144,5 +145,5 @@ export function createQuestionsHandler(deps: QuestionsHandlerDeps) {
       console.error('questions api error:', e instanceof Error ? e.name : 'unknown');
       return json(res, 500, { error: 'Internal error' });
     }
-  };
+  });
 }

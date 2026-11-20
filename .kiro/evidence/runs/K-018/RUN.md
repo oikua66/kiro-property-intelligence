@@ -110,3 +110,9 @@
 - Commit: local-only, see `git log` (SHA reported to MASTER).
 - Kiro Crew actually used: YES. Session evidence: this note only → EVIDENCE INCOMPLETE.
 - Code commit for the implementation order: `e053ed5` (local-only, not pushed).
+
+## Production delivery order 2026-11-20 — step 2a: RLS wired into the API (local)
+**Agent-written note.** No cloud change in this step.
+- `modules/storage/rls.ts`: `rlsRequestScope` (every handler), `actAsAccount` (after the session is verified), `rlsPool` (API pool; `DB_RLS=on`), `outsideRls` (global AI budget counter). New property and case ids are set as `app.new_property` / `app.new_case` inside their creation transaction.
+- `api/*.ts` use `createAppPool` (guarded pool + RLS flag).
+- Verified offline on PGlite with RLS on: `own-materials.e2e.test.ts` (now also photo upload; a query without any owner predicate in B's scope returns no rows). `npm test` exit 0 — 267 tests, 260 pass, 0 fail, 7 skipped; docs:uml ok.

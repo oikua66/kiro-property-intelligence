@@ -3,7 +3,7 @@ import { NeonCaseRepository } from '../modules/inspection-case';
 import { selectEvidenceStorage, type EvidenceStorage } from '../modules/inspection-case/evidence';
 import { createMaterialsHandler, NeonMaterialRepository } from '../modules/materials';
 import { createAnalysisProvider, type AnalysisProviderChoice } from '../modules/property-intake/openai';
-import { createNeonPool, NeonPropertyMemoryRepository } from '../modules/storage/neon';
+import { createAppPool, NeonPropertyMemoryRepository } from '../modules/storage/neon';
 
 // K-017 materials and analysis. Needs migrations 20261119000000 + 20261119010000 (not applied; owner approval).
 // Real AI stays OFF unless AI_ANALYSIS_PROVIDER=openai, AI_ANALYSIS_ENABLED=true, OPENAI_API_KEY and AI_ANALYSIS_DAILY_RUNS
@@ -12,7 +12,7 @@ let cached: { cases: NeonCaseRepository; materials: NeonMaterialRepository; stor
 
 function build() {
   if (!cached) {
-    const pool = createNeonPool(process.env.DATABASE_URL); // endpoint-guarded
+    const pool = createAppPool(process.env.DATABASE_URL); // endpoint-guarded
     const choice = selectEvidenceStorage();
     const ai = createAnalysisProvider();
     if (!ai.provider) console.error('ai analysis off:', ai.reason ?? 'unknown');

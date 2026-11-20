@@ -1,6 +1,7 @@
 import type { IncomingMessage } from 'node:http';
 import { tokenOk } from '../inspection-case/auth';
 import { sameOrigin } from '../inspection-case/demo';
+import { actAsAccount } from '../storage/rls';
 import type { AccountStore } from './neon';
 import type { AuthProvider, SignedIn, UiLang } from './types';
 
@@ -42,6 +43,8 @@ export async function resolvePrincipal(req: IncomingMessage, serverToken: string
   if (auth && req.headers.cookie && (SAFE.has(req.method ?? 'GET') || sameOrigin(req))) signedIn = await signedInFrom(req, auth);
   const caseToken = admin ? null : token;
   if (!admin && !caseToken && !signedIn) return null;
+  // K-018: the rest of this request's database work runs as this account under RLS (when DB_RLS=on).
+  if (signedIn && !admin) actAsAccount(signedIn.account.id);
   return { admin, caseToken, signedIn };
 }
 

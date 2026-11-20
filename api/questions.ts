@@ -2,7 +2,7 @@ import { NeonCaseRepository } from '../modules/inspection-case';
 import { NeonQuestionRepository, createQuestionsHandler } from '../modules/inspection-case/questions';
 import { createTranslationProvider } from '../modules/inspection-case/translation/providers';
 import { TranslationService } from '../modules/inspection-case/translation/service';
-import { createNeonPool, NeonPropertyMemoryRepository } from '../modules/storage/neon';
+import { createAppPool, NeonPropertyMemoryRepository } from '../modules/storage/neon';
 import { authFromEnv, type AuthRuntime } from '../modules/account';
 
 // Secrets (DATABASE_URL, CASE_API_TOKEN, OPENAI_API_KEY) are read on the server only.
@@ -12,7 +12,7 @@ let cached: { cases: NeonCaseRepository; questions: NeonQuestionRepository; tran
 
 function build() {
   if (!cached) {
-    const pool = createNeonPool(process.env.DATABASE_URL); // endpoint-guarded
+    const pool = createAppPool(process.env.DATABASE_URL); // endpoint-guarded
     const questions = new NeonQuestionRepository(pool);
     const choice = createTranslationProvider();
     cached = {

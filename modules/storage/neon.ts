@@ -1,5 +1,7 @@
 import { Pool, type PoolClient } from 'pg';
+import { randomUUID } from 'node:crypto';
 import { assertAllowedEndpoint, guardPool } from './endpoint-guard';
+import { rlsPool } from './rls';
 import type { PropertyMemoryRepository } from './repository';
 import type {
   PropertyConflictInput,
@@ -44,6 +46,14 @@ export function createNeonPool(connectionString = process.env.DATABASE_URL, max 
   return guardPool(new Pool({ connectionString: withVerifiedTls(connectionString), max }), endpoint);
 }
 
+/**
+ * The application pool: endpoint-guarded, and with `DB_RLS=on` signed-in requests run under row-level security
+ * (role `yle_app`, migration 20261120010000). Without the flag it is the plain guarded pool.
+ */
+export function createAppPool(connectionString = process.env.DATABASE_URL): Pool {
+  return rlsPool(createNeonPool(connectionString), (process.env.DB_RLS ?? '').trim() === 'on');
+}
+
 export interface PropertySourceRow {
   id: string;
   propertyId: string;
@@ -79,9 +89,13 @@ export class NeonPropertyMemoryRepository implements PropertyMemoryRepository {
 
   /** Same as create(), but inside a caller-owned transaction (used by Inspection Case for atomic writes). */
   async createIn(c: PoolClient, input: SavePropertyInput): Promise<PropertyId> {
+    // K-018 RLS: the id is known before the insert, so a signed-in transaction may create its own new property
+    // (policy app_owns_property reads app.new_property). Transaction-local; harmless for the owner role.
+    const newId = randomUUID();
+    await c.query("select set_config('app.new_property', $1, true)", [newId]);
     const { rows } = await c.query(
-      'insert into public.properties(schema_version, current_record) values ($1, $2::jsonb) returning id',
-      [input.schemaVersion, JSON.stringify(input.record)],
+      'insert into public.properties(id, schema_version, current_record) values ($1, $2, $3::jsonb) returning id',
+      [newId, input.schemaVersion, JSON.stringify(input.record)],
     );
     const id = String(rows[0].id);
     await this.writeChildren(c, id, input, 'property.created', input.reason ?? 'initial_create');

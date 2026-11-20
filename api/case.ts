@@ -1,5 +1,5 @@
 import { createCaseHandler, NeonCaseRepository } from '../modules/inspection-case';
-import { createNeonPool, NeonPropertyMemoryRepository } from '../modules/storage/neon';
+import { createAppPool, NeonPropertyMemoryRepository } from '../modules/storage/neon';
 import type { CaseRepository } from '../modules/inspection-case';
 
 import { authFromEnv, type AuthRuntime } from '../modules/account';
@@ -8,7 +8,7 @@ let cached: { repo: CaseRepository; auth: AuthRuntime | null } | undefined;
 
 function build() {
   if (!cached) {
-    const pool = createNeonPool(process.env.DATABASE_URL);
+    const pool = createAppPool(process.env.DATABASE_URL);
     cached = { repo: new NeonCaseRepository(pool, new NeonPropertyMemoryRepository(pool)), auth: authFromEnv(pool) };
   }
   return cached;

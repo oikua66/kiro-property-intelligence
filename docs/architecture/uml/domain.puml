@@ -191,7 +191,7 @@ package "Accounts and portfolios (K-016 revised in K-018; migrations 20261119000
     .. table: account_deletion_requests ..
     status : requested (execution manual)
   }
-  note "RLS (20261120010000): role yle_app without BYPASSRLS;\napp.account_id per transaction; withAccountRls helper\n(tested on PGlite, not yet wired into handlers)" as RlsNote
+  note "RLS (20261120010000): role yle_app without BYPASSRLS;\napp.account_id per transaction; API pool rlsPool (DB_RLS=on):\nsigned-in requests run as yle_app (tested on PGlite)" as RlsNote
 }
 
 package "Planned (architecture v0.2, no table, no code)" {

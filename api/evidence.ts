@@ -1,7 +1,7 @@
 import { NeonCaseRepository } from '../modules/inspection-case';
 import { EvidenceService, NeonEvidenceRepository, createEvidenceHandler, selectEvidenceStorage } from '../modules/inspection-case/evidence';
 import { StorageUnavailableError } from '../modules/inspection-case/types';
-import { createNeonPool, NeonPropertyMemoryRepository } from '../modules/storage/neon';
+import { createAppPool, NeonPropertyMemoryRepository } from '../modules/storage/neon';
 import { authFromEnv, type AuthRuntime } from '../modules/account';
 
 // Secrets (DATABASE_URL, CASE_API_TOKEN, storage credentials) are read on the server only.
@@ -14,7 +14,7 @@ function notConfigured(): EvidenceService {
 
 function build() {
   if (!cached) {
-    const pool = createNeonPool(process.env.DATABASE_URL); // endpoint-guarded
+    const pool = createAppPool(process.env.DATABASE_URL); // endpoint-guarded
     // EVIDENCE_STORAGE=ovh-s3 selects OVHcloud S3; see modules/inspection-case/evidence/select.ts. No silent fallback.
     const choice = selectEvidenceStorage();
     if (!choice.storage) console.error('photo storage disabled:', choice.reason ?? 'unknown');

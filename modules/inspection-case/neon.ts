@@ -80,6 +80,8 @@ export class NeonCaseRepository implements CaseRepository {
     const accessToken = randomBytes(24).toString('base64url');
     // One transaction: property (M3 record + snapshot + event) and case rows commit together or not at all.
     await this.properties.tx(async (c) => {
+      // K-018 RLS: a signed-in transaction may create this one new case (policy app_case_visible reads app.new_case).
+      await c.query("select set_config('app.new_case', $1, true)", [caseId]);
       if (demo) {
         // Serialise demo creation so parallel requests cannot exceed the limits; counted from case events (no new table).
         await c.query('select pg_advisory_xact_lock($1::bigint)', [DEMO_LOCK_KEY]);

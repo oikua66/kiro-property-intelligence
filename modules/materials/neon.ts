@@ -1,4 +1,5 @@
 import type { Pool } from 'pg';
+import { outsideRls } from '../storage/rls';
 import type { Extraction, MaterialKind, Role } from './pipeline';
 import type { PdStatus, SourceClass } from '../property-intake/privacy';
 
@@ -82,13 +83,14 @@ export class NeonMaterialRepository implements MaterialStore {
     for (const s of sourceIds) await this.pool.query('update public.case_materials set sent_to_ai = true where case_id = $1 and source_id = $2', [caseId, s]);
   }
 
+  // The daily AI budget is a server limit across all users: counted and recorded as the owner role, outside RLS.
   async aiRunsSince(since: Date): Promise<number> {
-    const { rows } = await this.pool.query('select count(*) as n from public.ai_analysis_runs where created_at >= $1', [since.toISOString()]);
+    const { rows } = await outsideRls(() => this.pool.query('select count(*) as n from public.ai_analysis_runs where created_at >= $1', [since.toISOString()]));
     return Number(rows[0].n);
   }
 
   async recordAiRun(r: { accountId: string | null; caseId: string | null; provider: string; model: string | null; inputChars: number; outcome: 'used' | 'failed' }): Promise<void> {
-    await this.pool.query('insert into public.ai_analysis_runs(account_id, case_id, provider, model, input_chars, outcome) values ($1,$2,$3,$4,$5,$6)',
-      [r.accountId, r.caseId, r.provider, r.model, r.inputChars, r.outcome]);
+    await outsideRls(() => this.pool.query('insert into public.ai_analysis_runs(account_id, case_id, provider, model, input_chars, outcome) values ($1,$2,$3,$4,$5,$6)',
+      [r.accountId, r.caseId, r.provider, r.model, r.inputChars, r.outcome]));
   }
 }

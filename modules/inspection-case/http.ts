@@ -1,3 +1,4 @@
+import { rlsRequestScope } from '../storage/rls';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { UUID_RE } from './auth';
 import { canAccessCase, resolvePrincipal, type AuthRuntime } from '../account/access';
@@ -65,7 +66,7 @@ function uuid(v: string | null, name: string): string {
  *  PATCH  ?action=item&item_id=   {status?, comment?}
  */
 export function createCaseHandler(deps: CaseHandlerDeps) {
-  return async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  return rlsRequestScope(async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
     try {
       const admin = deps.apiToken();
       if (!admin) return send(res, 503, { error: 'API is not configured' });
@@ -201,5 +202,5 @@ export function createCaseHandler(deps: CaseHandlerDeps) {
       console.error('case api error:', e instanceof Error ? e.name : 'unknown'); // no details: may contain SQL/secrets
       return send(res, 500, { error: 'Internal error' });
     }
-  };
+  });
 }

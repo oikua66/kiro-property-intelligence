@@ -4,6 +4,7 @@ import PDFDocument from 'pdfkit';
 import { client, startWorld } from '../account/world';
 import { fakeAI } from '../property-intake/fake-ai';
 import { createPglitePool } from '../../db/pglite-pool';
+import { actAsAccount, rlsPool, rlsRequestScope } from '../../../modules/storage/rls';
 
 // K-018 implementation, point 6: the full user flow on the user's OWN materials (no prepared sample), offline.
 // Where it runs: PGlite (Postgres 16 in memory, all migrations) + real handlers + fake Neon Auth OTP endpoints + in-memory object store + FAKE OpenAI endpoint.
@@ -22,8 +23,10 @@ const SELLER = 'Poruka prodavca: krov je menjan 2019, podrum ponekad vlažan pos
 
 test('own materials end to end: OTP sign-in → own portfolio → text + PDF + photo + link → protected analysis → checklist → HTML/PDF report; another account sees nothing', async (t) => {
   // Real Postgres 16 (PGlite) with every migration applied: pg-mem cannot run the seed and item-update SQL.
-  const pool = await createPglitePool();
-  if (!pool) { t.skip('PGlite not available (set PGLITE_PATH)'); return; }
+  const raw = await createPglitePool();
+  if (!raw) { t.skip('PGlite not available (set PGLITE_PATH)'); return; }
+  // RLS on, as with DB_RLS=on: signed-in requests run as role yle_app with app.account_id set.
+  const pool = rlsPool(raw, true);
   const ai = fakeAI();
   const w = await startWorld({ aiFetch: ai.fetch, pool });
   const a = client(w), b = client(w);
@@ -97,6 +100,11 @@ test('own materials end to end: OTP sign-in → own portfolio → text + PDF + p
     assert.ok(item, 'the checklist is saved with the case');
     const mark = await a.call('PATCH', `/api/case?action=item&item_id=${item.id}`, { status: 'attention', comment: 'Damp stain in the basement corner (own note).', version: item.version });
     assert.equal(mark.status, 200, mark.text.slice(0, 200));
+    const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(4000, 5)]);
+    const photo = await a.call('POST', `/api/evidence?item_id=${item.id}`, new Uint8Array(jpeg), { 'content-type': 'image/jpeg' });
+    assert.equal(photo.status, 201, photo.text.slice(0, 200));
+    assert.equal((await a.call('GET', `/api/evidence?id=${photo.json.id}`)).status, 200, 'owner reads the photo');
+    assert.equal((await b.call('GET', `/api/evidence?id=${photo.json.id}`)).status, 404, 'other account cannot');
 
     // 7. report: HTML and PDF from the saved data
     const html = await a.call('GET', `/api/report?id=${caseId}&format=html`);
@@ -117,5 +125,17 @@ test('own materials end to end: OTP sign-in → own portfolio → text + PDF + p
     ];
     assert.deepEqual(denied.map((x) => x.status), [404, 404, 404, 404, 404]);
     assert.deepEqual((await b.call('GET', '/api/account?action=portfolio')).json.entries, []);
+
+    // 9. RLS is really active on the API pool: a query WITHOUT any owner predicate, run in B's request scope,
+    //    sees none of A's rows; in A's scope it sees A's case. Outside a user scope (owner role) all rows exist.
+    const ids = async (email: string) => (await raw.query('select id from accounts where email = $1', [email])).rows[0].id as string;
+    const look = async (accountId: string) => {
+      let out: string[] = [];
+      await rlsRequestScope(async () => { actAsAccount(accountId); out = (await pool.query('select id from inspection_cases')).rows.map((x: any) => x.id); })({} as never, {} as never);
+      return out;
+    };
+    assert.deepEqual(await look(await ids('boris.test@example.org')), [], 'B sees no case at all');
+    assert.deepEqual(await look(await ids('anna.test@example.org')), [caseId], 'A sees only A\'s case');
+    assert.ok((await raw.query('select count(*)::int as n from properties')).rows[0].n >= 1);
   } finally { await w.close(); }
 });

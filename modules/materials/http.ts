@@ -1,3 +1,4 @@
+import { rlsRequestScope } from '../storage/rls';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { isLangCheckViolation, LANG_NOT_READY } from '../storage/lang-check';
 import { createHash } from 'node:crypto';
@@ -64,7 +65,7 @@ async function readJson(req: IncomingMessage): Promise<Record<string, unknown>> 
  */
 export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
   const log = deps.log ?? ((m: string) => console.error(m));
-  return async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  return rlsRequestScope(async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
     try {
       const admin = deps.apiToken();
       if (!admin) return send(res, 503, { error: 'API is not configured' });
@@ -189,5 +190,5 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
       log(`materials api error: ${e instanceof Error ? e.name : 'unknown'}`); // never content
       return send(res, 500, { error: 'Internal error' });
     }
-  };
+  });
 }

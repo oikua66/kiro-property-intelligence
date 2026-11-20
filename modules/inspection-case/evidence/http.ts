@@ -1,3 +1,4 @@
+import { rlsRequestScope } from '../../storage/rls';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { UUID_RE } from '../auth';
 import { canAccessCase, resolvePrincipal, type AuthRuntime } from '../../account/access';
@@ -44,7 +45,7 @@ async function readBody(req: IncomingMessage, limit: number): Promise<Buffer> {
  * Auth: x-case-token = server token or the access token of the photo's own case. Foreign photos answer 404.
  */
 export function createEvidenceHandler(deps: EvidenceHandlerDeps) {
-  return async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  return rlsRequestScope(async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
     try {
       const admin = deps.apiToken();
       if (!admin) return json(res, 503, { error: 'API is not configured' });
@@ -101,5 +102,5 @@ export function createEvidenceHandler(deps: EvidenceHandlerDeps) {
       console.error('evidence api error:', e instanceof Error ? e.name : 'unknown');
       return json(res, 500, { error: 'Internal error' });
     }
-  };
+  });
 }
