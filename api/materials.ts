@@ -4,6 +4,7 @@ import { selectEvidenceStorage, type EvidenceStorage } from '../modules/inspecti
 import { createMaterialsHandler, NeonMaterialRepository } from '../modules/materials';
 import { createAnalysisProvider, type AnalysisProviderChoice } from '../modules/property-intake/openai';
 import { createAppPool, NeonPropertyMemoryRepository } from '../modules/storage/neon';
+import { fictionalOnly } from '../modules/inspection-case/ui';
 
 // K-017 materials and analysis. Needs migrations 20261119000000 + 20261119010000 (not applied; owner approval).
 // Real AI stays OFF unless AI_ANALYSIS_PROVIDER=openai, AI_ANALYSIS_ENABLED=true, OPENAI_API_KEY and AI_ANALYSIS_DAILY_RUNS
@@ -26,6 +27,7 @@ function build() {
 
 export default createMaterialsHandler({
   apiToken: () => process.env.CASE_API_TOKEN,
+  fictionalOnly: () => fictionalOnly(),
   cases: () => build().cases,
   materials: () => build().materials,
   storage: () => build().storage,

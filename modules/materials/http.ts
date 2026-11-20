@@ -16,6 +16,8 @@ import { analyze, prepareMaterials, protectSources, sourcesFromOverview, withAna
 
 export interface MaterialsHandlerDeps {
   apiToken: () => string | undefined;
+  /** MATERIALS_MODE=fictional_only (jury release): own materials need the "fictional only" confirmation */
+  fictionalOnly?: () => boolean;
   cases: () => CaseRepository;
   materials: () => MaterialStore;
   /** null = no object storage configured: text materials still work, files are refused (503) */
@@ -88,6 +90,11 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
       const lang = parseLang(body.lang);
       const shown = parseDisplayLang(body.display_lang); // K-018: display copy only
       const prepared = prepareMaterials(body.materials ?? []);
+      // Jury release (v0.3 06 §9): until the privacy gate is passed, own materials are accepted only when the user
+      // confirms they are fictional test materials. Prepared samples need no confirmation. Server-side, not just UI.
+      if (deps.fictionalOnly?.() && !who.admin && body.fictional_confirmed !== true && prepared.some((m) => m.kind !== 'sample')) {
+        return send(res, 400, { error: 'fictional_confirmation_required' });
+      }
       const storage = deps.storage();
       if (!storage && prepared.some((m) => m.kind === 'pdf' || m.kind === 'image')) return send(res, 503, { error: 'storage_unavailable' });
 

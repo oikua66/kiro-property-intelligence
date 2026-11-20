@@ -17,7 +17,7 @@ import { startFakeNeonAuth } from './fake-neon-auth';
 // endpoints, in-memory photo store. Not live: no e-mail is sent, no remote database or Neon Auth is touched.
 export const SERVER_TOKEN = 'k016-test-server-token';
 
-export async function startWorld(opts: { perClient?: number; perEmail?: number; aiFetch?: typeof fetch; dailyRuns?: number; noStorage?: boolean; questions?: QuestionRepository; pool?: Pool } = {}) {
+export async function startWorld(opts: { perClient?: number; perEmail?: number; aiFetch?: typeof fetch; dailyRuns?: number; noStorage?: boolean; questions?: QuestionRepository; pool?: Pool; fictionalOnly?: boolean } = {}) {
   const pool = opts.pool ?? createCasePool();
   const accounts = new NeonAccountRepository(pool);
   const neon = await startFakeNeonAuth();
@@ -39,7 +39,7 @@ export async function startWorld(opts: { perClient?: number; perEmail?: number; 
   const logs: string[] = [];
   const aiProvider = opts.aiFetch ? new OpenAIAnalysisProvider({ apiKey: 'test-key-not-real', fetchImpl: opts.aiFetch }) : null;
   const routes: Record<string, ReturnType<typeof createCaseHandler>> = {
-    '/api/materials': createMaterialsHandler({ apiToken: () => SERVER_TOKEN, cases: () => cases, materials: () => materials, storage: () => (opts.noStorage ? null : storage),
+    '/api/materials': createMaterialsHandler({ apiToken: () => SERVER_TOKEN, fictionalOnly: () => !!opts.fictionalOnly, cases: () => cases, materials: () => materials, storage: () => (opts.noStorage ? null : storage),
       ai: () => ({ provider: aiProvider, dailyRuns: opts.dailyRuns ?? 100 }), auth: () => auth, log: (m) => logs.push(m) }),
     '/api/account': createAccountHandler({ auth: () => auth, serverSecret: () => SERVER_TOKEN }),
     '/api/case': createCaseHandler({ apiToken: () => SERVER_TOKEN, repo: () => cases, auth: () => auth }),

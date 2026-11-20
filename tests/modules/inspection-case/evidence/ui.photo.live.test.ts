@@ -16,7 +16,7 @@ const live = process.env.K002_DATABASE_URL && process.env.K002_CONFIRM_TEST_BRAN
 const ADMIN = 'ui-photo-test-server-token';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-test('page: take/choose photo, preview, send, thumbnails survive reload, full view, delete, error messages', { skip: !live || 'K-018: page DOM changed in the Field Notebook redesign (Rework 1); the page scenario is checked on the published Preview, data paths by the API live tests and the PGlite e2e' }, async () => {
+test('page: take/choose photo, preview, send, thumbnails survive reload, full view, delete, error messages', { skip: !live }, async () => {
   const pool = createNeonPool(assertTestBranch(process.env.K002_DATABASE_URL), 4);
   const cases = new NeonCaseRepository(pool, new NeonPropertyMemoryRepository(pool));
   const storage = new FlakyStorage();
@@ -42,7 +42,7 @@ test('page: take/choose photo, preview, send, thumbnails survive reload, full vi
       w.alert = () => undefined; w.confirm = () => true; w.scrollTo = () => undefined;
       w.URL.createObjectURL = () => `blob:test-${++urlCounter}`; w.URL.revokeObjectURL = () => undefined;
       w.yleCompress = async () => { if (compressMode === 'fail') throw new Error('decode'); return new Blob([new Uint8Array(jpeg(6000))], { type: 'image/jpeg' }); };
-      if (storageValue) w.localStorage.setItem('yle.v1', storageValue);
+      w.localStorage.setItem('yle.v1', storageValue ?? JSON.stringify({ lang: 'ru' })); w.localStorage.setItem('yle.splash', '1'); // Russian page, no intro
     },
   });
   const until = async (fn: () => boolean, label: string, ms = 120000) => {

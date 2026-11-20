@@ -15,7 +15,7 @@ const live = process.env.K002_DATABASE_URL && process.env.K002_CONFIRM_TEST_BRAN
 const ADMIN = 'ui-test-server-token';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-test('page flow: open demo house, mark items, comment, reload and resume, switch language', { skip: !live || 'K-018: page DOM changed in the Field Notebook redesign (Rework 1); the page scenario is checked on the published Preview, data paths by the API live tests and the PGlite e2e' }, async () => {
+test('page flow: open demo house, mark items, comment, reload and resume, switch language', { skip: !live }, async () => {
   const pool = createNeonPool(assertTestBranch(process.env.K002_DATABASE_URL), 4);
   const repo = new NeonCaseRepository(pool, new NeonPropertyMemoryRepository(pool));
   // Public demo path (K-012b); test-only limits so repeated live runs from 127.0.0.1 are not throttled.
@@ -36,7 +36,7 @@ test('page flow: open demo house, mark items, comment, reload and resume, switch
         (w as any).fetch = (u: string, o: RequestInit) => fetch(new URL(u, base), o);
         w.alert = () => undefined;
         w.scrollTo = () => undefined;
-        if (storage) w.localStorage.setItem('yle.v1', storage);
+        w.localStorage.setItem('yle.v1', storage ?? JSON.stringify({ lang: 'ru' })); w.localStorage.setItem('yle.splash', '1'); // Russian page, no intro (K-018 browser-language rule)
       },
     });
     return dom;
