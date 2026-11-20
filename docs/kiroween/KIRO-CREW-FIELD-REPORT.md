@@ -142,5 +142,12 @@ Read-only review 2026-11-20 (DB, OTP, agency, anonymization, localization). Prop
 | Confirmed loss | none yet (nothing enabled, nothing applied) | — | — |
 | Review work | this review | not established | session |
 
+### Additional observation (2026-11-20, same session)
+After the O11 gap was found and recorded in the review of 2026-11-20 (§D), the proposed next step H in the same review was
+"O1 + OTP for private users on development", with the agency concept only as a parallel document. The mandatory prior step —
+the O11 concept of accounts and agencies, on which the account schema depends — was **again not placed first**. MASTER
+corrected the order (task "K-018 — O11 / Account & Agency Architecture"). Evidence: `.kiro/specs/k018-field-notebook-ui/review-2026-11-20-db-auth-privacy.md` §H; the concept now exists: `.kiro/specs/k018-field-notebook-ui/o11-account-agency-concept.md`.
+Prevention: a gap found in the gate becomes the **first** item of the next-step proposal when later work depends on it.
+
 ### What worked
 Reading the approved text again, including 09 §H, found the O11 gap before any table was created.
