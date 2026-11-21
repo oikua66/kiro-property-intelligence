@@ -68,7 +68,11 @@ function focusAreas(u: PropertyUnderstanding, codes: Set<string>): FocusArea[] {
 /** Profile for the existing Inspection Case and checklist, built only from known values (never guessed). */
 export function profileFromUnderstanding(u: PropertyUnderstanding): PropertyProfile | null {
   if (u.propertyType === 'unknown') return null;
-  const area = val(u, 'area_m2');
+  // Sources that disagree on the area (e.g. two listings: 68 vs 66 m²) must not block the research: the checklist
+  // only needs a working size. The first claim is used for the checklist; the conflict stays in `contradictions`
+  // (shown as unknown, kept as a property conflict) and nothing is presented as confirmed.
+  const contested = u.contradictions.find((c) => c.field === 'area_m2')?.claims.find((c) => typeof c.value === 'number')?.value;
+  const area = val(u, 'area_m2') ?? contested;
   if (typeof area !== 'number') return null;
   const s = (f: FieldName) => { const v = val(u, f); return typeof v === 'string' ? v : undefined; };
   const n = (f: FieldName) => { const v = val(u, f); return typeof v === 'number' ? v : undefined; };

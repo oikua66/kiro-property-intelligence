@@ -34,7 +34,7 @@ export async function startFakeNeonAuth(opts: { ttlMs?: number; maxAttempts?: nu
     for await (const c of req) chunks.push(c as Buffer);
     const body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString()) : {};
     const path = new URL(req.url ?? '/', 'http://x').pathname.replace(/^\/neondb\/auth/, '');
-    const cookie = (req.headers.cookie ?? '').split(';').map((s) => s.trim()).find((s) => /^(__Secure-)?neon-auth\.session_token=/.test(s));
+    const cookie = (req.headers.cookie ?? '').split(';').map((s) => s.trim()).find((s) => /^__Secure-neon-auth\.session_token=/.test(s)); // like live: only the prefixed name
     const token = cookie ? cookie.slice(cookie.indexOf('=') + 1) : null;
     // like the live branch (observed 2026-11-20): POST needs an Origin from the trusted domains
     if (req.method === 'POST') {

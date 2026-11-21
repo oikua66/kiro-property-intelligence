@@ -42,6 +42,15 @@ export function authCookiesOf(cookieHeader: string): string {
   }).join('; ');
 }
 
+/**
+ * The cookie header sent to Neon. On local http the browser keeps the cookie without its `__Secure-` prefix
+ * (see firstParty); Neon only reads the prefixed name (observed live 2026-11-21), so the prefix is restored here.
+ */
+export function neonCookieHeader(cookieHeader: string): string {
+  return authCookiesOf(cookieHeader).split('; ').filter(Boolean)
+    .map((p) => (/^(neon-auth|better-auth)\./i.test(p) ? '__Secure-' + p : p)).join('; ');
+}
+
 /** Makes a provider Set-Cookie first-party: no Domain, Path=/, Secure kept only on https. */
 export function firstParty(setCookie: string, secure: boolean): string {
   const parts = setCookie.split(';').map((p) => p.trim()).filter(Boolean);
@@ -131,7 +140,7 @@ export class NeonAuthOtpProvider implements AuthProvider {
   }
 
   async getIdentity(cookieHeader: string): Promise<VerifiedIdentity | null> {
-    const cookie = authCookiesOf(cookieHeader);
+    const cookie = neonCookieHeader(cookieHeader);
     if (!cookie) return null;
     const key = sha(cookie);
     const hit = this.cache.get(key);
@@ -152,8 +161,8 @@ export class NeonAuthOtpProvider implements AuthProvider {
 
   async signOut(cookieHeader: string): Promise<string[]> {
     const cookie = authCookiesOf(cookieHeader);
-    this.cache.delete(sha(cookie));
-    if (cookie) await this.call('POST', '/sign-out', {}, cookie).catch(() => undefined);
+    this.cache.delete(sha(neonCookieHeader(cookieHeader)));
+    if (cookie) await this.call('POST', '/sign-out', {}, neonCookieHeader(cookieHeader)).catch(() => undefined);
     return cookie.split('; ').filter(Boolean).map((p) => {
       const name = p.slice(0, p.indexOf('='));
       return `${name}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${this.o.secureCookie ? '; Secure' : ''}`;

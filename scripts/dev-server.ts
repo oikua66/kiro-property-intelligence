@@ -5,19 +5,21 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createNeonPool, NeonPropertyMemoryRepository } from '../modules/storage/neon';
+import { rlsPool } from '../modules/storage/rls';
 import { NeonCaseRepository, createCaseHandler } from '../modules/inspection-case';
 import { EvidenceService, FileEvidenceStorage, NeonEvidenceRepository, createEvidenceHandler } from '../modules/inspection-case/evidence';
 import { NeonQuestionRepository, createQuestionsHandler } from '../modules/inspection-case/questions';
 import { createTranslationProvider } from '../modules/inspection-case/translation/providers';
 import { TranslationService } from '../modules/inspection-case/translation/service';
 import { createReportHandler } from '../modules/report';
-import { renderInspectionPage } from '../modules/inspection-case/ui';
+import { fictionalOnly, renderInspectionPage } from '../modules/inspection-case/ui';
 import { assertTestBranch } from './neon-guard';
 import { authFromEnv, createAccountHandler } from '../modules/account';
 import { createMaterialsHandler, NeonMaterialRepository } from '../modules/materials';
 import { createAnalysisProvider } from '../modules/property-intake/openai';
 
-const pool = createNeonPool(assertTestBranch(process.env.K002_DATABASE_URL), 3);
+// DB_RLS=on: signed-in requests run as role yle_app (migration 20261120010000, applied on development)
+const pool = rlsPool(createNeonPool(assertTestBranch(process.env.K002_DATABASE_URL), 3), (process.env.DB_RLS ?? '').trim() === 'on');
 const repo = new NeonCaseRepository(pool, new NeonPropertyMemoryRepository(pool));
 const token = process.env.CASE_API_TOKEN ?? randomBytes(12).toString('base64url');
 const api = createCaseHandler({ apiToken: () => token, repo: () => repo, auth: () => auth });
@@ -50,7 +52,7 @@ const accountApi = createAccountHandler({ auth: () => auth, serverSecret: () => 
 // K-017: needs migration 20261119010000; real AI only with the full AI_ANALYSIS_* configuration (owner decision O4).
 const aiChoice = createAnalysisProvider();
 const materialsApi = createMaterialsHandler({
-  apiToken: () => token, cases: () => repo, materials: () => new NeonMaterialRepository(pool),
+  apiToken: () => token, fictionalOnly: () => fictionalOnly(), cases: () => repo, materials: () => new NeonMaterialRepository(pool),
   storage: () => new FileEvidenceStorage('.local-evidence'), ai: () => aiChoice, auth: () => auth,
 });
 
@@ -71,11 +73,11 @@ createServer((req, res) => {
   }
   if (path === '/' || path === '/api/inspect') {
     res.setHeader('content-type', 'text/html; charset=utf-8');
-    return void res.end(renderInspectionPage());
+    return void res.end(renderInspectionPage({ fictionalOnly: fictionalOnly() }));
   }
   res.statusCode = 404;
   res.end('not found');
 }).listen(port, '127.0.0.1', () => {
   console.log(`Demo: http://127.0.0.1:${port}/  (development branch only)`);
-  console.log(process.env.CASE_API_TOKEN ? 'Server token: CASE_API_TOKEN from .env.k002' : `Ephemeral server token (this run only): ${token}`);
+  console.log(process.env.CASE_API_TOKEN ? 'Server token: CASE_API_TOKEN from .env.k002' : 'Ephemeral server token generated (not printed)');
 });
