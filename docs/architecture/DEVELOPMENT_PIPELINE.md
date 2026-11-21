@@ -4,7 +4,7 @@
 Architecture conformity -> UML impact assessment -> Kiro Spec -> Implementation -> Tests (+ UML reconciliation) -> Evidence -> MASTER acceptance
 ```
 
-The binding rules are in `.kiro/steering/development-pipeline.md` and `.kiro/steering/evidence-policy.md`. Architecture in force: [v0.3 rev1](v0.3/MANIFEST.md) (APPROVED 2026-11-19, decisions in [v0.3/APPROVAL.md](v0.3/APPROVAL.md)); [v0.2](v0.2/MANIFEST.md) is archived. Every task starts with `MANDATORY — DOCUMENT CONFORMITY GATE`.
+The binding rules are in `.kiro/steering/development-pipeline.md` and `.kiro/steering/evidence-policy.md`. Architecture in force: [v0.3 rev2](v0.3/MANIFEST.md) (APPROVED 2026-11-21, decisions Q1–Q8 and R1–R8 in [v0.3/APPROVAL.md](v0.3/APPROVAL.md); rev1 history in [v0.3-rev1/](v0.3-rev1/MANIFEST.md)); [v0.2](v0.2/MANIFEST.md) is archived. Every task starts with `MANDATORY — DOCUMENT CONFORMITY GATE`.
 
 | Step | Output | Who |
 |---|---|---|
@@ -14,10 +14,10 @@ The binding rules are in `.kiro/steering/development-pipeline.md` and `.kiro/ste
 | 2. UML impact assessment | one line per diagram: `none` or what changes (template below) | Crew |
 | 3. Kiro Spec | `.kiro/specs/<task>/requirements.md`, `design.md`, `tasks.md`; design includes the impact table | Crew |
 | 4. Implementation | local code, local commit(s) in the feature branch | Crew |
-| 5. Tests | `npm test` (includes `npm run docs:uml`), builds; live tests only with approval | Crew |
+| 5. Tests | `npm test` (includes `npm run docs:uml`), builds; live tests on Development; *(rev2)* the same checks run in CI/CD and block a release on failure | Crew, CI |
 | 6. UML reconciliation | update only the affected diagrams; re-run `npm run docs:uml`; record "no UML change" when true | Crew |
 | 7. Evidence | build-log section (task ID, base SHA, commit SHA or `local-only`), test commands/counts/exit codes and where they ran, actual Crew actions; `tasks.md` has `Evidence required:` / `Verified by:` | Crew |
-| 7b. Delivery (from K-018, user-facing tasks) | publish in the agreed environment (Vercel Preview of a local commit), verify the real scenario there, give the owner a "View" link; status `DEPLOYED — AWAITING OWNER ACCEPTANCE` → `ACCEPTED` only on explicit owner confirmation, else `REWORK REQUIRED` | Crew, owner |
+| 7b. Delivery (from K-018, user-facing tasks) | *(rev2)* publish through CI/CD (Development, then Production: automatic deployment after passing checks, blocked on failure, release SHA recorded, rollback possible; until CI/CD exists: Vercel Preview), verify the real scenario there, give the owner a "View" link; status `DEPLOYED — AWAITING OWNER ACCEPTANCE` → `ACCEPTED` only on explicit owner confirmation, else `REWORK REQUIRED` | Crew, owner |
 | 8. MASTER acceptance | report: what changed, tests, diagrams touched, open differences, evidence pointers; without evidence the task is `EVIDENCE INCOMPLETE` | MASTER |
 
 ## UML impact template (put in `design.md` of every spec)

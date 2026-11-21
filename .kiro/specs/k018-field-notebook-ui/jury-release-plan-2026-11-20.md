@@ -45,3 +45,6 @@ Optional, owner decision: function region `fra1` (EU, next to Neon `eu-central-1
 - RLS in the API (`DB_RLS=on`), checked on development (unknown account sees 0 rows).
 - Fictional-only mode (`MATERIALS_MODE=fictional_only`): server answers 400 `fictional_confirmation_required` without the confirmation; samples allowed; notice + checkbox in RU/SR/EN/HE.
 - Production deploy only manual (`vercel.json`).
+
+## Later change — v0.3 rev2 (owner decision R1, R3, 2026-11-21); the text above is kept as history
+**This plan is CANCELLED.** There is no separate judging version, branch `judging`, S3 prefix `judging/` or judging AI configuration (P1–P7 are void). The jury uses Production like any user. Production is reached through CI/CD (automatic deployment after passing checks, blocked on failure, release SHA, rollback). Still valid from this plan: separate Production database and secrets, Neon Auth on the Production branch with the Production domain trusted and «Allow Localhost» off, own SMTP recommended, endpoint guard extended for the Production endpoint. `vercel.json` `git.deploymentEnabled.main = false` contradicts R3 and is to be replaced by the CI/CD setup in the task that builds it.

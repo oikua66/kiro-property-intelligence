@@ -1,6 +1,6 @@
 # Evidence Policy Steering
 
-Basis: `docs/architecture/v0.3/07_KIRO_CREW_EVIDENCE_AND_TASK_STANDARD.md` (APPROVED v0.3 rev1), owner decision Q5. Required since K-013; a task without it is `EVIDENCE INCOMPLETE`, even when tests pass.
+Basis: `docs/architecture/v0.3/07_KIRO_CREW_EVIDENCE_AND_TASK_STANDARD.md` (APPROVED v0.3 rev2), owner decision Q5. Required since K-013; a task without it is `EVIDENCE INCOMPLETE`, even when tests pass.
 
 - Kiro spec `.kiro/specs/<task>/{requirements,design,tasks}.md` before code; `tasks.md` has `Evidence required:` and `Verified by:` lines.
 - Record what Crew actually did: role/agent, commands run, decisions. Never invent session IDs, timestamps, agent or sub-agent runs, hook runs or tool output. Label agent-written notes as such. Run notes: `.kiro/evidence/runs/<task>/RUN.md`.

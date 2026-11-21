@@ -12,7 +12,7 @@ Differences are listed below, not silently resolved.
 | States | [state-case.puml](state-case.puml) | case, session, checklist item, seller question |
 | States | [state-evidence.puml](state-evidence.puml) | photo evidence incl. compensation and `sweep()` |
 
-Since K-015 the architecture in force is **v0.3 rev1 (APPROVED)**; its target diagrams are in [v0.3/README.md](v0.3/README.md). This folder stays the implemented state of the code; the differences table below was made against v0.2 (archived) and is kept as history; new differences are shown by stereotypes in the target diagrams.
+Since K-018 (2026-11-21) the architecture in force is **v0.3 rev2 (APPROVED)**, before that v0.3 rev1 (K-015); its target diagrams are in [v0.3/README.md](v0.3/README.md). This folder stays the implemented state of the code; the differences table below was made against v0.2 (archived) and is kept as history; new differences are shown by stereotypes in the target diagrams.
 K-013/K-014 drafts (history): [proposed-v0.3/README.md](proposed-v0.3/README.md). Entry point for all architecture docs: [../README.md](../README.md).
 
 ## Stereotypes (implemented vs planned)

@@ -337,3 +337,9 @@ Deletion: material → original + derivatives + storage objects, overview marked
 5. Migrations 8–10 (derived copies, report versions, audit) + RLS 11 if D8 = now.
 6. Masking extension (D4, D5) before any external AI (O4).
 7. B2B (13–14), consents (15), payments — Stage 5 / separate approvals.
+
+## Later change — v0.3 rev2 (owner decisions R5, R6, R8, 2026-11-21); the text above is kept as history
+- **D10** (source classes public / private / mixed and per-class masking): the classes stay as stored metadata (`source_class`), but per-class masking is **not** a mandatory mechanism any more. `ai_allowed` no longer blocks photos, scans or documents by kind; a material goes to the AI when the operation needs it (v0.3 rev2 06 §4). The user's mark «private material» stays as the user's choice.
+- **D11** (exact address to the AI only when needed): stays; it is minimization in proportion to the purpose (06 §4).
+- New (R5): one confirmation record per material upload / research — fact, date, terms version — in the database (06 §4a). The contract (versioned, e.g. `MaterialIngestion` v0.1 or an `account_confirmations` table) and its migration are declared in the task that builds it (steering contracts).
+- `MATERIALS_MODE=fictional_only` (code `971527b`) is a temporary measure until O6/O7 are closed (06 §9); it is replaced by the confirmation flow, not kept as a product mode (R8).

@@ -80,3 +80,9 @@
   - Evidence required: apply output, deployment ID, published scenario. Verified by: `RUN.md`
 - [ ] 36. Owner acceptance
   - Evidence required: owner confirmation. Verified by: owner
+
+## Documentation correction — v0.3 rev2 (2026-11-21)
+- [x] 37. v0.3 rev2 issued and activated (owner decisions R1–R8); rev1 kept in `docs/architecture/v0.3-rev1/`
+  - Evidence required: diff, hashes, doc tests. Verified by: `tests/docs/architecture-package.test.ts`, `RUN.md`
+- [ ] 38. Code follow-ups of rev2 (CI/CD, confirmation flow, AI provider, `ai_allowed` change) — separate tasks
+  - Evidence required: specs per task. Verified by: owner

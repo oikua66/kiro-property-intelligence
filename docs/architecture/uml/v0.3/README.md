@@ -1,4 +1,4 @@
-# Target UML — architecture v0.3 rev1 (APPROVED)
+# Target UML — architecture v0.3 rev2 (APPROVED; rev1 diagrams updated for rev2: Production instead of a judging environment)
 
 Activated in K-015 (2026-11-19) from the K-014 drafts in [../proposed-v0.3/](../proposed-v0.3/README.md), which stay as history.
 These diagrams show the **approved target**. What exists today is marked by its real stereotype; everything else is `<<planned>>` or `<<roadmap>>`. The implemented state of the code is in [../README.md](../README.md) (drift-checked against the code).

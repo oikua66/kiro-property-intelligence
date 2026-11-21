@@ -35,3 +35,9 @@ Source of truth: APPROVED v0.3 rev1 and Q1–Q8. Owner item still open: O4 (AI m
 | AC10 | Page: add, list, analyse, result, go to inspection | `tests/modules/materials/ui.test.ts` |
 
 All offline: pg-mem, in-memory storage, fake OpenAI fetch, jsdom. No real AI, Neon or OVH S3 call.
+
+## Later change — v0.3 rev2 (owner decisions R4, R6, 2026-11-21); the text above is kept as history
+- Req. 5 («Images and unsupported files SHALL never be sent to an external AI provider») is **withdrawn**. Photos, scans, technical documents, plans and drawings are sent to the AI when the operation needs them (v0.3 rev2 03 «AI-анализ» step 2, 06 §4).
+- Req. 4 (masking before any provider) is no longer a mandatory universal mechanism; minimization is proportional to the purpose of the operation (06 §4). The existing masking code may stay as one proportional measure; it is not to be extended into universal anonymization.
+- Req. 6: one AI provider, one economical multimodal model, one main call per operation; model and budget are approved when the API is connected (09 O4).
+- Req. 7 (server keeps a claim only when its quote is in the source) is a server check, not an AI verification pass; it stays.

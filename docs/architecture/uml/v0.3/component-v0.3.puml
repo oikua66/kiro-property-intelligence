@@ -21,7 +21,7 @@ package "Vercel server API" {
   component "Client Portfolio service (list, export)\nmodules/account" as Portfolio <<migration_pending>>
   component "Private Portfolio Search\n(filters within the owner)" as PSearch <<planned>>
   component "Material ingestion modules/materials\nmagic bytes, size, PDF text layer;\nplanned: malware scan, quarantine, URL fetch with SSRF guard" as Ingest <<migration_pending>>
-  component "Privacy processing minimizeForAI\nmask contacts and ID numbers (not anonymisation)" as Privacy <<implemented>>
+  component "Privacy processing (rev2: minimization by purpose,\nno mandatory automatic anonymisation)\ntoday: minimizeForAI masks contacts and ID numbers" as Privacy <<implemented>>
   component "IntakeService + PropertyTypeClassifier\nmodules/property-intake" as Intake <<implemented>>
   component "OpenAIAnalysisProvider\nserver-side, quotes verified" as AI <<off_by_default>>
   component "DeterministicAnalysisProvider\n(today)" as Det <<implemented>>
@@ -43,8 +43,8 @@ storage "OVHcloud S3 private\nkiro-property-intelligence/<env>/" as S3 <<unteste
 cloud "External AI provider\n(DPA and region to verify)" as ExtAI <<planned>>
 
 node "Deployments" {
-  component "Development / commercial" as DevEnv <<implemented>>
-  component "Judging: fixed SHA, own Neon data,\nS3 prefix, IAM, AI budget" as JudgeEnv <<planned>>
+  component "Development\n(Neon development, S3 development prefix)" as DevEnv <<implemented>>
+  component "Production (rev2)\nCI/CD: auto deploy after checks,\nrelease SHA, rollback; jury uses it" as ProdEnv <<planned>>
 }
 
 Buyer --> UI
@@ -77,6 +77,6 @@ Intake ..> Legal : roadmap
 Report ..> Experts : recommended specialist type
 Apis --> Neon
 Apis --> S3
-JudgeEnv ..> Neon : separate data
-JudgeEnv ..> S3 : separate prefix
+ProdEnv ..> Neon : own database
+ProdEnv ..> S3 : own prefix and IAM
 @enduml

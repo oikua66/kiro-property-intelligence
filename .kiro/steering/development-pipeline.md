@@ -1,8 +1,8 @@
 # Development Pipeline Steering
 
 ## Architecture in force
-- In force: architecture **v0.3 rev1**, APPROVED by the owner on 2026-11-19 (`docs/architecture/v0.3/`, hashes in `MANIFEST.md`). Owner decisions Q1–Q8: `docs/architecture/v0.3/APPROVAL.md`. Entry point: `docs/architecture/README.md`.
-- v0.2 (`docs/architecture/v0.2/`) is ARCHIVED. `docs/architecture/v0.3-proposed/`, `k013/`, `k014/` are history. None of them is a requirement source.
+- In force: architecture **v0.3 rev2**, APPROVED by the owner on 2026-11-21 (K-018; `docs/architecture/v0.3/`, hashes in `MANIFEST.md`); rev1 (2026-11-19) is history in `docs/architecture/v0.3-rev1/`. Owner decisions Q1–Q8 and R1–R8: `docs/architecture/v0.3/APPROVAL.md`. Entry point: `docs/architecture/README.md`.
+- v0.2 (`docs/architecture/v0.2/`) is ARCHIVED. `docs/architecture/v0.3-proposed/`, `docs/architecture/v0.3-rev1/`, `k013/`, `k014/` are history. None of them is a requirement source.
 - Kiro Crew never edits the approved architecture. A needed change is reported to MASTER as a change request (v0.3 08 «Процедура решения»); only the owner approves a new revision.
 
 ## MANDATORY — DOCUMENT CONFORMITY GATE (first block of every task)
@@ -28,7 +28,7 @@
 - Rules: `.kiro/steering/evidence-policy.md`. A task without the required evidence is `EVIDENCE INCOMPLETE`.
 
 ## Delivery to the owner (operational rule, from K-018; not an architecture change)
-- For a user-facing task the executor implements it, publishes it in the agreed environment (today: Vercel Preview of a local commit; never production without approval), checks the real user scenario on the published version, and gives the owner a "View" link with the steps to try.
+- For a user-facing task the executor implements it, publishes it through the CI/CD pipeline (Development and Production; automatic deployment after passing checks, blocked on failure, release SHA recorded, rollback possible — v0.3 rev2 03, R3), checks the real user scenario on the published version, and gives the owner a "View" link with the steps to try. Until CI/CD exists, the agreed environment is a Vercel Preview; Production migrations and secret changes need the owner.
 - Status after delivery: `DEPLOYED — AWAITING OWNER ACCEPTANCE`. It becomes `ACCEPTED` only after the owner confirms explicitly. A function that does not work keeps the task in `REWORK REQUIRED` until it is fixed and shown again.
 - A local commit, finished documents or a Vercel `READY` state are not a finished task. Local mocks are never reported as the published scenario.
 - If publishing is blocked (permission, migration, missing provider), report one real blocker with the exact safe resolution; do not mark the task done.

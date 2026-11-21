@@ -222,3 +222,10 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Code SHA `af14e11` (local-only, not pushed). Preview `dpl_FKawZKKp1xiEMCBNUTZi684aLSci`, https://yle-k018-preview.vercel.app.
 - Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence: agent-written run note + screenshots → EVIDENCE INCOMPLETE (v0.3 07).
 - Published app: real Neon Auth e-mail OTP works; full own-materials scenario passes in a real browser and through the API (37/37); second account 404; RLS checked on Neon development. Status: DEPLOYED — AWAITING OWNER ACCEPTANCE.
+
+## 2026-11-21 — K-018 documentation correction: v0.3 rev2 activated (Kiro Crew)
+
+- Base SHA `57c3ce4`. Commit: local-only, see `.kiro/evidence/runs/K-018/RUN.md`.
+- Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence: agent-written run note → EVIDENCE INCOMPLETE (v0.3 07).
+- Owner decisions R1–R8: one product without a judging version; Development/Production with CI/CD; one AI provider and model; proportional minimization; user confirmation; fictional_only only until O6/O7. rev1 kept in `docs/architecture/v0.3-rev1/`.
+- Documentation only. Doc tests 17/17, UML check ok.

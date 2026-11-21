@@ -1,6 +1,6 @@
 # Architecture Steering
 
-- Architecture in force: v0.3 rev1, APPROVED 2026-11-19 (`docs/architecture/v0.3/`), with owner decisions Q1–Q8 (`APPROVAL.md`). v0.2 is archived.
+- Architecture in force: v0.3 rev2, APPROVED 2026-11-21 (`docs/architecture/v0.3/`), with owner decisions Q1–Q8 and R1–R8 (`APPROVAL.md`). rev1 and v0.2 are history.
 - Keep the existing infrastructure: Vercel (web/API), Neon PostgreSQL, private OVHcloud S3. VPS/Coolify only on measured need (v0.3 03).
 - Working category: Frankenstein.
 - Preserve modular boundaries.
@@ -17,5 +17,7 @@
 - Property identity may be shared across clients; client portfolios, cases and private materials are isolated; a match never discloses another client's dossier (Q4, v0.3 01 §6).
 - Searches stay separate: Buyer Property Discovery (market + own materials), Private Portfolio Search, Agency search of the permitted catalogue; Reusable Property Intelligence is its own block (v0.3 01 §5, §5a).
 - Inherited rule: Russia is excluded from search sources, fixtures and demos; only the owner can change it (v0.3 01 §5a, C-09).
-- Judging deployment: fixed SHA, own Neon data, S3 prefix, IAM and AI budget; a normal push never updates it (v0.3 02, 03).
+- One product; no separate judging version, deployment, database, storage or AI configuration. The jury uses Production like any user (v0.3 rev2 02, 03, R1).
+- Environments Development and Production; CI/CD deploys automatically after passing checks, blocks on failure, records the release SHA and allows rollback; no mandatory manual deployment or per-release approval. Access, databases, storage and secrets stay separate per environment; Production migrations and secret changes need the owner (v0.3 rev2 README 5, 03, R3).
+- AI: one provider, one economical multimodal model, one main call per product operation; no mandatory extra passes, extra models, multi-agent analysis or complex AI verification; PDF by a program generator (v0.3 rev2 03, R4).
 - Module numbers M0–M12 are kept; new services are mapped in v0.3 `10_GLOSSARY_AND_MODULE_MAP.md` (Q6).

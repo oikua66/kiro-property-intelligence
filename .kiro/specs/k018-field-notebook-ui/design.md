@@ -183,3 +183,16 @@ Basis: MASTER «K-018 — IMPLEMENTATION ORDER» (D10, D11 accepted); working ba
 | sequence | step 0 = Neon Auth email OTP |
 | state-case | none: case states unchanged |
 | state-evidence | none: photo evidence states unchanged |
+
+## Documentation correction — v0.3 rev2 (2026-11-21, K-018)
+Agent-written. Owner decisions R1–R8 (`docs/architecture/v0.3/APPROVAL.md`) change these earlier K-018 items; the sections above stay as history.
+
+| Earlier K-018 item | rev2 | Follow-up (code, later task) |
+|---|---|---|
+| jury release plan P1–P7 | cancelled (R1) | none |
+| Production deploy only manual (`vercel.json`) | CI/CD with automatic deployment (R3) | replace with the CI/CD setup |
+| `MATERIALS_MODE=fictional_only` | temporary until O6/O7 (R8) | confirmation flow with stored fact, date, terms version (R5) |
+| `ai_allowed` blocks photos/documents | withdrawn (R6) | send materials the operation needs; keep `source_class`, D11 |
+| rules analysis while AI off | one provider, one multimodal model, one main call per operation (R4) | connect the API after the owner names model and budget |
+
+UML impact: `uml/v0.3/component-v0.3.puml` (judging environment replaced by Production; privacy component text). Implemented-state diagrams unchanged (code unchanged).

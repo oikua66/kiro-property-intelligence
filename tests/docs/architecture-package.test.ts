@@ -25,44 +25,48 @@ test('approved v0.2 archive and v0.3 rev0 owner original are byte-identical to t
   }
 });
 
-test('K-015: v0.3 rev1 is the only architecture in force; v0.2 is archived; history keeps its own status', () => {
+test('v0.3 rev2 is the only architecture in force; rev1 and v0.2 are history; history keeps its own status', () => {
   // v0.2 content unchanged (hash test above); only its manifest is marked archived
   assert.match(read('docs/architecture/v0.2/README.md'), /Status: APPROVED WORKING BASELINE/, 'v0.2 content is history, unchanged');
   assert.match(read('docs/architecture/v0.2/MANIFEST.md'), /^# Architecture package v0\.2 — ARCHIVED/m);
   assert.match(read('docs/architecture/v0.3-proposed/MANIFEST.md'), /HISTORY \(K-015, 2026-11-19\)/);
+  assert.match(read('docs/architecture/v0.3-rev1/MANIFEST.md'), /^# Architecture v0\.3 rev1 — HISTORY/m);
   const entry = read('docs/architecture/README.md');
-  assert.match(entry, /\| \*\*v0\.3 rev1\*\* \| \*\*APPROVED — in force\*\*/);
+  assert.match(entry, /\| \*\*v0\.3 rev2\*\* \| \*\*APPROVED — in force\*\*/);
+  assert.match(entry, /\| v0\.3 rev1 \| history/);
   assert.match(entry, /\| v0\.2 \| \*\*ARCHIVED\*\*/);
   assert.equal((entry.match(/in force\*\*/g) ?? []).length, 1, 'exactly one version in force');
   const rootReadme = read('README.md');
   assert.match(rootReadme, /docs\/architecture\/README\.md/);
-  assert.match(rootReadme, /Architecture in force: \*\*v0\.3 rev1\*\*/);
+  assert.match(rootReadme, /Architecture in force: \*\*v0\.3 rev2\*\*/);
   assert.doesNotMatch(rootReadme, /v0\.3 is PROPOSED/);
   for (const f of readdirSync(join(root, '.kiro/steering'))) {
     const t = read(`.kiro/steering/${f}`);
     assert.doesNotMatch(t, /in force:\s*(architecture\s*(package\s*)?)?(\*\*)?v0\.2/i, `${f} must not declare v0.2 in force`);
+    assert.doesNotMatch(t, /in force:\s*(architecture\s*)?(\*\*)?v0\.3 rev1/i, `${f} must not declare rev1 in force`);
     assert.doesNotMatch(t, /v0\.3[^.\n]*\b(is|are) (PROPOSED|not binding)\b/i, `${f}: stale PROPOSED wording`);
+    assert.doesNotMatch(t, /Judging deployment: fixed SHA/, `${f}: judging deployment removed in rev2`);
   }
-  assert.match(read('.kiro/steering/development-pipeline.md'), /In force: architecture \*\*v0\.3 rev1\*\*, APPROVED by the owner on 2026-11-19/);
-  assert.match(read('.kiro/steering/architecture.md'), /Architecture in force: v0\.3 rev1, APPROVED 2026-11-19/);
+  assert.match(read('.kiro/steering/development-pipeline.md'), /In force: architecture \*\*v0\.3 rev2\*\*, APPROVED by the owner on 2026-11-21/);
+  assert.match(read('.kiro/steering/architecture.md'), /Architecture in force: v0\.3 rev2, APPROVED 2026-11-21/);
 });
 
-test('K-015: approved v0.3 equals the approved candidate except the status lines, and both are hash-pinned', () => {
-  const cand = 'docs/architecture/v0.3-proposed', appr = 'docs/architecture/v0.3';
+test('K-015 history: v0.3 rev1 (kept in v0.3-rev1/) equals the approved candidate except the status lines; both hash-pinned', () => {
+  const cand = 'docs/architecture/v0.3-proposed', appr = 'docs/architecture/v0.3-rev1';
   const candRows = [...read(`${appr}/APPROVAL.md`).matchAll(/^\| ([\w.]+\.md) \| `([0-9a-f]{64})` \|$/gm)].map((m) => [m[1], m[2]]);
   assert.equal(candRows.length, 11, 'approved candidate hashes');
   for (const [f, h] of candRows) assert.equal(sha(`${cand}/${f}`), h, `${cand}/${f}: the approved candidate must not change`);
   const rows = manifest(appr);
-  assert.equal(rows.length, 11);
-  for (const [f, h] of rows) assert.equal(sha(`${appr}/${f}`), h, `${appr}/${f}: approved text is locked; changes need an owner change request and a new revision`);
-  assert.deepEqual(readdirSync(join(root, appr)).filter((x) => x.endsWith('.md') && !['MANIFEST.md', 'APPROVAL.md'].includes(x)).sort(), rows.map((r) => r[0]).sort());
+  assert.equal(rows.length, 12, 'rev1 files + its APPROVAL');
+  for (const [f, h] of rows) assert.equal(sha(`${appr}/${f}`), h, `${appr}/${f}: rev1 history is read-only`);
+  const textRows = rows.filter((r) => r[0] !== 'APPROVAL.md');
   const allowed = new Set([
     '> **Статус: PROPOSED rev1 (K-014). Не действует до утверждения владельцем. Действует v0.2.**',
     '**Дата:** 19 ноября 2026. **Статус:** `PROPOSED / НЕ УТВЕРЖДЕНО`.  ',
     '# 03 — Целевая техническая архитектура (не утверждённый проект)',
     '**Статус:** ПРОЕКТ ДЛЯ СОГЛАСОВАНИЯ. Не заменяет утверждённый пакет v0.2.  ',
   ]);
-  for (const [f] of rows) {
+  for (const [f] of textRows) {
     const a = read(`${appr}/${f}`).split('\n'), c = read(`${cand}/${f}`).split('\n');
     assert.equal(a.length, c.length, `${f}: same number of lines`);
     c.forEach((line, i) => { if (line !== a[i]) assert.ok(allowed.has(line), `${f}:${i + 1} changed outside status lines: ${line.slice(0, 80)}`); });
@@ -71,12 +75,39 @@ test('K-015: approved v0.3 equals the approved candidate except the status lines
   }
 });
 
-test('K-015: owner decision register records the approval and Q1–Q8', () => {
+test('K-015/K-018: owner decision register records rev1 with Q1–Q8 and rev2 with R1–R8', () => {
   const t = read('docs/architecture/v0.3/APPROVAL.md');
   assert.match(t, /Your Little Engineer Architecture v0\.3 rev1 — APPROVED/);
   assert.match(t, /\| Дата \| 2026-11-19 \|/);
   for (let i = 1; i <= 8; i++) assert.match(t, new RegExp(`^\\| Q${i} \\| \\S`, 'm'), `Q${i} recorded`);
   assert.match(t, /28 ноября 2026/, 'Q3 freeze date');
+  assert.match(t, /Your Little Engineer Architecture v0\.3 rev2 — APPROVED, действует/);
+  assert.match(t, /\| Дата \| 2026-11-21 \|/);
+  for (let i = 1; i <= 8; i++) assert.match(t, new RegExp(`^\\| R${i} \\| \\S`, 'm'), `R${i} recorded`);
+});
+
+test('v0.3 rev2 is hash-pinned, marked APPROVED, every changed file carries rev2 marks, and nothing approved is dropped', () => {
+  const dir = 'docs/architecture/v0.3', prev = 'docs/architecture/v0.3-rev1';
+  const rows = manifest(dir);
+  assert.equal(rows.length, 11);
+  for (const [f, h] of rows) assert.equal(sha(`${dir}/${f}`), h, `${dir}/${f}: rev2 text is locked; changes need an owner decision and a new revision`);
+  assert.deepEqual(readdirSync(join(root, dir)).filter((x) => x.endsWith('.md') && !['MANIFEST.md', 'APPROVAL.md'].includes(x)).sort(), rows.map((r) => r[0]).sort());
+  assert.match(read(`${dir}/MANIFEST.md`), /^# Architecture v0\.3 rev2 — APPROVED \(in force\)/m);
+  for (const [f] of rows) {
+    const t = read(`${dir}/${f}`);
+    assert.match(t.split('\n').slice(0, 4).join('\n'), /Статус: APPROVED — v0\.3 rev2, решение владельца 2026-11-21 \(K-018\)/, `${f}: rev2 banner`);
+    assert.doesNotMatch(t, /Не действует до утверждения/, `${f}: stale PROPOSED banner`);
+    const body = (s: string) => s.split('\n').slice(4).join('\n');
+    if (body(t) !== body(read(`${prev}/${f}`))) assert.match(body(t), /rev2/, `${f}: changed without a rev2 mark`);
+  }
+  const all = rows.map(([f]) => read(`${dir}/${f}`)).join('\n');
+  // R1–R8: removed requirements are gone from the text in force
+  assert.doesNotMatch(all, /\*\*Judging:\*\* фиксированный SHA/, 'no judging deployment');
+  assert.doesNotMatch(all, /data-minimization перед AI \(с тестом на PII\)/, 'no mandatory PII test');
+  assert.doesNotMatch(all, /\| Privacy-фильтр перед AI \| нет \| обязательно/, 'no mandatory privacy filter');
+  assert.doesNotMatch(all, /^5\. Никаких push, production\/preview deploy/m, 'CI/CD instead of manual deploy approval');
+  // roadmap, B2B, agencies, experts, legal screening, M12 stay
+  for (const term of ['Agency Portal', 'Reusable Property Intelligence', 'M11', 'M12', 'экспертов', 'B2B', 'Roadmap']) assert.ok(all.includes(term), `kept: ${term}`);
 });
 
 test('v0.3 rev1: every file carries the PROPOSED banner, is listed in the manifest, and no file claims approval', () => {
