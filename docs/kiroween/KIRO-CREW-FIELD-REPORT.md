@@ -164,3 +164,16 @@ Prevention: a gap found in the gate becomes the **first** item of the next-step 
 
 ### What worked
 Reading the approved text again, including 09 §H, found the O11 gap before any table was created.
+
+### Update 2026-11-21 (KCF-002 credits, agent-written)
+The K-016 link-token flow and own session tables were replaced before any migration was applied (commit `e053ed5`); they never ran on a database. Confirmed loss: the K-016 sign-in code and its tests (rewritten). Credits: not established (no credit record available to the agent).
+
+## Kiroween run log — K-018 live OTP (2026-11-21, agent-written, no session export)
+| Step | Result | Where verified |
+|---|---|---|
+| Real e-mail with a 6-digit code from Neon Auth | delivered (3–21 s, sender `auth@mail.myneon.app`) | Neon Auth development, disposable test inboxes |
+| Full user scenario through the app code (OTP → account → portfolios → own text/PDF/photo/link → analysis → inspection → photo → HTML/PDF → second account 404 → RLS → sign out/in) | 38 / 38 checks pass | app on `localhost` + live Neon Auth + Neon development (`scripts/live-otp-scenario.ts`) |
+| Same flow by driving the real page (WebKit, 390 px, SR) | passes, incl. reload, Cyrillic, Hebrew RTL | app on `localhost` |
+| Defects found by the live run and fixed | cookie name toward Neon on local http; two listings with different areas blocked the research (422) | commit `af14e11` |
+| Published Preview `dpl_FKawZKKp1xiEMCBNUTZi684aLSci` | sign-in blocked: Neon Auth answers `INVALID_ORIGIN` until the Preview address is a trusted domain | Preview |
+Credits used: not recorded here (no credit data available to the agent).

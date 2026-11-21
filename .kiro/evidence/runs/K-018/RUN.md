@@ -138,3 +138,14 @@
 - Preview deployment `dpl_AkrpZwcdgqDonJ1qsVFYgMaNanoU` (`971527b`), Ready, alias set. On it: `me` 401, `send_code` 503 `auth_unavailable` — blocked until the trusted domain is added in Neon Auth (development).
 - Tests: offline `npm test` 270 / 263 pass / 0 fail / 7 skipped; live development `npm run test:live` 140 / 140 pass / 0 skipped (the two page tests repaired: they now start in Russian explicitly; the browser-language rule had opened them in English).
 - Jury plan: `.kiro/specs/k018-field-notebook-ui/jury-release-plan-2026-11-20.md`.
+
+## Continue development 2026-11-21 — live OTP through the app
+**Agent-written note. No Production change. No secret, code or cookie printed.**
+- State check: Neon Auth (development) still answers `INVALID_ORIGIN` for `https://yle-k018-preview.vercel.app` (trusted domain not added). `Allow Localhost` works.
+- Local app (`scripts/dev-server.ts`, port 3000, `APP_BASE_URL=http://localhost:3000`, `DB_RLS=on`, `MATERIALS_MODE=fictional_only`) against live Neon Auth and Neon development.
+- `scripts/live-otp-scenario.ts` (two disposable mail.tm inboxes): 38 checks, 38 pass. Includes real code delivery (3 s), wrong code refused, account with verified e-mail stored, second portfolio, own text + PDF + PNG + link, fictional confirmation required, type detected (Apartment), classes public/mixed/private, photo and link not allowed to AI, honest rules label (`not_configured`), seeded checklist (18), item + note, photo upload, reload restore, HTML + PDF (51 051 bytes), no protected person in report, B: 6 × 404, RLS on development as `yle_app` (A sees 1 own case, B sees 0), sign out, repeat sign-in → same research.
+- Real page driven (WebKit 390 px, SR, `steps-otp`): e-mail → code field with resend cooldown, wrong code message, right code → «Moje nekretnine», still signed in after reload, session cookie not visible to page JS, two portfolios, own materials, fictional confirmation, overview, inspection item saved, HTML 200, PDF 200 (50 510 bytes), Cyrillic, Hebrew `dir=rtl`, no sideways scroll.
+- Defects found and fixed (`af14e11`): (1) on local http the cookie loses `__Secure-`; Neon reads only the prefixed name → restored when forwarding; (2) two listings with different areas gave 422 "not enough information" → the research is saved, the area conflict stays shown as unknown.
+- Tests: offline 271 / 264 pass / 0 fail / 7 skipped; live development 140 / 140 / 0 skipped; esbuild 10/10.
+- Preview `dpl_FKawZKKp1xiEMCBNUTZi684aLSci` (`af14e11`), Ready, alias https://yle-k018-preview.vercel.app. Published OTP: `send_code` 503 `auth_unavailable` (Neon `INVALID_ORIGIN`). Published scenario **not yet verified**.
+- Kiro Crew actually used: YES. Evidence: this note only → EVIDENCE INCOMPLETE.

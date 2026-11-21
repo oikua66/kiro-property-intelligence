@@ -208,3 +208,11 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - RLS wired into the API (`DB_RLS=on`). Four migrations applied to Neon development only; RLS checked read-only there.
 - Preview deployed and checked without sign-in (Neon Auth not enabled yet). Production not deployed: privacy gate 06 §9–§10 and environment decision open.
 - Tests: offline 267 / 260 pass / 0 fail / 7 skipped; live development 140 / 138 / 0 / 2 skipped.
+
+## 2026-11-21 — K-018 live OTP through the app (Kiro Crew)
+
+- Base SHA `eda5fa2`. Commit `af14e11` (local-only, not pushed). Preview `dpl_FKawZKKp1xiEMCBNUTZi684aLSci`.
+- Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence: agent-written run note → EVIDENCE INCOMPLETE (v0.3 07).
+- Real Neon Auth e-mail OTP verified through the app on localhost with Neon development: 38/38 live checks incl. two accounts and RLS. Two defects fixed.
+- Published Preview sign-in blocked until the Preview address is a trusted domain of the auth branch.
+- Tests: offline 271 / 264 / 0 / 7 skipped; live 140 / 140 / 0 / 0.
