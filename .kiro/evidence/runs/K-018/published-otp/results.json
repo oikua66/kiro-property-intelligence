@@ -1,0 +1,102 @@
+[
+  {
+    "result" : "reload",
+    "step" : "p-00-set"
+  },
+  {
+    "result" : "{\"signin\":true,\"demo\":0,\"lang\":\"sr\",\"sw\":\"390\/390\"}",
+    "step" : "p-01-start"
+  },
+  {
+    "result" : "{\"codeField\":true,\"inputmode\":\"numeric\",\"msg\":\"Ako je adresa ispravna, kod je poslat. Kod važi nekoliko minuta.\",\"resendDisabled\":true,\"sw\":\"390\/390\"}",
+    "step" : "a-send"
+  },
+  {
+    "result" : "{\"msg\":\"Kod nije tačan. Proverite cifre i pokušajte ponovo.\"}",
+    "step" : "a-wrong"
+  },
+  {
+    "result" : "{\"cabinet\":true,\"msg\":\"\",\"text\":\" Your Little Engineer PREGLED NEKRETNINE RU SR EN HE Pismo: Latinica Ћирилица Moje nekretnine Ovde će biti vaše nekretnine. Počnimo od prve.\"}",
+    "step" : "a-code"
+  },
+  {
+    "result" : "{\"cabinet\":true,\"already\":true}",
+    "step" : "a-code2"
+  },
+  {
+    "result" : "reload",
+    "step" : "p-02-reload"
+  },
+  {
+    "result" : "{\"stillSignedIn\":true,\"cookieReadableByJs\":false}",
+    "step" : "p-03-after-reload"
+  },
+  {
+    "result" : "{\"picker\":true,\"options\":[\"Svi portfelji\",\"Osnovni\",\"Novi Sad (test)\"]}",
+    "step" : "p-04-portfolio"
+  },
+  {
+    "result" : "{\"portfolioPicker\":\"yes\",\"list\":[\"TEKST Prodaje se trosoban stan, 68 m2, 4. spra · O\",\"PDF own-listing.pdf · Oglas \/ agentUkloni\",\"FOTOGRAFIJA facade.png · Oglas \/ agent · privatniU\",\"LINK https:\/\/listing.example.org\/stan-novi-sadUklo\"],\"fictionalNote\":true,\"sw\":\"390\/390\"}",
+    "step" : "p-05-materials"
+  },
+  {
+    "result" : "{\"msg\":\"Potvrdite da su materijali izmišljeni. Prava dokumenta se u probnoj verziji ne primaju.\"}",
+    "step" : "p-06-no-confirm"
+  },
+  {
+    "result" : "{\"overview\":true,\"title\":\"Stan\",\"label\":\"Analiza po pravilima (nije AI)\",\"protection\":\"public:not_sent,public:not_sent,private:not_sent,public:not_sent\",\"msg\":\"\",\"sw\":\"390\/390\"}",
+    "step" : "p-07-analyse"
+  },
+  {
+    "result" : "{\"cards\":1,\"saved\":\"Sačuvano\",\"sw\":\"390\/390\"}",
+    "step" : "p-08-inspect"
+  },
+  {
+    "result" : "reload",
+    "step" : "p-09-reload-case"
+  },
+  {
+    "result" : "{\"entries\":0,\"checked\":\"attention\",\"note\":\"Mrlja kod prozora (test).\"}",
+    "step" : "p-10-restored"
+  },
+  {
+    "result" : "{\"html\":200,\"noteInHtml\":true,\"personInHtml\":false,\"pdf\":\"200 application\/pdf 50578\",\"pdfMagic\":\"%PDF\"}",
+    "step" : "p-11-report"
+  },
+  {
+    "result" : "{\"script\":\"Latinica:false|Ћирилица:true\",\"sw\":\"390\/390\",\"text\":\" Your Little Engineer ПРЕГЛЕД НЕКРЕТНИНЕ RU SR EN HE Писмо: Latinica Ћирилица Зидови и фасада Добродошли назад. Ништа ни\"}",
+    "step" : "p-12-cyr"
+  },
+  {
+    "result" : "{\"lang\":\"ru\",\"dir\":\"ltr\",\"scriptSwitch\":0,\"sw\":\"390\/390\",\"text\":\" Your Little Engineer ОСМОТР НЕДВИЖИМОСТИ RU SR EN HE Стены и фасад Отметьте, что видно. Скрытое я н\"}",
+    "step" : "p-13-ru"
+  },
+  {
+    "result" : "{\"lang\":\"en\",\"dir\":\"ltr\",\"sw\":\"390\/390\",\"text\":\" Your Little Engineer PROPERTY WALK-THROUGH RU SR EN HE Walls & facade Mark what you can see. I cann\"}",
+    "step" : "p-14-en"
+  },
+  {
+    "result" : "{\"lang\":\"he\",\"dir\":\"rtl\",\"sw\":\"390\/390\",\"text\":\" Your Little Engineer בדיקת נכס RU SR EN HE קירות וחזית סמנו מה רואים. דברים נסתרים אני לא רואה. פרי\"}",
+    "step" : "p-15-he"
+  },
+  {
+    "result" : "{\"signedOut\":true}",
+    "step" : "p-16-signout"
+  },
+  {
+    "result" : "{\"codeField\":true,\"inputmode\":\"numeric\",\"msg\":\"Ако је адреса исправна, код је послат. Код важи неколико минута.\",\"resendDisabled\":true,\"sw\":\"390\/390\"}",
+    "step" : "b-send"
+  },
+  {
+    "result" : "{\"cabinet\":true,\"msg\":\"\",\"text\":\" Your Little Engineer ПРЕГЛЕД НЕКРЕТНИНЕ RU SR EN HE Писмо: Latinica Ћирилица Моје некретнине Овде ће бити ваше некретнине. Почнимо од прве.\"}",
+    "step" : "b-code"
+  },
+  {
+    "result" : "{\"cabinet\":true,\"already\":true}",
+    "step" : "b-code2"
+  },
+  {
+    "result" : "{\"bAccessToA\":[404,404,404,404],\"bEntries\":0,\"shown\":0}",
+    "step" : "p-17-b-isolation"
+  }
+]

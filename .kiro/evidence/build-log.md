@@ -216,3 +216,9 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Real Neon Auth e-mail OTP verified through the app on localhost with Neon development: 38/38 live checks incl. two accounts and RLS. Two defects fixed.
 - Published Preview sign-in blocked until the Preview address is a trusted domain of the auth branch.
 - Tests: offline 271 / 264 / 0 / 7 skipped; live 140 / 140 / 0 / 0.
+
+## 2026-11-21 — K-018 live Preview acceptance with real OTP (Kiro Crew)
+
+- Code SHA `af14e11` (local-only, not pushed). Preview `dpl_FKawZKKp1xiEMCBNUTZi684aLSci`, https://yle-k018-preview.vercel.app.
+- Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence: agent-written run note + screenshots → EVIDENCE INCOMPLETE (v0.3 07).
+- Published app: real Neon Auth e-mail OTP works; full own-materials scenario passes in a real browser and through the API (37/37); second account 404; RLS checked on Neon development. Status: DEPLOYED — AWAITING OWNER ACCEPTANCE.

@@ -177,3 +177,4 @@ The K-016 link-token flow and own session tables were replaced before any migrat
 | Defects found by the live run and fixed | cookie name toward Neon on local http; two listings with different areas blocked the research (422) | commit `af14e11` |
 | Published Preview `dpl_FKawZKKp1xiEMCBNUTZi684aLSci` | sign-in blocked: Neon Auth answers `INVALID_ORIGIN` until the Preview address is a trusted domain | Preview |
 Credits used: not recorded here (no credit data available to the agent).
+- Published Preview after the trusted domain (2026-11-21): real OTP and full own-materials scenario pass in a browser (WebKit 390 px) and through the API (37/37); second account 404. Deployment `dpl_FKawZKKp1xiEMCBNUTZi684aLSci`.
