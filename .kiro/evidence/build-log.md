@@ -243,3 +243,10 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Live Production (text material): API 17/17 PASS; browser scenario OK in RU/SR/EN/HE. PDF/photo upload FAIL: 503 `storage_unavailable` (no S3 in Production).
 - Offline `npm test` 275 / 268 pass / 0 fail / 7 skipped.
 - Status: DEPLOYED — AWAITING OWNER ACCEPTANCE, blocked on S3 for files. EVIDENCE INCOMPLETE (agent note without export). Details: `.kiro/evidence/runs/K-018/RUN.md`.
+
+## K-018 Production files (S3) — 2026-11-22 (agent-written)
+
+- Base SHA `9c647ba`; evidence commit local-only, see run note. Not pushed.
+- `S3_PREFIX` in Production corrected to `kiro-property-intelligence/`. Deploy `dpl_FPL88GHqLcpBzVgAuhHcD7gti9ST`.
+- Live Production: PDF and photo upload, AI reading of both, plan, AI report, PDF — 16/17 PASS; the one FAIL is the second account's OTP mail (Neon shared sender rate limit).
+- Status: DEPLOYED — AWAITING OWNER ACCEPTANCE. EVIDENCE INCOMPLETE (agent note without export). Details: `.kiro/evidence/runs/K-018/RUN.md`.

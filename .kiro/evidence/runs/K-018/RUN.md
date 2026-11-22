@@ -190,3 +190,16 @@
 - FAIL on Production: PDF and photo upload → 503 `storage_unavailable` (no S3 variables; no S3 key for a production prefix available to the agent).
 - Open: `vercel.json` `git.deploymentEnabled.main=false` contradicts R3 (CI/CD); shared Neon mail sender rate limit.
 - Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence class: agent note without export → EVIDENCE INCOMPLETE (v0.3 07).
+
+## K-018 Production files (S3) (agent-written note, 2026-11-22)
+
+- MASTER extended the existing S3 key variables to Preview + Production and added the S3 config variables for Production.
+- Found: Production `S3_PREFIX` was `kiro-property-intelligence` (no slash); the code requires exactly `kiro-property-intelligence/` (`modules/inspection-case/evidence/s3.ts`). The value in the agent's earlier request was wrong. Fixed with `vercel env update S3_PREFIX production` (config value, not a secret). `S3_ENVIRONMENT=production`, so the object scope is `just2digi-infrastructure/kiro-property-intelligence/production/`.
+- Key values are Sensitive in Vercel and cannot be pulled locally; a local probe got 403 with the placeholder values (expected). The key was checked through the deployment.
+- Deploy: `npx vercel deploy --prod --yes` → `dpl_FPL88GHqLcpBzVgAuhHcD7gti9ST`, Ready, alias https://kiro-property-intelligence.vercel.app. Code SHA `9c647ba` (no code change).
+- Test script: `scripts/live-otp-scenario.ts` now retries mail.tm domains on 429.
+- Live on Production (`scripts/live-ai-scenario.ts`, real OTP, real gpt-5-mini, fictional PNG floor plan + image-only scanned PDF): 16/17 PASS. Upload + analysis 201 in 48 s; both files sent to the AI and read (photo: area_m2, heating; scan: rooms, area_m2, year_built); 8 facts; plan 6/6/6; AI report 201 in 14 s; PDF 72142 bytes. This proves put and get under the Production prefix.
+- FAIL: second account (B) got no OTP mail in 120 s (shared Neon mail sender rate limit); the isolation step did not run in this run. Isolation on Production was verified in the earlier text run (404 ×3).
+- Earlier attempts: mail.tm 429 (2 runs), A mail not delivered (1 run).
+- Evidence: `ai-production/files-ai-result-ru.json`, `files-ai-report-ru.html`, `files-ai-report-ru.pdf`.
+- Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence class: agent note without export → EVIDENCE INCOMPLETE (v0.3 07).

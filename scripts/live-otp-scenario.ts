@@ -16,7 +16,12 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export async function inbox() {
   const j = async (r: Response) => { const t = await r.text(); try { return JSON.parse(t); } catch { return {}; } }; // mail.tm can answer 429 with an empty body
-  const dom = (await j(await fetch(M + '/domains')))['hydra:member'][0].domain;
+  let dom: string | undefined;
+  for (let i = 0; i < 10 && !dom; i++) { // mail.tm rate limit (429): wait and retry
+    if (i) await sleep(5000);
+    dom = (await j(await fetch(M + '/domains')))['hydra:member']?.[0]?.domain;
+  }
+  if (!dom) throw new Error('mail.tm domains unavailable (rate limit)');
   const address = `yle-k018-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}@${dom}`;
   const password = Math.random().toString(36).slice(2) + 'Aa1!';
   await fetch(M + '/accounts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ address, password }) });
