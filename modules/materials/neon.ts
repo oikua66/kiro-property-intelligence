@@ -50,11 +50,20 @@ export interface MaterialStore {
   markSent(caseId: string, sourceIds: string[]): Promise<void>;
   aiRunsSince(since: Date): Promise<number>;
   recordAiRun(r: { accountId: string | null; caseId: string | null; provider: string; model: string | null; inputChars: number; outcome: 'used' | 'failed' }): Promise<void>;
+  /** v0.3 rev2 06 §4a (R5): the user's confirmation (fact, date, terms version). Migration 20261122000000. */
+  recordConfirmation(c: { accountId: string; caseId: string | null; termsVersion: string; fictional: boolean; materials: number }): Promise<void>;
 }
 
 /** Neon storage for material metadata and AI runs (migration 20261119010000, not applied). */
 export class NeonMaterialRepository implements MaterialStore {
   constructor(private readonly pool: Pool) {}
+
+  async recordConfirmation(c: { accountId: string; caseId: string | null; termsVersion: string; fictional: boolean; materials: number }): Promise<void> {
+    await this.pool.query(
+      'insert into public.processing_confirmations(account_id, case_id, terms_version, fictional_declared, materials_count) values ($1,$2,$3,$4,$5)',
+      [c.accountId, c.caseId, c.termsVersion, c.fictional, c.materials],
+    );
+  }
 
   async insert(r: MaterialRow): Promise<void> {
     await this.pool.query(

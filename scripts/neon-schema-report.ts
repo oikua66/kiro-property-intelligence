@@ -2,10 +2,9 @@
 // No writes: one read-only transaction (`set transaction read only`), catalog queries only, no row content printed.
 // Usage: node --env-file=.env.k002 node_modules/.bin/tsx scripts/neon-schema-report.ts --confirm-test-branch
 import { createNeonPool } from '../modules/storage/neon';
-import { assertTestBranch } from './neon-guard';
+import { scriptDatabaseUrl } from './neon-guard';
 
-if (!process.argv.includes('--confirm-test-branch')) { console.error('Refusing: pass --confirm-test-branch.'); process.exit(1); }
-const pool = createNeonPool(assertTestBranch(process.env.K002_DATABASE_URL), 1);
+const pool = createNeonPool(scriptDatabaseUrl().url, 1);
 async function main(): Promise<void> {
   const c = await pool.connect();
   try {

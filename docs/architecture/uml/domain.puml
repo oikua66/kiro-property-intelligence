@@ -191,6 +191,11 @@ package "Accounts and portfolios (K-016 revised in K-018; migrations 20261119000
     .. table: account_deletion_requests ..
     status : requested (execution manual)
   }
+  class ProcessingConfirmation <<implemented>> {
+    .. table: processing_confirmations ..
+    v0.3 rev2 06 §4a: fact, date, terms_version,
+    fictional_declared (until O6/O7)
+  }
   note "RLS (20261120010000): role yle_app without BYPASSRLS;\napp.account_id per transaction; API pool rlsPool (DB_RLS=on):\nsigned-in requests run as yle_app (tested on PGlite)" as RlsNote
 }
 
@@ -234,6 +239,7 @@ ClientPortfolio "1" -- "*" PortfolioEntry
 PortfolioEntry "0..1" -- "1" InspectionCase : owner of
 PortfolioEntry "*" -- "1" PropertyRecordRow
 Account "1" -- "*" AccountDeletionRequest
+Account "1" -- "*" ProcessingConfirmation
 InspectionCase "1" -- "*" CaseMaterial
 CaseMaterial "1" -- "*" MaterialDerivative : protected copy
 CaseMaterial ..> FreeOverview : masked text becomes a source

@@ -17,7 +17,7 @@ test('approved development endpoint is accepted (direct and pooled)', () => {
 
 test('production endpoint is blocked, direct and pooled, any case', () => {
   for (const u of [url(PROD), url(`${PROD}-pooler`), url(PROD.toUpperCase())]) {
-    assert.throws(() => assertAllowedEndpoint(u), (e: unknown) => e instanceof EndpointBlockedError && /Production/.test((e as Error).message));
+    assert.throws(() => assertAllowedEndpoint(u), (e: unknown) => e instanceof EndpointBlockedError && /another environment/.test((e as Error).message));
   }
 });
 
@@ -82,4 +82,18 @@ test('runtime check: matching endpoint passes and is verified once', async () =>
   await guarded.query('select 1');
   await guarded.query('select 2');
   assert.equal(seen.filter((s) => /neon\.endpoint_id/.test(s)).length, 1);
+});
+
+test('v0.3 rev2 (owner-authorized Production, 2026-11-22): each environment may use only its own branch', () => {
+  const PRODU = 'ep-damp-thunder-bafjcqqo', DEVU = 'ep-wispy-shadow-baejj19w';
+  const u = (ep: string) => `postgresql://u:p@${ep}-pooler.c-8.eu-central-1.aws.neon.tech/neondb?sslmode=require`;
+  const prod = defaultPolicy({ VERCEL_ENV: 'production' } as NodeJS.ProcessEnv);
+  assert.equal(assertAllowedEndpoint(u(PRODU), prod), PRODU, 'Vercel Production uses the production branch');
+  assert.throws(() => assertAllowedEndpoint(u(DEVU), prod), EndpointBlockedError, 'Production never writes to development');
+  assert.equal(prod.branch, 'br-dawn-rain-baxex8ar');
+  for (const env of [{}, { VERCEL_ENV: 'preview' }, { VERCEL_ENV: 'development' }, { NEON_ALLOWED_ENDPOINT: PRODU }]) {
+    assert.throws(() => assertAllowedEndpoint(u(PRODU), defaultPolicy(env as NodeJS.ProcessEnv)), EndpointBlockedError, `production refused for ${JSON.stringify(env)}`);
+  }
+  assert.equal(assertAllowedEndpoint(u(PRODU), defaultPolicy({ YLE_DB_TARGET: 'production' } as NodeJS.ProcessEnv)), PRODU, 'owner-authorized script');
+  assert.deepEqual(defaultPolicy({ VERCEL_ENV: 'production', NEON_ALLOWED_ENDPOINT: DEVU } as NodeJS.ProcessEnv).allowed, [], 'narrowing cannot open development in Production');
 });

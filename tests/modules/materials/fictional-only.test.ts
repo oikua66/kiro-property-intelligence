@@ -40,7 +40,7 @@ test('fictional-only mode: env flag, page notice and checkbox in RU/SR/EN/HE; no
     });
     const d = dom.window.document;
     assert.match(d.querySelector('[data-m=fictional-note]')!.textContent!, re, lang);
-    assert.ok(d.querySelector('[data-m=fictional]'), lang + ' checkbox');
+    assert.match(d.querySelector('[data-m=confirm]')!.parentElement!.textContent!, /izmišljen|вымышлен|fictional|בדיוני/, lang + ': one confirmation checkbox also declares the materials fictional');
   }
   const dom = new JSDOM(renderInspectionPage(), { runScripts: 'dangerously', url: 'http://page.local/', beforeParse(win: any) { win.fetch = async () => new Response('{}', { status: 503 }); win.scrollTo = () => undefined; } });
   assert.equal(dom.window.document.querySelector('[data-m=fictional-note]'), null);

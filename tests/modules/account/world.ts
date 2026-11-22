@@ -1,5 +1,6 @@
 import { createServer, type Server } from 'node:http';
 import type { Pool } from 'pg';
+import { TERMS_VERSION } from '../../../modules/materials/terms';
 import type { AddressInfo } from 'node:net';
 import { createAccountHandler, NeonAccountRepository, NeonAuthOtpProvider, type AuthRuntime } from '../../../modules/account';
 import { createCaseHandler, NeonCaseRepository } from '../../../modules/inspection-case';
@@ -72,7 +73,13 @@ export function client(w: World) {
     if (jar.size) headers.cookie = cookieHeader();
     let payload: BodyInit | undefined;
     if (body instanceof Uint8Array) payload = body as never;
-    else if (body !== undefined) { headers['content-type'] = 'application/json'; payload = JSON.stringify(body); }
+    else if (body !== undefined) {
+      headers['content-type'] = 'application/json';
+      // The page always sends the user's confirmation (06 §4a); tests that check the refusal pass `confirmation: null`.
+      let b = body as Record<string, unknown>;
+      if (/action=analyze/.test(path) && b && typeof b === 'object' && !('confirmation' in b)) b = { ...b, confirmation: { terms_version: TERMS_VERSION } };
+      payload = JSON.stringify(b);
+    }
     const r = await fetch(w.base() + path, { method, headers, body: payload });
     for (const sc of r.headers.getSetCookie()) {
       const [nv, ...attrs] = sc.split(';');

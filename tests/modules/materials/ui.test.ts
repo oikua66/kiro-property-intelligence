@@ -42,7 +42,9 @@ async function page(answer: 'ok' | '422' | '415' = 'ok') {
   });
   const d = dom.window.document, w = dom.window as any;
   const until = async (fn: () => boolean, label: string) => { const t = Date.now(); while (Date.now() - t < 4000) { if (fn()) return; await sleep(15); } throw new Error('timeout ' + label + ': ' + d.getElementById('app')!.textContent!.slice(0, 300)); };
-  const click = (sel: string) => (d.querySelector(sel) as HTMLElement).click();
+  // the user confirms lawful provision and the processing terms before every analysis (v0.3 rev2 06 §4a)
+  const confirm = () => { const c = d.querySelector('[data-m=confirm]') as HTMLInputElement | null; if (c && !c.checked) { c.checked = true; c.dispatchEvent(new w.Event('change')); } };
+  const click = (sel: string) => { if (sel === '[data-m=run]') confirm(); (d.querySelector(sel) as HTMLElement).click(); };
   await until(() => !!d.querySelector('[data-new=research]'), 'portfolio');
   click('[data-new=research]');
   await until(() => !!d.querySelector('[data-m=run]'), 'materials view');
@@ -100,4 +102,17 @@ test('honest messages: not enough information (with what is missing), unsupporte
   b.click('[data-m=sample-house]');
   b.click('[data-m=run]');
   await b.until(() => /not supported. Use PDF, JPEG, PNG or WebP/.test(b.d.getElementById('app')!.textContent!), '415 message');
+});
+
+test('v0.3 rev2 06 §4a: without the confirmation nothing is sent; the request carries the terms version', async () => {
+  const p = await page();
+  p.click('[data-m=sample-house]');
+  (p.d.querySelector('[data-m=run]') as HTMLElement).click(); // no confirmation ticked
+  assert.match(p.d.querySelector('[data-m=msg]')!.textContent!, /Please confirm that you may provide the materials/);
+  assert.equal(p.calls.filter((c: any) => /action=analyze/.test(c.url)).length, 0, 'nothing sent');
+  assert.match(p.d.querySelector('[data-m=terms-version]')!.textContent!, /processing-terms-draft-2026-11-22/);
+  p.click('[data-m=run]');
+  await p.until(() => p.calls.some((c: any) => /action=analyze/.test(c.url)), 'sent after confirming');
+  const body = p.calls.find((c: any) => /action=analyze/.test(c.url))!.body;
+  assert.deepEqual(body.confirmation, { terms_version: 'processing-terms-draft-2026-11-22', fictional: false });
 });

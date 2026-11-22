@@ -12,6 +12,7 @@ import { IntakeError } from '../property-intake/service';
 import { localizeOverview, parseDisplayLang } from '../property-intake/overview-i18n';
 import type { AIAnalysisProvider } from '../property-intake/types';
 import type { MaterialStore } from './neon';
+import { TERMS_VERSION } from './terms';
 import { analyze, prepareMaterials, protectSources, sourcesFromOverview, withAnalysis, type AIGate, type PreparedMaterial } from './pipeline';
 
 export interface MaterialsHandlerDeps {
@@ -90,9 +91,14 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
       const lang = parseLang(body.lang);
       const shown = parseDisplayLang(body.display_lang); // K-018: display copy only
       const prepared = prepareMaterials(body.materials ?? []);
-      // Jury release (v0.3 06 §9): until the privacy gate is passed, own materials are accepted only when the user
-      // confirms they are fictional test materials. Prepared samples need no confirmation. Server-side, not just UI.
-      if (deps.fictionalOnly?.() && !who.admin && body.fictional_confirmed !== true && prepared.some((m) => m.kind !== 'sample')) {
+      // v0.3 rev2 06 §4a (R5): one confirmation for every material, whatever its source: the user may provide it and
+      // accepts the processing terms (version recorded). Until O6/O7 are closed (06 §9) the same confirmation also
+      // declares the materials fictional (MATERIALS_MODE=fictional_only, a temporary measure). Server-side.
+      const conf = (body.confirmation && typeof body.confirmation === 'object' ? body.confirmation : {}) as { terms_version?: unknown; fictional?: unknown };
+      const confirmed = conf.terms_version === TERMS_VERSION;
+      const fictional = conf.fictional === true || body.fictional_confirmed === true;
+      if (!who.admin && owner && !confirmed) return send(res, 400, { error: 'confirmation_required', terms_version: TERMS_VERSION });
+      if (deps.fictionalOnly?.() && !who.admin && !fictional && prepared.some((m) => m.kind !== 'sample')) {
         return send(res, 400, { error: 'fictional_confirmation_required' });
       }
       const storage = deps.storage();
@@ -186,6 +192,7 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
         }
       }
       const materials = await deps.materials().list(targetCase);
+      if (owner && confirmed) await deps.materials().recordConfirmation({ accountId: owner.account.id, caseId: targetCase, termsVersion: TERMS_VERSION, fictional, materials: prepared.length });
       return send(res, caseId ? 200 : 201, { ...(created ? created as object : {}), caseId: targetCase, overview: localizeOverview(result.overview, shown), analysis: ran.analysis, materials });
     } catch (e) {
       if (e instanceof ValidationError) return send(res, 400, { error: e.message });

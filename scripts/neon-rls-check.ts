@@ -3,10 +3,9 @@
 // Usage: node --env-file=.env.k002 node_modules/.bin/tsx scripts/neon-rls-check.ts --confirm-test-branch
 import { randomUUID } from 'node:crypto';
 import { createNeonPool } from '../modules/storage/neon';
-import { assertTestBranch } from './neon-guard';
+import { scriptDatabaseUrl } from './neon-guard';
 
-if (!process.argv.includes('--confirm-test-branch')) { console.error('Refusing: pass --confirm-test-branch'); process.exit(1); }
-const pool = createNeonPool(assertTestBranch(process.env.K002_DATABASE_URL), 1);
+const pool = createNeonPool(scriptDatabaseUrl().url, 1);
 const TABLES = ['inspection_cases', 'properties', 'case_events', 'case_checklist_items', 'accounts', 'client_portfolios', 'case_materials'];
 
 async function main(): Promise<void> {

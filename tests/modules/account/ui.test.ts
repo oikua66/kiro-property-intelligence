@@ -149,6 +149,7 @@ test('several portfolios: filter, create, and the new research goes to the chose
   (p.d.querySelector('[data-m=add-text]') as HTMLElement).click();
   await p.until(() => /private/.test(p.d.querySelector('[data-m=list]')!.textContent!), 'private tag');
   const xa = p.d.querySelector('[data-m=exact-address]') as HTMLInputElement; xa.checked = true; xa.dispatchEvent(new p.w.Event('change'));
+  const cf = p.d.querySelector('[data-m=confirm]') as HTMLInputElement; cf.checked = true; cf.dispatchEvent(new p.w.Event('change'));
   (p.d.querySelector('[data-m=run]') as HTMLElement).click();
   await p.until(() => !!p.d.querySelector('[data-ov=protection]'), 'overview with protection');
   const a = p.calls.find((c) => c.url === '/api/materials?action=analyze')!;

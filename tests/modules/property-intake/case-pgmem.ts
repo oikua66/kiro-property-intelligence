@@ -66,6 +66,9 @@ export function createCasePool(): Pool {
       account_id uuid, case_id uuid, provider text not null, model text, input_chars integer not null, outcome text not null);
     create table account_deletion_requests (id uuid primary key default gen_random_uuid(), account_id uuid not null references accounts(id) on delete cascade,
       status text not null default 'requested', requested_at timestamptz not null default clock_timestamp());
+    create table processing_confirmations (id uuid primary key default gen_random_uuid(), account_id uuid not null references accounts(id) on delete cascade,
+      case_id uuid, terms_version text not null, scope text not null default 'materials', fictional_declared boolean not null default false,
+      materials_count integer not null default 0, confirmed_at timestamptz not null default clock_timestamp());
   `);
   const { Pool: MemPool } = db.adapters.createPg();
   return new MemPool() as unknown as Pool;

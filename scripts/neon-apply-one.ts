@@ -4,14 +4,14 @@
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { createNeonPool } from '../modules/storage/neon';
-import { assertTestBranch } from './neon-guard';
+import { scriptDatabaseUrl } from './neon-guard';
 
 const file = process.argv[2];
-if (!file || !process.argv.includes('--confirm-test-branch') || !/^\d{14}_[a-z0-9_]+\.sql$/.test(basename(file))) {
+if (!file || !(process.argv.includes('--confirm-test-branch') || process.argv.includes('--confirm-production')) || !/^\d{14}_[a-z0-9_]+\.sql$/.test(basename(file))) {
   console.error('Refusing: pass infra/database/neon/<migration>.sql and --confirm-test-branch (test branch only).');
   process.exit(1);
 }
-const pool = createNeonPool(assertTestBranch(process.env.K002_DATABASE_URL), 1);
+const pool = createNeonPool(scriptDatabaseUrl().url, 1);
 async function main(): Promise<void> {
   const c = await pool.connect();
   try {
