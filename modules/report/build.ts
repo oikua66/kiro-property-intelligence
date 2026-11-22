@@ -5,6 +5,7 @@ import type { SellerQuestionView } from '../inspection-case/questions/types';
 import type { FreeOverview } from '../property-intake/types';
 import { OverviewLocalizer } from '../property-intake/overview-i18n';
 import { reportStrings } from './i18n';
+import { latestDraft } from './ai-draft';
 import type { ReportEntry, ReportLang, ReportPhoto, ReportSnapshot } from './types';
 
 export interface PhotoBytes { bytes: Buffer; contentType: string }
@@ -208,6 +209,7 @@ export async function buildReportSnapshot(input: SnapshotInput): Promise<ReportS
     generator: ov ? { provider: ov.generator.provider, kind: ov.generator.kind } : null,
     summary,
     sections: { observed, documented, claimed, reasoning, unknown, noIssue, specialists, nextTests, sources },
+    aiDraft: latestDraft(input.aggregate),
     checklist: items.map((i) => ({
       code: i.code, element: i.element, elementLabel: (ELEMENTS[i.element]?.label as unknown as Record<string, string> | undefined)?.[lang] ?? ELEMENTS[i.element]?.label.en ?? i.element,
       title: textOf(i, lang), status: i.status, comment: i.comment, critical: crit(i), basis: i.basis, photoIds: photosOf.get(i.id) ?? [],

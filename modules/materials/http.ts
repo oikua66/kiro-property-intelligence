@@ -135,7 +135,7 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
         record: (outcome, inputChars, model) => deps.materials().recordAiRun({ accountId: owner?.account.id ?? null, caseId, provider: ai.provider!.name, model, inputChars, outcome }),
       };
       let ran;
-      try { ran = await analyze(sources, gate, log, { classes, exactAddressForAI: body.exact_address_for_ai === true }); } catch (e) { if (e instanceof IntakeError) throw new ValidationError(e.message); throw e; }
+      try { ran = await analyze(sources, gate, log, { classes, exactAddressForAI: body.exact_address_for_ai === true, lang: shown ?? lang }); } catch (e) { if (e instanceof IntakeError) throw new ValidationError(e.message); throw e; }
       const result = withAnalysis(ran.result, ran.analysis);
       const sent = new Set(ran.analysis.sent.map((s) => s.sourceId));
 

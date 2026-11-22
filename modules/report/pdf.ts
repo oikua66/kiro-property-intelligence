@@ -2,6 +2,7 @@ import { createRequire } from 'node:module';
 import PDFDocument from 'pdfkit';
 import { stripControls, visualRunsRtl } from './bidi';
 import { reportStrings } from './i18n';
+import { DRAFT_LABELS } from './ai-draft';
 import type { EntryKind, ReportEntry, ReportSnapshot } from './types';
 
 // Real vector PDF made with pdfkit (MIT). Fonts: DejaVu Sans (free licence, Latin + Cyrillic + Hebrew) from node_modules,
@@ -185,6 +186,17 @@ export function renderReportPdf(s: ReportSnapshot): Promise<Buffer> {
   heading(S.summary);
   plainList(s.summary.lines);
   if (!s.overviewAvailable) { doc.font('R').fontSize(10).fillColor(C.muted); T(S.noOverview, X, doc.y, { width: W }); }
+  // K-018 function C: AI preliminary report (only when a draft exists)
+  if (s.aiDraft) {
+    const d = s.aiDraft, L = DRAFT_LABELS[(s.lang in DRAFT_LABELS ? s.lang : 'en') as keyof typeof DRAFT_LABELS];
+    heading(L.title);
+    doc.font('R').fontSize(9).fillColor(C.muted); T(`${L.note} (${d.model}, ${d.generatedAt.slice(0, 10)})`, X, doc.y, { width: W }); doc.moveDown(0.3);
+    doc.font('R').fontSize(10).fillColor(C.ink); T(d.summary, X, doc.y, { width: W }); doc.moveDown(0.3);
+    for (const [h, xs] of [[L.established, d.established], [L.contradictions, d.contradictions], [L.risks, d.risks], [L.unknowns, d.unknowns], [L.nextSteps, d.nextSteps]] as const) {
+      if (!xs.length) continue;
+      doc.font('B').fontSize(10).fillColor(C.ink); T(h, X, doc.y, { width: W }); plainList([...xs]);
+    }
+  }
 
   const sec = s.sections;
   heading(S.h.observed, 'observed'); entries(sec.observed);

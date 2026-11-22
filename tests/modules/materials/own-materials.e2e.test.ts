@@ -64,11 +64,11 @@ test('own materials end to end: OTP sign-in → own portfolio → text + PDF + p
     assert.equal(prot[byKind('text').sourceId].sourceClass, 'public');
     assert.equal(prot[r.json.materials.find((m: any) => m.role === 'seller').sourceId].sourceClass, 'mixed');
     assert.equal(prot[byKind('pdf').sourceId].sourceClass, 'mixed');
-    assert.equal(prot[byKind('image').sourceId].sourceClass, 'private');
-    assert.equal(prot[byKind('image').sourceId].aiAllowed, false, 'photos never go to the AI');
+    assert.equal(prot[byKind('image').sourceId].sourceClass, 'mixed', 'v0.3 rev2: not private by kind (a photo counts as mixed: property facts kept, people protected)');
+    assert.equal(prot[byKind('image').sourceId].aiAllowed, true, 'v0.3 rev2 (R6): photos go to the AI');
     assert.equal(prot[byKind('url').sourceId].aiAllowed, false, 'the link is not fetched');
     assert.equal(r.json.analysis.addressForAI, 'withheld');
-    const sent = ai.calls.map((c) => c.body.messages[1].content as string).join('\n');
+    const sent = ai.calls.map((c) => JSON.stringify(c.body.messages[1].content)).join('\n');
     assert.match(sent, /140 m2/, 'property facts reach the AI');
     assert.match(sent, /Agencija Kvadrat Test, tel\. \+381 21 555 0101/, 'public listing: agency business contact kept');
     assert.doesNotMatch(sent, /Petar|Testović|765 4321|111 2222|0101990710011/, 'private persons, phones and ID numbers protected');
@@ -115,6 +115,16 @@ test('own materials end to end: OTP sign-in → own portfolio → text + PDF + p
     assert.equal(pdfR.status, 200);
     assert.equal(Buffer.from(await pdfR.arrayBuffer()).subarray(0, 4).toString(), '%PDF');
 
+    // 7b. K-018 function C: AI preliminary report — one call, saved as a case event, shown in HTML and PDF
+    const draft = await a.call('POST', `/api/report?action=ai_draft&id=${caseId}&lang=en`);
+    assert.equal(draft.status, 201, draft.text.slice(0, 200));
+    assert.match(draft.json.draft.summary, /Preliminary summary/);
+    assert.ok(draft.json.draft.nextSteps.some((x: string) => /Recheck/.test(x)), 'the inspection results reach the draft');
+    const html2 = await a.call('GET', `/api/report?id=${caseId}&format=html`);
+    assert.match(html2.text, /id="ai-draft"/); assert.match(html2.text, /Preliminary summary/);
+    const pdf2 = await fetch(`${w.base()}/api/report?id=${caseId}&format=pdf`, { headers: { cookie: a.cookie! } });
+    assert.equal(pdf2.status, 200);
+    assert.equal((await b.call('POST', `/api/report?action=ai_draft&id=${caseId}&lang=en`)).status, 404, 'other account cannot');
     // 8. another account: nothing of A's research is visible or changeable
     const denied = [
       await b.call('GET', `/api/case?id=${caseId}`),

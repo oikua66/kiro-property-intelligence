@@ -88,6 +88,8 @@ export interface ReportSnapshot {
     nextTests: string[];
     sources: ReportEntry[];
   };
+  /** K-018 function C: newest AI preliminary report of the case (case event report.ai_draft), or null */
+  aiDraft?: import('./ai-draft').AIReportDraft | null;
   checklist: ReportChecklistRow[];
   questions: ReportQuestionRow[];
   photos: ReportPhoto[];

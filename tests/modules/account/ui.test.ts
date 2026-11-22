@@ -143,7 +143,7 @@ test('several portfolios: filter, create, and the new research goes to the chose
   (p.d.querySelector('[data-new=research]') as HTMLElement).click();
   await p.until(() => !!p.d.querySelector('[data-m=portfolio]'), 'research with portfolio picker');
   assert.equal((p.d.querySelector('[data-m=portfolio]') as HTMLSelectElement).value, PF_WORK, 'the new portfolio is preselected');
-  assert.match(p.d.querySelector('[data-m=image-note]')!.textContent!, /not sent to the AI/);
+  assert.match(p.d.querySelector('[data-m=image-note]')!.textContent!, /The AI reads them/, 'v0.3 rev2: photos go to the AI');
   p.typeIn('[data-m=text]', 'Seller note: house 160 m2 in Novi Sad.');
   (p.d.querySelector('[data-m=text-private]') as HTMLInputElement).checked = true;
   (p.d.querySelector('[data-m=add-text]') as HTMLElement).click();

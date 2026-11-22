@@ -47,9 +47,12 @@ export function validateSources(input: unknown): IntakeSourceInput[] {
     if (text && text.length > MAX_TEXT) throw new IntakeError(`source ${id}: text too long`);
     const fields = s.fields && typeof s.fields === 'object' && !Array.isArray(s.fields) ? (s.fields as Record<string, unknown>) : undefined;
     const lang = s.lang === 'ru' || s.lang === 'sr' || s.lang === 'en' ? s.lang : undefined;
+    const m = s.media as { mime?: unknown; base64?: unknown } | undefined;
+    const media = m && typeof m.base64 === 'string' && ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(String(m.mime))
+      ? { mime: m.mime as NonNullable<IntakeSourceInput['media']>['mime'], base64: m.base64 } : undefined;
     return {
       id, kind: s.kind as IntakeSourceInput['kind'], label: typeof s.label === 'string' ? s.label.slice(0, 120) : id, lang, text, fields,
-      reference: typeof s.reference === 'string' ? s.reference.slice(0, 500) : undefined,
+      reference: typeof s.reference === 'string' ? s.reference.slice(0, 500) : undefined, media,
     };
   });
 }
@@ -59,9 +62,9 @@ export class IntakeService {
   get providerInfo(): { name: string; kind: 'deterministic' | 'ai'; version: string } { return { name: this.provider.name, kind: this.provider.kind, version: this.provider.version }; }
   constructor(private readonly provider: AIAnalysisProvider = new DeterministicAnalysisProvider(), private readonly now: () => Date = () => new Date()) {}
 
-  async analyze(rawSources: unknown): Promise<IntakeResult> {
+  async analyze(rawSources: unknown, opts: { lang?: string } = {}): Promise<IntakeResult> {
     const sources = validateSources(rawSources);
-    const { records, understanding, findings } = await this.provider.analyze(sources);
+    const { records, understanding, findings } = await this.provider.analyze(sources, opts);
     const overview = buildOverview(understanding, records, { provider: this.provider.name, kind: this.provider.kind, version: this.provider.version }, this.now(), findings);
     return { overview, understanding, profile: profileFromUnderstanding(understanding), sources: records };
   }

@@ -49,7 +49,7 @@ test('materials: class per material, protected copy in private storage, AI gets 
     assert.equal(by('Listing').source_class, 'public'); assert.equal(by('Listing').ai_allowed, true); assert.equal(by('Listing').sent_to_ai, true);
     assert.equal(by('Register extract').source_class, 'mixed'); assert.equal(by('Register extract').ai_allowed, true);
     assert.equal(by('My note').source_class, 'private'); assert.equal(by('My note').ai_allowed, false); assert.equal(by('My note').sent_to_ai, false);
-    assert.equal(by('facade.png').source_class, 'private'); assert.equal(by('facade.png').ai_allowed, false);
+    assert.equal(by('facade.png').source_class, 'public'); assert.equal(by('facade.png').ai_allowed, true); // v0.3 rev2 (R6): photos are not private by kind
     // what the (fake) AI received
     assert.equal(ai.calls.length, 1);
     const sent = JSON.stringify(ai.calls[0].body);

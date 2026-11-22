@@ -151,7 +151,7 @@ test('AC6: another user cannot list, add to or re-analyse A\'s case; unauthentic
   } finally { await w.close(); }
 });
 
-test('AC7: unsupported file → 415; image stored but never sent; link recorded, not fetched; no storage → files refused', async () => {
+test('AC7 (rev2): unsupported file → 415; image stored and sent to the AI as an image; link recorded, not fetched; no storage → files refused', async () => {
   const ai = fakeAI();
   const { w, a } = await world({ aiFetch: ai.fetch });
   try {
@@ -162,11 +162,12 @@ test('AC7: unsupported file → 415; image stored but never sent; link recorded,
     const r = await analyze(a, [{ kind: 'sample', sample: 'apartment' }, { kind: 'file', name: 'kitchen.jpg', content_base64: jpeg }, { kind: 'url', url: 'https://example.org/listing/1' }]);
     assert.equal(r.status, 201);
     const img = r.json.materials.find((m: any) => m.kind === 'image'), link = r.json.materials.find((m: any) => m.kind === 'url');
-    assert.equal(img.extraction, 'not_analysed'); assert.equal(img.sentToAI, false); assert.equal(img.status, 'stored');
+    assert.equal(img.sentToAI, true, 'v0.3 rev2: the photo goes to the AI'); assert.equal(img.status, 'stored');
     assert.equal(link.extraction, 'not_supported'); assert.equal(link.status, 'not_stored');
-    const sent = ai.calls[0].body.messages[1].content as string;
-    assert.doesNotMatch(sent, /kitchen|example\.org\/listing/, 'image and link not sent');
-    assert.equal(r.json.analysis.notSent.length, 2);
+    const parts = ai.calls[0].body.messages[1].content as any[];
+    assert.ok(parts.some((x) => x.type === 'image_url'), 'image sent as an attachment');
+    assert.doesNotMatch(JSON.stringify(parts), /example\.org\/listing/, 'link not sent');
+    assert.equal(r.json.analysis.notSent.length, 1);
     assert.equal((await analyze(a, [{ kind: 'text', text: 'x'.repeat(20_001) }])).status, 413);
   } finally { await w.close(); }
   const n = await world({ noStorage: true });

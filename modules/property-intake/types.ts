@@ -20,6 +20,8 @@ export interface IntakeSourceInput {
   text?: string;         // listing_text / seller_statement / official_record
   fields?: Record<string, unknown>; // structured
   reference?: string;    // url or document reference (kept, not fetched)
+  /** v0.3 rev2: photo / PDF bytes for the multimodal AI call only. Never stored in Neon or logged. */
+  media?: { mime: 'image/jpeg' | 'image/png' | 'image/webp' | 'application/pdf'; base64: string };
 }
 
 export interface IntakeSourceRecord {
@@ -148,7 +150,7 @@ export interface AIAnalysisProvider {
   readonly name: string;
   readonly kind: 'deterministic' | 'ai';
   readonly version: string;
-  analyze(sources: IntakeSourceInput[]): Promise<{ records: IntakeSourceRecord[]; understanding: PropertyUnderstanding; findings?: AIFindings; model?: string }>;
+  analyze(sources: IntakeSourceInput[], opts?: { lang?: string }): Promise<{ records: IntakeSourceRecord[]; understanding: PropertyUnderstanding; findings?: AIFindings; model?: string }>;
 }
 
 /** The provider could not give a usable answer (network, HTTP, timeout, invalid output). Message has no content. */

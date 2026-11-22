@@ -45,7 +45,7 @@ export async function startWorld(opts: { perClient?: number; perEmail?: number; 
     '/api/case': createCaseHandler({ apiToken: () => SERVER_TOKEN, repo: () => cases, auth: () => auth }),
     '/api/evidence': createEvidenceHandler({ apiToken: () => SERVER_TOKEN, repo: () => cases, service: () => evidence, auth: () => auth }),
     '/api/questions': createQuestionsHandler({ apiToken: () => SERVER_TOKEN, cases: () => cases, questions: () => questions, auth: () => auth }),
-    '/api/report': createReportHandler({ apiToken: () => SERVER_TOKEN, cases: () => cases, questions: () => null, readPhoto: () => async (id: string) => {
+    '/api/report': createReportHandler({ apiToken: () => SERVER_TOKEN, cases: () => cases, questions: () => null, ai: () => aiProvider, readPhoto: () => async (id: string) => {
       const r = await evidence.read(id); return { bytes: r.bytes, contentType: r.contentType }; }, auth: () => auth }),
   };
   const server: Server = createServer((req, res) => {

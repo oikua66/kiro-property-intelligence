@@ -8,7 +8,11 @@
   ],
   "functions": {
     "api/report.ts": {
-      "includeFiles": "node_modules/{pdfkit/js/data,dejavu-fonts-ttf/ttf}/**"
+      "includeFiles": "node_modules/{pdfkit/js/data,dejavu-fonts-ttf/ttf}/**",
+      "maxDuration": 300
+    },
+    "api/materials.ts": {
+      "maxDuration": 300
     }
   }
 }

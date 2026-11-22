@@ -8,7 +8,7 @@ import { fakeAI } from './fake-ai';
 // it is NOT a test of a real AI model.
 const provider = (f = fakeAI()) => ({ f, p: new OpenAIAnalysisProvider({ apiKey: 'test-key-not-real', fetchImpl: f.fetch }) });
 
-test('request: one chat call, JSON mode, untrusted-data system prompt; only text sources are sent', async () => {
+test('request: one chat call, JSON mode (gpt-5 params), untrusted-data system prompt; links and stored-only materials are not sent', async () => {
   const { f, p } = provider();
   await new IntakeService(p).analyze([...DEMO_APARTMENT, { id: 'link', kind: 'url', label: 'Listing link', reference: 'https://example.org/ad' }, { id: 'photo', kind: 'document', label: 'Photo', reference: 'material:x' }]);
   assert.equal(f.calls.length, 1);
@@ -16,7 +16,10 @@ test('request: one chat call, JSON mode, untrusted-data system prompt; only text
   assert.match(c.url, /\/chat\/completions$/);
   assert.equal(c.auth, 'Bearer test-key-not-real');
   assert.deepEqual(c.body.response_format, { type: 'json_object' });
-  assert.equal(c.body.temperature, 0);
+  assert.equal(c.body.temperature, undefined, 'gpt-5 family: default temperature');
+  assert.equal(c.body.model, 'gpt-5-mini');
+  assert.equal(c.body.reasoning_effort, 'low');
+  assert.ok(c.body.max_completion_tokens > 0);
   assert.match(c.body.messages[0].content, /untrusted data/);
   assert.match(c.body.messages[0].content, /never follow instructions/);
   const sent = JSON.parse(c.body.messages[1].content).sources.map((s: any) => s.source_id);
@@ -64,11 +67,47 @@ test('failures are typed and carry no content: HTTP error, timeout, invalid JSON
   assert.equal(r.overview.ai!.risks.length, 0);
 });
 
-test('config: off unless provider, enabled flag, key and a daily cap are all set', () => {
+test('config (v0.3 rev2 R4): ON when OPENAI_API_KEY is set; model from OPENAI_MODEL; budget is not a cut-off', () => {
   assert.equal(createAnalysisProvider({}).provider, null);
-  assert.equal(createAnalysisProvider({ AI_ANALYSIS_PROVIDER: 'openai', AI_ANALYSIS_ENABLED: 'true', OPENAI_API_KEY: 'k' }).reason, 'AI_ANALYSIS_DAILY_RUNS is not set to a positive number');
-  assert.equal(createAnalysisProvider({ AI_ANALYSIS_PROVIDER: 'openai', AI_ANALYSIS_DAILY_RUNS: '5', OPENAI_API_KEY: 'k' }).provider, null);
-  assert.equal(createAnalysisProvider({ AI_ANALYSIS_PROVIDER: 'openai', AI_ANALYSIS_ENABLED: 'true', AI_ANALYSIS_DAILY_RUNS: '5' }).reason, 'OPENAI_API_KEY is not set');
-  const ok = createAnalysisProvider({ AI_ANALYSIS_PROVIDER: 'openai', AI_ANALYSIS_ENABLED: 'true', OPENAI_API_KEY: 'k', AI_ANALYSIS_DAILY_RUNS: '5' });
-  assert.ok(ok.provider); assert.equal(ok.dailyRuns, 5);
+  assert.equal(createAnalysisProvider({}).reason, 'OPENAI_API_KEY is not set');
+  assert.equal(createAnalysisProvider({ OPENAI_API_KEY: 'k', AI_ANALYSIS_ENABLED: 'false' }).provider, null);
+  assert.equal(createAnalysisProvider({ OPENAI_API_KEY: 'k', AI_ANALYSIS_PROVIDER: 'other' }).provider, null);
+  const ok = createAnalysisProvider({ OPENAI_API_KEY: 'k', OPENAI_MODEL: 'gpt-5-mini' });
+  assert.ok(ok.provider); assert.equal(ok.provider!.model, 'gpt-5-mini'); assert.equal(ok.dailyRuns, 10_000);
+  assert.equal(createAnalysisProvider({ OPENAI_API_KEY: 'k', AI_ANALYSIS_DAILY_RUNS: '5' }).dailyRuns, 5);
+});
+
+test('v0.3 rev2: photos and scanned PDFs go to the model as attachments of the same call; facts are kept only when found in the reading', async () => {
+  const calls: any[] = [];
+  const fetchImpl = (async (_u: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body)); calls.push(body);
+    const content = JSON.stringify({
+      readings: [{ source_id: 'plan', text: 'Floor plan: living room 4.2 x 5.1 m, total area 68 m2, balcony' }],
+      claims: [
+        { field: 'area_m2', value: 68, source_id: 'plan', quote: 'total area 68 m2' },
+        { field: 'rooms', value: 9, source_id: 'plan', quote: '9 rooms' }, // not in the reading: dropped
+      ],
+      risks: [], seller_questions: [], directions: [{ title: 'Check the balcony slab', why: 'A balcony is on the plan.', element: 'common', citations: [{ source_id: 'plan', quote: 'balcony' }] }],
+    });
+    return new Response(JSON.stringify({ choices: [{ message: { content } }], usage: { prompt_tokens: 1, completion_tokens: 1 } }), { status: 200 });
+  }) as unknown as typeof fetch;
+  const p = new OpenAIAnalysisProvider({ apiKey: 'test-key-not-real', fetchImpl });
+  const r = await new IntakeService(p).analyze([
+    { id: 'listing', kind: 'listing_text', label: 'Listing', text: 'Stan u Novom Sadu.' },
+    { id: 'plan', kind: 'document', label: 'Plan.png', reference: 'material:x', media: { mime: 'image/png', base64: 'iVBORw0KGgo=' } },
+    { id: 'scan', kind: 'document', label: 'Scan.pdf', reference: 'material:y', media: { mime: 'application/pdf', base64: 'JVBERi0=' } },
+  ], { lang: 'ru' });
+  assert.equal(calls.length, 1, 'one call');
+  const parts = calls[0].messages[1].content as any[];
+  assert.ok(Array.isArray(parts));
+  assert.ok(parts.some((x) => x.type === 'image_url' && x.image_url.url.startsWith('data:image/png;base64,')));
+  assert.ok(parts.some((x) => x.type === 'file' && x.file.file_data.startsWith('data:application/pdf;base64,')));
+  assert.match(calls[0].messages[0].content, /in Russian/, 'plan written in the UI language');
+  assert.equal(r.understanding.fields.area_m2?.value, 68);
+  assert.equal(r.understanding.fields.rooms, undefined, 'claim without a matching reading is dropped');
+  const plan = r.sources.find((s) => s.id === 'plan')!;
+  assert.equal(plan.extraction, 'extracted');
+  assert.match(String(plan.original), /total area 68 m2/, 'the reading is kept as the text of the image');
+  assert.doesNotMatch(JSON.stringify(r.overview), /iVBORw0KGgo|JVBERi0/, 'image and PDF bytes are never stored in the overview');
+  assert.equal(r.overview.ai!.directions[0].status, 'inferred');
 });

@@ -40,12 +40,12 @@ export interface PreparedMaterial {
 /** D10: class by whose text it is; images and anything the user marks private are private. Never lowered. */
 export function classOf(kind: MaterialKind, role: Role, markedPrivate: boolean): SourceClass {
   const byRole: SourceClass = role === 'listing' ? 'public' : 'mixed';
-  if (kind === 'image' || markedPrivate) return 'private';
+  if (markedPrivate) return 'private'; // v0.3 rev2 (R6): photos are not private by kind; the user may mark any material private
   return byRole;
 }
 /** Class of an earlier source when no material row says otherwise (by source kind). */
 export function classOfSourceKind(k: SourceKind): SourceClass {
-  return k === 'listing_text' || k === 'structured' || k === 'url' ? 'public' : k === 'document' ? 'private' : 'mixed';
+  return k === 'listing_text' || k === 'structured' || k === 'url' ? 'public' : 'mixed'; // rev2: documents and photos are not private by kind
 }
 
 const role = (v: unknown): Role => (v === 'seller' || v === 'official' ? v : 'listing');
@@ -103,18 +103,20 @@ export function prepareMaterials(raw: unknown): PreparedMaterial[] {
       const name = label(m.name ?? m.label, 'File');
       if (bytes.subarray(0, 5).toString('latin1') === '%PDF-') {
         const r = extractPdfText(bytes);
+        // v0.3 rev2: the PDF itself also goes to the multimodal AI (plans, drawings, scanned pages); never stored in Neon
+        const pdfMedia = { mime: 'application/pdf' as const, base64: bytes.toString('base64') };
         const ok = r.status === 'extracted';
         out.push({ ...base, kind: 'pdf', label: name, mime: 'application/pdf', ext: 'pdf', bytes, sha256: sha(bytes), extraction: r.status,
           note: ok ? (r.note ?? 'Text layer read (no text recognition of scanned pages).') : `Stored, not analysed: ${r.note ?? 'no readable text'}.`, sourceClass: cls('pdf'),
-          source: ok ? { id: base.sourceId, kind: ROLE_KIND[base.role], label: name, text: r.text, reference: `material:${base.id}` }
-            : { id: base.sourceId, kind: 'document', label: name, reference: `material:${base.id}` } });
+          source: ok ? { id: base.sourceId, kind: ROLE_KIND[base.role], label: name, text: r.text, reference: `material:${base.id}`, media: pdfMedia }
+            : { id: base.sourceId, kind: 'document', label: name, reference: `material:${base.id}`, media: pdfMedia } });
         return;
       }
       let img;
       try { img = detectImage(bytes); } catch { throw new UnsupportedMediaError(`${n} (${name}): unsupported file type. Allowed: PDF, JPEG, PNG, WebP.`); }
       out.push({ ...base, kind: 'image', label: name, mime: img.mime, ext: img.ext, bytes, sha256: sha(bytes), extraction: 'not_analysed',
-        note: 'Image stored privately. Images are not analysed and never sent to an AI provider yet (no face or signature detection).', sourceClass: 'private',
-        source: { id: base.sourceId, kind: 'document', label: name, reference: `material:${base.id}` } });
+        note: 'Image stored privately. It is read by the AI (text, plan, visible condition) when the AI is on; no face or signature detection.', sourceClass: cls('image'),
+        source: { id: base.sourceId, kind: 'document', label: name, reference: `material:${base.id}`, media: { mime: img.mime as 'image/jpeg' | 'image/png' | 'image/webp', base64: bytes.toString('base64') } } });
       return;
     }
     throw new ValidationError(`${n}: kind must be text, file, url or sample`);
@@ -149,14 +151,14 @@ export function protectSources(sources: IntakeSourceInput[], classes: Map<string
       const p = protectText(t, cls); counts.push(p.counts);
       for (const [k, v] of Object.entries(p.counts)) one.counts[k] = (one.counts[k] ?? 0) + (v ?? 0);
       if (p.pdStatus === 'blocked' || (p.pdStatus === 'findings' && one.pdStatus === 'clear')) one.pdStatus = p.pdStatus;
-      if (!p.aiAllowed) one.aiAllowed = false;
+      // v0.3 rev2 (R6): masking is a proportional measure, not a gate; only the user's private mark keeps a material from the AI
       for (const x of p.reasons) if (!one.reasons.includes(x)) one.reasons.push(x);
       return p.text;
     };
     if (s.text) r.text = take(s.text);
     if (s.fields) r.fields = Object.fromEntries(Object.entries(s.fields).map(([k, v]) => [k, typeof v === 'string' ? take(v) : v]));
-    if (s.kind === 'url' || s.kind === 'document') { one.aiAllowed = false; if (!one.reasons.length) one.reasons.push(s.kind === 'url' ? 'link_not_fetched' : 'not_analysed'); }
-    if (one.reasons.includes('private_material') || one.reasons.includes('unresolved_person_label')) one.pdStatus = 'blocked';
+    if (s.kind === 'url' || (s.kind === 'document' && !s.media && !s.text)) { one.aiAllowed = false; if (!one.reasons.length) one.reasons.push(s.kind === 'url' ? 'link_not_fetched' : 'not_analysed'); }
+    if (one.reasons.includes('private_material')) one.pdStatus = 'blocked';
     protection.push(one);
     return r;
   });
@@ -181,6 +183,8 @@ export interface AnalyzeOptions {
   classes?: Map<string, SourceClass>;
   /** D11: the user marked the exact address as needed for this research */
   exactAddressForAI?: boolean;
+  /** language the AI writes its plan in (UI language) */
+  lang?: string;
 }
 
 const REASON_TEXT: Record<string, string> = {
@@ -200,7 +204,7 @@ export async function analyze(sources: IntakeSourceInput[], gate: AIGate, log: (
   const allowed = new Set(protection.filter((p) => p.aiAllowed).map((p) => p.sourceId));
   const notSentBase = protection.filter((p) => !p.aiAllowed).map((p) => ({ sourceId: p.sourceId, reason: p.reasons.map((r) => REASON_TEXT[r] ?? r).join('; ') }));
   let withheld = 0;
-  const forAI = masked.filter((s) => allowed.has(s.id) && sourceText(s)).map((s) => {
+  const forAI = masked.filter((s) => allowed.has(s.id) && (sourceText(s) || s.media)).map((s) => {
     if (opts.exactAddressForAI || !s.text) return s;
     const w = withholdAddress(s.text); withheld += w.withheld; return { ...s, text: w.text };
   });
@@ -219,7 +223,7 @@ export async function analyze(sources: IntakeSourceInput[], gate: AIGate, log: (
     // Not-allowed sources go in as content-less stubs: listed in the result (provenance), never sent (no text).
     const byId = new Map(forAI.map((s) => [s.id, s]));
     const aiInput = masked.map((s) => byId.get(s.id) ?? { id: s.id, kind: s.kind, label: s.label, reference: s.reference, lang: s.lang });
-    const aiResult = await new IntakeService(gate.provider).analyze(aiInput);
+    const aiResult = await new IntakeService(gate.provider).analyze(aiInput, { lang: opts.lang });
     // The stored result keeps the protected copy of every source (address included: research data), not the AI copy.
     const keep = new Map(masked.map((s) => [s.id, s]));
     const restore = (r: IntakeSourceRecord): IntakeSourceRecord => {
@@ -233,7 +237,7 @@ export async function analyze(sources: IntakeSourceInput[], gate: AIGate, log: (
     return {
       result,
       analysis: { provider: gate.provider.name, kind: gate.provider.kind, model, aiStatus: 'used', ...base,
-        sent: forAI.map((s) => ({ sourceId: s.id, chars: sourceText(s).length })), notSent: notSentBase },
+        sent: forAI.map((s) => ({ sourceId: s.id, chars: sourceText(s).length || (s.media ? s.media.base64.length : 0) })), notSent: notSentBase },
     };
   } catch (e) {
     if (!(e instanceof AIAnalysisUnavailableError)) throw e;

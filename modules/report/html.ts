@@ -1,5 +1,6 @@
 import { escapeHtml as esc } from '../renderer/html';
 import { reportStrings } from './i18n';
+import { DRAFT_LABELS } from './ai-draft';
 import type { EntryKind, ReportEntry, ReportPhoto, ReportSnapshot } from './types';
 
 // Field Notebook v0.1 visual direction (tokens from the approved design package, copied as values, not files).
@@ -145,6 +146,7 @@ export function renderReportHtml(s: ReportSnapshot): string {
     + `<div class="card" aria-label="${esc(S.propertyAria)}"><h3>${esc(s.property.title)}</h3>${s.property.subtype ? `<p class="meta">${esc(s.property.subtype)}</p>` : ''}${facts}</div>`
     + `<section id="summary" aria-labelledby="summary-h"><h2 id="summary-h">${esc(S.summary)}</h2>${list(s.summary.lines)}</section>`
     + (s.overviewAvailable ? '' : `<p class="empty">${esc(S.noOverview)}</p>`)
+    + aiDraftHtml(s, esc, list)
     + section('observed', S.h.observed, sec.observed, S, icon('observed'))
     + section('documented', S.h.documented, sec.documented, S, icon('documented'), false)
     + section('claimed', S.h.claimed, sec.claimed, S, icon('claimed'), false)
@@ -161,4 +163,16 @@ export function renderReportHtml(s: ReportSnapshot): string {
     + (s.generator ? ` · ${esc(S.generatedBy)}: <span class="lt">${esc(s.generator.provider)}</span> (${esc((S.generatorKind as Record<string, string>)[s.generator.kind] ?? s.generator.kind)})` : '')
     + `<br>${esc(S.disclaimer)}</footer>`
     + `</main></body></html>`;
+}
+
+/** K-018 function C: the AI preliminary report section (only when a draft exists). Texts are escaped like all others. */
+function aiDraftHtml(s: ReportSnapshot, esc: (v: string) => string, list: (items: string[]) => string): string {
+  const d = s.aiDraft;
+  if (!d) return '';
+  const L = DRAFT_LABELS[(s.lang in DRAFT_LABELS ? s.lang : 'en') as keyof typeof DRAFT_LABELS];
+  const part = (h: string, xs: string[]) => (xs.length ? `<h3>${esc(h)}</h3>${list(xs)}` : '');
+  return `<section id="ai-draft" aria-labelledby="ai-draft-h"><h2 id="ai-draft-h">${esc(L.title)}</h2>`
+    + `<p class="disclaimer" role="note">${esc(L.note)} (${esc(d.model)}, ${esc(d.generatedAt.slice(0, 10))})</p><p>${esc(d.summary)}</p>`
+    + part(L.established, d.established) + part(L.contradictions, d.contradictions) + part(L.risks, d.risks) + part(L.unknowns, d.unknowns) + part(L.nextSteps, d.nextSteps)
+    + '</section>';
 }

@@ -9,6 +9,10 @@ import { renderReportHtml } from './html';
 import { PDF_LANGS, REPORT_LANGS } from './i18n';
 import { PdfLanguageError, renderReportPdf } from './pdf';
 import type { ReportLang, ReportSnapshot } from './types';
+import { generateAIDraft } from './ai-draft';
+import { sameOrigin } from '../inspection-case/demo';
+import type { OpenAIAnalysisProvider } from '../property-intake/openai';
+import { AIAnalysisUnavailableError } from '../property-intake/types';
 
 export interface ReportDeps {
   cases: () => CaseRepository;
@@ -18,6 +22,8 @@ export interface ReportDeps {
   now?: () => Date;
   /** K-016 sign-in; absent or null = accounts not enabled here. */
   auth?: () => AuthRuntime | null;
+  /** K-018 function C: the OpenAI provider for the AI report draft; null = AI not configured here. */
+  ai?: () => OpenAIAnalysisProvider | null;
 }
 
 /** Inspection Case -> Report Snapshot. Read-only: it never changes observations, evidence or questions. */
@@ -56,7 +62,10 @@ export function createReportHandler(deps: ReportDeps) {
   const service = new ReportService(deps);
   return rlsRequestScope(async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
     try {
-      if ((req.method ?? 'GET') !== 'GET') return json(res, 405, { error: 'Method not allowed' });
+      const method = req.method ?? 'GET';
+      const action0 = new URL(req.url ?? '/', 'https://local.invalid').searchParams.get('action');
+      if (method !== 'GET' && !(method === 'POST' && action0 === 'ai_draft')) return json(res, 405, { error: 'Method not allowed' });
+      if (method === 'POST' && !sameOrigin(req) && !req.headers['x-case-token']) return json(res, 403, { error: 'cross_site_refused' });
       const admin = deps.apiToken();
       if (!admin) return json(res, 503, { error: 'API is not configured' });
       // K-016: Session -> Account -> Portfolio -> Case -> Report; server token and legacy case tokens keep working.
@@ -68,6 +77,23 @@ export function createReportHandler(deps: ReportDeps) {
       const id = url.searchParams.get('id') ?? '';
       if (!UUID_RE.test(id)) return json(res, isAdmin ? 400 : 401, { error: isAdmin ? 'id must be a UUID' : 'Unauthorized' });
       if (!(await canAccessCase(who, id, deps.cases(), auth))) return json(res, 404, { error: 'not found' });
+      if (method === 'POST') {
+        // K-018 function C: one AI call over the stored case data; the draft is kept as a case event and shown in HTML/PDF.
+        const ai = deps.ai?.() ?? null;
+        if (!ai) return json(res, 503, { error: 'ai_not_configured' });
+        const lang = url.searchParams.get('lang') ?? 'en';
+        const cases = deps.cases();
+        const agg = await cases.getCase(id);
+        if (!agg) return json(res, 404, { error: 'not found' });
+        try {
+          const draft = await generateAIDraft(ai, agg, await cases.getOverview(id), ['en', 'ru', 'sr', 'he'].includes(lang) ? lang : 'en', deps.now?.() ?? new Date());
+          await cases.appendEvent(id, 'report.ai_draft', { draft });
+          return json(res, 201, { draft });
+        } catch (e) {
+          if (e instanceof AIAnalysisUnavailableError) { console.error(`report ai draft failed: ${e.message}`); return json(res, 502, { error: 'ai_failed' }); }
+          throw e;
+        }
+      }
       const format = url.searchParams.get('format') ?? 'html';
       const lang = (url.searchParams.get('lang') ?? 'en') as ReportLang;
       if (!REPORT_LANGS.includes(lang)) return json(res, 400, { error: 'lang must be en, ru, sr or he' });

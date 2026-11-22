@@ -4,8 +4,11 @@ import { NeonQuestionRepository } from '../modules/inspection-case/questions';
 import { createReportHandler, type PhotoReader } from '../modules/report';
 import { createAppPool, NeonPropertyMemoryRepository } from '../modules/storage/neon';
 import { authFromEnv, type AuthRuntime } from '../modules/account';
+import { createAnalysisProvider } from '../modules/property-intake/openai';
 
-// Read-only report endpoint. Secrets are read on the server only; photos are read through EvidenceService
+const ai = createAnalysisProvider().provider; // K-018 function C: same OpenAI provider as the analysis (v0.3 rev2 R4)
+
+// Report endpoint (read; POST ?action=ai_draft writes only the AI draft event). Secrets are read on the server only; photos are read through EvidenceService
 // (hash-checked), never by URL. Without configured storage the report lists photos without images.
 let cached: { cases: NeonCaseRepository; questions: NeonQuestionRepository; readPhoto: PhotoReader | null; auth: AuthRuntime | null } | undefined;
 
@@ -30,4 +33,5 @@ export default createReportHandler({
   questions: () => build().questions,
   readPhoto: () => build().readPhoto,
   auth: () => build().auth,
+  ai: () => ai,
 });

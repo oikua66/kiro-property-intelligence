@@ -130,6 +130,7 @@ export interface CaseRepository {
   getOverview(caseId: string): Promise<FreeOverview | null>;
   /** K-017: store a newer overview after a re-analysis (append-only). */
   appendOverview(caseId: string, overview: FreeOverview): Promise<void>;
+  appendEvent(caseId: string, type: 'report.ai_draft', payload: Record<string, unknown>): Promise<void>;
   /** True if `token` is the access token of this case. */
   verifyAccess(caseId: string, token: string): Promise<boolean>;
   caseIdOf(ref: { sessionId?: string; itemId?: string; evidenceId?: string }): Promise<string | null>;

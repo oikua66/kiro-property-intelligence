@@ -61,7 +61,17 @@ export function fakeAI(): FakeAI {
       f.calls.push({ url, auth: String((init.headers as any).authorization), body });
       if (f.mode === 'timeout') { const e = new Error('aborted'); e.name = 'AbortError'; throw e; }
       if (f.mode === 'http500') return new Response('{"error":{"message":"echo of input text"}}', { status: 500 });
-      const srcs = JSON.parse(body.messages[1].content).sources as Src[];
+      if (/PRELIMINARY report/.test(body.messages[0].content)) { // function C: AI report draft over the stored case data
+        const data = JSON.parse(body.messages[1].content);
+        const draft = {
+          summary: `Preliminary summary of ${data.property.title ?? 'the property'} (fake AI).`,
+          established: data.facts.slice(0, 3).map((x: any) => x.text), contradictions: data.contradictions,
+          risks: data.plan.risks.map((r: any) => r.title), unknowns: data.missing.slice(0, 3),
+          next_steps: data.inspection.map((i: any) => `Recheck: ${i.item}`),
+        };
+        return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(draft) } }] }), { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      const c0 = body.messages[1].content; const srcs = JSON.parse(Array.isArray(c0) ? c0[0].text : c0).sources as Src[]; // multimodal: first part is the text sources
       const content = f.mode === 'badjson' ? 'not json' : f.mode === 'garbage' ? JSON.stringify({ claims: 'x', risks: [{}], directions: 5 }) : JSON.stringify(answer(srcs));
       return new Response(JSON.stringify({ choices: [{ message: { content } }] }), { status: 200, headers: { 'content-type': 'application/json' } });
     }) as unknown as typeof fetch,
