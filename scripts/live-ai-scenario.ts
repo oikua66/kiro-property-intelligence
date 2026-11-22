@@ -3,6 +3,7 @@
 // Usage: VERCEL_BYPASS=... OUT=dir node --env-file=.env.k002 node_modules/.bin/tsx scripts/live-ai-scenario.ts --confirm-test-branch https://...
 import { readFileSync, writeFileSync } from 'node:fs';
 import { check, client, inbox, results, signIn } from './live-otp-scenario';
+import { TERMS_VERSION } from '../modules/materials/terms';
 
 const APP = process.argv.find((a) => /^https?:\/\//.test(a)) ?? 'http://localhost:3000';
 const OUT = process.env.OUT ?? '.';
@@ -18,18 +19,20 @@ async function main() {
     { kind: 'file', role: 'listing', name: 'osnova-stana.png', content_base64: readFileSync(`${S}/plan-p1.png`).toString('base64') },
     { kind: 'file', role: 'official', name: 'izvod-skenirano.pdf', content_base64: readFileSync(`${S}/scan.pdf`).toString('base64') },
   ];
+  const textOnly = process.env.TEXT_ONLY === '1'; // when file storage is not configured in the target environment
+  const mats = textOnly ? materials.filter((m) => m.kind === 'text') : materials;
   const t0 = Date.now();
-  const r = await A.call('POST', '/api/materials?action=analyze', { lang: 'sr', display_lang: lang, materials, fictional_confirmed: true });
+  const r = await A.call('POST', '/api/materials?action=analyze', { lang: 'sr', display_lang: lang, materials: mats, confirmation: { terms_version: TERMS_VERSION, fictional: true } });
   const secsA = Math.round((Date.now() - t0) / 1000);
   check('A (materials): analysis saved', r.status === 201, `${r.status} in ${secsA} s`);
   if (r.status !== 201) { console.log(JSON.stringify(r.json).slice(0, 400)); return; }
   const ov = r.json.overview, an = r.json.analysis;
   check('A (materials): real AI used', ov.generator.kind === 'ai' && an.aiStatus === 'used', `${ov.generator.kind} / ${an.aiStatus} / ${an.model}`);
-  check('A (materials): photo and scanned PDF sent to the AI', ['image', 'pdf'].every((k) => r.json.materials.find((m: any) => m.kind === k)?.sentToAI === true));
+  if (!textOnly) check('A (materials): photo and scanned PDF sent to the AI', ['image', 'pdf'].every((k) => r.json.materials.find((m: any) => m.kind === k)?.sentToAI === true));
   const facts = [...ov.characteristics, ...ov.uncertain].map((s: any) => `${s.status}: ${s.text}`);
-  check('A (materials): facts extracted', facts.length >= 3, `${facts.length} facts`);
+  check('A (materials): facts extracted', facts.length >= (textOnly ? 2 : 3), `${facts.length} facts`);
   const fromImage = ov.sources.filter((s: any) => /osnova|izvod/.test(s.label)).map((s: any) => ({ label: s.label, extraction: s.extraction, fields: s.extractedFields, reading: String(s.original ?? '').slice(0, 400) }));
-  check('A (materials): the photo of the plan and the scan were read', fromImage.every((s: any) => s.extraction === 'extracted'), fromImage.map((s: any) => `${s.label}: ${s.fields.join(',')}`).join(' | '));
+  if (!textOnly) check('A (materials): the photo of the plan and the scan were read', fromImage.every((s: any) => s.extraction === 'extracted'), fromImage.map((s: any) => `${s.label}: ${s.fields.join(',')}`).join(' | '));
   const plan = { risks: ov.ai?.risks ?? [], directions: ov.ai?.directions ?? [], sellerQuestions: ov.ai?.sellerQuestions ?? [] };
   check('B (plan): directions, questions and risks', plan.directions.length > 0 && plan.sellerQuestions.length > 0 && plan.risks.length > 0, `${plan.directions.length} / ${plan.sellerQuestions.length} / ${plan.risks.length}`);
   const caseId = r.json.caseId as string;

@@ -174,3 +174,19 @@
 - Live on Preview https://yle-k018-preview.vercel.app (`scripts/live-ai-scenario.ts`, real Neon Auth OTP, real OpenAI, Neon development): RU 19/19, HE 20/20, SR 19/19 checks. Fictional materials: listing text, PNG photo of a floor plan (`test-material-plan.png`), image-only scanned register extract PDF (`test-material-scan.png` is its page). AI read both (readings in `ai-result-*.json`), 9–11 facts, area conflict 64/62/59 m², plan 6–7 directions / 5–6 questions / 5–7 risks, AI report 11–15 s, PDF 72 KB. Analysis 49–56 s. Second account: 404 on overview, AI draft and PDF.
 - Real page (WebKit 390 px, RU): OTP sign-in, upload, «Анализ выполнен AI (gpt-5-mini)», plan sections, inspection note, «Предварительный отчёт AI готов», HTML with the section. Screenshots `a-0*.png`, PDF pages `ai-report-ru-page-p*.png`.
 - Production: not deployed — Vercel Production has no `DATABASE_URL`, auth or S3 variables; the Production database needs migrations (owner permission).
+
+## K-018 Production release (agent-written note, 2026-11-22)
+
+- Order: "PRODUCTION RELEASE AUTHORIZED" (MASTER). Neon project `wandering-tree-59013315`, branch `production` (`br-dawn-rain-baxex8ar`), endpoint `ep-damp-thunder-bafjcqqo`.
+- Code: endpoint guard per environment (`modules/storage/endpoint-guard.ts`): Vercel Production accepts only the production endpoint; other environments refuse it. Maintenance scripts need `--confirm-production`.
+- Code: user confirmation of lawful provision and processing terms (v0.3 rev2 06 §4a). Table `processing_confirmations` (migration `20261122000000`), terms version `processing-terms-draft-2026-11-22` (draft, not reviewed by a lawyer).
+- Migrations on Neon production: 11 applied, non-destructive (`scripts/neon-apply-one.ts --confirm-production`). `20261122000000` also applied on development.
+- RLS on production: `scripts/neon-rls-check.ts --confirm-production` — `yle_app` bypassrls=false, unknown account sees 0 rows. `scripts/neon-rls-accounts.ts --confirm-production` — 4 accounts; the owner of 1 case sees 1, the others 0.
+- Vercel Production variables set by name (values not printed): OPENAI_API_KEY and OPENAI_MODEL (owner), DATABASE_URL, CASE_API_TOKEN, AUTH_ENABLED, APP_BASE_URL, NEON_AUTH_BASE_URL, DB_RLS, MATERIALS_MODE=fictional_only. No `EVIDENCE_STORAGE` / `S3_*`.
+- Offline: `npm test` 275 / 268 pass / 0 fail / 7 skipped (PGlite).
+- Deploy: `npx vercel deploy --prod --yes` → `dpl_8992SiUXxpQyU62VLN6js5Pt9RT1`, Ready, alias https://kiro-property-intelligence.vercel.app, code SHA `e0246b3`.
+- Live on Production, API (`TEXT_ONLY=1 scripts/live-ai-scenario.ts`, real Neon Auth OTP, real OpenAI gpt-5-mini, Neon production, fictional text material): 17/17 PASS. OTP mail in 3 s; analysis 201 in 31 s, 8 facts; plan 6 directions / 4 questions / 6 risks; AI report 201 in 15 s; PDF 65960 bytes; second account 404 ×3.
+- Live on Production, browser (WebKit 390 px): OTP sign-in, text upload, «Анализ выполнен AI (gpt-5-mini)», plan, inspection note saved, «Предварительный отчёт AI готов», SR Latinica/Ћирилица, EN ltr, HE rtl, no sideways scroll. First attempt: no OTP mail (shared Neon sender rate limit); retry after 240 s passed. Screenshots `ai-production/a-*.png`.
+- FAIL on Production: PDF and photo upload → 503 `storage_unavailable` (no S3 variables; no S3 key for a production prefix available to the agent).
+- Open: `vercel.json` `git.deploymentEnabled.main=false` contradicts R3 (CI/CD); shared Neon mail sender rate limit.
+- Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence class: agent note without export → EVIDENCE INCOMPLETE (v0.3 07).

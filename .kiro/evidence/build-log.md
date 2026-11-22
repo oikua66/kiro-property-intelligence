@@ -235,3 +235,11 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Base SHA `e956bac`. Commits `2110c67`, `c8d80b7`, `2356b9c` and the UI/evidence commit (local-only, not pushed).
 - Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence: agent-written run note + screenshots → EVIDENCE INCOMPLETE (v0.3 07).
 - Real OpenAI gpt-5-mini through the existing provider; verified on Preview with real OTP and fictional materials in RU/HE/SR (19–20 checks each, 0 fail). Production not deployed (owner operation pending).
+
+## K-018 Production release — 2026-11-22 (agent-written)
+
+- Base SHA `2b21df8`. Code commit `e0246b3`; evidence commit local-only, see run note. Not pushed.
+- Production deploy `dpl_8992SiUXxpQyU62VLN6js5Pt9RT1` at https://kiro-property-intelligence.vercel.app; Neon production: 11 migrations applied; RLS verified.
+- Live Production (text material): API 17/17 PASS; browser scenario OK in RU/SR/EN/HE. PDF/photo upload FAIL: 503 `storage_unavailable` (no S3 in Production).
+- Offline `npm test` 275 / 268 pass / 0 fail / 7 skipped.
+- Status: DEPLOYED — AWAITING OWNER ACCEPTANCE, blocked on S3 for files. EVIDENCE INCOMPLETE (agent note without export). Details: `.kiro/evidence/runs/K-018/RUN.md`.
