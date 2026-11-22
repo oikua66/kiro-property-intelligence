@@ -109,15 +109,17 @@ export class OpenAIAnalysisProvider implements AIAnalysisProvider {
     const payload = texts.map((s) => ({ source_id: s.id, type: s.kind, label: s.label, lang: s.lang ?? null, text: sourceText(s) }));
     if (JSON.stringify(payload).length > MAX_INPUT_CHARS) throw new AIAnalysisUnavailableError('materials are too long for one analysis');
     // One main call (v0.3 rev2): text sources as JSON, photos and PDF files as attachments of the same message.
+    const outLang = LANG_NAME[opts.lang ?? 'en'] ?? 'English';
+    const reminder = { type: 'text', text: `Output language for titles, reasons and questions: ${outLang}. Do not write them in the language of the sources.` };
     const user: unknown = media.length
-      ? [{ type: 'text', text: JSON.stringify({ sources: payload, media_sources: media.map((s) => ({ source_id: s.id, type: s.kind, label: s.label })) }) },
+      ? [{ type: 'text', text: JSON.stringify({ output_language: outLang, sources: payload, media_sources: media.map((s) => ({ source_id: s.id, type: s.kind, label: s.label })) }) },
         ...media.flatMap((s) => [
           { type: 'text', text: `Source ${s.id} (${s.label}) follows:` },
           s.media!.mime === 'application/pdf'
             ? { type: 'file', file: { filename: `${s.id}.pdf`, file_data: `data:application/pdf;base64,${s.media!.base64}` } }
             : { type: 'image_url', image_url: { url: `data:${s.media!.mime};base64,${s.media!.base64}` } },
-        ])]
-      : JSON.stringify({ sources: payload });
+        ]), reminder]
+      : JSON.stringify({ output_language: outLang, sources: payload });
     const raw = usable.length ? await this.call(system(opts.lang ?? 'en'), user) : {};
     const out = validateAIOutput(raw, sources);
     const records: IntakeSourceRecord[] = sources.map((s) => {
