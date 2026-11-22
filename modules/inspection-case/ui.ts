@@ -865,7 +865,7 @@ function viewResearch(m){
  if(!(st.mat||[]).length)lc.append(el('p',{class:'small',text:t('mNone')}));
  (st.mat||[]).forEach(function(x,i){
   var kind=x.kind==='file'?(/\.pdf$/i.test(x.name||'')?'pdf':'image'):x.kind;
-  lc.append(el('div',{class:'ovrow'},[el('span',{class:'tag',text:t('m_'+kind)}),document.createTextNode(' '+(x.name||x.label||'')+(x.role&&x.kind!=='sample'&&x.kind!=='url'?' · '+t('r_'+x.role):'')+(x.private||kind==='image'?' · '+t('cls_private'):'')),
+  lc.append(el('div',{class:'ovrow'},[el('span',{class:'tag',text:t('m_'+kind)}),document.createTextNode(' '+(x.name||x.label||'')+(x.role&&x.kind!=='sample'&&x.kind!=='url'?' · '+t('r_'+x.role):'')+(x.private?' · '+t('cls_private'):'')),
    el('button',{class:'link',type:'button','data-m':'remove',text:t('mRemove'),onclick:function(){st.mat.splice(i,1);render();}})]));
  });
  m.append(lc);

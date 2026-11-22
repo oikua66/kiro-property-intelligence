@@ -229,3 +229,9 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence: agent-written run note → EVIDENCE INCOMPLETE (v0.3 07).
 - Owner decisions R1–R8: one product without a judging version; Development/Production with CI/CD; one AI provider and model; proportional minimization; user confirmation; fictional_only only until O6/O7. rev1 kept in `docs/architecture/v0.3-rev1/`.
 - Documentation only. Doc tests 17/17, UML check ok.
+
+## 2026-11-22 — K-018 AI connection: A materials, B plan, C report (Kiro Crew)
+
+- Base SHA `e956bac`. Commits `2110c67`, `c8d80b7`, `2356b9c` and the UI/evidence commit (local-only, not pushed).
+- Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence: agent-written run note + screenshots → EVIDENCE INCOMPLETE (v0.3 07).
+- Real OpenAI gpt-5-mini through the existing provider; verified on Preview with real OTP and fictional materials in RU/HE/SR (19–20 checks each, 0 fail). Production not deployed (owner operation pending).
