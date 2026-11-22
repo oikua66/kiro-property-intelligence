@@ -10,11 +10,11 @@ if (!process.argv.includes('--confirm-test-branch')) { console.error('Refusing: 
 const APP = process.argv.find((a) => /^https?:\/\//.test(a)) ?? 'http://localhost:3000';
 const EXTRA: Record<string, string> = process.env.VERCEL_BYPASS ? { 'x-vercel-protection-bypass': process.env.VERCEL_BYPASS } : {};
 const M = 'https://api.mail.tm';
-const results: Array<[string, boolean, string]> = [];
-const check = (name: string, ok: boolean, info = '') => { results.push([name, ok, info]); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${info ? ' — ' + info : ''}`); };
+export const results: Array<[string, boolean, string]> = [];
+export const check = (name: string, ok: boolean, info = '') => { results.push([name, ok, info]); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${info ? ' — ' + info : ''}`); };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function inbox() {
+export async function inbox() {
   const j = async (r: Response) => { const t = await r.text(); try { return JSON.parse(t); } catch { return {}; } }; // mail.tm can answer 429 with an empty body
   const dom = (await j(await fetch(M + '/domains')))['hydra:member'][0].domain;
   const address = `yle-k018-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}@${dom}`;
@@ -40,7 +40,7 @@ async function inbox() {
   };
 }
 
-function client() {
+export function client() {
   const jar = new Map<string, string>();
   const call = async (method: string, path: string, body?: unknown, extra: Record<string, string> = {}) => {
     const headers: Record<string, string> = { origin: APP, ...EXTRA, ...extra };
@@ -61,7 +61,7 @@ function client() {
   return { call, jar };
 }
 
-async function signIn(c: ReturnType<typeof client>, box: Awaited<ReturnType<typeof inbox>>, label: string, wrongFirst = false) {
+export async function signIn(c: ReturnType<typeof client>, box: Awaited<ReturnType<typeof inbox>>, label: string, wrongFirst = false) {
   const s = await c.call('POST', '/api/account?action=send_code', { email: box.address, lang: 'en' });
   check(`${label}: send_code`, s.status === 202, String(s.status));
   let got = await box.nextCode();
@@ -180,7 +180,7 @@ async function main() {
   writeFileSync(`${process.env.KIROCREW_SCRATCH ?? '.'}/live-scenario-case.json`, JSON.stringify({ caseId }));
 }
 
-main().catch((e) => { check('scenario ran to the end', false, e instanceof Error ? e.message : 'unknown'); }).finally(() => {
+if (process.argv[1]?.endsWith('live-otp-scenario.ts')) main().catch((e) => { check('scenario ran to the end', false, e instanceof Error ? e.message : 'unknown'); }).finally(() => {
   const f = results.filter((r) => !r[1]).length;
   console.log(`\n${results.length} checks, ${results.length - f} pass, ${f} fail — app ${APP}`);
   process.exitCode = f ? 1 : 0;

@@ -39,7 +39,7 @@ export function sourceText(s: IntakeSourceInput): string {
 const analyzable = (s: IntakeSourceInput) => s.kind !== 'url' && (!!sourceText(s) || !!s.media);
 const isMedia = (s: IntakeSourceInput) => !!s.media && !sourceText(s);
 
-export const LANG_NAME: Record<string, string> = { en: 'English', ru: 'Russian', sr: 'Serbian (Latin script)', he: 'Hebrew' };
+export const LANG_NAME: Record<string, string> = { en: 'English', ru: 'Russian', sr: 'Serbian in Latin script (never Cyrillic)', he: 'Hebrew' };
 
 const system = (lang: string) => [
   'You analyse information about ONE property that a buyer is considering. You are inside an app that prepares a preliminary inspection plan.',
@@ -66,7 +66,8 @@ const system = (lang: string) => [
   ' "risks":[{"title":"...","why":"...","element":"...","citations":[{"source_id":"...","quote":"..."}]}],',
   ' "seller_questions":[{"text":"...","why":"...","citations":[...]}],',
   ' "directions":[{"title":"...","why":"...","element":"...","citations":[...]}]}',
-  `Write readings in the language of the source. Write titles, reasons and questions in ${LANG_NAME[lang] ?? 'English'}, at most 300 characters each, at most 12 items per list.`,
+  `Write readings in the language of the source. Write ALL titles, reasons and questions in ${LANG_NAME[lang] ?? 'English'} even when the sources are in another language (translate; keep proper names), at most 300 characters each, at most 12 items per list.`,
+  'Field building_management = who manages the building or its repair fund; mortgages and other encumbrances are not a field (mention them in risks or questions).',
 ].join('\n');
 
 export interface OpenAIAnalysisOptions {
