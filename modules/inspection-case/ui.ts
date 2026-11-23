@@ -141,8 +141,8 @@ details summary{min-height:var(--touch);display:flex;align-items:center;color:va
 /* K-020 landing: existing tokens and components only (card, primary/sec buttons, bubble, greet pose) */
 .ln-title{font-family:var(--hand);color:var(--blue);font-size:30px;margin:8px 0 4px}
 .ln-langs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.ln-lang{min-height:var(--tap,44px);padding:8px 14px;border:1.5px solid var(--border);border-radius:var(--r-md,10px);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
-.ln-lang.on{border-color:var(--blue);background:var(--blue-t);color:var(--blue-d);font-weight:600}
+.ln-lang{min-height:var(--tap);padding:8px 16px;border:var(--border);border-radius:999px;background:var(--surface);color:var(--ink);font:600 15px var(--sans);cursor:pointer}
+.ln-lang.on{background:var(--blue);color:#fff}
 .ln-actions .primary,.ln-actions .sec{width:100%}
 .ln-steps{padding-inline-start:22px;margin:6px 0}.ln-steps li{margin:4px 0}
 /* RTL (Hebrew): design HANDOFF §6 — logical layout, Plex Sans Hebrew, no letter-spacing or uppercase, mirrored character and bubble */
