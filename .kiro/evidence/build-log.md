@@ -250,3 +250,10 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - `S3_PREFIX` in Production corrected to `kiro-property-intelligence/`. Deploy `dpl_FPL88GHqLcpBzVgAuhHcD7gti9ST`.
 - Live Production: PDF and photo upload, AI reading of both, plan, AI report, PDF — 16/17 PASS; the one FAIL is the second account's OTP mail (Neon shared sender rate limit).
 - Status: DEPLOYED — AWAITING OWNER ACCEPTANCE. EVIDENCE INCOMPLETE (agent note without export). Details: `.kiro/evidence/runs/K-018/RUN.md`.
+
+## K-018 single working branch `main` — 2026-11-23 (agent-written)
+
+- Base: remote `main` `3b03799` + feature branch `660e9b2`; merge `935c8da`; CI/CD commit local-only, see run note.
+- `main -> tests -> Production`: Vercel Git deployment of `main` enabled; `vercel-build` = `npm test` in an empty environment.
+- Tests: 275 / 268 pass / 0 fail / 7 skipped (PGlite); clean env 266 pass / 0 fail / 9 skipped.
+- EVIDENCE INCOMPLETE (agent note without export). Details: `.kiro/evidence/runs/K-018/RUN.md`.

@@ -203,3 +203,11 @@
 - Earlier attempts: mail.tm 429 (2 runs), A mail not delivered (1 run).
 - Evidence: `ai-production/files-ai-result-ru.json`, `files-ai-report-ru.html`, `files-ai-report-ru.pdf`.
 - Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence class: agent note without export → EVIDENCE INCOMPLETE (v0.3 07).
+
+## K-018 single working branch `main` (agent-written note, 2026-11-23)
+
+- Owner decision (MASTER 2026-11-23): the only working branch is `main`, the only target environment is Vercel Production.
+- `git fetch origin`: remote `main` = `3b03799` (one README commit not in the feature branch). Local `main` fast-forwarded to `3b03799`, then `git merge --no-ff feat/k-002-neon` → `935c8da`. No conflicts. Diff to the deployed Production code (`660e9b2`): README.md only (+4 lines).
+- CI/CD (R3): `vercel.json` no longer disables Git deployments of `main`; `package.json` `vercel-build` runs `npm test` in an empty environment (`env -i PATH HOME`), so no database URL, AI key or storage key reaches the tests. A failing test fails the Vercel build, and Vercel keeps the previous Production deployment. Release SHA = the Git commit of the Vercel deployment. Rollback: `npx vercel rollback` or "Promote" of an earlier deployment in Vercel.
+- Tests (offline): with PGlite 275 / 268 pass / 0 fail / 7 skipped (exit 0); clean env as on Vercel 275 / 266 pass / 0 fail / 9 skipped (exit 0); `npm run vercel-build` exit 0.
+- Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence class: agent note without export → EVIDENCE INCOMPLETE (v0.3 07).
