@@ -32,7 +32,7 @@ function page(opts: { me: 'in' | 'out' | 'off'; portfolios?: number; lang?: stri
   const agg = { case: { id: CASE, propertyId: 'p', status: 'open', lang: 'en', profile: { type: 'house' }, version: 1 }, propertyRecord: null,
     sessions: [{ id: SESSION, caseId: CASE, status: 'active', lang: 'en', startedAt: '', endedAt: null }], checklist: [], evidence: [], events: [] };
   const me = () => ({ account: { email: 'anna.test@example.org', lang: opts.lang ?? 'en', emailVerified: true, createdAt: '2026-11-19T00:00:00Z' }, portfolio: { id: PF_MAIN, createdAt: '' }, portfolios });
-  const dom = new JSDOM(renderInspectionPage(), {
+  const dom = new JSDOM(renderInspectionPage({ accountsUi: true }), { // account mode (ACCOUNTS_UI=on; hidden in the K-020 demo version)
     url: 'http://page.local/', runScripts: 'dangerously', pretendToBeVisual: true,
     beforeParse(w: any) { if (!opts.landing) w.sessionStorage.setItem("yle.session", "1"); // K-020: a visit already started unless the landing is tested
 

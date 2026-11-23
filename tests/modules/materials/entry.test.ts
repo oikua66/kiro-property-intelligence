@@ -65,11 +65,49 @@ test('AC-E4 (K-020): a guest sends own materials only after the confirmation; no
   assert.ok(!calls.some((x) => x.line.startsWith('POST /api/case')), 'no admin or demo create path');
 });
 
-test('AC-E5 (K-020): signed out with sign-in available: the open welcome page, sign-in is optional', async () => {
-  const { d } = open('out', 'en', false);
+test('AC-E5 (K-020): the open demo version shows no sign-in, registration or account at all; no account call is made', async () => {
+  for (const started of [false, true]) {
+    const { d, calls } = open('out', 'en', started);
+    await until(() => !!d.querySelector(started ? '[data-m=run]' : '[data-start=demo]'));
+    await sleep(60);
+    assert.equal(d.querySelectorAll('[data-start=signin],[data-start=account],[data-acct],input[type=email]').length, 0, `started=${started}: nothing to sign in with`);
+    assert.doesNotMatch(d.getElementById('app')!.textContent!, /Sign in|Sign up|create an account|My account|Send me a code/i);
+    assert.ok(!calls.some((c) => c.line.includes('/api/account')), 'the account API is not called');
+  }
+});
+
+test('AC-E6 (K-020): with ACCOUNTS_UI=on the sign-in is one optional link on the welcome page', async () => {
+  const calls: string[] = [];
+  const dom = new JSDOM(renderInspectionPage({ accountsUi: true }), {
+    url: 'http://page.local/', runScripts: 'dangerously', pretendToBeVisual: true,
+    beforeParse(w: any) {
+      w.scrollTo = () => undefined; w.localStorage.setItem('yle.v1', JSON.stringify({ lang: 'en' })); w.localStorage.setItem('yle.splash', '1');
+      w.fetch = async (u: string) => { calls.push(u); return new Response(JSON.stringify({ error: 'not_signed_in' }), { status: 401, headers: { 'content-type': 'application/json' } }); };
+    },
+  });
+  const d = dom.window.document;
   await until(() => !!d.querySelector('[data-start=signin]'));
-  assert.ok(d.querySelector('[data-ln=langs]') && d.querySelector('[data-start=demo]') && d.querySelector('[data-start=own]'));
   assert.equal(d.querySelector('[data-acct=signin]'), null, 'no e-mail form before getting to know the program');
-  assert.equal(d.querySelectorAll('input[type=email]').length, 0);
-  assert.equal(d.querySelectorAll('[data-demo]').length, 0);
+});
+
+test('K-020: the logo and «Home» go back to the welcome page; the guest case stays and can be continued; old sign-in URL is cleaned', async () => {
+  const dom = new JSDOM(renderInspectionPage(), {
+    url: 'http://page.local/signin?view=signin#register', runScripts: 'dangerously', pretendToBeVisual: true,
+    beforeParse(w: any) {
+      w.sessionStorage.setItem('yle.session', 'en'); w.scrollTo = () => undefined;
+      w.localStorage.setItem('yle.v1', JSON.stringify({ lang: 'en', caseId: '11111111-1111-4111-8111-111111111111', token: 'guest-case-token' })); w.localStorage.setItem('yle.splash', '1');
+      w.fetch = async () => new Response('{}', { status: 404, headers: { 'content-type': 'application/json' } });
+    },
+  });
+  const d = dom.window.document, w = dom.window as any;
+  await until(() => !!d.querySelector('[data-m=run]'));
+  assert.equal(w.location.pathname + w.location.search + w.location.hash, '/', 'old sign-in address replaced by the home page');
+  const logo = d.querySelector('header a[data-home=logo]') as HTMLAnchorElement;
+  assert.ok(logo && logo.getAttribute('href') === '/' && logo.contains(d.querySelector('header .brand')), 'the logo is a link home');
+  assert.ok(d.querySelector('header [data-home=link]'), 'a visible «Home» link');
+  logo.click();
+  await until(() => !!d.querySelector('[data-ln=langs]'));
+  assert.ok(d.querySelector('[data-start=resume]'), 'the guest case can be continued');
+  assert.match(w.localStorage.getItem('yle.v1'), /guest-case-token/, 'the guest case is kept');
+  assert.equal(d.querySelector('header [data-home=link]'), null, 'already home');
 });

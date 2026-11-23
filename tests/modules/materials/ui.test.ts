@@ -16,7 +16,7 @@ async function page(answer: 'ok' | '422' | '415' = 'ok') {
   const agg = { case: { id: CASE, propertyId: 'p', status: 'open', lang: 'en', profile: r.profile, version: 1 }, propertyRecord: null,
     sessions: [{ id: 'sess', caseId: CASE, status: 'active', lang: 'en', startedAt: '', endedAt: null }], checklist: [], evidence: [], events: [] };
   const calls: Array<{ url: string; body: any }> = [];
-  const dom = new JSDOM(renderInspectionPage(), {
+  const dom = new JSDOM(renderInspectionPage({ accountsUi: true }), { // account mode (ACCOUNTS_UI=on; hidden in the K-020 demo version)
     url: 'http://page.local/', runScripts: 'dangerously', pretendToBeVisual: true,
     beforeParse(w: any) { w.sessionStorage.setItem("yle.session", "1"); // K-020: a visit already started (landing tested in landing.test.ts)
 

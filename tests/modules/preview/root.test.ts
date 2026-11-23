@@ -12,7 +12,10 @@ const vercel = JSON.parse(readFileSync('vercel.json', 'utf8'));
 test('vercel.json rewrites "/" to the existing inspection page, and only that', () => {
   assert.deepEqual(vercel.rewrites, [{ source: '/', destination: '/api/inspect' }]);
   for (const r of vercel.rewrites) assert.ok(existsSync(`${r.destination.replace(/^\//, '')}.ts`), `${r.destination} has a function`);
-  assert.equal(vercel.redirects, undefined); assert.equal(vercel.headers, undefined);
+  assert.equal(vercel.headers, undefined);
+  // K-020: old sign-in and registration addresses go to the open welcome page (temporary redirects, nothing else)
+  for (const r of vercel.redirects) { assert.equal(r.destination, '/'); assert.equal(r.permanent, false); }
+  assert.ok(vercel.redirects.some((r: any) => /register/.test(r.source) && /signin/.test(r.source) && /account/.test(r.source)));
   assert.equal(vercel.env, undefined, 'no environment values in vercel.json');
   assert.equal(vercel.build?.env, undefined);
 });

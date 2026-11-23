@@ -3,6 +3,10 @@
   "rewrites": [
     { "source": "/", "destination": "/api/inspect" }
   ],
+  "redirects": [
+    { "source": "/:old(login|signin|sign-in|signup|sign-up|register|registration|account|accounts|cabinet|portfolio|profile|otp|verify|auth)", "destination": "/", "permanent": false },
+    { "source": "/:old(auth|account|login|signin|register)/:rest*", "destination": "/", "permanent": false }
+  ],
   "functions": {
     "api/report.ts": {
       "includeFiles": "node_modules/{pdfkit/js/data,dejavu-fonts-ttf/ttf}/**",

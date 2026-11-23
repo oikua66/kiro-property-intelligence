@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { fictionalOnly, renderInspectionPage } from '../modules/inspection-case/ui';
+import { accountsUi, fictionalOnly, renderInspectionPage } from '../modules/inspection-case/ui';
 
 // Static mobile page. No data and no secrets are embedded; data comes from /api/case with a token.
 export default function handler(req: IncomingMessage, res: ServerResponse): void {
@@ -14,5 +14,5 @@ export default function handler(req: IncomingMessage, res: ServerResponse): void
   res.setHeader('x-content-type-options', 'nosniff');
   res.setHeader('referrer-policy', 'no-referrer');
   res.setHeader('content-security-policy', "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
-  res.end(renderInspectionPage({ fictionalOnly: fictionalOnly() }));
+  res.end(renderInspectionPage({ fictionalOnly: fictionalOnly(), accountsUi: accountsUi() }));
 }
