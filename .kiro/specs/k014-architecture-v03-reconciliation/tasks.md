@@ -1,0 +1,22 @@
+# K-014 Tasks
+
+- [x] 1. Gate: re-read v0.2, v0.3 rev0, K-013 outputs, steering, specs, contracts, UML (req 3–8)
+  - Evidence required: gate table. Verified by: `design.md`
+- [x] 2. Preserve rev0 (`git mv` to `rev0-owner/`, hashes); create rev1 with banners (req 1)
+  - Evidence required: hash test. Verified by: `tests/docs/architecture-package.test.ts`
+- [x] 3. Restore G-01…G-10 in rev1 with status (req 2)
+  - Evidence required: rows in `k014/TRACEABILITY_K014.md`. Verified by: completeness test
+- [x] 4. Reconcile C-01…C-12 in rev1; open items to owner (req 3, 4)
+  - Evidence required: `k014/RECONCILIATION.md`. Verified by: completeness test, MASTER
+- [x] 5. Legal/Privacy completeness, Search/B2B split (req 5, 6)
+  - Evidence required: `k014/REVIEW_LEGAL_B2B_SEARCH.md`. Verified by: MASTER
+- [x] 6. Glossary and M0–M12 map (req 7)
+  - Evidence required: `10_GLOSSARY_AND_MODULE_MAP.md`. Verified by: MASTER
+- [x] 7. Update proposed UML drafts only (req 8)
+  - Evidence required: draft diff. Verified by: `npm run docs:uml`
+- [x] 8. Checks: traceability, links, statuses, `npm run docs:uml`, `npm test` (req 10)
+  - Evidence required: commands, counts, exit codes. Verified by: `.kiro/evidence/runs/K-014/RUN.md`
+- [x] 9. Evidence run note, build-log section, local commit (req 9, 11)
+  - Evidence required: SHA in report. Verified by: MASTER
+- [ ] 10. Owner decision on v0.3 rev1
+  - Evidence required: approval record in `docs/architecture/README.md`. Verified by: owner

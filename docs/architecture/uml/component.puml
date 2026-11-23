@@ -1,0 +1,143 @@
+@startuml component
+' Your Little Engineer — components as implemented at 1144c28 (K-002…K-010), 2026-11-18.
+' Stereotypes: implemented | partial | off_by_default | untested_live | legacy | planned | roadmap  (see README.md)
+title Your Little Engineer — components (code at 1144c28)
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam component {
+  BackgroundColor<<planned>> #F4F4F4
+  BorderColor<<planned>> #888888
+  FontColor<<planned>> #666666
+  BackgroundColor<<roadmap>> #F4F4F4
+  BorderColor<<roadmap>> #AAAAAA
+  FontColor<<roadmap>> #888888
+  BackgroundColor<<legacy>> #EFEAE0
+  BackgroundColor<<off_by_default>> #FDF3D6
+  BackgroundColor<<untested_live>> #FDF3D6
+  BackgroundColor<<partial>> #E6EEF7
+}
+
+actor Buyer
+
+node "Browser (mobile / desktop)" {
+  component "Mobile page\nmodules/inspection-case/ui.ts" as UI <<implemented>>
+}
+
+package "Vercel Functions — api/*.ts" {
+  component "/api/inspect\n(serves the page;\nvercel.json rewrites / here)" as ApiInspect <<implemented>>
+  component "/api/case\ncreate (profile | intake), read,\nprofile, session, seed, item, overview,\ndemo (public, fixture only, rate-limited)" as ApiCase <<implemented>>
+  component "/api/evidence\nupload, read, delete photo" as ApiEvidence <<implemented>>
+  component "/api/questions\nquestions, answers,\ntranslate, set_translation" as ApiQuestions <<implemented>>
+  component "/api/report\nhtml | pdf | json" as ApiReport <<implemented>>
+  component "/api/materials\nanalyze (new | case_id), list" as ApiMaterials <<migration_pending>>
+  component "/api/account\nsend_code, verify_code, me, signout,\nportfolio, portfolio_create, profile, export, delete_request\n(OFF unless AUTH_ENABLED + NEON_AUTH_BASE_URL)" as ApiAccount <<migration_pending>>
+  component "/api/p0  /api/search  /api/inspection\n(P0 listing flow, M1 search, old M5 page)" as ApiLegacy <<legacy>>
+}
+
+package "Domain modules (TypeScript, no Kiro runtime)" {
+  component "Inspection Case\nmodules/inspection-case\nNeonCaseRepository, checklist-rules,\nprofile, case-token auth" as Case <<implemented>>
+  component "Photo Evidence\nmodules/inspection-case/evidence\nEvidenceService (pending/stored/deleted, sha256, sweep)" as Evidence <<implemented>>
+  component "Seller Questions\nmodules/inspection-case/questions" as Questions <<implemented>>
+  component "Translation\nmodules/inspection-case/translation\nTranslationService" as Translation <<partial>>
+  component "Property Intake\nmodules/property-intake\nIntakeService, PropertyTypeClassifier,\nminimizeForAI (mask), PDF text layer (no OCR)" as Intake <<implemented>>
+  component "Materials\nmodules/materials\nprepare -> protect by class (mask-v0.2, ai_allowed) -> analyse -> case/portfolio,\nprotected copy in storage, AI budget gate" as Materials <<migration_pending>>
+  component "Accounts and portfolios\nmodules/account\nNeonAuthOtpProvider, NeonAccountRepository,\nresolvePrincipal, canAccessCase, targetPortfolio" as Account <<migration_pending>>
+  interface "AuthProvider" as IAuth
+  component "Report\nmodules/report\nReportService, snapshot, HTML, PDF" as Report <<implemented>>
+  component "Property Memory (M3)\nmodules/storage\nNeonPropertyMemoryRepository,\nendpoint guard" as M3 <<implemented>>
+  component "Renderer (M9)\nmodules/renderer\nlisting page, shared escapeHtml" as M9 <<implemented>>
+  component "Normalizer (M2)\nmodules/normalizer" as M2 <<legacy>>
+  component "Search (M1)\nmodules/search" as M1 <<legacy>>
+  component "Old checklist (M5)\nmodules/inspection" as M5 <<legacy>>
+
+  interface "EvidenceStorage" as IStorage
+  interface "TranslationProvider" as ITranslation
+  interface "AIAnalysisProvider" as IAnalysis
+  interface "PropertyMemoryRepository" as IMemory
+}
+
+component "DeterministicAnalysisProvider\n(rules, EN/SR/RU)" as Deterministic <<implemented>>
+component "OpenAIAnalysisProvider\n(quotes verified on the server)" as AiAnalysis <<off_by_default>>
+cloud "OpenAI API\n(analysis; key, budget, DPA = owner O4)" as OpenAIAnalysis <<off_by_default>>
+component "QuestionSuggestionService" as Suggest <<planned>>
+component "AssessmentService\n(findings graph, risks)" as Assessment <<planned>>
+component "Report versions\n(storage + change log)" as Versions <<planned>>
+component "Delegated access / agency search" as Delegate <<roadmap>>
+
+database "Neon PostgreSQL\nbranch development\nbr-soft-sky-ba6k5qgk" as Neon <<implemented>>
+cloud "OVHcloud S3\njust2digi-infrastructure /\nkiro-property-intelligence/<env>/" as OVH <<untested_live>>
+cloud "Vercel Private Blob" as Blob <<legacy>>
+cloud "OpenAI API\n(translation)" as OpenAI <<off_by_default>>
+cloud "Supabase (old M3)" as Supabase <<legacy>>
+cloud "Neon Auth (Managed Better Auth)\nemail OTP; sends and checks codes;\ntested against a fake only, not enabled" as NeonAuth <<untested_live>>
+
+Buyer --> UI
+UI --> ApiInspect : GET / (rewrite) or /api/inspect
+UI --> ApiCase : x-case-token
+UI --> ApiEvidence : x-case-token
+UI --> ApiQuestions : x-case-token
+UI --> ApiReport : x-case-token
+
+UI --> ApiAccount : session cookie (HttpOnly)
+ApiAccount --> Account
+Account ..> IAuth : NeonAuthOtpProvider implements
+Account --> NeonAuth : send-verification-otp, sign-in/email-otp, get-session
+ApiCase --> Account : session -> account -> portfolio -> case
+ApiEvidence --> Account : canAccessCase
+ApiQuestions --> Account : canAccessCase
+ApiReport --> Account : canAccessCase
+Account --> Neon
+ApiCase --> Case
+ApiCase --> Intake : POST {intake}
+ApiEvidence --> Evidence
+ApiQuestions --> Questions
+ApiQuestions --> Translation
+ApiReport --> Report
+ApiLegacy --> M1
+ApiLegacy --> M2
+ApiLegacy --> M9
+ApiLegacy --> M5
+
+Case --> IMemory
+Case --> Intake : enrich M0 record
+Report --> Case : read only
+Report --> Questions : read only
+Report --> Evidence : read (hash-checked)
+Report ..> M9 : escapeHtml
+Evidence --> IStorage
+Translation --> ITranslation
+Intake --> IAnalysis
+Deterministic ..> IAnalysis : implements
+AiAnalysis ..> IAnalysis : implements
+AiAnalysis --> OpenAIAnalysis : masked text only,\nAI_ANALYSIS_DAILY_RUNS cap
+UI --> ApiMaterials : session cookie
+ApiMaterials --> Materials
+Materials --> Intake
+Materials --> Account : canAccessCase
+Materials --> IStorage : originals cases/<case>/materials/
+Materials --> Neon : metadata, AI runs
+M3 ..> IMemory : implements
+
+M3 --> Neon : pg, verify-full TLS,\nendpoint + project + branch guard
+Case --> Neon
+Questions --> Neon
+Evidence --> Neon : metadata only
+IStorage --> OVH : EVIDENCE_STORAGE=ovh-s3
+IStorage --> Blob : legacy selection
+ITranslation --> OpenAI : only if fully configured\n+ daily char limit
+M2 --> Supabase : old P0 path
+
+Questions ..> Suggest
+Report ..> Assessment
+Report ..> Versions
+Case ..> Delegate
+
+legend right
+  Implemented = code + offline tests in this branch.
+  untested_live = code + mocked tests, no real service run yet.
+  off_by_default = code exists, needs owner configuration.
+  partial = works without a provider; provider part needs config.
+  planned / roadmap = no code yet. Dashed arrows = intended links.
+endlegend
+@enduml

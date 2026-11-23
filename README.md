@@ -1,5 +1,9 @@
 # Kiro Property Intelligence Platform
 
+> **Documentation entry point:** [docs/architecture/README.md](docs/architecture/README.md).
+> Architecture in force: **v0.3 rev2** (APPROVED 2026-11-21; rev1 of 2026-11-19 is history), [docs/architecture/v0.3/](docs/architecture/v0.3/MANIFEST.md). v0.2 is archived.
+> The text below is the original P0 plan from 2026-11-03 and does not describe the current product; it will be rewritten before submission.
+
 Hackathon project for Kiroween 2026. Working category: **Frankenstein**.
 
 A modular AI property intelligence platform that combines property discovery, heterogeneous intake and normalization, persistent Property Memory, field/visual inspection, preliminary assessment, localization, change monitoring, optional preliminary legal screening, and a synthetic cross-border agent cooperation/settlement layer.

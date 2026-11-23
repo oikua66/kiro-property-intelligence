@@ -1,0 +1,247 @@
+@startuml domain
+' Domain model as stored and passed in code at 1144c28. "table:" lines name real tables from infra/database/neon/*.sql.
+' The checker (scripts/uml-check.ts) requires every migration table to appear here exactly as "table: <name>".
+title Your Little Engineer — domain model (code at 1144c28)
+
+skinparam shadowing false
+skinparam class {
+  BackgroundColor<<planned>> #F4F4F4
+  BorderColor<<planned>> #888888
+  FontColor<<planned>> #666666
+  BackgroundColor<<value>> #FFFDF8
+  BackgroundColor<<schema_only>> #EFEAE0
+  BackgroundColor<<migration_pending>> #FDF3D6
+}
+hide empty members
+
+package "Property Memory (M3)" {
+  class "Property (M0 v0.1 record)" as PropertyRecordRow <<implemented>> {
+    .. table: properties ..
+    id : uuid
+    schema_version : '0.1'
+    current_record : jsonb (frozen M0 contract)
+  }
+  class PropertySource <<implemented>> {
+    .. table: property_sources ..
+    source_type : listing_text | structured | seller_statement | official_record | url | document | manual_intake
+    raw_payload : original, extraction status, notes
+  }
+  class PropertySnapshot <<implemented>> {
+    .. table: property_snapshots ..
+    record : jsonb (full copy per change)
+  }
+  class PropertyEvent <<implemented>> {
+    .. table: property_events ..
+  }
+  class PropertyConflict <<implemented>> {
+    .. table: property_conflicts ..
+    field_path, claims : jsonb
+    status : open | resolved | dismissed
+  }
+}
+
+package "Inspection Case" {
+  class InspectionCase <<implemented>> {
+    .. table: inspection_cases ..
+    status : open | in_inspection | reported | closed
+    lang : ru | sr | en | he (he: migration 20261120000000 pending)
+    profile : PropertyProfile (jsonb)
+    version : int (optimistic lock)
+    access_hash : sha256 of the case token
+  }
+  class PropertyProfile <<value>> {
+    type : apartment | house | other
+    area_m2, floors, plot_m2?, rooms?
+    unit_floor?, building_floors?
+    has_elevator?, has_balcony?, has_basement?
+    heating?, water_supply?, sewage? ...
+  }
+  class InspectionSession <<implemented>> {
+    .. table: inspection_sessions ..
+    status : active | completed | abandoned
+  }
+  class CaseChecklistItem <<implemented>> {
+    .. table: case_checklist_items ..
+    code, element, basis : claimed | unknown | general
+    status : not_checked | ok | attention | not_applicable
+    comment : the visit observation
+  }
+  class CaseEvent <<implemented>> {
+    .. table: case_events ..
+    event_type : case.created | intake.analyzed | session.started | checklist.* | evidence.* | question.* | answer.added | translation.added ...
+    payload : jsonb
+    .. demo case.created payload: origin=demo, fixture, client (HMAC key, no raw IP) ..
+  }
+  class InspectionEvidence <<implemented>> {
+    .. table: inspection_evidence ..
+    kind : photo (document, audio unused)
+    status : pending | stored | deleted
+    storage_key (server only), storage_backend
+    sha256, size_bytes <= 10 MB, mime_type
+    storage_removed : bool
+  }
+}
+
+package "Seller dialogue" {
+  class SellerQuestion <<implemented>> {
+    .. table: seller_questions ..
+    status : open | answered | no_answer
+    version : int ; deleted_at (soft delete)
+  }
+  class SellerAnswer <<implemented>> {
+    .. table: seller_answers ..
+    verification : 'seller_claim' (always)
+    source : typed | voice | document
+  }
+  class SellerTranslation <<migration_pending>> {
+    .. table: seller_translations ..
+    origin : machine | manual (append-only)
+    source_sha256 (stale detection), source_chars (cost cap)
+  }
+}
+
+package "Values (not stored as tables)" {
+  class FreeOverview <<value>> {
+    schemaVersion : 'overview-v0.1' | 'overview-v0.2' (K-017: + ai findings, analysis record)
+    identity, characteristics, uncertain
+    contradictions, missing, focusAreas
+    nextActions, sources, unsupportedInputs
+    stored in : case_events 'intake.analyzed'
+  }
+  class Claim <<value>> {
+    field, value
+    status : confirmed | reported | inferred
+  }
+  class Citation <<value>> {
+    sourceId, quote (verbatim)
+  }
+  class ReportSnapshot <<value>> {
+    schemaVersion : 'report-v0.1'
+    snapshotId : sha256(content)[:12]
+    sections : observed, documented, claimed, reasoning,
+    unknown, noIssue, specialists, nextTests, sources
+    not persisted (built per request)
+  }
+}
+
+package "Schema only — tables exist, no code uses them" {
+  class VisualObservation <<schema_only>> {
+    .. table: visual_observations ..
+  }
+  class RenovationEstimate <<schema_only>> {
+    .. table: renovation_estimates ..
+  }
+  class CapturedDocument <<schema_only>> {
+    .. table: captured_documents ..
+  }
+  class ExpertReviewPackage <<schema_only>> {
+    .. table: expert_review_packages ..
+  }
+  class InspectionReport <<schema_only>> {
+    .. table: inspection_reports ..
+  }
+}
+
+package "Case materials and AI runs (K-017 + K-018 D10/D11; migration 20261119010000 not applied)" {
+  class CaseMaterial <<migration_pending>> {
+    .. table: case_materials ..
+    kind : text | pdf | image | url | sample
+    role : listing | seller | official | private
+    source_class : public | private | mixed
+    masking_version, pd_status : clear | findings | blocked
+    ai_allowed (false unless protection confirmed)
+    extraction, sent_to_ai, status
+    original only in EvidenceStorage
+  }
+  class MaterialDerivative <<migration_pending>> {
+    .. table: material_derivatives ..
+    kind : masked_text; masking_version
+    storage key cases/<case>/derived/...; detector counts only
+  }
+  class AIAnalysisRun <<migration_pending>> {
+    .. table: ai_analysis_runs ..
+    provider, model, input_chars, outcome : used | failed
+    no prompt, no answer
+  }
+}
+
+package "Accounts and portfolios (K-016 revised in K-018; migrations 20261119000000 + RLS 20261120010000 not applied)" {
+  class NeonAuthUser <<untested_live>> {
+    external: not our table; not enabled on Neon yet
+    Neon Auth (Managed Better Auth), email OTP 6 digits
+    codes and sessions live in Neon Auth only
+  }
+  class Account <<migration_pending>> {
+    .. table: accounts ..
+    auth_user_id (unique, Neon Auth user id)
+    email (verified by Neon Auth; kept for fiscal documents)
+    lang : ru | sr | en | he
+    status : active | disabled | deletion_requested
+  }
+  class ClientPortfolio <<migration_pending>> {
+    .. table: client_portfolios ..
+    owner_type : account | workspace (workspace reserved, O11)
+    name, is_default (one default per account; max 20)
+  }
+  class PortfolioEntry <<migration_pending>> {
+    .. table: portfolio_entries ..
+    case_id unique; property_id; created_by_account_id
+  }
+  class AccountDeletionRequest <<migration_pending>> {
+    .. table: account_deletion_requests ..
+    status : requested (execution manual)
+  }
+  class ProcessingConfirmation <<implemented>> {
+    .. table: processing_confirmations ..
+    v0.3 rev2 06 §4a: fact, date, terms_version,
+    fictional_declared (until O6/O7)
+  }
+  note "RLS (20261120010000): role yle_app without BYPASSRLS;\napp.account_id per transaction; API pool rlsPool (DB_RLS=on):\nsigned-in requests run as yle_app (tested on PGlite)" as RlsNote
+}
+
+package "Planned (architecture v0.2, no table, no code)" {
+  class ReportVersion <<planned>>
+  class DelegatedAccess <<planned>>
+  class Observation <<planned>> {
+    separate entity in the architecture;
+    today = status + comment on the item
+  }
+}
+
+PropertyRecordRow "1" -- "*" PropertySource
+PropertyRecordRow "1" -- "*" PropertySnapshot
+PropertyRecordRow "1" -- "*" PropertyEvent
+PropertyRecordRow "1" -- "*" PropertyConflict
+PropertyRecordRow "1" -- "*" InspectionCase
+InspectionCase *-- PropertyProfile
+InspectionCase "1" -- "*" InspectionSession
+InspectionSession "1" -- "*" CaseChecklistItem
+InspectionCase "1" -- "*" CaseEvent
+InspectionCase "1" -- "*" InspectionEvidence
+CaseChecklistItem "0..1" -- "*" InspectionEvidence
+InspectionCase "1" -- "*" SellerQuestion
+CaseChecklistItem "0..1" -- "*" SellerQuestion
+SellerQuestion "1" -- "*" SellerAnswer
+SellerQuestion "1" -- "*" SellerTranslation
+SellerAnswer "0..1" -- "*" SellerTranslation
+CaseEvent ..> FreeOverview : intake.analyzed payload
+FreeOverview *-- Claim
+Claim *-- Citation
+ReportSnapshot ..> InspectionCase : built from
+ReportSnapshot ..> FreeOverview
+ReportSnapshot ..> SellerQuestion
+ReportSnapshot ..> InspectionEvidence : bytes via EvidenceService
+ReportVersion ..> ReportSnapshot : would store
+CaseChecklistItem ..> Observation : would split into
+NeonAuthUser "1" -- "0..1" Account : auth_user_id
+Account "1" -- "1..*" ClientPortfolio
+ClientPortfolio "1" -- "*" PortfolioEntry
+PortfolioEntry "0..1" -- "1" InspectionCase : owner of
+PortfolioEntry "*" -- "1" PropertyRecordRow
+Account "1" -- "*" AccountDeletionRequest
+Account "1" -- "*" ProcessingConfirmation
+InspectionCase "1" -- "*" CaseMaterial
+CaseMaterial "1" -- "*" MaterialDerivative : protected copy
+CaseMaterial ..> FreeOverview : masked text becomes a source
+AIAnalysisRun ..> InspectionCase
+@enduml

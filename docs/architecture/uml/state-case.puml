@@ -1,0 +1,58 @@
+@startuml state-case
+' Lifecycles of the Inspection Case and its parts as enforced by the schema and set by code at 1144c28.
+' enum-check: inspection_cases.status
+' enum-check: inspection_sessions.status
+' enum-check: case_checklist_items.status
+' enum-check: seller_questions.status
+title Inspection Case lifecycle (code at 1144c28)
+
+skinparam shadowing false
+skinparam state {
+  BackgroundColor<<planned>> #F4F4F4
+  BorderColor<<planned>> #888888
+  FontColor<<planned>> #666666
+}
+
+state "Inspection case" as CaseLC {
+  [*] --> open : POST /api/case\n(profile or intake, or ?action=demo)
+  open --> in_inspection : first session started
+  state reported <<planned>> : allowed by schema,\nno code sets it
+  state closed <<planned>> : allowed by schema,\nno code sets it
+  in_inspection --> reported : planned: report version saved
+  reported --> closed : planned
+}
+
+state "Visit session" as SessionLC {
+  [*] --> active : POST ?action=session
+  state completed <<planned>> : no code sets it
+  state abandoned <<planned>> : no code sets it
+  active --> completed : planned
+  active --> abandoned : planned
+}
+
+state "Checklist item (non-linear)" as ItemLC {
+  [*] --> not_checked : seeded from adaptive rules
+  not_checked --> ok
+  not_checked --> attention
+  not_checked --> not_applicable
+  ok --> attention
+  attention --> ok
+  ok --> not_checked
+  attention --> not_checked
+  not_applicable --> not_checked
+  note right of ItemLC
+    Any status can change to any other.
+    Each change writes checklist.item_updated.
+    ok = "No issue seen", attention = "Issue seen",
+    not_applicable = "Couldn't check".
+  end note
+}
+
+state "Seller question" as QuestionLC {
+  [*] --> open : created (soft delete keeps rows)
+  open --> answered : answer added (seller_claim)
+  open --> no_answer : seller did not answer
+  no_answer --> answered : later answer
+  answered --> answered : another answer (history kept)
+}
+@enduml

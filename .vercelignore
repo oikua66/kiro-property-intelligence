@@ -1,0 +1,8 @@
+# K-018: what a CLI Preview deployment must never upload
+.env*
+!.env.example
+.local-report/
+.local-evidence/
+artifacts/
+docs/design/
+.git/

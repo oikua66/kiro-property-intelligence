@@ -10,5 +10,5 @@
     "types": ["node"],
     "noEmit": true
   },
-  "include": ["api/**/*.ts", "apps/**/*.ts", "modules/**/*.ts", "contracts/**/*.ts", "tests/**/*.ts"]
+  "include": ["api/**/*.ts", "apps/**/*.ts", "modules/**/*.ts", "contracts/**/*.ts", "tests/**/*.ts", "fixtures/**/*.ts", "scripts/**/*.ts"]
 }

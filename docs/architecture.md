@@ -1,5 +1,8 @@
 # Architecture v0.1
 
+> Status (2026-11-18): this is the original P0 plan, kept for history. The current implemented architecture is in
+> [architecture/uml/README.md](architecture/uml/README.md); the workflow is in [architecture/DEVELOPMENT_PIPELINE.md](architecture/DEVELOPMENT_PIPELINE.md).
+
 The platform is a modular monorepo with a frozen canonical Property Record contract.
 
 ## Flow

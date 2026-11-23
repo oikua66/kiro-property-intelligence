@@ -1,0 +1,383 @@
+{
+  "app": "https://yle-k018-preview.vercel.app",
+  "caseId": "4f0a9ad4-e24f-49da-ad1f-48c8b5f5381d",
+  "model": "gpt-5-mini",
+  "aiStatus": "used",
+  "secsAnalysis": 50,
+  "facts": [
+    "inferred: Starost oko 48 god., ako je navedena godina 1978 tačna. (zaključak)",
+    "reported: Sobe: 3 (prema oglasu ili prodavcu, nije provereno)",
+    "reported: Sprat stana: 3 (prema oglasu ili prodavcu, nije provereno)",
+    "reported: Spratova u zgradi: 5 (prema oglasu ili prodavcu, nije provereno)",
+    "reported: Balkon / lođa: da (prema oglasu ili prodavcu, nije provereno)",
+    "reported: Lift: da (prema oglasu ili prodavcu, nije provereno)",
+    "reported: Grejanje: gasni kotao (prema oglasu ili prodavcu, nije provereno)",
+    "reported: Tražena cena: 118000 (prema oglasu ili prodavcu, nije provereno)",
+    "reported: Godina gradnje: 1978 (prema oglasu ili prodavcu, nije provereno)"
+  ],
+  "contradictions": [
+    "Stambena površina: 64 m² (m-dfcd2430) / 62 m² (m-cec59e01) / 59 m² (m-9e6ff749)"
+  ],
+  "missing": [
+    "Kolika je stambena površina upisana u dokumentima?",
+    "Koji prozori su ugrađeni i kada?",
+    "Ko upravlja zgradom i postoji li fond za održavanje?",
+    "Postoji li energetski pasoš?",
+    "Da li je nekretnina upisana, sa upotrebnom dozvolom za sve izgrađene delove?"
+  ],
+  "readings": [
+    {
+      "label": "osnova-stana.png",
+      "extraction": "extracted",
+      "fields": [
+        "area_m2",
+        "heating"
+      ],
+      "reading": "OSNOVA STANA — 3. sprat (izmišljeno, test)\nDnevna soba 5,1 x 4,2 m\nSpavaca soba 3,6 x 3,0 m\nKupatilo\nKuhinja\nTerasa 6 m2\n\nUkupna povrsina: 62 m2  Grejanje: gasni kotao\nNa zidu kupatila oznaceno: \"vlaga — sanirano 2021\" (prema prodavcu)"
+    },
+    {
+      "label": "izvod-skenirano.pdf",
+      "extraction": "extracted",
+      "fields": [
+        "property_type",
+        "area_m2",
+        "year_built"
+      ],
+      "reading": "IZVOD IZ LISTA NEPOKRETNOSTI (izmisljeno, test)\nKatastarska opstina: Novi Sad II (test)\nVrsta: stan, trosoban\nPovrsina stana: 59 m2\nSprat: 3\nGodina izgradnje zgrade: 1978\nTereti: hipoteka upisana 2019 (test)\nUpisana dozvola za upotrebu: ne"
+    }
+  ],
+  "plan": {
+    "risks": [
+      {
+        "title": "Neslaganje navedenih površina stana",
+        "why": "Različiti izvori navode različite površine (64, 62, 59 m2) što utiče na procenu i poreze.",
+        "element": "documents",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-dfcd2430",
+            "quote": "Površina 64 m2"
+          },
+          {
+            "sourceId": "m-cec59e01",
+            "quote": "Ukupna povrsina: 62 m2"
+          },
+          {
+            "sourceId": "m-9e6ff749",
+            "quote": "Povrsina stana: 59 m2"
+          }
+        ]
+      },
+      {
+        "title": "Upisana hipoteka",
+        "why": "Postoji naveden teret hipotekom u izvodu, treba proveriti pravni status i da li je teret aktivan.",
+        "element": "documents",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-9e6ff749",
+            "quote": "Tereti: hipoteka upisana 2019 (test)"
+          }
+        ]
+      },
+      {
+        "title": "Povremeni problemi sa liftom",
+        "why": "Lift 'ne radi povremeno' može uticati na pristup, bezbednost i troškove održavanja zgrade.",
+        "element": "common",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-dfcd2430",
+            "quote": "Lift ne radi povremeno"
+          }
+        ]
+      },
+      {
+        "title": "Zabeležena vlaga u kupatilu",
+        "why": "Na zidu kupatila je navedeno 'vlaga — sanirano 2021' — moguće povratne vlage ili neadekvatna sanacija, treba detaljno pregledati.",
+        "element": "walls",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-cec59e01",
+            "quote": "Na zidu kupatila oznaceno: \"vlaga — sanirano 2021\" (prema prodavcu)"
+          }
+        ]
+      },
+      {
+        "title": "Različiti podaci o grejanju",
+        "why": "Listing navodi 'Grejanje: gas', tlocrt navodi 'gasni kotao' — proveriti da li je centralno, sopstveni kotao, stanje instalacije i bezbednost.",
+        "element": "heating",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-dfcd2430",
+            "quote": "Grejanje: gas"
+          },
+          {
+            "sourceId": "m-cec59e01",
+            "quote": "Grejanje: gasni kotao"
+          }
+        ]
+      },
+      {
+        "title": "Dozvola za upotrebu: ne",
+        "why": "Izvod navodi 'Upisana dozvola za upotrebu: ne' — može uticati na kupoprodaju i korišćenje, potrebno pravno proveriti.",
+        "element": "documents",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-9e6ff749",
+            "quote": "Upisana dozvola za upotrebu: ne"
+          }
+        ]
+      }
+    ],
+    "directions": [
+      {
+        "title": "Proveriti stvarnu površinu merenjem",
+        "why": "Postoje neslaganja u navedenim površinama (64, 62, 59 m2).",
+        "element": "site",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-dfcd2430",
+            "quote": "Površina 64 m2"
+          },
+          {
+            "sourceId": "m-cec59e01",
+            "quote": "Ukupna povrsina: 62 m2"
+          },
+          {
+            "sourceId": "m-9e6ff749",
+            "quote": "Povrsina stana: 59 m2"
+          }
+        ]
+      },
+      {
+        "title": "Pregledati katastarske i hipoteka dokumente",
+        "why": "Izvod navodi hipoteku iz 2019. potrebno je potvrditi pravni status tereta.",
+        "element": "documents",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-9e6ff749",
+            "quote": "Tereti: hipoteka upisana 2019 (test)"
+          }
+        ]
+      },
+      {
+        "title": "Detaljan pregled kupatila na vlagu i uzroke",
+        "why": "Postoji napomena o vlazi i sanaciji 2021; proveriti uspeh sanacije i izvore vlage.",
+        "element": "walls",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-cec59e01",
+            "quote": "Na zidu kupatila oznaceno: \"vlaga — sanirano 2021\" (prema prodavcu)"
+          }
+        ]
+      },
+      {
+        "title": "Inspekcija sistema grejanja i gasnih instalacija",
+        "why": "Grejanje je gasni kotao; treba proveriti stanje kotla, ventile, dimnjak i sertifikate servisa.",
+        "element": "heating",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-cec59e01",
+            "quote": "Grejanje: gasni kotao"
+          },
+          {
+            "sourceId": "m-dfcd2430",
+            "quote": "Grejanje: gas"
+          }
+        ]
+      },
+      {
+        "title": "Proveriti stanje i dokumentaciju lifta",
+        "why": "Lift 'ne radi povremeno' — proveriti servisne knjige, zapisnike i bezbedonosne aspekte.",
+        "element": "common",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-dfcd2430",
+            "quote": "Lift ne radi povremeno"
+          }
+        ]
+      },
+      {
+        "title": "Pregled terase i spojeva sa stambenim prostorom",
+        "why": "Terasa je označena kao 6 m2 na tlocrtu; proveriti hidroizolaciju i vezu sa dnevnim/kuhinjom.",
+        "element": "envelope",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-cec59e01",
+            "quote": "Terasa 6 m2"
+          }
+        ]
+      },
+      {
+        "title": "Provera starosti zgrade i vidljivih konstrukcijskih elemenata",
+        "why": "Izvod navodi godinu izgradnje 1978 — preporučuje se proveriti stanje fasade, krova i instalacija u zgradi.",
+        "element": "foundation",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-9e6ff749",
+            "quote": "Godina izgradnje zgrade: 1978"
+          }
+        ]
+      },
+      {
+        "title": "Zatražiti dokumentaciju o sanaciji vlage",
+        "why": "Potrebni izveštaji/garancije da bi se ocenila efikasnost sanacije iz 2021.",
+        "element": "interior",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-cec59e01",
+            "quote": "Na zidu kupatila oznaceno: \"vlaga — sanirano 2021\" (prema prodavcu)"
+          }
+        ]
+      },
+      {
+        "title": "Uporediti tlocrt sa stvarnim rasporedom i dimenzijama prostorija",
+        "why": "Tlocrt sadrži dimenzije dnevne i spavace sobe; potvrditi da odgovaraju na terenu.",
+        "element": "interior",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-cec59e01",
+            "quote": "Dnevna soba 5,1 x 4,2 m"
+          },
+          {
+            "sourceId": "m-cec59e01",
+            "quote": "Spavaca soba 3,6 x 3,0 m"
+          }
+        ]
+      }
+    ],
+    "sellerQuestions": [
+      {
+        "text": "Koja je zvanična površina stana (katastra, m2) koja važi za ugovor?",
+        "why": "Postoje tri različite vrednosti površine u izvorima.",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-dfcd2430",
+            "quote": "Površina 64 m2"
+          },
+          {
+            "sourceId": "m-cec59e01",
+            "quote": "Ukupna povrsina: 62 m2"
+          },
+          {
+            "sourceId": "m-9e6ff749",
+            "quote": "Povrsina stana: 59 m2"
+          }
+        ]
+      },
+      {
+        "text": "Da li je hipoteka iz 2019. izbrisana ili i dalje opterećuje nekretninu?",
+        "why": "Izvod navodi upisanu hipoteku iz 2019.",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-9e6ff749",
+            "quote": "Tereti: hipoteka upisana 2019 (test)"
+          }
+        ]
+      },
+      {
+        "text": "Zašto u izvodu piše 'Upisana dozvola za upotrebu: ne' i da li postoji plan za nostrifikaciju/dozvolu?",
+        "why": "Nedostatak upisane dozvole za upotrebu može uticati na zakonsku mogućnost prenosa i korišćenja.",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-9e6ff749",
+            "quote": "Upisana dozvola za upotrebu: ne"
+          }
+        ]
+      },
+      {
+        "text": "Koliko često lift ne radi i postoji li zapis o servisima/otklanjanju kvarova?",
+        "why": "Povremeni kvar lifta utiče na upotrebljivost i troškove održavanja zgrade.",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-dfcd2430",
+            "quote": "Lift ne radi povremeno"
+          }
+        ]
+      },
+      {
+        "text": "Da li postoje servisi ili dokumentacija za gasni kotao (servisni karton, izmena instalacija)?",
+        "why": "Grejanje na gas/kotao zahteva proveru sigurnosti i ispravnosti instalacija.",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-cec59e01",
+            "quote": "Grejanje: gasni kotao"
+          }
+        ]
+      },
+      {
+        "text": "Šta je tačno sanirano 2021. u vezi sa vlagom u kupatilu i postoje li garancije/izveštaji?",
+        "why": "Navod o sanaciji vlage zahteva potvrdu obima radova i garancije protiv ponovne pojave.",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-cec59e01",
+            "quote": "Na zidu kupatila oznaceno: \"vlaga — sanirano 2021\" (prema prodavcu)"
+          }
+        ]
+      }
+    ]
+  },
+  "draft": {
+    "version": "report-ai-v0.1",
+    "model": "gpt-5-mini",
+    "lang": "sr",
+    "generatedAt": "2026-11-22T16:04:42.146Z",
+    "summary": "Preliminarni izveštaj zasnovan isključivo na dostavljenim podacima i zabeleškama korisnika. Ulaz i stepenište su ok; u kupatilu je zabeleženo tamno mesto ~30 cm (napomena korisnika). Postoje neslaganja u navedenim površinama i nekoliko pravno-tehničkih nepoznanica koje treba proveriti pre donošenja odluke.",
+    "established": [
+      "Ulaz, stepenište i lift: status 'ok' prema korisničkom zapisu.",
+      "U kupatilu korisnik je zabeležio tamno mesto u uglu, oko 30 cm (status 'attention').",
+      "Postoji napomena u podacima: godina gradnje 1978 (navodi se kao 'reported'), iz čega je izvedeno starost ~48 godina (inferred)."
+    ],
+    "contradictions": [
+      "Različite vrednosti navedene za korisnu površinu: 64 m² (m-dfcd2430) vs 62 m² (m-cec59e01) vs 59 m² (m-9e6ff749)."
+    ],
+    "risks": [
+      "Neslaganje navedenih površina stana može uticati na poreze i ugovorne uslove.",
+      "Upisana hipoteka u izvodu (navodno iz 2019.) predstavlja pravni rizik dok se ne razjasni.",
+      "Lift 'ne radi povremeno' – rizik za pristup i moguć trošak/bezbednost zgrade.",
+      "Zabeležena vlaga u kupatilu, sanirano 2021: moguće povratne vlage ili nepotpuna sanacija.",
+      "Različiti podaci o grejanju ('gas', 'gasni kotao') – potrebno proveriti tip i bezbednost sistema.",
+      "U izvodu stoji 'Upisana dozvola za upotrebu: ne' što može imati pravne posledice za korišćenje i promet nekretnine."
+    ],
+    "unknowns": [
+      "Koja je zvanična, upisana (katastarska) korisna površina stana (m²)?",
+      "Koje prozore je postavljeno i kada?",
+      "Ko upravlja zgradom i da li postoji fond za održavanje/tekući i remontni fond?",
+      "Da li postoji energetski sertifikat za stan?",
+      "Da li je nekretnina pravilno registrovana i ima li upotrebnu dozvolu za sve izgrađene delove?",
+      "Da li je hipoteka iz 2019. aktivna ili izbrisana?",
+      "Postoje li servisni izveštaji/garancije za sanaciju vlage iz 2021.?",
+      "Postoje li servisne knjige i zapisnici o kvarovima/servisima lifta?",
+      "Postoji li dokumentacija o servisima gasnog kotla (servisni karton, atesti)?"
+    ],
+    "nextSteps": [
+      "Merenje stvarne površine stana i poređenje sa katastarskim podacima.",
+      "Pregledati katastarske i hipoteka dokumente da se potvrdi status tereta (hipoteka).",
+      "Zatražiti dokumentaciju o upotrebnoj dozvoli i pojašnjenje zapisa 'Upisana dozvola za upotrebu: ne'.",
+      "Inspekcija kupatila radi utvrđivanja izvora tamnog mesta/vlage i traženje izveštaja sanacije iz 2021.",
+      "Zatražiti servisnu dokumentaciju lifta i evidenciju učestalosti kvarova/otklanjanja.",
+      "Proveriti dokumentaciju i servisne izveštaje za grejanje/gasni kotao, uključujući bezbednosne ateste.",
+      "Uporediti tlocrt i dimenzije soba sa stvarnim stanjem na terenu i zatražiti eventualne izmene u dokumentaciji.",
+      "Postaviti prodavcu pitanja: zvanična površina za ugovor, status hipoteke, detalji sanacije vlage, učestalost kvarova lifta i servisni listovi kotla."
+    ]
+  }
+}

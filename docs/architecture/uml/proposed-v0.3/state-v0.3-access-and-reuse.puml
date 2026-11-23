@@ -1,0 +1,34 @@
+@startuml state-v0.3-access-and-reuse
+' PROPOSED v0.3 rev1 draft (K-013, terms aligned in K-014). No state here exists in code or schema.
+' Source: v0.3 01 sections 3 and 6, 03 "Registration", 06 sections 4-6.
+title PROPOSED v0.3 rev1 — account, delegated access, report reuse, deletion (draft)
+
+skinparam shadowing false
+
+state "Account <<planned>>" as Acc {
+  [*] --> registered
+  registered --> verified : email confirmed
+  verified --> locked : brute-force protection
+  locked --> verified : recovery
+  verified --> deletion_requested : user request
+  deletion_requested --> deleted : retention rules allow
+  deletion_requested --> partially_retained : legal duty, e.g. fiscal records
+}
+
+state "DelegatedAccess <<roadmap>>" as Del {
+  [*] --> invited
+  invited --> active : accepted before expiry
+  invited --> expired
+  active --> revoked : owner revokes
+  active --> expired
+}
+
+state "RedistributableReport <<roadmap>>" as Red {
+  [*] --> private_only
+  private_only --> redaction_draft : owner asks to share
+  redaction_draft --> rights_review : redacted version ready
+  rights_review --> licensable : rights and legal basis recorded
+  rights_review --> private_only : rights missing
+  licensable --> withdrawn : owner withdraws or expiry
+}
+@enduml

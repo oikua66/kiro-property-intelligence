@@ -1,0 +1,58 @@
+@startuml sequence-v0.3-account-to-report
+' PROPOSED v0.3 rev1 draft (K-013, terms aligned in K-014). Steps in planned groups do not exist in code.
+' Source: v0.3 01 section 4, 03 "Registration", "AI analysis", 05 S2.
+title PROPOSED v0.3 rev1 — sign-in to report (draft)
+
+skinparam shadowing false
+autonumber
+
+actor Buyer
+participant "Page" as UI
+participant "Auth + Authorization" as Authz
+participant "Client Portfolio" as Pf
+participant "Material ingestion" as Ing
+participant "Privacy processing" as Priv
+participant "IntakeService" as Intake
+participant "AI Analysis\n(AIAnalysisProvider)" as AI
+participant "ReportService" as Rep
+database "Neon" as DB <<implemented>>
+database "OVH S3 private" as S3 <<untested_live>>
+
+group planned — registration and session
+  Buyer -> UI : sign up / sign in (email, recovery)
+  UI -> Authz : credentials via chosen provider (O1)
+  Authz -> DB : account, session
+  Authz --> UI : HttpOnly session cookie, no token shown
+end
+
+group planned — portfolio and materials
+  Buyer -> UI : New research
+  UI -> Pf : create entry (session)
+  Pf -> Authz : session -> account -> portfolio
+  Buyer -> UI : paste text or upload file or prepared sample set
+  UI -> Ing : material
+  Ing -> Ing : MIME, signature, size, quarantine
+  Ing -> S3 : original (private)
+  Ing -> DB : checksum, MIME, size, owner, source
+end
+
+group planned — privacy before AI
+  Ing -> Priv : extracted text and metadata
+  Priv -> Priv : mask people data not needed for engineering
+end
+
+Priv -> Intake : minimized sources
+note right of Intake : implemented today with the deterministic provider only
+
+group planned — real AI
+  Intake -> AI : minimized content
+  AI --> Intake : claims with citations, type, contradictions
+  Intake -> DB : AI analysis record without raw personal data
+end
+
+Intake --> UI : What we learned (implemented)
+Buyer -> UI : checklist, observations, photos, questions (implemented, case token today)
+UI -> Rep : report HTML / PDF (implemented)
+Rep -> Authz : planned ownership check
+Rep --> UI : versioned report (versions planned)
+@enduml

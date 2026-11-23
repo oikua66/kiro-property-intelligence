@@ -1,0 +1,311 @@
+{
+  "app": "https://yle-k018-preview.vercel.app",
+  "caseId": "bab3b0fd-508d-4ec5-a674-7ecdbaf63e69",
+  "model": "gpt-5-mini",
+  "aiStatus": "used",
+  "secsAnalysis": 47,
+  "facts": [
+    "inferred: בן כ־⁨48⁩ שנים, אם שנת הבנייה שצוינה (⁨1978⁩) נכונה. (הסקה)",
+    "reported: חדרים: ⁨3⁩ (לפי המודעה או המוכר, לא אומת)",
+    "reported: קומת הדירה: ⁨3⁩ (לפי המודעה או המוכר, לא אומת)",
+    "reported: קומות בבניין: ⁨5⁩ (לפי המודעה או המוכר, לא אומת)",
+    "reported: שטח מגורים: 64 מ״ר (לפי המודעה או המוכר, לא אומת)",
+    "reported: מרפסת / לוג׳יה: כן (לפי המודעה או המוכר, לא אומת)",
+    "reported: מעלית: כן (לפי המודעה או המוכר, לא אומת)",
+    "reported: חימום: דוד גז (לפי המודעה או המוכר, לא אומת)",
+    "reported: שנת בנייה: ⁨1978⁩ (לפי המודעה או המוכר, לא אומת)",
+    "reported: מחיר מבוקש: ⁨118000⁩ (לפי המודעה או המוכר, לא אומת)"
+  ],
+  "contradictions": [],
+  "missing": [
+    "אילו חלונות מותקנים ומתי?",
+    "מי מנהל את הבניין והאם יש קרן תיקונים?",
+    "האם יש תעודת אנרגיה?",
+    "האם הנכס רשום, עם היתר שימוש לכל החלקים הבנויים?"
+  ],
+  "readings": [
+    {
+      "label": "osnova-stana.png",
+      "extraction": "extracted",
+      "fields": [
+        "balcony",
+        "heating"
+      ],
+      "reading": "OSNOVA STANA — 3. sprat (izmišljeno, test)\nDnevna soba 5,1 x 4,2 m\nSpavaca soba 3,6 x 3,0 m\nKupatilo\nKuhinja\nTerasa 6 m2\nUkupna povrsina: 62 m2   Grejanje: gasni kotao\nNa zidu kupatila oznaceno: \"vlaga — sanirano 2021\" (prema prodavcu)"
+    },
+    {
+      "label": "izvod-skenirano.pdf",
+      "extraction": "extracted",
+      "fields": [
+        "property_type",
+        "year_built"
+      ],
+      "reading": "IZVOD IZ LISTA NEPOKRETNOSTI (izmišljeno, test)\nKatastraska opstina: Novi Sad II (test)\nVrsta: stan, trosoban\nPovrsina stana: 59 m2\nSprat: 3\nGodina izgradnje zgrade: 1978\nTereti: hipoteka upisana 2019 (test)\nUpisana dozvola za upotrebu: ne"
+    }
+  ],
+  "plan": {
+    "risks": [
+      {
+        "title": "סתירה בין שעות המצוינות לנכסי שטח",
+        "why": "במקורות מופיעות שלוש ערכי שטח שונים (64 m2, 62 m2, 59 m2) שדורשים הבהרה ורישום מדויק",
+        "element": "site",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-11796d61",
+            "quote": "Površina 64 m2"
+          },
+          {
+            "sourceId": "m-6d6513aa",
+            "quote": "Ukupna povrsina: 62 m2"
+          },
+          {
+            "sourceId": "m-7eac62e1",
+            "quote": "Povrsina stana: 59 m2"
+          }
+        ]
+      },
+      {
+        "title": "עומס/משכון רשום בנכס",
+        "why": "במַקור רשום 'Tereti: hipoteka upisana 2019', חשוב לבדוק את היקף המשכון והשפעתו על מכירה",
+        "element": "documents",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-7eac62e1",
+            "quote": "Tereti: hipoteka upisana 2019 (test)"
+          }
+        ]
+      },
+      {
+        "title": "חוסר היתר שימוש (טופס 4) לפי המסמך",
+        "why": "במסמך רשום 'Upisana dozvola za upotrebu: ne' — זה עשוי להשפיע על אפשרות חיבור חשמל/גז/מכירה הסופית",
+        "element": "documents",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-7eac62e1",
+            "quote": "Upisana dozvola za upotrebu: ne"
+          }
+        ]
+      },
+      {
+        "title": "מעלית שאינה פועלת באופן יציב",
+        "why": "הודעה שהמעלית 'ne radi povremeno' מצריכה בדיקה של אחריות תחזוקה ובטיחות לגישה לקומה 3",
+        "element": "common",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-11796d61",
+            "quote": "Lift ne radi povremeno"
+          }
+        ]
+      },
+      {
+        "title": "סימני לחות בחדר הרחצה (טענה על תיקון)",
+        "why": "בתרשים מצוין על קיר חדר האמבטיה 'vlaga — sanirano 2021 (prema prodavcu)' — יש לבדוק אם הבעיה נפתרה וקיימת תיעוד לעבודות",
+        "element": "walls",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-6d6513aa",
+            "quote": "Na zidu kupatila oznaceno: \"vlaga — sanirano 2021\" (prema prodavcu)"
+          }
+        ]
+      }
+    ],
+    "directions": [
+      {
+        "title": "בדיקת שטח מדידה ומיפוי מדויק",
+        "why": "לאימות השטח הריאלי מול שלוש הערכות שונות (64 / 62 / 59 m2)",
+        "element": "site",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-11796d61",
+            "quote": "Površina 64 m2"
+          },
+          {
+            "sourceId": "m-6d6513aa",
+            "quote": "Ukupna povrsina: 62 m2"
+          },
+          {
+            "sourceId": "m-7eac62e1",
+            "quote": "Povrsina stana: 59 m2"
+          }
+        ]
+      },
+      {
+        "title": "בדיקת רישום בטאבו ועומסים משכנתא",
+        "why": "לאמת פרטי 'Tereti: hipoteka upisana 2019' ולהבין אילו מגבלות קיימות על העברת הבעלות",
+        "element": "documents",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-7eac62e1",
+            "quote": "Tereti: hipoteka upisana 2019 (test)"
+          }
+        ]
+      },
+      {
+        "title": "בדיקת מצב הלחות בחדר הרחצה ואמינות התיקון מ-2021",
+        "why": "לאמת שהלחות תוקנה ושאין נזילות/נזק נסתר",
+        "element": "walls",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-6d6513aa",
+            "quote": "Na zidu kupatila oznaceno: \"vlaga — sanirano 2021\" (prema prodavcu)"
+          }
+        ]
+      },
+      {
+        "title": "בדיקת מערכת החימום והדוד/קוטאו הגזי",
+        "why": "לאמת מצב ותיעוד של 'gasni kotao' ולבדוק בטיחות וחיבורי גז",
+        "element": "heating",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-6d6513aa",
+            "quote": "Grejanje: gasni kotao"
+          },
+          {
+            "sourceId": "m-11796d61",
+            "quote": "Grejanje: gas"
+          }
+        ]
+      },
+      {
+        "title": "בדיקת תקינות המעלית וחוזה תחזוקה של הבניין",
+        "why": "לאמת את הדיווח \"Lift ne radi povremeno\" ולברר מי נושא בעלות התיקונים",
+        "element": "common",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-11796d61",
+            "quote": "Lift ne radi povremeno"
+          }
+        ]
+      },
+      {
+        "title": "בדיקה משפטית לגבי היעדר \"dozvola za upotrebu\"",
+        "why": "להבין השלכות רגולטוריות וצעדים נדרשים ליישום/קבלת היתר שימוש",
+        "element": "documents",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-7eac62e1",
+            "quote": "Upisana dozvola za upotrebu: ne"
+          }
+        ]
+      }
+    ],
+    "sellerQuestions": [
+      {
+        "text": "אנא אשרו מהו שטח הדירה הרשום סופי ומדוע קיימים ערכים שונים (64 / 62 / 59 m2)?",
+        "why": "פערים בשטח יכולים להשפיע על תמחור, מיסוי ורישום בטאבו.",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-11796d61",
+            "quote": "Površina 64 m2"
+          },
+          {
+            "sourceId": "m-6d6513aa",
+            "quote": "Ukupna povrsina: 62 m2"
+          },
+          {
+            "sourceId": "m-7eac62e1",
+            "quote": "Povrsina stana: 59 m2"
+          }
+        ]
+      },
+      {
+        "text": "האם המשכון (hipoteka) משוכנת להסרתו לפני מכירה ומה פירוטו?",
+        "why": "יש לברר התחייבויות קנייניות/משכנתא לפי הרישום.",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-7eac62e1",
+            "quote": "Tereti: hipoteka upisana 2019 (test)"
+          }
+        ]
+      },
+      {
+        "text": "מי אחראי על תיקוני המעלית והאם קיימת תוכנית תחזוקה או תלונות קודמות?",
+        "why": "פונקציונליות מעלית תשפיע על גישה ונוחות דיירים ועל עלויות תחזוקה משותפת.",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-11796d61",
+            "quote": "Lift ne radi povremeno"
+          }
+        ]
+      },
+      {
+        "text": "האם קיימת מסמכת או חשבוניות על תיקון הלחות ב-2021 בחדר הרחצה?",
+        "why": "לאמת האם הלחות טופלה כהלכה והאם קיימת אחריות לעבודות.",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-6d6513aa",
+            "quote": "\"vlaga — sanirano 2021\" (prema prodavcu)"
+          }
+        ]
+      },
+      {
+        "text": "מדוע לא רשומה 'dozvola za upotrebu' ומה הצפי לקבלתה?",
+        "why": "היעדר היתר שימוש עשוי למנוע חיבורים ופגיעה בערך/מסחריות הנכס.",
+        "status": "inferred",
+        "citations": [
+          {
+            "sourceId": "m-7eac62e1",
+            "quote": "Upisana dozvola za upotrebu: ne"
+          }
+        ]
+      }
+    ]
+  },
+  "draft": {
+    "version": "report-ai-v0.1",
+    "model": "gpt-5-mini",
+    "lang": "he",
+    "generatedAt": "2026-11-22T15:59:52.577Z",
+    "summary": "דוח ראשוני על דירה ב- Novi Sad לפי הנתונים שסופקו. אין אישור רשמי לפרטי שטח, קומה או נושאי רישום. כניסה/מדרגות/מעלית נבדקו ע\"י הקונה כ\"טוב\". הקונה ציין כתם כהה בפינת חדר הרחצה כ-30 ס\"מ — תצפית, לא אבחנה. יש סיכונים משפטיים ותפעוליים שיש לבדוק לפני המשך עסקה.",
+    "established": [
+      "כניסה, גרם מדרגות ומעלית: סטטוס שודרך על ידי הבוחן כ\"ok\".",
+      "ציון של כתם כהה בפינת חדר הרחצה, גודל משוער ~30 ס\"מ — הערת בוחן ('attention'), לא אבחנה מומחית."
+    ],
+    "contradictions": [],
+    "risks": [
+      "חוסר התאמה/הבדלים בערכי שטח (64 / 62 / 59 m²) עשוי להשפיע על רישום ונכונות הפרסום.",
+      "משכון רשום: 'Tereti: hipoteka upisana 2019' — עלול להגביל העברת בעלות אם לא יובהר היקפו.",
+      "חוסר 'dozvola za upotrebu' (היתר שימוש) עלול למנוע חיבור שירותים או להדרדר בעייתיות רגולטורית.",
+      "דיווח שמעלית אינה פועלת לעיתים ('ne radi povremeno') — סיכוני נגישות ובטיחות ותשלומי תחזוקה משותפים.",
+      "תיקון לחות בחדר הרחצה שדווח כ-'sanirano 2021' — אם לא תומך במסמכים, יתכן נזק נסתר או חזרתיות."
+    ],
+    "unknowns": [
+      "מהו השטח הרשום הסופי בנכס ומדוע יש שלושה ערכים שונים?",
+      "מה קורה עם המשכון שנרשם ב-2019 — מי נושא בו ומה תנאיו?",
+      "האם יש 'dozvola za upotrebu' / היתר שימוש לכל המבנים והחלקים?",
+      "איזה סוג חלונות מותקן ומתי הותקנו?",
+      "מי מנהל את הבניין והאם קיים קרן תיקונים ומצב כספי של המשותף?",
+      "האם קיימת תעודת אנרגיה (energy certificate)?",
+      "האם קיימת תיעוד/חשבוניות על תיקון הלחות ב-2021?",
+      "מה מצב מערכת החימום והדוד/הבּוֹיילר הגזי ותיעודם?",
+      "מה סטטוס חוזה התחזוקה של המעלית והצבעות/תלונות קודמות?"
+    ],
+    "nextSteps": [
+      "למדוד שטח הדירה בפועל ולבצע השוואה לרישומים (64/62/59 m²).",
+      "לבקש עותק נסח טאבו מעודכן ובדיקת 'Tereti' (משכונה) פירוט ותנאים.",
+      "לבקש מסמכים המעידים על אופרור היתר שימוש ('dozvola za upotrebu') והסברים אם אינו קיים.",
+      "לבקש חשבוניות/דו\"חות על תיקון הלחות ב-2021 ולבדוק אם הבעיה נפתרה סופית.",
+      "לבקש בדיקה מקצועית למקור הכתם בחדר הרחצה ולאבחון לחות ונזילות.",
+      "לבקש תעודות, תיעוד ותחזוקה של הדוד/קוטאו הגזי וביצוע בדיקות בטיחות גז.",
+      "לברר מי אחראי על תיקוני המעלית, לראות חוזה תחזוקה וסטטוס תקלות קודמות.",
+      "לאשר סוג ותאריך התקנת החלונות, ובמידת הצורך לבקש הערכת מצב איטום/בידוד.",
+      "לפנות לייעוץ משפטי/נוטריון לפני סגירת עסקה לגבי השפעת המשכון והיעדר היתר שימוש.",
+      "לבקש פירוט מצב כספי וניהול קרן המשותף של הבניין לפני רכישה."
+    ]
+  }
+}

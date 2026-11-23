@@ -1,0 +1,129 @@
+@startuml sequence-intake-to-report
+' Main path as implemented at 1144c28: intake -> free overview -> inspection -> report/PDF.
+' Planned steps are drawn in grey groups and are NOT implemented.
+title Intake → overview → inspection → protocol (code at 1144c28)
+
+skinparam shadowing false
+skinparam sequenceGroupBorderColor #888888
+autonumber
+
+actor Buyer
+participant "Mobile page\n(ui.ts)" as UI
+participant "/api/account" as ApiAcc
+participant "Neon Auth\n(email OTP; not enabled yet)" as NeonAuth
+participant "/api/materials" as ApiMat
+participant "/api/case" as ApiCase
+participant "IntakeService" as Intake
+participant "Deterministic\nAnalysisProvider" as Rules
+participant "NeonCaseRepository" as Cases
+participant "/api/evidence" as ApiEv
+participant "EvidenceService" as Ev
+participant "EvidenceStorage\n(OVH S3 adapter)" as Store
+participant "/api/questions" as ApiQ
+participant "/api/report" as ApiRep
+participant "ReportService" as Rep
+database "Neon\n(development)" as DB
+
+== 0. Sign-in and portfolio (K-016 revised in K-018: Neon Auth email OTP; tested against a fake Neon Auth only; migration not applied, OFF unless AUTH_ENABLED + NEON_AUTH_BASE_URL) ==
+Buyer -> UI : email
+UI -> ApiAcc : POST ?action=send_code {email}
+ApiAcc -> ApiAcc : in-process limits per client and per email
+ApiAcc -> NeonAuth : POST /email-otp/send-verification-otp {email, type: sign-in}
+ApiAcc --> UI : 202 same answer for every email
+note right of NeonAuth : Neon Auth sends and checks the 6-digit code;\nno codes and no sessions in our tables
+Buyer -> UI : 6-digit code
+UI -> ApiAcc : POST ?action=verify_code {email, code}
+ApiAcc -> NeonAuth : POST /sign-in/email-otp {email, otp}
+NeonAuth --> ApiAcc : user (verified email) + session cookie\nor code_invalid | code_expired | too_many_attempts
+ApiAcc -> DB : account by auth_user_id (link existing email once); default portfolio
+ApiAcc --> UI : 200 + Neon Auth session cookie (first-party, HttpOnly, Secure)
+UI -> ApiCase : POST {intake:{fixture | sources}} (cookie, no token)
+ApiCase -> Cases : createCase(..., {portfolioId}) — case + portfolio entry in one transaction
+ApiCase --> UI : 201 case + overview, no access token
+note over ApiCase, DB : every later call: session -> account -> portfolio -> case -> evidence/report;\na case in a portfolio ignores case tokens; foreign case = 404
+
+== 0b. Materials and analysis (K-017; code + offline tests; migration not applied; real AI off) ==
+UI -> ApiMat : POST ?action=analyze {materials: text | file(base64) | url | sample} (cookie)
+ApiMat -> ApiMat : prepare: magic bytes, PDF text layer, limits; images and links not analysed
+ApiMat -> ApiMat : minimize: mask e-mail, phone, IBAN, card, ID numbers
+alt AI configured and daily cap left
+  ApiMat -> Intake : OpenAIAnalysisProvider (masked text only)
+  note right of ApiMat : server keeps a claim only if its quote is in the cited source;\nstatus from source kind; AI failure -> rules result + aiStatus
+else
+  ApiMat -> Intake : DeterministicAnalysisProvider (labelled as rules)
+end
+alt new research, type and area known
+  ApiMat -> Cases : createCase(..., {portfolioId}) + case_materials rows; originals -> EvidenceStorage
+  ApiMat --> UI : 201 overview-v0.2 + materials
+else type or area unknown
+  ApiMat --> UI : 422 overview, nothing stored
+else existing case (case_id, canAccessCase)
+  ApiMat -> DB : append intake.analyzed (history kept)
+  ApiMat --> UI : 200 newest overview
+end
+
+== 1. Intake (public demo, no server token — K-012b; kept per Q1, shown only when sign-in is off) ==
+Buyer -> UI : open demo apartment / house
+UI -> ApiCase : POST ?action=demo {fixture: apartment | house}\n(no token; same-origin check; demo policy on)
+note right of ApiCase : admin path unchanged:\nPOST {intake:{fixture | sources}} needs the server token
+ApiCase -> Intake : analyze(DEMO_FIXTURES[fixture])
+Intake -> Rules : analyze(sources)
+Rules --> Intake : records + understanding\n(claims with citations, contradictions, missing)
+Intake --> ApiCase : FreeOverview + PropertyProfile (known values only)
+alt type or area unknown
+  ApiCase --> UI : 422 + overview (no case created)
+else enough facts
+  ApiCase -> Cases : createDemoCase(profile, intake, fixture, client key, limits)
+  Cases -> DB : one transaction: pg_advisory_xact_lock,\ncount recent case.created (origin=demo) global + per client,\nthen properties (M0), property_sources, property_conflicts,\nsnapshot, inspection_cases, case_events (case.created, intake.analyzed)
+  alt limit reached
+    ApiCase --> UI : 429 + retry-after (no case created)
+  else
+    ApiCase --> UI : 201 case + its own case token + overview
+  end
+end
+note right of UI : the server token never reaches the browser;\nonly the case token is stored
+
+group planned — not implemented
+  Intake -> Intake : stage events for the "thinking" screen
+  Intake -> Intake : AI provider for new listings
+end
+
+== 2. Free overview ==
+UI -> ApiCase : GET ?id&action=overview (case token)
+ApiCase -> DB : latest case_events intake.analyzed
+ApiCase --> UI : What we learned
+
+== 3. Inspection (any order) ==
+UI -> ApiCase : POST ?action=session ; POST ?action=seed
+ApiCase -> DB : inspection_sessions, case_checklist_items\n(adaptive rules from the profile)
+UI -> ApiCase : PATCH ?action=item {status, comment}
+ApiCase -> DB : item update + checklist.item_updated (one statement)
+UI -> ApiEv : POST photo (JPEG/PNG/WebP, browser-resized)
+ApiEv -> Ev : upload
+Ev -> DB : evidence row status=pending
+Ev -> Store : put (private, scoped key)
+alt put ok
+  Ev -> DB : status=stored + evidence.added
+else storage fails
+  Ev -> DB : delete pending row
+  ApiEv --> UI : 503 storage unavailable
+end
+UI -> ApiQ : questions, answers (seller_claim), translations
+ApiQ -> DB : seller_questions / seller_answers / seller_translations
+
+== 4. Protocol ==
+Buyer -> UI : Open protocol / Download PDF
+UI -> ApiRep : GET ?id&format=html|pdf (case token)
+ApiRep -> Rep : snapshot(caseId)
+Rep -> Cases : getCase + getOverview (read only)
+Rep -> DB : questions (read only)
+Rep -> Ev : read(photo) — sha256 must match
+Ev -> Store : get
+Rep -> Rep : buildReportSnapshot → ReportSnapshot (report-v0.1)
+ApiRep -> ApiRep : renderReportHtml / renderReportPdf (pdfkit, offline)
+ApiRep --> UI : HTML (CSP, no scripts) or PDF attachment
+
+group planned — not implemented
+  Rep -> DB : store report version + change log
+end
+@enduml

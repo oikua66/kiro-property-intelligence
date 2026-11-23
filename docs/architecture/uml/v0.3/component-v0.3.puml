@@ -1,0 +1,82 @@
+@startuml component-v0.3
+' APPROVED v0.3 rev1 target architecture (activated in K-015, 2026-11-19). Draft history: ../proposed-v0.3/component-v0.3.puml. Existing parts keep their real status; everything new is planned or roadmap.
+' Source: docs/architecture/v0.3-proposed/03_ARCHITECTURE.md "Contours", "AI analysis", "Search and B2B", "Two deployments".
+title v0.3 rev1 (APPROVED target) — components
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+actor Buyer
+actor "Agency staff" as Agency
+
+node "Browser EN/RU/SR/HE-RTL" {
+  component "Page\nmodules/inspection-case/ui.ts" as UI <<implemented>>
+  component "Sign-up / sign-in / recovery,\nportfolio, privacy settings" as AccountUI <<migration_pending>>
+  component "Agency portal" as AgencyUI <<roadmap>>
+}
+
+package "Vercel server API" {
+  component "/api/case /api/evidence\n/api/questions /api/report /api/inspect" as Apis <<implemented>>
+  component "AuthSession + Authorization\nsession -> account/workspace -> case -> asset/report" as Authz <<migration_pending>>
+  component "Client Portfolio service (list, export)\nmodules/account" as Portfolio <<migration_pending>>
+  component "Private Portfolio Search\n(filters within the owner)" as PSearch <<planned>>
+  component "Material ingestion modules/materials\nmagic bytes, size, PDF text layer;\nplanned: malware scan, quarantine, URL fetch with SSRF guard" as Ingest <<migration_pending>>
+  component "Privacy processing (rev2: minimization by purpose,\nno mandatory automatic anonymisation)\ntoday: minimizeForAI masks contacts and ID numbers" as Privacy <<implemented>>
+  component "IntakeService + PropertyTypeClassifier\nmodules/property-intake" as Intake <<implemented>>
+  component "OpenAIAnalysisProvider\nserver-side, quotes verified" as AI <<off_by_default>>
+  component "DeterministicAnalysisProvider\n(today)" as Det <<implemented>>
+  component "Assessment / question suggestion" as Assess <<planned>>
+  component "TranslationProvider\nmodules/inspection-case/translation" as Tr <<partial>>
+  component "ReportService HTML/PDF\nmodules/report" as Report <<implemented>>
+  component "ReportRightsService" as Rights <<roadmap>>
+  component "AgencyDiscovery\n(permitted catalogue only)" as AgencyDisc <<roadmap>>
+  component "Buyer Property Discovery\nmodules/search (M1 adapters)\nRussia excluded (inherited rule)" as Market <<legacy>>
+  component "Reusable Property Intelligence\nobject matching, history, reuse rights" as Reuse <<roadmap>>
+  component "Abuse protection\ndemo rate limit (K-012b, dev/Preview values)" as Abuse <<implemented>>
+  component "Legal Screening (M11)" as Legal <<roadmap>>
+  component "Agent cooperation (M12)\nno payments in the contest build" as M12 <<roadmap>>
+  component "Specialist directory" as Experts <<roadmap>>
+}
+
+database "Neon PostgreSQL" as Neon <<implemented>>
+storage "OVHcloud S3 private\nkiro-property-intelligence/<env>/" as S3 <<untested_live>>
+cloud "External AI provider\n(DPA and region to verify)" as ExtAI <<planned>>
+
+node "Deployments" {
+  component "Development\n(Neon development, S3 development prefix)" as DevEnv <<implemented>>
+  component "Production (rev2)\nCI/CD: auto deploy after checks,\nrelease SHA, rollback; jury uses it" as ProdEnv <<planned>>
+}
+
+Buyer --> UI
+Buyer --> AccountUI
+Agency --> AgencyUI
+UI --> Apis
+AccountUI --> Authz
+Apis --> Authz : planned check on every call
+Authz --> Portfolio
+Portfolio --> Ingest
+Ingest --> Privacy
+Privacy --> Intake
+Intake --> Det
+Intake ..> AI : planned
+AI --> ExtAI : minimized data only
+Intake --> Assess
+Assess --> Report
+Apis --> Tr
+Apis --> Report
+Report --> Rights
+AgencyUI --> AgencyDisc
+AgencyDisc --> Rights
+AgencyDisc --> Reuse
+Reuse --> Rights
+AgencyUI ..> Portfolio : research request (roadmap)
+Apis --> Abuse
+AgencyUI ..> M12 : roadmap
+Portfolio ..> Market : choose a listing, then normal intake
+Intake ..> Legal : roadmap
+Report ..> Experts : recommended specialist type
+Apis --> Neon
+Apis --> S3
+ProdEnv ..> Neon : own database
+ProdEnv ..> S3 : own prefix and IAM
+@enduml

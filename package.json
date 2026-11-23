@@ -5,20 +5,46 @@
   "description": "Kiroween 2026 modular property intelligence platform",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "npm run typecheck && npm run test:m1 && npm run test:m5",
+    "test": "npm run typecheck && npm run test:docs && npm run test:m1 && npm run test:m3 && npm run test:case && npm run test:intake && npm run test:report && npm run test:preview && npm run test:m5 && npm run test:account && npm run test:materials && npm run test:db",
+    "test:materials": "tsx --test tests/modules/materials/*.test.ts",
+    "test:db": "tsx --test tests/db/*.test.ts",
+    "test:account": "tsx --test tests/modules/account/*.test.ts",
     "test:m1": "tsx --test tests/modules/search/*.test.ts",
     "lint": "npm run typecheck",
     "smoke": "tsx apps/demo/p0-demo.ts",
     "demo:p0": "tsx apps/demo/p0-demo.ts",
     "demo:m1:live": "tsx apps/demo/m1-live.ts",
     "demo:p0:live": "tsx apps/demo/p0-live.ts",
-    "test:m5": "tsx --test tests/modules/inspection/*.test.ts"
+    "test:m5": "tsx --test tests/modules/inspection/*.test.ts",
+    "test:m3": "tsx --test tests/modules/storage/*.test.ts",
+    "test:case": "tsx --test tests/modules/inspection-case/*.test.ts tests/modules/inspection-case/evidence/*.test.ts tests/modules/inspection-case/questions/*.test.ts tests/modules/inspection-case/translation/*.test.ts",
+    "neon:test-migrate": "node --env-file=.env.k002 node_modules/.bin/tsx scripts/neon-test-migrate.ts --confirm-test-branch",
+    "test:live": "K002_CONFIRM_TEST_BRANCH=yes node --env-file=.env.k002 node_modules/.bin/tsx --test tests/modules/storage/*.test.ts tests/modules/inspection-case/*.test.ts tests/modules/inspection-case/evidence/*.test.ts tests/modules/inspection-case/questions/*.test.ts tests/modules/inspection-case/translation/*.test.ts",
+    "dev:demo": "node --env-file=.env.k002 node_modules/.bin/tsx scripts/dev-server.ts",
+    "test:intake": "tsx --test tests/modules/property-intake/*.test.ts",
+    "test:report": "tsx --test tests/modules/report/*.test.ts",
+    "report:demo": "tsx scripts/report-demo.ts .local-report",
+    "docs:uml": "tsx scripts/uml-check.ts",
+    "test:docs": "tsx --test tests/docs/*.test.ts",
+    "test:preview": "tsx --test tests/modules/preview/*.test.ts"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.57.4"
+    "@aws-sdk/client-s3": "3.1171.0",
+    "@neon/config": "^1.11.3",
+    "@neon/env": "^1.6.15",
+    "@supabase/supabase-js": "^2.57.4",
+    "@vercel/blob": "2.9.0",
+    "dejavu-fonts-ttf": "2.37.3",
+    "pdfkit": "0.20.2",
+    "pg": "8.23.1"
   },
   "devDependencies": {
+    "@types/jsdom": "30.0.0",
     "@types/node": "^24.10.0",
+    "@types/pdfkit": "0.17.7",
+    "@types/pg": "8.23.1",
+    "jsdom": "31.0.0",
+    "pg-mem": "3.0.14",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3"
   }

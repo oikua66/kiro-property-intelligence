@@ -1,0 +1,209 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { JSDOM } from 'jsdom';
+import { renderInspectionPage } from '../../../modules/inspection-case/ui';
+
+// K-016 AC12 / K-018 implementation, offline: the real page script in jsdom with a fake /api/account, /api/materials and
+// /api/case (no server, no e-mail). Sign-in is an e-mail + 6-digit code (Neon Auth email OTP); there are no sign-in links.
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const CASE = '11111111-1111-4111-8111-111111111111';
+const SESSION = '55555555-5555-4555-8555-555555555555';
+const PF_MAIN = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const PF_WORK = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+const CODE = '482913';
+const OVERVIEW = {
+  schemaVersion: 'overview-v0.2', generatedAt: '2026-11-19T00:00:00Z', generator: { provider: 'deterministic-rules', kind: 'deterministic', version: 'x' },
+  identity: { title: 'House, 160 m², Novi Sad', propertyType: 'house', subtype: null, location: 'Novi Sad', status: 'reported', citations: [] },
+  characteristics: [], uncertain: [], contradictions: [], missing: [], focusAreas: [], nextActions: [], sources: [], unsupportedInputs: [], disclaimer: 'Preliminary.',
+  analysis: {
+    provider: 'deterministic-rules', kind: 'deterministic', model: null, aiStatus: 'blocked_privacy', maskingVersion: 'mask-v0.2', masked: {}, sent: [], notSent: [],
+    protection: [{ sourceId: 'text-1', sourceClass: 'private', pdStatus: 'blocked', aiAllowed: false, reasons: ['private_material'] }],
+    addressForAI: 'withheld',
+  },
+};
+
+function page(opts: { me: 'in' | 'out' | 'off'; portfolios?: number; lang?: string }) {
+  const calls: Array<{ url: string; method: string; body: any; headers: Headers }> = [];
+  let signedIn = opts.me === 'in';
+  let tries = 0;
+  const entries: any[] = [];
+  const portfolios = [{ id: PF_MAIN, name: '', isDefault: true, createdAt: '' }];
+  if ((opts.portfolios ?? 1) > 1) portfolios.push({ id: PF_WORK, name: 'Work', isDefault: false, createdAt: '' });
+  const agg = { case: { id: CASE, propertyId: 'p', status: 'open', lang: 'en', profile: { type: 'house' }, version: 1 }, propertyRecord: null,
+    sessions: [{ id: SESSION, caseId: CASE, status: 'active', lang: 'en', startedAt: '', endedAt: null }], checklist: [], evidence: [], events: [] };
+  const me = () => ({ account: { email: 'anna.test@example.org', lang: opts.lang ?? 'en', emailVerified: true, createdAt: '2026-11-19T00:00:00Z' }, portfolio: { id: PF_MAIN, createdAt: '' }, portfolios });
+  const dom = new JSDOM(renderInspectionPage(), {
+    url: 'http://page.local/', runScripts: 'dangerously', pretendToBeVisual: true,
+    beforeParse(w: any) {
+      w.alert = () => undefined; w.scrollTo = () => undefined; w.confirm = () => true;
+      w.localStorage.setItem('yle.v1', JSON.stringify({ lang: opts.lang ?? 'en' }));
+      w.localStorage.setItem('yle.splash', '1');
+      w.fetch = async (u: string, o: RequestInit = {}) => {
+        const method = o.method ?? 'GET';
+        const body = o.body ? JSON.parse(String(o.body)) : null;
+        calls.push({ url: u, method, body, headers: new Headers(o.headers as any) });
+        const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json' } });
+        if (u.startsWith('/api/account')) {
+          if (opts.me === 'off') return json({ error: 'sign_in_not_available' }, 503);
+          const action = new URL(u, 'http://x').searchParams.get('action');
+          if (action === 'send_code') { tries = 0; return json({ status: 'sent' }, 202); }
+          if (action === 'verify_code') {
+            if (body.code === '000000') return json({ error: 'code_expired' }, 400);
+            if (body.code !== CODE) { tries++; return json({ error: tries >= 3 ? 'too_many_attempts' : 'code_invalid' }, tries >= 3 ? 429 : 400); }
+            signedIn = true; return json(me());
+          }
+          if (action === 'signout') { signedIn = false; return json({ status: 'signed_out' }); }
+          if (!signedIn) return json({ error: 'not_signed_in' }, 401);
+          if (action === 'me') return json(me());
+          if (action === 'portfolio') return json({ entries, portfolios });
+          if (action === 'portfolio_create') { const p = { id: PF_WORK, name: body.name, isDefault: false, createdAt: '' }; portfolios.push(p); return json(p, 201); }
+          return json({}, 404);
+        }
+        if (u.startsWith('/api/questions')) return json([]);
+        if (u.startsWith('/api/materials')) {
+          entries.push({ id: 'e1', portfolioId: body.portfolio_id ?? PF_MAIN, caseId: CASE, propertyId: 'p', createdAt: '2026-11-19T00:00:00Z', status: 'open', lang: 'en', summary: { type: 'house', area: 160, city: 'Novi Sad' } });
+          return json({ ...agg, caseId: CASE, overview: OVERVIEW, analysis: OVERVIEW.analysis, materials: [] }, 201);
+        }
+        if (u.startsWith('/api/case')) {
+          if (u.includes('action=overview')) return json({}, 404);
+          return json(agg);
+        }
+        return json({}, 404);
+      };
+    },
+  });
+  const d = dom.window.document, w = dom.window as any;
+  const until = async (fn: () => boolean, label: string) => { const t = Date.now(); while (Date.now() - t < 4000) { if (fn()) return; await sleep(15); } throw new Error('timeout ' + label + ': ' + d.body.textContent?.slice(0, 300)); };
+  const submit = (sel: string) => (d.querySelector(sel) as HTMLFormElement).dispatchEvent(new w.Event('submit', { cancelable: true }));
+  const typeIn = (sel: string, v: string) => { (d.querySelector(sel) as HTMLInputElement).value = v; };
+  return { d, w, calls, until, submit, typeIn };
+}
+
+test('OTP sign-in: e-mail, then a 6-digit code field; wrong, expired and too many attempts are shown; right code opens the portfolio', async () => {
+  const p = page({ me: 'out' });
+  await p.until(() => !!p.d.querySelector('[data-acct=signin]'), 'sign-in form');
+  assert.equal(p.d.querySelectorAll('input[type=password]').length, 0);
+  assert.equal(p.d.querySelectorAll('[data-demo]').length, 0, 'no demo start (Q1)');
+  assert.doesNotMatch(p.d.getElementById('app')!.textContent!, /CASE_API_TOKEN|token|link/i, 'no tokens, no sign-in links');
+  p.typeIn('[data-acct=email]', 'not-an-email'); p.submit('[data-acct=signin]');
+  await p.until(() => /check the email address/.test(p.d.getElementById("app")!.textContent!), 'bad email');
+  assert.equal(p.calls.filter((c) => c.url.includes('send_code')).length, 0, 'invalid e-mail is not sent');
+  p.typeIn('[data-acct=email]', 'anna.test@example.org'); p.submit('[data-acct=signin]');
+  await p.until(() => !!p.d.querySelector('[data-acct=code]'), 'code field');
+  assert.deepEqual(p.calls.find((c) => c.url === '/api/account?action=send_code')!.body, { email: 'anna.test@example.org', lang: 'en' });
+  const code = p.d.querySelector('[data-acct=code]') as HTMLInputElement;
+  assert.equal(code.getAttribute('inputmode'), 'numeric');
+  assert.equal(code.getAttribute('autocomplete'), 'one-time-code');
+  assert.equal(code.getAttribute('maxlength'), '6');
+  assert.ok((p.d.querySelector('[data-acct=resend]') as HTMLButtonElement).disabled, 'resend has a cooldown');
+  p.typeIn('[data-acct=code]', '12ab'); p.submit('[data-acct=verify]');
+  await p.until(() => /Enter the 6 digits/.test(p.d.getElementById("app")!.textContent!), 'shape check');
+  assert.equal(p.calls.filter((c) => c.url.includes('verify_code')).length, 0, 'malformed code is not sent');
+  p.typeIn('[data-acct=code]', '111111'); p.submit('[data-acct=verify]');
+  await p.until(() => /The code is wrong/.test(p.d.getElementById("app")!.textContent!), 'wrong code');
+  p.typeIn('[data-acct=code]', '000000'); p.submit('[data-acct=verify]');
+  await p.until(() => /The code has expired/.test(p.d.getElementById("app")!.textContent!), 'expired code');
+  assert.equal((p.d.querySelector('[data-acct=resend]') as HTMLButtonElement).disabled, false, 'expired: resend at once');
+  (p.d.querySelector('[data-acct=resend]') as HTMLElement).click();
+  await p.until(() => p.calls.filter((c) => c.url.includes('send_code')).length === 2 && !!p.d.querySelector('[data-acct=code]'), 'resend');
+  p.typeIn('[data-acct=code]', ' 482 913 '); p.submit('[data-acct=verify]');
+  await p.until(() => !!p.d.querySelector('[data-new=research]'), 'portfolio');
+  const v = p.calls.filter((c) => c.url === '/api/account?action=verify_code').at(-1)!;
+  assert.deepEqual(v.body, { email: 'anna.test@example.org', code: CODE, lang: 'en' });
+  assert.match(p.d.getElementById("app")!.textContent!, /My properties/);
+  assert.doesNotMatch(p.w.localStorage.getItem('yle.v1'), /482913|"token":"[^"]/, 'neither the code nor a token is stored');
+});
+
+test('OTP: three wrong codes → too many attempts, a new code is needed', async () => {
+  const p = page({ me: 'out' });
+  await p.until(() => !!p.d.querySelector('[data-acct=signin]'), 'form');
+  p.typeIn('[data-acct=email]', 'anna.test@example.org'); p.submit('[data-acct=signin]');
+  await p.until(() => !!p.d.querySelector('[data-acct=code]'), 'code field');
+  for (let i = 0; i < 3; i++) { p.typeIn('[data-acct=code]', '11111' + i); p.submit('[data-acct=verify]'); await sleep(60); }
+  await p.until(() => /Too many wrong attempts/.test(p.d.getElementById("app")!.textContent!), 'too many');
+  assert.equal((p.d.querySelector('[data-acct=resend]') as HTMLButtonElement).disabled, false);
+});
+
+test('OTP texts exist in RU, SR, HE (no link wording)', async () => {
+  for (const [lang, re] of [['ru', /шестизначный код/], ['sr', /šestocifreni kod/], ['he', /קוד בן 6 ספרות/]] as const) {
+    const p = page({ me: 'out', lang });
+    await p.until(() => !!p.d.querySelector('[data-acct=signin]'), 'form ' + lang);
+    assert.match(p.d.getElementById("app")!.textContent!, re, lang);
+    assert.doesNotMatch(p.d.getElementById("app")!.textContent!, /ссылк|link za prijavu|קישור כניסה/, lang + ': no sign-in link texts');
+  }
+});
+
+test('several portfolios: filter, create, and the new research goes to the chosen portfolio; private and exact-address marks are sent', async () => {
+  const p = page({ me: 'in', portfolios: 1 });
+  await p.until(() => !!p.d.querySelector('[data-pf=new]'), 'portfolio');
+  p.typeIn('[data-pf=name]', 'Work');
+  (p.d.querySelector('[data-pf=create]') as HTMLElement).click();
+  await p.until(() => !!p.d.querySelector('[data-pf=select]'), 'portfolio picker after create');
+  assert.deepEqual(p.calls.find((c) => c.url.includes('portfolio_create'))!.body, { name: 'Work' });
+  (p.d.querySelector('[data-new=research]') as HTMLElement).click();
+  await p.until(() => !!p.d.querySelector('[data-m=portfolio]'), 'research with portfolio picker');
+  assert.equal((p.d.querySelector('[data-m=portfolio]') as HTMLSelectElement).value, PF_WORK, 'the new portfolio is preselected');
+  assert.match(p.d.querySelector('[data-m=image-note]')!.textContent!, /The AI reads them/, 'v0.3 rev2: photos go to the AI');
+  p.typeIn('[data-m=text]', 'Seller note: house 160 m2 in Novi Sad.');
+  (p.d.querySelector('[data-m=text-private]') as HTMLInputElement).checked = true;
+  (p.d.querySelector('[data-m=add-text]') as HTMLElement).click();
+  await p.until(() => /private/.test(p.d.querySelector('[data-m=list]')!.textContent!), 'private tag');
+  const xa = p.d.querySelector('[data-m=exact-address]') as HTMLInputElement; xa.checked = true; xa.dispatchEvent(new p.w.Event('change'));
+  const cf = p.d.querySelector('[data-m=confirm]') as HTMLInputElement; cf.checked = true; cf.dispatchEvent(new p.w.Event('change'));
+  (p.d.querySelector('[data-m=run]') as HTMLElement).click();
+  await p.until(() => !!p.d.querySelector('[data-ov=protection]'), 'overview with protection');
+  const a = p.calls.find((c) => c.url === '/api/materials?action=analyze')!;
+  assert.equal(a.body.portfolio_id, PF_WORK);
+  assert.equal(a.body.exact_address_for_ai, true);
+  assert.equal(a.body.materials[0].private, true);
+  assert.match(p.d.querySelector('[data-ov=analysis]')!.textContent!, /No material can be sent to the AI safely/);
+  assert.equal(p.d.querySelector('[data-src="text-1"]')!.getAttribute('data-ai'), 'not_sent');
+  assert.match(p.d.querySelector('[data-src="text-1"]')!.textContent!, /private, not sent to the AI/);
+});
+
+test('Serbian: "Pismo: Latinica | Ћирилица" radio group switches the UI script; other languages have no script switch', async () => {
+  const p = page({ me: 'in', lang: 'sr' });
+  await p.until(() => !!p.d.querySelector('[data-script-group=sr]') && !!p.d.querySelector('[data-new=research]'), 'script group and portfolio');
+  const g = p.d.querySelector('[data-script-group=sr]')!;
+  assert.equal(g.getAttribute('role'), 'radiogroup');
+  assert.match(g.textContent!, /Pismo:\s*LatinicaЋирилица/);
+  assert.equal(p.d.querySelectorAll('[data-script]').length, 2);
+  assert.equal(p.d.querySelector('[data-script=lat]')!.getAttribute('aria-checked'), 'true');
+  assert.doesNotMatch(p.d.getElementById("app")!.textContent!, /Ћир(?!илица)/, 'the old «Ћир» button is gone');
+  assert.match(p.d.querySelector('main')!.textContent!, /Moje nekretnine/);
+  (p.d.querySelector('[data-script=cyr]') as HTMLElement).click();
+  await p.until(() => /Моје некретнине/.test(p.d.querySelector('main')!.textContent!), 'cyrillic UI');
+  assert.equal(p.d.querySelector('[data-script=cyr]')!.getAttribute('aria-checked'), 'true');
+  assert.match(p.d.querySelector('[data-script-group=sr]')!.textContent!, /Писмо:\s*LatinicaЋирилица/, 'option labels stay in their own script');
+  assert.match(p.d.getElementById("app")!.textContent!, /anna\.test@example\.org/, 'e-mail is not transliterated');
+  (p.d.querySelector('[data-script=lat]') as HTMLElement).click();
+  await p.until(() => /Moje nekretnine/.test(p.d.querySelector('main')!.textContent!), 'back to latin');
+  for (const l of ['ru', 'en', 'he']) {
+    (p.d.querySelector(`[data-lang=${l}]`) as HTMLElement).click();
+    await sleep(20);
+    assert.equal(p.d.querySelectorAll('[data-script]').length, 0, l + ': no script switch');
+    assert.equal(p.d.documentElement.dir, l === 'he' ? 'rtl' : 'ltr', l + ': direction');
+  }
+});
+
+test('account panel: export, deletion request and sign-out back to the e-mail step', async () => {
+  const p = page({ me: 'in' });
+  await p.until(() => !!p.d.querySelector('[data-acct=account]'), 'portfolio');
+  (p.d.querySelector('[data-acct=account]') as HTMLElement).click();
+  await p.until(() => !!p.d.querySelector('[data-acct=panel]'), 'panel');
+  (p.d.querySelector('[data-acct=delete]') as HTMLElement).click();
+  await p.until(() => p.calls.some((c) => c.url === '/api/account?action=delete_request'), 'deletion request');
+  (p.d.querySelector('[data-acct=signout]') as HTMLElement).click();
+  await p.until(() => !!p.d.querySelector('[data-acct=signin]'), 'signed out');
+  assert.ok(p.calls.some((c) => c.url === '/api/account?action=signout' && c.method === 'POST'));
+});
+
+// K-018 rework 3 (KCF-001): one research screen without a type choice when sign-in is not available here.
+test('sign-in not available here (503): the one research screen, no demo buttons', async () => {
+  const p = page({ me: 'off' });
+  await p.until(() => p.calls.some((c) => c.url.startsWith('/api/account')), 'probe');
+  await sleep(30);
+  assert.equal(p.d.querySelectorAll('[data-demo]').length, 0, 'no demo buttons');
+  assert.ok(p.d.querySelector('[data-m=run]'), 'research screen');
+  assert.equal(p.d.querySelector('[data-acct=signin]'), null);
+});

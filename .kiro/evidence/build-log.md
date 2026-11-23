@@ -67,3 +67,186 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Linked M9 property page to M5 preliminary inspection preview.
 - Pending: actual production UI verification, authenticated M3 inspection persistence, media evidence, M6 handoff. Vercel deployment verification through ChatGPT connector is blocked; do not claim these as PASS.
 - Kiro IDE agent execution itself is not remotely available through current connector; `.kiro` files are prepared for actual Kiro run.
+
+## 2026-11-18 — K-009 Property Intake & Free Overview (Kiro Crew)
+
+- Spec written first: `.kiro/specs/k009-property-intake/{requirements,design,tasks}.md` (EARS criteria from architecture v0.2).
+- Added `modules/property-intake/` (IntakeService, PropertyTypeClassifier, deterministic AIAnalysisProvider, FreeOverview overview-v0.1).
+- Fictional demo apartment (Novi Sad) and house (Kragujevac) in `fixtures/intake/demo-properties.ts`.
+- Checklist rules now follow reported facts (balcony, elevator, top/low floor, basement, septic, well, combustion heating).
+- Case API creates cases from intake in one transaction using existing M3 tables; overview stored as `intake.analyzed` event. No migration.
+- Verified offline only (unit, API on pg-mem, jsdom page). Live Neon persistence of this path is NOT claimed; it needs owner approval.
+
+## 2026-11-18 — K-010 Inspection Protocol & PDF (Kiro Crew)
+
+- Spec first: `.kiro/specs/k010-inspection-protocol/{requirements,design,tasks}.md` (13 EARS criteria, section mapping, design deviations, report-version schema proposal not applied).
+- Added `modules/report/` (snapshot contract report-v0.1, builder, i18n boundary, Field Notebook HTML, pdfkit PDF, service + `/api/report`).
+- Read the Field Notebook design package (`docs/design/claude-v0.1`, uncommitted) and compared output with `d-04-protocol.png` / `m-15-protocol.png`.
+- Found and fixed a K-009 bug: a register-confirmed value also cited the listing sources it contradicts.
+- Verified offline: 13 report tests (both demo properties, missing photos, empty visit, contradictions, provenance, escaping, valid multi-page PDF, byte-identical repeat generation, read-only service, API auth) + all earlier suites. Screenshots made with a local WebKit snapshot tool; PDF pages rendered with `sips`.
+- Not claimed: live Neon run, Vercel Preview run, translated templates.
+
+## 2026-11-18 — K-011 UML baseline & development pipeline (Kiro Crew)
+
+- Spec: `.kiro/specs/k011-uml-pipeline/`. Steering rule added: `.kiro/steering/development-pipeline.md`.
+- Five PlantUML diagrams in `docs/architecture/uml/`, built from the code at 1144c28 and compared with architecture v0.2; 13 differences recorded, none silently resolved.
+- `scripts/uml-check.ts` lints PlantUML structure and fails on drift (endpoints, modules, tables, status values); runs in `npm test`.
+- Limitation: no Java on this Mac, so diagrams were not rendered with PlantUML itself.
+
+## 2026-11-18 — K-012a Preview root route (Kiro Crew)
+
+- Cause of `/` 404 on Preview: no `vercel.json`/`public`; only `api/*` functions exist.
+- Added `vercel.json` rewrite `/` → `/api/inspect` and `includeFiles` for pdfkit data + DejaVu fonts on `api/report.ts`.
+- Spec `.kiro/specs/k012a-preview-root/`; UML component label updated (UML impact table in design.md).
+- Verified locally: root smoke test, dev server `/` 200, APIs 401 without token, Preview S3 config initializes the OVH adapter (placeholder values, no network). No push or deployment.
+
+## 2026-11-18 — K-012b Demo cases without a server token (Kiro Crew)
+
+- Public `POST /api/case?action=demo` creates a case only from the fictional apartment/house fixtures and returns that case's own token. The server token is no longer asked for or present in the page.
+- Abuse limits: 5 demo cases per client per hour, 60 overall, enforced in the creation transaction (`pg_advisory_xact_lock` + count of `case.created` events with `origin=demo`); 429 with `retry-after`. Client = HMAC key, no raw IP. Cross-site `Origin` refused. Off on Production unless `DEMO_CASES_ENABLED=true`.
+- No migration, no new table. Spec `.kiro/specs/k012b-demo-without-token/`; UML component, domain, sequence, state-case updated.
+- Verified offline: new demo tests (pg-mem) + all suites, UI flow in jsdom without a token field. Live Neon and Preview runs not claimed.
+
+## 2026-11-19 — K-013 Architecture v0.3 documents (PROPOSED), conformity gate, evidence rules (Kiro Crew)
+
+- Base SHA `be93778` (local-only). End SHA: local-only commit, reported to MASTER (not knowable inside the commit).
+- Executed by: Kiro Crew coordinator session (dashboard agent `kirocrew`); no sub-agents; no hooks (none exist). Agent-written run note: `.kiro/evidence/runs/K-013/RUN.md`.
+- Owner package v0.3 stored unchanged as PROPOSED in `docs/architecture/v0.3-proposed/`; approved v0.2 archived in `docs/architecture/v0.2/`; SHA-256 manifests; entry point `docs/architecture/README.md`; root README points to it.
+- Review in `docs/architecture/k013/`: conformity matrix (16 directions, all 09 IDs, 10 gaps), 12 contradictions for the owner (none resolved), UML impact, steering proposal, evidence audit (K-002…K-008 have no spec and no build-log entry; no Crew run exports; hooks planned only).
+- Steering: conformity gate, pipeline with Evidence, evidence rules; v0.3 rules only as proposal. Five v0.3 UML drafts (`<<planned>>`/`<<roadmap>>`).
+- Checks added: `checkProposedUml` in `scripts/uml-check.ts`; `tests/docs/architecture-package.test.ts`.
+- No application code, migrations, infrastructure, push or deploy.
+- Verified offline: `env -u K002_DATABASE_URL -u DATABASE_URL npm test` exit 0 — 198 tests, 191 pass, 0 fail, 7 skipped (live Neon); `npm run docs:uml` → `UML check: ok`. PlantUML not rendered (no Java).
+
+## 2026-11-19 — K-014 Architecture v0.3 reconciliation, rev1 approval candidate (Kiro Crew)
+
+- Base SHA `aea1878` (local-only). End SHA: local-only commit, recorded in `.kiro/evidence/runs/K-014/RUN.md` after commit and in the MASTER report.
+- Executed by: Kiro Crew coordinator session (dashboard agent `kirocrew`); no sub-agents; no hooks. Evidence class: agent-written run note, no session export → `EVIDENCE INCOMPLETE` in the strict sense of v0.3 07.
+- Spec written first: `.kiro/specs/k014-architecture-v03-reconciliation/`.
+- Owner original moved unchanged to `docs/architecture/v0.3-proposed/rev0-owner/` (hashes kept); rev1 in `docs/architecture/v0.3-proposed/` with PROPOSED banner in every file; new `10_GLOSSARY_AND_MODULE_MAP.md`; 09 sections K (G-01…G-10) and L (C-01…C-12).
+- Review in `docs/architecture/k014/`: traceability (80 IDs + 10 gaps + 12 contradictions, no unexplained loss), reconciliation register, Legal/B2B/Search review, owner questions Q0–Q8.
+- Proposed UML drafts aligned with the glossary. Baseline UML, v0.2 archive, steering and application code unchanged.
+
+## 2026-11-19 — K-015 Activation of approved architecture v0.3 rev1 (Kiro Crew)
+
+- Owner decision (via MASTER, K-015 task): v0.3 rev1 APPROVED with Q1–Q8. Base SHA `9b54cc1` (local-only). End SHA: local-only, see `.kiro/evidence/runs/K-015/RUN.md`.
+- Executed by: Kiro Crew coordinator session (dashboard agent `kirocrew`); no sub-agents; no hooks. Evidence class: agent note without session export → `EVIDENCE INCOMPLETE` (v0.3 07).
+- Spec first: `.kiro/specs/k015-activate-architecture-v03/`.
+- Approved text `docs/architecture/v0.3/` = candidate rev1 with status lines changed only; hashes pinned; `APPROVAL.md` = approval record + Q1–Q8 register. v0.2 marked ARCHIVED (manifest only); candidate, rev0, K-013, K-014 unchanged.
+- Steering activated (STEERING_PROPOSAL §2): `development-pipeline.md`, `architecture.md`, `contracts.md`, `safety.md` updated; new `evidence-policy.md`, `privacy.md`.
+- Target UML `docs/architecture/uml/v0.3/` (5 diagrams, APPROVED header); drafts and implemented-state diagrams kept.
+- No application code, Neon, S3, Vercel, push or deploy.
+
+## 2026-11-19 — K-016 User authentication and private property portfolios (Kiro Crew)
+
+- Base SHA `4828a9b` (local-only). End SHA: local-only, see `.kiro/evidence/runs/K-016/RUN.md`.
+- Kiro Crew actually used: YES — coordinator session (dashboard agent `kirocrew`); no sub-agents; no hooks. Session evidence: agent-written run note, no session export → EVIDENCE INCOMPLETE (v0.3 07).
+- Spec first: `.kiro/specs/k016-accounts-portfolios/` (gate table, provider comparison for O1, acceptance criteria AC1–AC12, UML impact).
+- New `modules/account/` + `api/account.ts`: passwordless single-use email link (registration = first sign-in, verifies the email; recovery = new link), HttpOnly/SameSite=Lax/Secure session cookie, per-client 429 and silent per-email limits, no enumeration, minimal profile, export JSON, recorded deletion request. Sign-in OFF unless `AUTH_ENABLED=true` + `APP_BASE_URL` + mailer.
+- Shared authorization Session -> Account -> Portfolio -> Case -> Evidence/Report in case, evidence, questions and report handlers; portfolio cases ignore case tokens; legacy cases, server token and K-012b demo path unchanged.
+- Migration `infra/database/neon/20261119000000_accounts_portfolios_v0_1.sql` prepared, **not applied**.
+- Page: sign-in, portfolio, new research from sample materials via the standard intake path, account panel; demo buttons only when sign-in is not available.
+- UML: component, domain (6 tables `<<migration_pending>>`), sequence step 0; target `uml/v0.3/` stereotypes updated.
+- Verified offline only (pg-mem, in-memory mailer, jsdom). Real email delivery, the production provider and live Neon are not verified.
+
+## 2026-11-19 — K-017 Real AI property intake and analysis (Kiro Crew)
+
+- Base SHA `c57e9ed` (local-only). End SHA: local-only, see `.kiro/evidence/runs/K-017/RUN.md`.
+- Kiro Crew actually used: YES — coordinator session (dashboard agent `kirocrew`); no sub-agents; no hooks. Session evidence: agent-written run note, no export → EVIDENCE INCOMPLETE (v0.3 07).
+- Spec first: `.kiro/specs/k017-ai-property-intake/` (gate table incl. Just2Digi infrastructure method, AC1–AC10, UML impact).
+- One materials pipeline (`modules/materials`, `api/materials.ts`): text, PDF text layer (built-in reader, no OCR), images (stored, not analysed, never sent), links (kept, not fetched), prepared samples as ordinary materials. Masking of contacts/ID numbers before any provider; only masked text in Neon; originals in EvidenceStorage `cases/<case>/materials/`.
+- `OpenAIAnalysisProvider` behind `AIAnalysisProvider`: claims kept only with quotes found in the cited source, status from source kind, findings (risks, seller questions, directions) labelled as AI inference; off unless `AI_ANALYSIS_PROVIDER/ENABLED`, `OPENAI_API_KEY`, `AI_ANALYSIS_DAILY_RUNS`; failure or cap → rules result with `aiStatus`.
+- Overview contract `overview-v0.2` (= v0.1 + optional `ai`, `analysis`); report shows AI items as inferred / suggested questions.
+- Migration `infra/database/neon/20261119010000_case_materials_v0_1.sql` prepared, **not applied**.
+- Verified offline only (pg-mem, in-memory storage, fake OpenAI endpoint, jsdom). No real AI call, no Neon, no OVH S3.
+
+## 2026-11-19 — K-018 Field Notebook v0.1 integration (Kiro Crew)
+
+- Base SHA `2867ccc` (local-only). Release: Vercel Preview from the local commit (no git push); SHA and deployment ID in `.kiro/evidence/runs/K-018/RUN.md`.
+- Kiro Crew actually used: YES — coordinator session (dashboard agent `kirocrew`); no sub-agents; no hooks. Evidence: agent-written run note → EVIDENCE INCOMPLETE (v0.3 07).
+- Approved Field Notebook design applied to the existing page: tokens, Plex/Caveat fonts (self-hosted `public/fonts`, OFL), character with 6 poses, tab bar, evidence marks, status tiles, report tab; same APIs and data.
+- Pipeline: operational delivery rule (published version, View link, owner acceptance) in `DEVELOPMENT_PIPELINE.md` and steering.
+- Verified offline: page tests (jsdom) and WebKit screenshots at 390 px and 1280 px (no horizontal scroll). Published checks: see run note.
+
+## 2026-11-19 — K-018 Rework 1: Hebrew / RTL and design conformity (Kiro Crew)
+
+- Base SHA `e1f3d9d` (local-only). End SHA and deployment ID: local-only, see `.kiro/evidence/runs/K-018/RUN.md`.
+- Kiro Crew actually used: YES — coordinator session (dashboard agent `kirocrew`); no sub-agents; no hooks. Evidence: agent-written run note → EVIDENCE INCOMPLETE (v0.3 07).
+- Hebrew UI with RTL (all dictionaries, `dir`, logical layout, mirrored character/bubble, Plex Sans Hebrew self-hosted), Serbian Cyrillic UI switch, checklist/phrases in HE, overview display localization RU/SR/HE (stored data unchanged), complete RU/SR/HE report strings, Hebrew PDF with RTL layout.
+- Field Notebook HANDOFF gaps fixed: top-bar save state, note autosave, radio status tiles, filters and critical marks, photo remove, seller display larger text, focus on route change, alerts, desktop sidebar, overview order, first-run splash.
+- Verified offline (jsdom, pg-mem, local WebKit screenshots, local PDF rendering). Published checks: see run note.
+
+## 2026-11-20 — K-018 Rework 2: stored Hebrew, migration, published-app check (Kiro Crew)
+
+- Base SHA `b6e37dd` (local-only). End SHA: local-only, see `.kiro/evidence/runs/K-018/RUN.md`.
+- Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence: agent-written run note → EVIDENCE INCOMPLETE (v0.3 07).
+- `he` stored for case, session, questions, answers, translations and account; migration `20261120000000_hebrew_lang_v0_1` applied to Neon development only (owner-approved, single file, endpoint-guarded); 503 `language_not_ready` instead of language substitution.
+- Questions work on a database without the K-006b translations table (defect found on the published Preview).
+- Browser language suggestion, ≥1280 companion column.
+- Verified on the published Preview `dpl_3k7Xd85pUZ531wAVXpYG4AMDVxEX` with the Vercel automation bypass (owner-approved): Hebrew scenario incl. stored languages, HTML and PDF report. Offline suite: 254 / 247 pass / 0 fail / 7 skipped.
+
+## 2026-11-20 — K-018 Rework 3: research entry without type choice; KCF-001 (Kiro Crew)
+
+- Base SHA `02cbfbb` (local-only). End SHA: local-only, see `.kiro/evidence/runs/K-018/RUN.md`.
+- Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence: agent-written run note → EVIDENCE INCOMPLETE (v0.3 07).
+- Start screen = one research screen (text, PDF, photos, link); demo buttons removed; examples in one secondary section through the server intake (v0.3 01 §3–§4, 04 screen 4, Q1).
+- KCF-001 in `docs/kiroween/KIRO-CREW-FIELD-REPORT.md`; pipeline step 0a, steering and doc test for traceable gate.
+- Published Preview `dpl_4wFNfQCo3etsSC8SLaYMV6Qm33F5` checked; own materials need sign-in (blocker B1: O1 + pending migrations).
+
+## 2026-11-20 — K-018 implementation order: OTP, accounts, RLS, material protection, script switch (Kiro Crew)
+
+- Base SHA `30f5e82`. Commit SHA: local-only, see `.kiro/evidence/runs/K-018/RUN.md`. Not pushed, not deployed.
+- Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence: agent-written run note → EVIDENCE INCOMPLETE (v0.3 07).
+- Neon Auth email OTP replaces the unapplied K-016 sign-in links; accounts by `auth_user_id`; several portfolios; RLS migration + helper (helper not wired yet); protection classes public / private / mixed with `ai_allowed` and the D11 address rule; «Pismo: Latinica | Ћирилица».
+- Migrations prepared, not applied: `20261111050000`, `20261119000000`, `20261119010000`, `20261120010000`.
+- Verified offline only (pg-mem, PGlite, fake Neon Auth, fake OpenAI, jsdom): 267 tests, 260 pass, 0 fail, 7 skipped. No live Neon Auth, no published check.
+
+## 2026-11-20 — K-018 production delivery order: RLS in the API, development migrations, Preview (Kiro Crew)
+
+- Base SHA `2399b36`. Commits `5bfabc5`, `a53d2e3`, `d9ef023`, `fa14fa7` (local-only, not pushed).
+- Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence: agent-written run note → EVIDENCE INCOMPLETE (v0.3 07).
+- RLS wired into the API (`DB_RLS=on`). Four migrations applied to Neon development only; RLS checked read-only there.
+- Preview deployed and checked without sign-in (Neon Auth not enabled yet). Production not deployed: privacy gate 06 §9–§10 and environment decision open.
+- Tests: offline 267 / 260 pass / 0 fail / 7 skipped; live development 140 / 138 / 0 / 2 skipped.
+
+## 2026-11-21 — K-018 live OTP through the app (Kiro Crew)
+
+- Base SHA `eda5fa2`. Commit `af14e11` (local-only, not pushed). Preview `dpl_FKawZKKp1xiEMCBNUTZi684aLSci`.
+- Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence: agent-written run note → EVIDENCE INCOMPLETE (v0.3 07).
+- Real Neon Auth e-mail OTP verified through the app on localhost with Neon development: 38/38 live checks incl. two accounts and RLS. Two defects fixed.
+- Published Preview sign-in blocked until the Preview address is a trusted domain of the auth branch.
+- Tests: offline 271 / 264 / 0 / 7 skipped; live 140 / 140 / 0 / 0.
+
+## 2026-11-21 — K-018 live Preview acceptance with real OTP (Kiro Crew)
+
+- Code SHA `af14e11` (local-only, not pushed). Preview `dpl_FKawZKKp1xiEMCBNUTZi684aLSci`, https://yle-k018-preview.vercel.app.
+- Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence: agent-written run note + screenshots → EVIDENCE INCOMPLETE (v0.3 07).
+- Published app: real Neon Auth e-mail OTP works; full own-materials scenario passes in a real browser and through the API (37/37); second account 404; RLS checked on Neon development. Status: DEPLOYED — AWAITING OWNER ACCEPTANCE.
+
+## 2026-11-21 — K-018 documentation correction: v0.3 rev2 activated (Kiro Crew)
+
+- Base SHA `57c3ce4`. Commit: local-only, see `.kiro/evidence/runs/K-018/RUN.md`.
+- Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence: agent-written run note → EVIDENCE INCOMPLETE (v0.3 07).
+- Owner decisions R1–R8: one product without a judging version; Development/Production with CI/CD; one AI provider and model; proportional minimization; user confirmation; fictional_only only until O6/O7. rev1 kept in `docs/architecture/v0.3-rev1/`.
+- Documentation only. Doc tests 17/17, UML check ok.
+
+## 2026-11-22 — K-018 AI connection: A materials, B plan, C report (Kiro Crew)
+
+- Base SHA `e956bac`. Commits `2110c67`, `c8d80b7`, `2356b9c` and the UI/evidence commit (local-only, not pushed).
+- Kiro Crew actually used: YES — coordinator session; no sub-agents; no hooks. Evidence: agent-written run note + screenshots → EVIDENCE INCOMPLETE (v0.3 07).
+- Real OpenAI gpt-5-mini through the existing provider; verified on Preview with real OTP and fictional materials in RU/HE/SR (19–20 checks each, 0 fail). Production not deployed (owner operation pending).
+
+## K-018 Production release — 2026-11-22 (agent-written)
+
+- Base SHA `2b21df8`. Code commit `e0246b3`; evidence commit local-only, see run note. Not pushed.
+- Production deploy `dpl_8992SiUXxpQyU62VLN6js5Pt9RT1` at https://kiro-property-intelligence.vercel.app; Neon production: 11 migrations applied; RLS verified.
+- Live Production (text material): API 17/17 PASS; browser scenario OK in RU/SR/EN/HE. PDF/photo upload FAIL: 503 `storage_unavailable` (no S3 in Production).
+- Offline `npm test` 275 / 268 pass / 0 fail / 7 skipped.
+- Status: DEPLOYED — AWAITING OWNER ACCEPTANCE, blocked on S3 for files. EVIDENCE INCOMPLETE (agent note without export). Details: `.kiro/evidence/runs/K-018/RUN.md`.
+
+## K-018 Production files (S3) — 2026-11-22 (agent-written)
+
+- Base SHA `9c647ba`; evidence commit local-only, see run note. Not pushed.
+- `S3_PREFIX` in Production corrected to `kiro-property-intelligence/`. Deploy `dpl_FPL88GHqLcpBzVgAuhHcD7gti9ST`.
+- Live Production: PDF and photo upload, AI reading of both, plan, AI report, PDF — 16/17 PASS; the one FAIL is the second account's OTP mail (Neon shared sender rate limit).
+- Status: DEPLOYED — AWAITING OWNER ACCEPTANCE. EVIDENCE INCOMPLETE (agent note without export). Details: `.kiro/evidence/runs/K-018/RUN.md`.

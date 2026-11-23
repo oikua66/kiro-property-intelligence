@@ -1,0 +1,74 @@
+[
+ {
+  "result": "{\"splash\":false,\"text\":\"\",\"lang\":\"ru\",\"dir\":\"ltr\"}",
+  "step": "p00-first-run"
+ },
+ {
+  "result": "reload",
+  "step": "p01-set-he"
+ },
+ {
+  "result": "{\"lang\":\"he\",\"dir\":\"rtl\",\"text\":\" Your Little Engineer בדיקת נכס RU SR EN HE הקסדה על הראש. בואו נראה את הבית במקום לנחש לפי תמונות. הדגמה: בית דו־קומתי בדיוני בסרביה, כ־160 מ״ר. בדיקה חזותית מקדימה, לא חוות דעת הנדסית. פתיחת בית לדוגמהפתיחת דירה לדוגמה\"}",
+  "step": "p02-start-he"
+ },
+ {
+  "result": "{\"lang\":\"he\",\"dir\":\"rtl\",\"text\":\" Your Little Engineer בדיקת נכס RU SR EN HE הקסדה על הראש. בואו נראה את הבית במקום לנחש לפי תמונות. סומן: 0 מתוך 28 פריטים חשובים שעדיין לא נבדקו: 13 מה למדנו 7 שאלות למוכר הכול לבדוק קודם פתוח הושלם לבדוק קודם המגרש והסביבה 0/2 › לבדוק קודם יסודות ובסיס הקיר \"} tabs:סקירה|מה לבדוק|שאלות|דוח|עוד",
+  "step": "p03-demo-house"
+ },
+ {
+  "result": "{\"lang\":\"he\",\"dir\":\"rtl\",\"text\":\" Your Little Engineer בדיקת נכס RU SR EN HE מה למדנו סיכום של החומרים שנמסרו. זו לא בדיקה ולא חוות דעת. טקסטים של מודעה ומוכר הם טענות שלא אומתו. נותח לפי כללים (לא AI) בית, 142 מ״ר, ⁨Kragujevac, Serbia⁩ אומת צמוד קרקע מה לבדוק לא ידוע ליישב סתירה: שטח מגורים \"}",
+  "step": "p04-overview"
+ },
+ {
+  "result": "{\"savestate\":\"✓ נשמר\",\"itemSaved\":\"נשמר\",\"checked\":true,\"legend\":\"ניקוז מים ושיפוע הקרקע ליד הקירות\"}",
+  "step": "p05-item-mark"
+ },
+ {
+  "result": "{\"caseLang\":\"he\",\"sessionLang\":\"he\",\"item\":\"site-drainage\",\"comment\":\"סדק דק מעל החלון, כ־30 ס״מ\"}",
+  "step": "p06-persisted"
+ },
+ {
+  "result": "{\"questions\":[\"מתי הוחלף הגג: ב־2009 או ב־2015? lang=he\"],\"err\":\"\"}",
+  "step": "p07-question-he"
+ },
+ {
+  "result": "{\"answers\":[\"לדעתי ב־2009, והמרזבים מאוחר יותר. lang=he\"],\"err\":\"\"}",
+  "step": "p08-answer-he"
+ },
+ {
+  "result": "[{\"lang\":\"he\",\"text\":\"מתי הוחלף הגג: ב־2009 או ב־2015?\",\"answers\":[\"he:לדעתי ב־2009, והמרזבים מאוחר יותר.\"]}]",
+  "step": "p09-questions-stored"
+ },
+ {
+  "result": "{\"lang\":\"he\",\"dir\":\"rtl\",\"text\":\" Your Little Engineer בדיקת נכס ✓ נשמר RU SR EN HE הפרוטוקול נבנה מההערות שלכם. אני לא מאבחן. פרוטוקול בדיקה הפרוטוקול נבנה מההערות של הבדיקה הזו, בשפת הממשק. פתיחת הפרוטוקולהורדת PDF זו בדיקה מקדימה. היא אינה מחליפה מהנדס, עורך דין או נוטריון. סקירה מה לבדוק \"}",
+  "step": "p10-report-tab"
+ },
+ {
+  "result": "saved report-he.html 52469 chars",
+  "step": "p11-report-html"
+ },
+ {
+  "result": "saved report-he.pdf 63115 bytes",
+  "step": "p12-report-pdf"
+ },
+ {
+  "result": "הפרוטוקול מוכן.",
+  "step": "p13-pdf-button"
+ },
+ {
+  "result": "{\"lang\":\"ru\",\"dir\":\"ltr\",\"text\":\" Your Little Engineer ОСМОТР ДОМА ✓ Сохранено RU SR EN HE Протокол собирается из ваших записей. Я не ставлю диагнозов. Протокол осмотра Протокол собирается из записей этого осмотра, на языке интерфейса. Открыть протоколСкачать PDF Протокол готов. Это предварит\"}",
+  "step": "p14-switch-ru"
+ },
+ {
+  "result": "{\"lang\":\"sr\",\"dir\":\"ltr\",\"text\":\" Your Little Engineer ПРЕГЛЕД КУЋЕ ✓ Сачувано RU SR EN HE Ћир Записник се прави из ваших бележака. Не постављам дијагнозе. Записник прегледа Записник се прави из бележака овог прегледа, на језику интерфејса. Отвори записникПреузми PDF Записник је спреман. Ово \"}",
+  "step": "p15-switch-sr-cyr"
+ },
+ {
+  "result": "{\"lang\":\"en\",\"dir\":\"ltr\",\"text\":\" Your Little Engineer HOUSE WALK-THROUGH ✓ Saved RU SR EN HE The protocol is built from your notes. I do not diagnose. Inspection protocol The protocol is built from the notes of this inspection, in the interface language. Open protocolDownload PDF Protocol re\"}",
+  "step": "p16-switch-en"
+ },
+ {
+  "result": "{\"text\":\"אין עדיין תרגום לסרבית. תרגמו את השאלה וחזרו לכאן.\",\"lang\":null}",
+  "step": "p17-back-he-show-seller"
+ }
+]

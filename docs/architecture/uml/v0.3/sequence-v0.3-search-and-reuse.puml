@@ -1,0 +1,47 @@
+@startuml sequence-v0.3-search-and-reuse
+' APPROVED v0.3 rev1 target architecture (activated in K-015, 2026-11-19). Draft history: ../proposed-v0.3/sequence-v0.3-search-and-reuse.puml. Three separate searches; reuse needs recorded rights. Nothing here is implemented.
+' Source: v0.3 01 sections 5-6, 03 "Search and B2B", 06 section 6 item 8.
+title v0.3 rev1 (APPROVED target) — three searches and permitted report reuse
+
+skinparam shadowing false
+autonumber
+
+actor Buyer
+actor "Agency staff" as Agency
+participant "Buyer Property Discovery\n(M1 adapters)" as Market
+participant "Private Portfolio Search" as PSearch
+participant "AgencyDiscovery" as ADisc
+participant "ReportRightsService\n(Reusable Property Intelligence)" as Rights
+participant "Authorization" as Authz
+database "Neon" as DB <<implemented>>
+
+group roadmap — buyer market search
+  Buyer -> Market : filters
+  Market --> Buyer : listings from permitted sources
+  Buyer -> Market : choose one
+  Market --> Buyer : continue with the normal intake
+end
+
+group planned — private portfolio search
+  Buyer -> PSearch : query
+  PSearch -> Authz : only own account or workspace
+  PSearch -> DB : own entries, cases, reports
+  PSearch --> Buyer : own results only
+end
+
+group roadmap — agency search of the permitted catalogue
+  Agency -> ADisc : property query
+  ADisc -> Authz : organization membership and role
+  ADisc -> Rights : licensed redacted reports only
+  Rights -> DB : report license, expiry, third-party limits
+  alt rights recorded
+    Rights --> ADisc : redacted report summary
+    ADisc --> Agency : offer to license
+  else no rights
+    Rights --> ADisc : nothing
+    ADisc --> Agency : no result, existence not disclosed
+  end
+end
+
+note over Rights : a matching address never moves a private dossier into the catalogue
+@enduml
