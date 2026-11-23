@@ -1152,12 +1152,12 @@ var TABICON={
 function tabs(){
  var list=[];
  if(st.overview)list.push(['overview',t('tabOverview')]);
- list.push(['elements',t('tabLook')],['questions',t('tabQuestions')],['report',t('tabReport')],['more',t('tabMore')]);
+ list.push(['elements',t('tabLook')],['questions',t('tabQuestions')],['report',t('tabReport')],['more',D.accountsUi?t('tabMore'):t('lnHome')]); // K-020 demo: no «properties» list, the last tab goes home
  var cur=st.view==='element'?'elements':st.view;
  var nav=el('nav',{class:'tabs','aria-label':t('tabSections'),style:'--n:'+list.length});
  list.forEach(function(x){
   var b=el('button',{type:'button','data-tab':x[0],onclick:function(){
-   if(x[0]==='more'){if(signedIn()){st.view='portfolio';loadPortfolio().then(render);}else{st.view='start';render();}return;}
+   if(x[0]==='more'){if(!D.accountsUi){goHome();return;}if(signedIn()){st.view='portfolio';loadPortfolio().then(render);}else{st.view='start';render();}return;}
    st.view=x[0];if(x[0]==='questions')st.qMsg=null;render();window.scrollTo(0,0);}});
   if(cur===x[0])b.setAttribute('aria-current','page');
   var ic=document.createElement('span');ic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+TABICON[x[0]]+'</svg>';

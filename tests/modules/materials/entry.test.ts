@@ -110,4 +110,5 @@ test('K-020: the logo and «Home» go back to the welcome page; the guest case s
   assert.ok(d.querySelector('[data-start=resume]'), 'the guest case can be continued');
   assert.match(w.localStorage.getItem('yle.v1'), /guest-case-token/, 'the guest case is kept');
   assert.equal(d.querySelector('header [data-home=link]'), null, 'already home');
+  assert.match(renderInspectionPage(), /\['more',D\.accountsUi\?t\('tabMore'\):t\('lnHome'\)\]/, 'demo: the last tab is «Home», not a list of properties');
 });

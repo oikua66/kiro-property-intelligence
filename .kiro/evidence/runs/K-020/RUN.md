@@ -34,3 +34,17 @@ No sub-agents, no hooks.
   switch, no sideways scroll (scrollWidth = width); HE `dir=rtl`; demo click → «Анализ выполнен AI (gpt-5-mini)»; reload in the
   same visit keeps the language and the case. Screenshots `screens/` (m- = 390 px, d- = desktop; RU demo result).
 - Not checked live: the guest limits (429) — checked offline only, to save the AI budget.
+
+## Open demo only — accounts hidden (owner decision 2026-11-23, agent-written)
+- UI: `ACCOUNTS_UI` not `on` (Production) → no account call, no sign-in/registration/code/account buttons, browser requests
+  without cookies (guest only); Neon Auth, `/api/account`, accounts and data unchanged. Logo + brand is a link home; «На главную»
+  in the header and as the last tab; going home ends the visit (language can be chosen again) and keeps the guest case for
+  «Продолжить начатый осмотр». Old addresses `/login /signin /sign-in /signup /sign-up /register /registration /account(s)
+  /cabinet /portfolio /profile /otp /verify /auth[/…]` → 307 to `/`; `?view=`/`?action=`/hash cleaned by the page.
+- Commits `52b0628`, then the last-tab change (see build-log). Tests 288 / 281 pass / 0 fail / 7 skipped (offline).
+- Production `dpl_Hf2wvwB9YBZWv4nNn1vFrrkoEPYx` (`52b0628`): `curl` of 7 old addresses → 307 to `/`, `/` → 200.
+- Browser (WebKit, Production, `dpl_Hf2w…`): 390 px — `/register` → welcome page, no sign-in element; demo with the real AI;
+  inspection item marked «Замечание», «Сохранено»; questions; report with PDF button; «На главную» → welcome page with
+  «Продолжить»; continue → 12 elements; logo → home; no sideways scroll. 1280 px — the same walk in the first run (item step
+  used a wrong selector there); the rerun was refused by the guest limit: live `POST` → 429 `guest_limit` (limit working).
+  The words «Без регистрации» on the welcome page are the only match of «регистрац» (a statement that none is needed).
