@@ -257,3 +257,4 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - `main -> tests -> Production`: Vercel Git deployment of `main` enabled; `vercel-build` = `npm test` in an empty environment.
 - Tests: 275 / 268 pass / 0 fail / 7 skipped (PGlite); clean env 266 pass / 0 fail / 9 skipped.
 - EVIDENCE INCOMPLETE (agent note without export). Details: `.kiro/evidence/runs/K-018/RUN.md`.
+- Production from `main` `530b50e`: `dpl_2Ztjtfd3qcrj7r1phVoiVEJxvMpb`, tests ran in the Vercel build (fail 0). Live 19/19 PASS (OTP, PDF + photo, AI A/B/C, PDF, isolation). Push of `main` to GitHub: pending (owner action).
