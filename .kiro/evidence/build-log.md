@@ -263,3 +263,6 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 
 - Base SHA `8088b62` (`main`); commit local-only, see run note `.kiro/evidence/runs/K-020/RUN.md`.
 - Spec: `.kiro/specs/k020-open-access/{requirements,design,tasks}.md`.
+- Commits `dd6f637`, `7eaad3e` on `main` (local until pushed). Tests 286 / 279 pass / 0 fail / 7 skipped (offline).
+- Production `dpl_DQMb9aaGfmjqSv7Y1RUNzKYKdCyM`; live guest scenario 17/17 PASS (real gpt-5-mini, Neon production); browser 390 px and desktop.
+- Status: DEPLOYED — AWAITING OWNER ACCEPTANCE. EVIDENCE INCOMPLETE (agent note without export).

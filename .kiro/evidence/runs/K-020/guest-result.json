@@ -1,0 +1,108 @@
+{
+  "app": "https://kiro-property-intelligence.vercel.app",
+  "at": "2026-11-23T15:54:52.348Z",
+  "demo": {
+    "caseId": "de6a3813-43a4-424b-a914-b69a3bfbedf2",
+    "title": "Квартира, 54 м², Novi Sad, Serbia",
+    "aiStatus": "used",
+    "model": "gpt-5-mini",
+    "facts": 3,
+    "contradictions": [
+      "Жилая площадь: 58 м² (sample-apartment-listing, sample-apartment-agent-fields) / 54 м² (sample-apartment-register)",
+      "Комнаты: 2 (sample-apartment-listing) / 3 (sample-apartment-agent-fields)"
+    ],
+    "plan": {
+      "risks": 8,
+      "directions": 7,
+      "questions": 7
+    }
+  },
+  "draftSummary": "Предварительный отчёт по квартире в Нови-Сад: подтверждена жилая площадь 54 м². В данных есть несовпадения по площади и числу комнат; некоторые характеристики (этаж, лифт, год постройки, отопление, окна, ремонт, отсутствие влаги, цена, управдом) заявлены продавцом и требуют проверки. Нет результатов осмотра.",
+  "results": [
+    [
+      "open page answers without sign-in",
+      true,
+      "200"
+    ],
+    [
+      "page has the welcome texts and the two actions",
+      true,
+      ""
+    ],
+    [
+      "guest demo: created without e-mail",
+      true,
+      "201 in 51 s"
+    ],
+    [
+      "guest demo: real AI used",
+      true,
+      "used / gpt-5-mini"
+    ],
+    [
+      "guest demo: own case token returned",
+      true,
+      ""
+    ],
+    [
+      "guest demo: facts, contradictions and plan",
+      true,
+      "{\"risks\":8,\"directions\":7,\"questions\":7}"
+    ],
+    [
+      "guest: own case readable with its token",
+      true,
+      "200"
+    ],
+    [
+      "isolation: no token → refused",
+      true,
+      "401"
+    ],
+    [
+      "own material without the confirmation → 400",
+      true,
+      "400 confirmation_required"
+    ],
+    [
+      "guest own material with the confirmation → 201",
+      true,
+      "201 in 21 s, used"
+    ],
+    [
+      "isolation: another guest token → 404 (case)",
+      true,
+      ""
+    ],
+    [
+      "isolation: another guest token → 404 (materials)",
+      true,
+      ""
+    ],
+    [
+      "isolation: another guest token → 404 (report)",
+      true,
+      ""
+    ],
+    [
+      "isolation: another guest cannot add materials",
+      true,
+      ""
+    ],
+    [
+      "guest: AI preliminary report",
+      true,
+      "201 in 18 s"
+    ],
+    [
+      "guest: PDF report",
+      true,
+      "200 70332 bytes"
+    ],
+    [
+      "a guest research from another site is refused",
+      true,
+      "401"
+    ]
+  ]
+}
