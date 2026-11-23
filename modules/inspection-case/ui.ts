@@ -138,6 +138,13 @@ details summary{min-height:var(--touch);display:flex;align-items:center;color:va
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{header,nav.tabs{display:none}body{background:#fff}}
 .hand{font-family:var(--hand);font-size:22px;line-height:1.15;color:var(--blue);margin:6px 0}
+/* K-020 landing: existing tokens and components only (card, primary/sec buttons, bubble, greet pose) */
+.ln-title{font-family:var(--hand);color:var(--blue);font-size:30px;margin:8px 0 4px}
+.ln-langs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.ln-lang{min-height:var(--tap,44px);padding:8px 14px;border:1.5px solid var(--border);border-radius:var(--r-md,10px);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.ln-lang.on{border-color:var(--blue);background:var(--blue-t);color:var(--blue-d);font-weight:600}
+.ln-actions .primary,.ln-actions .sec{width:100%}
+.ln-steps{padding-inline-start:22px;margin:6px 0}.ln-steps li{margin:4px 0}
 /* RTL (Hebrew): design HANDOFF §6 — logical layout, Plex Sans Hebrew, no letter-spacing or uppercase, mirrored character and bubble */
 [dir=rtl]{--sans:'IBM Plex Sans Hebrew','IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--hand:'IBM Plex Sans Hebrew','IBM Plex Sans',sans-serif}
 [dir=rtl] header .title small,[dir=rtl] .tag,[dir=rtl] .claim,[dir=rtl] .saved,[dir=rtl] .el small,[dir=rtl] .el .cnt,[dir=rtl] .trmeta{font-family:var(--sans);letter-spacing:0;text-transform:none;font-weight:600}
@@ -249,6 +256,18 @@ var TX={
  he:{mUrlNote:'הקישור נשמר, אבל הדף לא נפתח ולא נקרא. הדביקו את טקסט המודעה בשדה שלמעלה.',mNeedSignIn:'כדי לשמור בחינה של החומרים שלכם צריך להתחבר לחשבון. כאן הכניסה עדיין לא מחוברת, ולכן שום דבר לא נשמר. אפשר לנסות על דוגמה למטה.',mSamplesTitle:'אין לכם חומרים? נסו על דוגמה',mSamplesNote:'אלה חומרים בדיוניים מוכנים. הם עוברים את אותו ניתוח, ואת סוג הנכס קובעת המערכת.',mOneSample:'לדוגמה בחרו ערכת חומרים אחת.',mResumeTitle:'בדיקה שלא הסתיימה',l_he:'עברית',langNotReady:'עדיין אי אפשר לשמור עברית: מסד הנתונים עוד לא עודכן. שום דבר לא נשמר. בחרו שפה אחרת או נסו מאוחר יותר.',skipIntro:'דילוג על הפתיח',splashSay:'שלום! אני עוזר דיגיטלי, לא מהנדס מוסמך. אעזור לכם לא לשכוח כלום בביקור בנכס.',ss_saving:'שומר…',ss_saved:'✓ נשמר',ss_fail:'לא נשמר',ss_offline:'אין חיבור — השינויים לא נשמרים',larger:'טקסט גדול יותר',removePhoto:'הסרת תמונה',f_all:'הכול',f_critical:'לבדוק קודם',f_open:'פתוח',f_done:'הושלם',critOpen:'פריטים חשובים שעדיין לא נבדקו: ',critical:'לבדוק קודם',filterLabel:'סינון',scriptGroup:'כתב',langGroup:'שפה',mk_email:'כתובות דוא״ל',mk_phone:'מספרי טלפון',mk_iban:'IBAN',mk_card:'מספרי כרטיסים',mk_id_number:'מספרים ארוכים',mk_url_query:'פרמטרים של קישורים',m2:'מ״ר'}
 };
 var LANGS=['ru','sr','en','he'],LANG_NAME={ru:'Русский',sr:'Srpski',en:'English',he:'עברית'},LOCALE={ru:'ru-RU',sr:'sr-Latn-RS',en:'en-GB',he:'he-IL'};
+// K-020 stage A: open landing page. Texts are preliminary-service wording (no guarantee, no replacement of a survey).
+var TL={
+ ru:{lnHello:'Привет! Я твой Маленький инженер. Мы вместе посмотрим дом или квартиру, разберём документы, проверим инженерные системы и состояние здания. Я помогу понять, какие вопросы задать продавцу, какие проблемы стоит проверить и на что обратить внимание перед покупкой.',lnLang:'Выберите язык работы',lnLangNote:'Язык действует до конца этого входа. В следующий раз можно выбрать другой.',lnWhatT:'Что это',lnWhat:'Помощник для предварительного осмотра квартиры или дома перед покупкой. Он работает в телефоне и в браузере.',lnWhoT:'Для кого',lnWho:'Для покупателей жилья, их семей и тех, кто помогает выбрать объект.',lnHowT:'Как это помогает',lnSteps:['Определяем тип объекта и главные характеристики.','Вы загружаете объявление, фото, документы и планы.','AI извлекает и сравнивает сведения из материалов.','Показываем противоречия и то, что пока неизвестно.','Готовим план осмотра именно этого объекта.','Ведём по осмотру здания и инженерных систем.','Готовим вопросы продавцу.','Вы записываете наблюдения, мы собираем отчёт.'],lnGetT:'Что вы получите',lnGet:'Предварительный отчёт: что указано в документах, что сказал продавец, что вы увидели сами, что осталось неизвестным и что стоит проверить со специалистом. Отчёт есть в HTML и PDF.',lnDemo:'Попробовать на готовом примере',lnDemoNote:'Вымышленная квартира, настоящий AI. Email не нужен.',lnOwn:'Проверить свой объект',lnOwnNote:'Без регистрации. Ваш объект виден только с этого устройства.',lnResume:'Продолжить начатый осмотр',lnAccount:'Мой кабинет',lnSignIn:'Войти в свой кабинет',lnDisc:'Это предварительный осмотр. Он не находит все дефекты и не заменяет инженера, юриста или нотариуса.',lnGuestLimit:'Сейчас слишком много новых осмотров. Попробуйте через час.'},
+ sr:{lnHello:'Zdravo! Ja sam tvoj Mali inženjer. Zajedno ćemo pogledati kuću ili stan, proći kroz dokumente, proveriti instalacije i stanje zgrade. Pomoći ću ti da shvatiš koja pitanja da postaviš prodavcu, koje probleme vredi proveriti i na šta da obratiš pažnju pre kupovine.',lnLang:'Izaberite jezik rada',lnLangNote:'Jezik važi do kraja ove posete. Sledeći put možete izabrati drugi.',lnWhatT:'Šta je ovo',lnWhat:'Pomoćnik za preliminarni pregled stana ili kuće pre kupovine. Radi na telefonu i u pregledaču.',lnWhoT:'Za koga',lnWho:'Za kupce nekretnina, njihove porodice i one koji pomažu u izboru.',lnHowT:'Kako pomaže',lnSteps:['Određujemo tip nekretnine i glavne karakteristike.','Otpremate oglas, fotografije, dokumente i planove.','AI izdvaja i poredi podatke iz materijala.','Pokazujemo protivrečnosti i ono što još nije poznato.','Pravimo plan pregleda baš za ovu nekretninu.','Vodimo vas kroz pregled zgrade i instalacija.','Pripremamo pitanja za prodavca.','Vi beležite zapažanja, mi sastavljamo izveštaj.'],lnGetT:'Šta dobijate',lnGet:'Preliminarni izveštaj: šta piše u dokumentima, šta je rekao prodavac, šta ste sami videli, šta je ostalo nepoznato i šta treba proveriti sa stručnjakom. Izveštaj je u HTML i PDF obliku.',lnDemo:'Probaj na gotovom primeru',lnDemoNote:'Izmišljen stan, pravi AI. Email nije potreban.',lnOwn:'Proveri svoju nekretninu',lnOwnNote:'Bez registracije. Vaša nekretnina se vidi samo sa ovog uređaja.',lnResume:'Nastavi započeti pregled',lnAccount:'Moj nalog',lnSignIn:'Prijavi se na svoj nalog',lnDisc:'Ovo je preliminarni pregled. Ne pronalazi sve nedostatke i ne zamenjuje inženjera, advokata ili beležnika.',lnGuestLimit:'Trenutno ima previše novih pregleda. Pokušajte za sat vremena.'},
+ en:{lnHello:'Hi! I\u2019m your Little Engineer. Together we\u2019ll look at a house or a flat, go through the documents, check the building services and the state of the building. I\u2019ll help you see which questions to ask the seller, which problems are worth checking and what to pay attention to before you buy.',lnLang:'Choose your working language',lnLangNote:'The language stays for this visit. Next time you can choose another one.',lnWhatT:'What it is',lnWhat:'An assistant for a preliminary look at a flat or a house before you buy. It works on a phone and in a browser.',lnWhoT:'Who it is for',lnWho:'For home buyers, their families and anyone who helps them choose.',lnHowT:'How it helps',lnSteps:['We find the property type and the main facts.','You upload the listing, photos, documents and plans.','The AI extracts and compares what the materials say.','We show contradictions and what is still unknown.','We make an inspection plan for this property.','We guide you through the building and its services.','We prepare questions for the seller.','You record what you see; we build the report.'],lnGetT:'What you get',lnGet:'A preliminary report: what the documents say, what the seller said, what you saw yourself, what is still unknown and what to check with a specialist. As HTML and PDF.',lnDemo:'Try a ready example',lnDemoNote:'A fictional flat, the real AI. No email needed.',lnOwn:'Check my own property',lnOwnNote:'No registration. Your property is visible only from this device.',lnResume:'Continue the started inspection',lnAccount:'My account',lnSignIn:'Sign in to my account',lnDisc:'This is a preliminary inspection. It does not find every defect and does not replace an engineer, a lawyer or a notary.',lnGuestLimit:'Too many new inspections right now. Please try again in an hour.'},
+ he:{lnHello:"שלום! אני המהנדס הקטן שלך. יחד נבדוק בית או דירה, נעבור על המסמכים, נבדוק את המערכות ההנדסיות ואת מצב הבניין. אעזור לך להבין אילו שאלות לשאול את המוכר, אילו בעיות כדאי לבדוק ולמה לשים לב לפני הקנייה.",lnLang:"בחרו את שפת העבודה",lnLangNote:"השפה נשמרת עד סוף הביקור הזה. בפעם הבאה אפשר לבחור שפה אחרת.",lnWhatT:"מה זה",lnWhat:"עוזר לבדיקה מקדימה של דירה או בית לפני קנייה. עובד בטלפון ובדפדפן.",lnWhoT:"למי זה מיועד",lnWho:"לקוני דירות, למשפחות שלהם ולכל מי שעוזר לבחור.",lnHowT:"איך זה עוזר",lnSteps:["מזהים את סוג הנכס ואת הנתונים העיקריים.","אתם מעלים את המודעה, תמונות, מסמכים ותוכניות.","ה־AI מחלץ ומשווה את מה שכתוב בחומרים.","מראים סתירות ומה שעדיין לא ידוע.","מכינים תוכנית בדיקה לנכס הזה.","מלווים אתכם בבדיקת הבניין והמערכות.","מכינים שאלות למוכר.","אתם רושמים מה ראיתם, ואנחנו בונים את הדוח."],lnGetT:"מה תקבלו",lnGet:"דוח מקדים: מה כתוב במסמכים, מה אמר המוכר, מה ראיתם בעצמכם, מה עדיין לא ידוע ומה כדאי לבדוק עם איש מקצוע. ב־HTML וב־PDF.",lnDemo:"לנסות על דוגמה מוכנה",lnDemoNote:"דירה בדיונית, AI אמיתי. לא צריך דוא״ל.",lnOwn:"לבדוק את הנכס שלי",lnOwnNote:"בלי הרשמה. הנכס שלכם גלוי רק מהמכשיר הזה.",lnResume:"להמשיך בבדיקה שהתחלתם",lnAccount:"החשבון שלי",lnSignIn:"כניסה לחשבון שלי",lnDisc:"זו בדיקה מקדימה. היא לא מוצאת כל ליקוי ואינה מחליפה מהנדס, עורך דין או נוטריון.",lnGuestLimit:"יש עכשיו יותר מדי בדיקות חדשות. נסו שוב בעוד שעה."}
+};
+// K-020: the working language is chosen once per visit (browser session) on the landing page; no switch inside it.
+var SESSION_KEY='yle.session';
+st.started=false;try{st.started=!!sessionStorage.getItem(SESSION_KEY);}catch(e){}
+function startSession(){try{sessionStorage.setItem(SESSION_KEY,st.lang+(st.lang==='sr'?'-'+st.uiScript:''));}catch(e){}st.started=true;persist();}
+function endSession(){try{sessionStorage.removeItem(SESSION_KEY);}catch(e){}st.started=false;}
 if(LANGS.indexOf(st.lang)<0)st.lang='ru';
 // Stored language = UI language (EN/HE/RU/SR). A database without migration 20261120000000 answers 503 language_not_ready;
 // the page then says so (langNotReady) and stores nothing in another language.
@@ -267,7 +286,7 @@ function rtl(){return st.lang==='he';}
 function iso(v){return rtl()?'\u2068'+v+'\u2069':String(v);}
 function arrow(){return rtl()?' \u2190 ':' \u2192 ';}
 function fmtDate(v){try{return new Date(v).toLocaleDateString(LOCALE[st.lang]);}catch(e){return new Date(v).toLocaleDateString();}}
-function t(k){return (TK[st.lang]&&TK[st.lang][k])||(TX[st.lang]&&TX[st.lang][k])||(TM[st.lang]&&TM[st.lang][k])||(TA[st.lang]&&TA[st.lang][k])||(TO[st.lang]&&TO[st.lang][k])||(TQ[st.lang]&&TQ[st.lang][k])||(TP[st.lang]&&TP[st.lang][k])||T[st.lang][k]||k;}
+function t(k){return (TL[st.lang]&&TL[st.lang][k])||(TK[st.lang]&&TK[st.lang][k])||(TX[st.lang]&&TX[st.lang][k])||(TM[st.lang]&&TM[st.lang][k])||(TA[st.lang]&&TA[st.lang][k])||(TO[st.lang]&&TO[st.lang][k])||(TQ[st.lang]&&TQ[st.lang][k])||(TP[st.lang]&&TP[st.lang][k])||T[st.lang][k]||k;}
 function el(tag,attrs,kids){var n=document.createElement(tag);for(var k in (attrs||{})){if(k==='class')n.className=attrs[k];else if(k==='text')n.textContent=attrs[k];else if(k.slice(0,2)==='on')n.addEventListener(k.slice(2),attrs[k]);else n.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){if(c)n.append(c);});return n;}
 function say(kind){var list=D.phrases[kind]||[];if(!list.length)return;st.bubble=list[Math.floor(Math.random()*list.length)];}
 function bubbleText(){return st.bubble?st.bubble[st.lang]:'';}
@@ -637,17 +656,9 @@ function viewQuestions(m){
 }
 function header(){
  var logo=charEl('greet','Little Engineer');logo.setAttribute('class','char logo');
- var langs=el('div',{class:'langs',role:'group','aria-label':t('langGroup')},LANGS.map(function(l){return el('button',{type:'button',lang:l,'data-lang':l,'aria-label':t('langGroup')+': '+LANG_NAME[l],translate:'no','aria-pressed':String(st.lang===l),text:l.toUpperCase(),onclick:function(){if(st.lang===l)return;st.lang=l;st.acctMsg=null;st.mMsg=null;st.qMsg=null;st.photoMsg=null;st.demoMsg=null;st.pfMsg=null;st.flash=null;st.bubble=null;persist();render();saveAccountLang();if(st.caseId&&st.data&&st.overview)loadOverview().then(render);}});}));
  var ss=el('span',{class:'savestate'+(st.saveState==='fail'||navigator.onLine===false?' err':''),role:'status','aria-live':'polite',text:saveText()});
- var kids=[logo,el('div',{class:'title'},[el('span',{class:'brand',translate:'no',text:t('app')}),el('small',{text:t('sub')}),ss]),langs];
- // K-018: Serbian only — "Pismo: Latinica | Ћирилица" as one radio group; each option is written in its own script.
- if(st.lang==='sr'){
-  var cur=st.uiScript==='cyr'?'cyr':'lat';
-  var opt=function(v,label){return el('button',{type:'button',role:'radio','data-script':v,translate:'no','aria-checked':String(cur===v),'aria-pressed':String(cur===v),tabindex:cur===v?'0':'-1',text:label,
-   onclick:function(){if(cur===v)return;st.uiScript=v;persist();render();var b=document.querySelector('[data-script='+v+']');if(b)try{b.focus();}catch(e){}},
-   onkeydown:function(ev){if(ev.key==='ArrowRight'||ev.key==='ArrowLeft'||ev.key==='ArrowUp'||ev.key==='ArrowDown'){ev.preventDefault();var n=v==='lat'?'cyr':'lat';st.uiScript=n;persist();render();var b=document.querySelector('[data-script='+n+']');if(b)try{b.focus();}catch(e){}}}});};
-  kids.push(el('div',{class:'langs script',role:'radiogroup','aria-label':t('srScript'),'data-script-group':'sr'},[el('span',{class:'small script-legend',translate:'no',text:cur==='cyr'?'Писмо:':'Pismo:'}),opt('lat',t('scLat')),opt('cyr',t('scCyr'))]));
- }
+ // K-020 (owner decision): the language is chosen on the landing page for the whole visit; no switch in the header.
+ var kids=[logo,el('div',{class:'title'},[el('span',{class:'brand',translate:'no',text:t('app')}),el('small',{text:t('sub')}),ss])];
  return el('header',{},kids);
 }
 function critCodes(){var c={};((st.overview&&st.overview.focusAreas)||[]).forEach(function(f){(f.checklistCodes||[]).forEach(function(x){c[x]=1;});});return c;}
@@ -684,12 +695,13 @@ async function initAccount(){
   acct=me.ok&&me.body&&me.body.account?me.body:(me.status===401?'out':'off');
  }catch(e){acct='off';}
  st.acct=acct;
- if(signedIn()&&acct.account.lang&&LANGS.indexOf(acct.account.lang)>=0&&acct.account.lang!==st.lang){var mine=false;try{mine=!!JSON.parse(localStorage.getItem(KEY)||'{}').lang;}catch(e){}if(mine)saveAccountLang();else{st.lang=acct.account.lang;persist();}}
+ if(signedIn()&&st.started&&acct.account.lang!==st.lang)saveAccountLang(); // K-020: the visit's chosen language wins
+ else if(signedIn()&&acct.account.lang&&LANGS.indexOf(acct.account.lang)>=0&&acct.account.lang!==st.lang){var mine=false;try{mine=!!JSON.parse(localStorage.getItem(KEY)||'{}').lang;}catch(e){}if(mine)saveAccountLang();else{st.lang=acct.account.lang;persist();}}
  if(signedIn()){
   st.token=null;
   if(!st.data||st.view==='start'){st.caseId=null;st.sessionId=null;st.data=null;st.overview=null;persist();st.view='portfolio';}
   await loadPortfolio();
- }else if(acct==='out'&&(!st.data||st.view==='start')){st.view='signin';}
+ }
  render();
 }
 var RESEND_S=30;
@@ -735,7 +747,7 @@ async function openCase(caseId){
 async function signOut(){
  try{await acctApi('POST','signout');}catch(e){}
  st.acct='out';st.entries=[];st.caseId=null;st.token=null;st.sessionId=null;st.data=null;st.overview=null;st.questions=null;persist();
- st.view='signin';st.acctMsg=null;st.otp=null;render();
+ endSession();st.view='start';st.acctMsg=null;st.otp=null;render(); // K-020: back to the open welcome page
 }
 async function exportData(){
  try{
@@ -826,22 +838,19 @@ function readFile(file,role,priv){
 async function runAnalysis(){
  var list=(st.mat||[]).map(function(x){var y={};for(var k in x)if(k!=='size')y[k]=x[k];return y;});
  if(!list.length&&!st.addTo){st.mMsg=t('mEmpty');render();return;}
- if(!signedIn()&&!st.addTo){
-  var own=list.filter(function(x){return x.kind!=='sample';}),smp=list.filter(function(x){return x.kind==='sample';});
-  if(own.length){st.mMsg=t('mNeedSignIn');render();return;}
-  if(smp.length!==1){st.mMsg=t('mOneSample');render();return;}
-  st.mat=[];await openDemo(smp[0].sample);if(st.demoMsg){st.mMsg=st.demoMsg;st.demoMsg=null;render();}return;
- }
- if(!st.fxOk&&(signedIn()||st.addTo)){st.mMsg=t(D.fictionalOnly?'fxNeed':'cfNeed');render();return;}
+ // K-020: a guest may research own materials and samples without an account; own materials need the confirmation.
+ var ownMat=list.some(function(x){return x.kind!=='sample';});
+ if(!st.fxOk&&(signedIn()||ownMat)){st.mMsg=t(D.fictionalOnly?'fxNeed':'cfNeed');render();return;}
  st.busy=true;st.busyText=t('mBusy');st.mMsg=null;render();
  try{
-  var r=await fetch('/api/materials?action=analyze'+(st.addTo?'&case_id='+encodeURIComponent(st.addTo):''),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({materials:list,lang:srv(),display_lang:st.lang,exact_address_for_ai:!!st.exactAddr,confirmation:st.fxOk?{terms_version:D.termsVersion,fictional:!!D.fictionalOnly}:null,portfolio_id:!st.addTo&&st.pfSel?st.pfSel:undefined})});
+  var hdr={'content-type':'application/json'};if(st.addTo&&st.token&&!signedIn())hdr['x-case-token']=st.token;
+  var r=await fetch('/api/materials?action=analyze'+(st.addTo?'&case_id='+encodeURIComponent(st.addTo):''),{method:'POST',headers:hdr,body:JSON.stringify({materials:list,lang:srv(),display_lang:st.lang,exact_address_for_ai:!!st.exactAddr,confirmation:st.fxOk?{terms_version:D.termsVersion,fictional:!!D.fictionalOnly}:null,portfolio_id:!st.addTo&&st.pfSel?st.pfSel:undefined})});
   var j=null;try{j=await r.json();}catch(e){}
   if(r.status===201||r.status===200){
-   st.caseId=j.caseId;st.token=null;st.overview=j.overview;st.mat=[];st.exactAddr=false;persist();
+   st.caseId=j.caseId;if(r.status===201)st.token=signedIn()?null:(j.accessToken||null);st.overview=j.overview;st.mat=[];st.exactAddr=false;persist();
    if(r.status===201){st.sessionId=null;await load();st.overview=j.overview;}
    st.view='overview';st.addTo=null;
-  }else st.mMsg=notReady(j)?t('langNotReady'):r.status===422?t('mNotEnough'):r.status===413?t('mTooBig'):r.status===415?t('mBadFile'):r.status===503&&j&&j.error==='storage_unavailable'?t('mNoStore'):r.status===400&&j&&/at least one/.test(j.error||'')?t('mEmpty'):r.status===400&&j&&j.error==='fictional_confirmation_required'?t('fxNeed'):r.status===400&&j&&j.error==='confirmation_required'?t('cfNeed'):t('mFail');
+  }else st.mMsg=notReady(j)?t('langNotReady'):r.status===429?t('lnGuestLimit'):r.status===422?t('mNotEnough'):r.status===413?t('mTooBig'):r.status===415?t('mBadFile'):r.status===503&&j&&j.error==='storage_unavailable'?t('mNoStore'):r.status===400&&j&&/at least one/.test(j.error||'')?t('mEmpty'):r.status===400&&j&&j.error==='fictional_confirmation_required'?t('fxNeed'):r.status===400&&j&&j.error==='confirmation_required'?t('cfNeed'):t('mFail');
   if(r.status===422)st.draft=j.overview;
  }catch(e){st.mMsg=t('mFail');}
  st.busy=false;st.busyText=null;render();window.scrollTo(0,0);
@@ -892,6 +901,38 @@ function viewResearch(m){
   if((st.mat||[]).some(function(x){return x.kind==='sample';}))ex.setAttribute('open','');m.append(ex);}
  if(signedIn()||st.addTo)m.append(el('button',{class:'link',type:'button',text:t('pfBack'),onclick:function(){st.view=st.addTo&&st.data?'overview':'portfolio';st.addTo=null;if(st.view==='portfolio')loadPortfolio().then(render);else render();}}));
 }
+function viewLanding(m){
+ // K-020 stage A: open welcome page — greeting, what/who/how/result, working language, two actions, sign-in kept.
+ m.append(el('div',{class:'bubble','data-ln':'hello',text:t('lnHello')}));
+ m.append(el('h1',{class:'ln-title',translate:'no',text:t('app')}));
+ var opts=[['ru',null,'Русский','ru'],['sr','lat','Srpski — latinica','sr-Latn'],['sr','cyr','Српски — ћирилица','sr-Cyrl'],['en',null,'English','en'],['he',null,'עברית','he']];
+ var pick=el('div',{class:'ln-langs',role:'radiogroup','aria-label':t('lnLang'),'data-ln':'langs'},opts.map(function(o){
+  var on=st.lang===o[0]&&(!o[1]||st.uiScript===o[1]);
+  return el('button',{type:'button',role:'radio','data-ln-lang':o[0]+(o[1]?'-'+o[1]:''),lang:o[3],translate:'no',dir:o[0]==='he'?'rtl':'ltr','aria-checked':String(on),'aria-pressed':String(on),class:'ln-lang'+(on?' on':''),text:o[2],
+   onclick:function(){st.lang=o[0];if(o[1])st.uiScript=o[1];st.bubble=null;persist();render();var b=document.querySelector('[data-ln-lang="'+o[0]+(o[1]?'-'+o[1]:'')+'"]');if(b)try{b.focus();}catch(e){}}});}));
+ m.append(el('div',{class:'card','data-ln':'lang-card'},[el('h2',{text:t('lnLang')}),pick,el('p',{class:'small',text:t('lnLangNote')})]));
+ var acts=el('div',{class:'card ln-actions','data-ln':'actions'},[
+  el('button',{class:'primary',type:'button','data-start':'demo',text:t('lnDemo'),onclick:startDemo}),el('p',{class:'small',text:t('lnDemoNote')}),
+  el('button',{class:'sec',type:'button','data-start':'own',text:t('lnOwn'),onclick:function(){startSession();st.addTo=null;st.mat=[];st.mMsg=null;st.view='research';render();window.scrollTo(0,0);}}),el('p',{class:'small',text:t('lnOwnNote')})]);
+ if(!signedIn()&&st.caseId&&st.token)acts.append(el('button',{class:'link',type:'button','data-start':'resume',text:t('lnResume'),onclick:async function(){startSession();st.busy=true;render();try{await load();say('resume');st.view='elements';}catch(e){st.caseId=null;st.token=null;persist();st.view='start';}st.busy=false;render();}}));
+ if(signedIn())acts.append(el('button',{class:'link',type:'button','data-start':'account',text:t('lnAccount'),onclick:function(){startSession();saveAccountLang();st.view='portfolio';loadPortfolio().then(render);}}));
+ else if(st.acct==='out')acts.append(el('button',{class:'link',type:'button','data-start':'signin',text:t('lnSignIn'),onclick:function(){startSession();st.view='signin';st.otp=null;st.acctMsg=null;render();}}));
+ if(st.mMsg)acts.append(el('div',{class:'saved err',role:'alert','data-m':'msg',text:st.mMsg}));
+ m.append(acts);
+ m.append(el('div',{class:'card','data-ln':'about'},[
+  el('h3',{text:t('lnWhatT')}),el('p',{text:t('lnWhat')}),
+  el('h3',{text:t('lnWhoT')}),el('p',{text:t('lnWho')}),
+  el('h3',{text:t('lnHowT')}),el('ol',{class:'ln-steps'},t('lnSteps').map(function(x){return el('li',{text:x});})),
+  el('h3',{text:t('lnGetT')}),el('p',{text:t('lnGet')})]));
+ m.append(el('p',{class:'small','data-ln':'disc',text:t('lnDisc')}));
+}
+// «Try a ready example»: the normal intake with the prepared fictional sample set and the real AI (Q1; K-020 A4).
+async function startDemo(){
+ startSession();st.addTo=null;st.mMsg=null;
+ st.mat=[{kind:'sample',sample:'apartment',label:t('mSampleApt')}];
+ if(signedIn()){st.view='research';render();window.scrollTo(0,0);return;} // an account confirms the terms on the research screen
+ st.view='research';await runAnalysis();
+}
 function viewStart(m){
  // v0.3 01 §3-§4, 04 screen 4, Q1: the entry is "New research" from the user's own materials; no house/apartment choice.
  m.append(el('div',{class:'bubble',text:bubbleText()||(st.caseId?D.phrases.resume[0][st.lang]:D.phrases.start[0][st.lang])}));
@@ -899,6 +940,8 @@ function viewStart(m){
   el('button',{class:'sec',type:'button',style:'width:100%',text:t('resume'),onclick:async function(){st.busy=true;render();try{await load();say('resume');st.view='elements';}catch(e){alert(notReady(e)?t('langNotReady'):t('loadErr'));}st.busy=false;render();}}),
   el('button',{class:'link',type:'button',text:t('reset'),onclick:function(){st.caseId=null;st.token=null;st.sessionId=null;st.data=null;st.overview=null;persist();render();}})]));}
  st.addTo=null;viewResearch(m);
+ // K-020: sign-in stays optional for regular users (their accounts and portfolios); guests continue without it.
+ if(st.acct==='out')m.append(el('button',{class:'link',type:'button','data-start':'signin',text:t('lnSignIn'),onclick:function(){st.view='signin';st.otp=null;st.acctMsg=null;render();window.scrollTo(0,0);}}));
 }
 function viewOverview(m){
  var o=st.overview;
@@ -1075,6 +1118,7 @@ return function(pose,label){var pp=poses[pose]||poses.greet;var aria=label?'role
 function charEl(pose,label){var w=document.createElement('span');w.innerHTML=YLE(pose,label);return w.firstChild;}
 function poseFor(){
  if(st.busy)return 'thinking';
+ if(!st.started)return 'greet';
  var v=st.view;
  if(v==='report')return 'done';
  if(v==='element')return 'thinking';
@@ -1143,15 +1187,16 @@ function render(){
  root.append(header());
  var m=el('main',{});
  if(st.busy){m.append(el('div',{class:'say'},[charEl('thinking'),el('p',{class:'bubble',role:'status','data-m':'busy',text:st.busyText||'…'})]));}
+ else if(!st.started)viewLanding(m); // K-020: open welcome page first, every new visit
  else if(st.view==='element'&&st.data)viewElement(m);
  else if(st.view==='overview'&&st.data&&st.overview)viewOverview(m);
  else if(st.view==='questions'&&st.data)viewQuestions(m);
  else if(st.view==='elements'&&st.data)viewElements(m);
  else if(st.view==='report'&&st.data)viewReport(m);
  else if(st.view==='portfolio'&&signedIn())viewPortfolio(m);
- else if(st.view==='research'&&(signedIn()||st.acct==='off'))viewResearch(m);
+ else if(st.view==='research')viewResearch(m);
  else if(st.view==='account'&&signedIn())viewAccount(m);
- else if(st.acct==='out')viewSignIn(m);
+ else if(st.view==='signin'&&st.acct==='out')viewSignIn(m);
  else viewStart(m);
  sayWrap(m);
  root.append(m);

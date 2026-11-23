@@ -38,7 +38,8 @@ async function start() {
   const open = async (storage?: string) => {
     const dom = new JSDOM(renderInspectionPage(), {
       url: 'http://page.local/', runScripts: 'dangerously', pretendToBeVisual: true,
-      beforeParse(win: any) {
+      beforeParse(win: any) { win.sessionStorage.setItem("yle.session", "1"); // K-020: a visit already started (landing tested in landing.test.ts)
+
         win.alert = () => undefined; win.confirm = () => true; win.scrollTo = () => undefined;
         win.fetch = async (u: string, o: RequestInit = {}) => {
           if (u.startsWith('/api/questions')) {
@@ -56,7 +57,7 @@ async function start() {
     const until = async (fn: () => boolean, label: string, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return; await sleep(30); } throw new Error('timeout: ' + label); };
     const btn = (text: string, scope: ParentNode = d) => [...scope.querySelectorAll('button')].find((b) => b.textContent === text) as HTMLElement | undefined;
     const type = (el: Element, value: string) => { (el as HTMLInputElement).value = value; el.dispatchEvent(new win.Event('input')); };
-    [...d.querySelectorAll('button')].find((b) => b.textContent?.includes('Продолжить'))!.click();
+    (d.querySelector('[data-start=resume] button') as HTMLElement).click(); // resume card (any language)
     await until(() => d.querySelectorAll('.el').length > 0, 'elements');
     return { dom, d, win, until, btn, type, storage: () => win.localStorage.getItem('yle.v1') as string };
   };
@@ -136,7 +137,7 @@ test('questions page: add, link to item, answer as seller claim, history, no ans
   } finally { w.server.close(); }
 });
 
-test('questions survive a reload, switch language, and are HTML-safe', async () => {
+test('questions survive a reload, show in the language of a new visit, and are HTML-safe', async () => {
   const w = await start();
   try {
     const p = await w.open();
@@ -159,15 +160,22 @@ test('questions survive a reload, switch language, and are HTML-safe', async () 
     assert.match(p2.d.querySelector('.qtext')!.textContent!, /цена\?/);
     assert.match(p2.d.querySelector('.ans')!.textContent!, /Сто тысяч/);
     assert.equal(p2.d.querySelector('.claim')!.textContent, 'Со слов продавца, не проверено');
-    ([...p2.d.querySelectorAll('.langs button')].find((b) => b.textContent === 'SR') as HTMLElement).click();
-    assert.match(p2.d.querySelector('.notice')!.textContent!, /reči prodavca/);
-    assert.equal(p2.d.querySelector('.claim')!.textContent, 'Prema prodavcu, nije provereno');
-    assert.ok(p2.btn('Odgovor prodavca'));
-    ([...p2.d.querySelectorAll('.langs button')].find((b) => b.textContent === 'EN') as HTMLElement).click();
-    assert.match(p2.d.querySelector('.notice')!.textContent!, /not verified/);
-    assert.equal(p2.d.querySelector('.claim')!.textContent, 'Seller claim, not verified');
-    assert.ok(p2.btn('Seller answer') && p2.btn('Delete') && p2.btn('Edit'));
     p2.win.close();
+    // K-020: the language is chosen per visit (no switch inside one); a new visit in another language shows the same questions.
+    const inLang = (lang: string) => JSON.stringify({ ...JSON.parse(saved), lang });
+    const p3 = await w.open(inLang('sr'));
+    await goQuestions(p3);
+    assert.match(p3.d.querySelector('.notice')!.textContent!, /reči prodavca/);
+    assert.equal(p3.d.querySelector('.claim')!.textContent, 'Prema prodavcu, nije provereno');
+    assert.ok(p3.btn('Odgovor prodavca'));
+    assert.equal(p3.d.querySelectorAll('[data-lang]').length, 0, 'no language switch inside the visit');
+    p3.win.close();
+    const p4 = await w.open(inLang('en'));
+    await goQuestions(p4);
+    assert.match(p4.d.querySelector('.notice')!.textContent!, /not verified/);
+    assert.equal(p4.d.querySelector('.claim')!.textContent, 'Seller claim, not verified');
+    assert.ok(p4.btn('Seller answer') && p4.btn('Delete') && p4.btn('Edit'));
+    p4.win.close();
   } finally { w.server.close(); }
 });
 

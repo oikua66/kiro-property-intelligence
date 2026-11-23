@@ -66,12 +66,34 @@ export class NeonCaseRepository implements CaseRepository {
   }
 
   async createDemoCase(input: { profile: PropertyProfile; lang?: Lang; intake: IntakeResult; fixture: string; clientKey: string; limits: DemoLimits }): Promise<CreatedCase> {
-    return this.insertCase(input, { fixture: input.fixture, clientKey: input.clientKey, limits: input.limits }, null);
+    return this.insertCase(input, { origin: 'demo', fixture: input.fixture, clientKey: input.clientKey, limits: input.limits }, null);
+  }
+
+  /** K-020: a guest research (no portfolio). Same lock and limits as the demo, counted separately (origin guest). */
+  async createGuestCase(input: { profile: PropertyProfile; lang?: Lang; intake: IntakeResult; clientKey: string; limits: DemoLimits }): Promise<CreatedCase> {
+    return this.insertCase(input, { origin: 'guest', clientKey: input.clientKey, limits: input.limits }, null);
+  }
+
+  /** K-020: guest cases created in the window (by this client, and in total). Read before any AI call. */
+  async guestCaseCounts(clientKey: string, windowMs: number): Promise<{ mine: number; total: number }> {
+    const since = new Date(Date.now() - windowMs).toISOString();
+    const { rows } = await this.pool.query(
+      `select count(*) as total, coalesce(sum(case when payload->>'client' = $2 then 1 else 0 end), 0) as mine
+         from public.case_events where event_type = 'case.created' and payload->>'origin' = 'guest' and created_at >= $1`,
+      [since, clientKey],
+    );
+    return { mine: Number(rows[0].mine), total: Number(rows[0].total) };
+  }
+
+  /** K-020: number of events of one type in a case (guest per-case limits). */
+  async countEvents(caseId: string, type: string): Promise<number> {
+    const { rows } = await this.pool.query('select count(*) as n from public.case_events where case_id = $1 and event_type = $2', [caseId, type]);
+    return Number(rows[0].n);
   }
 
   private async insertCase(
     input: { profile: PropertyProfile; lang?: Lang; intake?: IntakeResult },
-    demo: { fixture: string; clientKey: string; limits: DemoLimits } | null,
+    demo: { origin: 'demo' | 'guest'; fixture?: string; clientKey: string; limits: DemoLimits } | null,
     portfolioId: string | null,
   ): Promise<CreatedCase> {
     const profile = parseProfile(input.profile);
@@ -90,11 +112,11 @@ export class NeonCaseRepository implements CaseRepository {
           `select count(*) as total,
                   coalesce(sum(case when payload->>'client' = $2 then 1 else 0 end), 0) as mine
              from public.case_events
-            where event_type = 'case.created' and payload->>'origin' = 'demo' and created_at >= $1`,
-          [since, demo.clientKey],
+            where event_type = 'case.created' and payload->>'origin' = $3 and created_at >= $1`,
+          [since, demo.clientKey, demo.origin],
         );
-        if (Number(n.rows[0].mine) >= demo.limits.perClient) throw new RateLimitError('too many demo cases from this client, try again later');
-        if (Number(n.rows[0].total) >= demo.limits.global) throw new RateLimitError('demo is busy, try again later');
+        if (Number(n.rows[0].mine) >= demo.limits.perClient) throw new RateLimitError(`too many ${demo.origin} cases from this client, try again later`);
+        if (Number(n.rows[0].total) >= demo.limits.global) throw new RateLimitError(`${demo.origin} is busy, try again later`);
       }
       const intake = input.intake;
       const base = buildPropertyRecord(caseId, profile);
@@ -121,7 +143,7 @@ export class NeonCaseRepository implements CaseRepository {
         await c.query('insert into public.portfolio_entries(portfolio_id, case_id, property_id) values ($1,$2,$3)', [portfolioId, caseId, propertyId]);
       }
       await this.event(c, caseId, 'case.created', demo
-        ? { property_id: propertyId, lang, origin: 'demo', fixture: demo.fixture, client: demo.clientKey }
+        ? { property_id: propertyId, lang, origin: demo.origin, ...(demo.fixture ? { fixture: demo.fixture } : {}), client: demo.clientKey }
         : { property_id: propertyId, lang });
       if (intake) await this.event(c, caseId, 'intake.analyzed', { overview: intake.overview });
     });
@@ -284,7 +306,7 @@ export class NeonCaseRepository implements CaseRepository {
   }
 
   /** K-018: a generated artifact of the case (e.g. the AI report draft) as a history event. */
-  async appendEvent(caseId: string, type: 'report.ai_draft', payload: Record<string, unknown>): Promise<void> {
+  async appendEvent(caseId: string, type: 'report.ai_draft' | 'materials.confirmed', payload: Record<string, unknown>): Promise<void> {
     await this.pool.query('insert into public.case_events(case_id, event_type, payload) values ($1,$2,$3::jsonb)', [caseId, type, JSON.stringify(payload)]);
   }
 

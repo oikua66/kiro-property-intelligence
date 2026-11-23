@@ -22,12 +22,15 @@ async function page(kind: 'apartment' | 'house', lang = 'ru') {
   const posted: any[] = [];
   const dom = new JSDOM(renderInspectionPage(), {
     url: 'http://page.local/', runScripts: 'dangerously', pretendToBeVisual: true,
-    beforeParse(w: any) {
+    beforeParse(w: any) { w.sessionStorage.setItem("yle.session", "1"); // K-020: a visit already started (landing tested in landing.test.ts)
+
       w.alert = () => undefined; w.scrollTo = () => undefined;
       w.localStorage.setItem('yle.v1', JSON.stringify({ lang }));
       w.fetch = async (u: string, o: RequestInit = {}) => {
         const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json' } });
         if (u.startsWith('/api/questions')) return json([]);
+        // K-020: a guest's prepared example runs through the normal intake (materials, real AI), not the K-012b demo path
+        if ((o.method ?? 'GET') === 'POST' && u === '/api/materials?action=analyze') { posted.push({ body: JSON.parse(String(o.body)), headers: new Headers(o.headers as any) }); return json({ ...agg, accessToken: 'case-token', caseId: CASE, overview: r.overview }, 201); }
         if (u.startsWith('/api/case')) {
           if ((o.method ?? 'GET') === 'POST' && u === '/api/case?action=demo') { posted.push({ body: JSON.parse(String(o.body)), headers: new Headers(o.headers as any) }); return json({ ...agg, accessToken: 'case-token', overview: r.overview, demo: true }, 201); }
           if ((o.method ?? 'GET') === 'POST' && u === '/api/case') throw new Error('the page must not call the admin create path');
@@ -50,18 +53,19 @@ async function page(kind: 'apartment' | 'house', lang = 'ru') {
   return { d, w, posted, overview: r.overview, storage: () => w.localStorage.getItem('yle.v1') as string };
 }
 
-test('a prepared example runs through the server intake with a fixture name only (no server token anywhere)', async () => {
+test('K-020: a guest\'s prepared example runs through the normal intake with the sample name only (no server token anywhere)', async () => {
   const a = await page('apartment');
   assert.equal(a.d.querySelectorAll('[data-demo]').length, 0, 'no demo buttons');
   assert.equal(a.posted.length, 1);
-  assert.equal(a.posted[0].body.fixture, 'apartment');
+  assert.deepEqual(a.posted[0].body.materials.map((m: any) => [m.kind, m.sample]), [['sample', 'apartment']]);
   assert.equal(a.posted[0].body.profile, undefined);
   assert.equal(a.posted[0].body.intake, undefined);
-  assert.equal(a.posted[0].headers.get('authorization'), null, 'no Authorization header on demo create');
+  assert.equal(a.posted[0].headers.get('authorization'), null, 'no Authorization header on the guest create');
+  assert.equal(a.posted[0].headers.get('x-case-token'), null, 'no token on a new guest research');
   assert.equal(a.d.querySelectorAll('input[type=password]').length, 0, 'no server-token field on the page');
   assert.match(a.storage(), /case-token/, 'the case-scoped token is kept for this case');
   const h = await page('house');
-  assert.equal(h.posted[0].body.fixture, 'house');
+  assert.equal(h.posted[0].body.materials[0].sample, 'house');
 });
 
 test('"What we learned" shows the property-specific sections with statuses and sources', async () => {

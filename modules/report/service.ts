@@ -13,6 +13,7 @@ import { generateAIDraft } from './ai-draft';
 import { sameOrigin } from '../inspection-case/demo';
 import type { OpenAIAnalysisProvider } from '../property-intake/openai';
 import { AIAnalysisUnavailableError } from '../property-intake/types';
+import { guestPolicy } from '../materials/guest';
 
 export interface ReportDeps {
   cases: () => CaseRepository;
@@ -83,6 +84,12 @@ export function createReportHandler(deps: ReportDeps) {
         if (!ai) return json(res, 503, { error: 'ai_not_configured' });
         const lang = url.searchParams.get('lang') ?? 'en';
         const cases = deps.cases();
+        // K-020: a guest case (reached with its own token, no account) gets a bounded number of AI report drafts.
+        if (who.caseToken && !who.signedIn && !isAdmin && cases.countEvents
+          && (await cases.countEvents(id, 'report.ai_draft')) >= guestPolicy().limits.draftsPerCase) {
+          res.setHeader('retry-after', '3600');
+          return json(res, 429, { error: 'guest_limit' });
+        }
         const agg = await cases.getCase(id);
         if (!agg) return json(res, 404, { error: 'not found' });
         try {

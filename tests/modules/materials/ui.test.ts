@@ -18,7 +18,8 @@ async function page(answer: 'ok' | '422' | '415' = 'ok') {
   const calls: Array<{ url: string; body: any }> = [];
   const dom = new JSDOM(renderInspectionPage(), {
     url: 'http://page.local/', runScripts: 'dangerously', pretendToBeVisual: true,
-    beforeParse(w: any) {
+    beforeParse(w: any) { w.sessionStorage.setItem("yle.session", "1"); // K-020: a visit already started (landing tested in landing.test.ts)
+
       w.alert = () => undefined; w.scrollTo = () => undefined;
       w.localStorage.setItem('yle.v1', JSON.stringify({ lang: 'en' }));
       w.fetch = async (u: string, o: RequestInit = {}) => {

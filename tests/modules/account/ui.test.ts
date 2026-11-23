@@ -22,7 +22,7 @@ const OVERVIEW = {
   },
 };
 
-function page(opts: { me: 'in' | 'out' | 'off'; portfolios?: number; lang?: string }) {
+function page(opts: { me: 'in' | 'out' | 'off'; portfolios?: number; lang?: string; landing?: boolean; script?: string }) {
   const calls: Array<{ url: string; method: string; body: any; headers: Headers }> = [];
   let signedIn = opts.me === 'in';
   let tries = 0;
@@ -34,9 +34,10 @@ function page(opts: { me: 'in' | 'out' | 'off'; portfolios?: number; lang?: stri
   const me = () => ({ account: { email: 'anna.test@example.org', lang: opts.lang ?? 'en', emailVerified: true, createdAt: '2026-11-19T00:00:00Z' }, portfolio: { id: PF_MAIN, createdAt: '' }, portfolios });
   const dom = new JSDOM(renderInspectionPage(), {
     url: 'http://page.local/', runScripts: 'dangerously', pretendToBeVisual: true,
-    beforeParse(w: any) {
+    beforeParse(w: any) { if (!opts.landing) w.sessionStorage.setItem("yle.session", "1"); // K-020: a visit already started unless the landing is tested
+
       w.alert = () => undefined; w.scrollTo = () => undefined; w.confirm = () => true;
-      w.localStorage.setItem('yle.v1', JSON.stringify({ lang: opts.lang ?? 'en' }));
+      w.localStorage.setItem('yle.v1', JSON.stringify({ lang: opts.lang ?? 'en', ...(opts.script ? { uiScript: opts.script } : {}) }));
       w.localStorage.setItem('yle.splash', '1');
       w.fetch = async (u: string, o: RequestInit = {}) => {
         const method = o.method ?? 'GET';
@@ -76,11 +77,14 @@ function page(opts: { me: 'in' | 'out' | 'off'; portfolios?: number; lang?: stri
   const until = async (fn: () => boolean, label: string) => { const t = Date.now(); while (Date.now() - t < 4000) { if (fn()) return; await sleep(15); } throw new Error('timeout ' + label + ': ' + d.body.textContent?.slice(0, 300)); };
   const submit = (sel: string) => (d.querySelector(sel) as HTMLFormElement).dispatchEvent(new w.Event('submit', { cancelable: true }));
   const typeIn = (sel: string, v: string) => { (d.querySelector(sel) as HTMLInputElement).value = v; };
-  return { d, w, calls, until, submit, typeIn };
+  // K-020: sign-in is optional; a signed-out visitor opens it from the start screen.
+  const toSignIn = async () => { await until(() => !!d.querySelector('[data-start=signin]'), 'sign-in link'); (d.querySelector('[data-start=signin]') as HTMLElement).click(); };
+  return { d, w, calls, until, submit, typeIn, toSignIn };
 }
 
 test('OTP sign-in: e-mail, then a 6-digit code field; wrong, expired and too many attempts are shown; right code opens the portfolio', async () => {
   const p = page({ me: 'out' });
+  await p.toSignIn();
   await p.until(() => !!p.d.querySelector('[data-acct=signin]'), 'sign-in form');
   assert.equal(p.d.querySelectorAll('input[type=password]').length, 0);
   assert.equal(p.d.querySelectorAll('[data-demo]').length, 0, 'no demo start (Q1)');
@@ -116,6 +120,7 @@ test('OTP sign-in: e-mail, then a 6-digit code field; wrong, expired and too man
 
 test('OTP: three wrong codes → too many attempts, a new code is needed', async () => {
   const p = page({ me: 'out' });
+  await p.toSignIn();
   await p.until(() => !!p.d.querySelector('[data-acct=signin]'), 'form');
   p.typeIn('[data-acct=email]', 'anna.test@example.org'); p.submit('[data-acct=signin]');
   await p.until(() => !!p.d.querySelector('[data-acct=code]'), 'code field');
@@ -127,6 +132,7 @@ test('OTP: three wrong codes → too many attempts, a new code is needed', async
 test('OTP texts exist in RU, SR, HE (no link wording)', async () => {
   for (const [lang, re] of [['ru', /шестизначный код/], ['sr', /šestocifreni kod/], ['he', /קוד בן 6 ספרות/]] as const) {
     const p = page({ me: 'out', lang });
+    await p.toSignIn();
     await p.until(() => !!p.d.querySelector('[data-acct=signin]'), 'form ' + lang);
     assert.match(p.d.getElementById("app")!.textContent!, re, lang);
     assert.doesNotMatch(p.d.getElementById("app")!.textContent!, /ссылк|link za prijavu|קישור כניסה/, lang + ': no sign-in link texts');
@@ -161,32 +167,33 @@ test('several portfolios: filter, create, and the new research goes to the chose
   assert.match(p.d.querySelector('[data-src="text-1"]')!.textContent!, /private, not sent to the AI/);
 });
 
-test('Serbian: "Pismo: Latinica | Ћирилица" radio group switches the UI script; other languages have no script switch', async () => {
-  const p = page({ me: 'in', lang: 'sr' });
-  await p.until(() => !!p.d.querySelector('[data-script-group=sr]') && !!p.d.querySelector('[data-new=research]'), 'script group and portfolio');
-  const g = p.d.querySelector('[data-script-group=sr]')!;
+test('K-020: Serbian script is part of the language chosen on the landing; no language or script switch inside the visit', async () => {
+  const p = page({ me: 'in', lang: 'sr', landing: true });
+  await p.until(() => !!p.d.querySelector('[data-ln=langs]') && !!p.d.querySelector('[data-start=account]'), 'landing with the account entry');
+  const g = p.d.querySelector('[data-ln=langs]')!;
   assert.equal(g.getAttribute('role'), 'radiogroup');
-  assert.match(g.textContent!, /Pismo:\s*LatinicaЋирилица/);
-  assert.equal(p.d.querySelectorAll('[data-script]').length, 2);
-  assert.equal(p.d.querySelector('[data-script=lat]')!.getAttribute('aria-checked'), 'true');
-  assert.doesNotMatch(p.d.getElementById("app")!.textContent!, /Ћир(?!илица)/, 'the old «Ћир» button is gone');
-  assert.match(p.d.querySelector('main')!.textContent!, /Moje nekretnine/);
-  (p.d.querySelector('[data-script=cyr]') as HTMLElement).click();
-  await p.until(() => /Моје некретнине/.test(p.d.querySelector('main')!.textContent!), 'cyrillic UI');
-  assert.equal(p.d.querySelector('[data-script=cyr]')!.getAttribute('aria-checked'), 'true');
-  assert.match(p.d.querySelector('[data-script-group=sr]')!.textContent!, /Писмо:\s*LatinicaЋирилица/, 'option labels stay in their own script');
+  assert.equal(p.d.querySelectorAll('[data-ln-lang]').length, 5, 'RU, SR Latin, SR Cyrillic, EN, HE');
+  assert.match(g.textContent!, /Srpski — latinica/); assert.match(g.textContent!, /Српски — ћирилица/, 'option labels stay in their own script');
+  (p.d.querySelector('[data-ln-lang=sr-cyr]') as HTMLElement).click();
+  await p.until(() => p.d.querySelector('[data-ln-lang=sr-cyr]')!.getAttribute('aria-checked') === 'true', 'cyrillic chosen');
+  assert.match(p.d.querySelector('[data-ln=hello]')!.textContent!, /Мали инжењер/, 'greeting in Cyrillic');
+  (p.d.querySelector('[data-start=account]') as HTMLElement).click();
+  await p.until(() => /Моје некретнине/.test(p.d.querySelector('main')!.textContent!), 'cyrillic portfolio');
   assert.match(p.d.getElementById("app")!.textContent!, /anna\.test@example\.org/, 'e-mail is not transliterated');
-  (p.d.querySelector('[data-script=lat]') as HTMLElement).click();
-  await p.until(() => /Moje nekretnine/.test(p.d.querySelector('main')!.textContent!), 'back to latin');
+  assert.equal(p.d.querySelectorAll('[data-script],[data-lang],[data-ln-lang]').length, 0, 'no language or script switch inside the visit');
+  assert.equal(p.w.sessionStorage.getItem('yle.session'), 'sr-cyr');
+  assert.ok(p.calls.some((c) => c.url === '/api/account?action=profile' && c.method === 'PATCH' && c.body.lang === 'sr'), 'the visit language is saved to the account');
   for (const l of ['ru', 'en', 'he']) {
-    (p.d.querySelector(`[data-lang=${l}]`) as HTMLElement).click();
-    await sleep(20);
-    assert.equal(p.d.querySelectorAll('[data-script]').length, 0, l + ': no script switch');
-    assert.equal(p.d.documentElement.dir, l === 'he' ? 'rtl' : 'ltr', l + ': direction');
+    const q = page({ me: 'in', lang: l, landing: true });
+    await q.until(() => !!q.d.querySelector('[data-start=account]'), l + ' landing');
+    (q.d.querySelector('[data-start=account]') as HTMLElement).click();
+    await q.until(() => !!q.d.querySelector('[data-new=research]'), l + ' portfolio');
+    assert.equal(q.d.documentElement.dir, l === 'he' ? 'rtl' : 'ltr', l + ': direction');
+    assert.equal(q.d.querySelectorAll('[data-script],[data-lang]').length, 0, l + ': no switch');
   }
 });
 
-test('account panel: export, deletion request and sign-out back to the e-mail step', async () => {
+test('account panel: export, deletion request and sign-out back to the open welcome page (K-020)', async () => {
   const p = page({ me: 'in' });
   await p.until(() => !!p.d.querySelector('[data-acct=account]'), 'portfolio');
   (p.d.querySelector('[data-acct=account]') as HTMLElement).click();
@@ -194,8 +201,9 @@ test('account panel: export, deletion request and sign-out back to the e-mail st
   (p.d.querySelector('[data-acct=delete]') as HTMLElement).click();
   await p.until(() => p.calls.some((c) => c.url === '/api/account?action=delete_request'), 'deletion request');
   (p.d.querySelector('[data-acct=signout]') as HTMLElement).click();
-  await p.until(() => !!p.d.querySelector('[data-acct=signin]'), 'signed out');
+  await p.until(() => !!p.d.querySelector('[data-ln=langs]') && !!p.d.querySelector('[data-start=signin]'), 'signed out: landing with sign-in');
   assert.ok(p.calls.some((c) => c.url === '/api/account?action=signout' && c.method === 'POST'));
+  assert.equal(p.w.sessionStorage.getItem('yle.session'), null, 'a new visit: language can be chosen again');
 });
 
 // K-018 rework 3 (KCF-001): one research screen without a type choice when sign-in is not available here.

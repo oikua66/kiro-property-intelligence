@@ -36,12 +36,14 @@ test('fictional-only mode: env flag, page notice and checkbox in RU/SR/EN/HE; no
   for (const [lang, re] of [['ru', /вымышленные/], ['sr', /izmišljene/], ['en', /fictional/], ['he', /בדיוניים/]] as const) {
     const dom = new JSDOM(renderInspectionPage({ fictionalOnly: true }), {
       runScripts: 'dangerously', url: 'http://page.local/',
-      beforeParse(win: any) { win.localStorage.setItem('yle.v1', JSON.stringify({ lang })); win.localStorage.setItem('yle.splash', '1'); win.fetch = async () => new Response('{}', { status: 503 }); win.scrollTo = () => undefined; },
+      beforeParse(win: any) { win.sessionStorage.setItem("yle.session", "1"); // K-020: a visit already started (landing tested in landing.test.ts)
+ win.localStorage.setItem('yle.v1', JSON.stringify({ lang })); win.localStorage.setItem('yle.splash', '1'); win.fetch = async () => new Response('{}', { status: 503 }); win.scrollTo = () => undefined; },
     });
     const d = dom.window.document;
     assert.match(d.querySelector('[data-m=fictional-note]')!.textContent!, re, lang);
     assert.match(d.querySelector('[data-m=confirm]')!.parentElement!.textContent!, /izmišljen|вымышлен|fictional|בדיוני/, lang + ': one confirmation checkbox also declares the materials fictional');
   }
-  const dom = new JSDOM(renderInspectionPage(), { runScripts: 'dangerously', url: 'http://page.local/', beforeParse(win: any) { win.fetch = async () => new Response('{}', { status: 503 }); win.scrollTo = () => undefined; } });
+  const dom = new JSDOM(renderInspectionPage(), { runScripts: 'dangerously', url: 'http://page.local/', beforeParse(win: any) { win.sessionStorage.setItem("yle.session", "1"); // K-020: a visit already started (landing tested in landing.test.ts)
+ win.fetch = async () => new Response('{}', { status: 503 }); win.scrollTo = () => undefined; } });
   assert.equal(dom.window.document.querySelector('[data-m=fictional-note]'), null);
 });

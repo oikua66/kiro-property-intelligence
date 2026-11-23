@@ -258,3 +258,8 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Tests: 275 / 268 pass / 0 fail / 7 skipped (PGlite); clean env 266 pass / 0 fail / 9 skipped.
 - EVIDENCE INCOMPLETE (agent note without export). Details: `.kiro/evidence/runs/K-018/RUN.md`.
 - Production from `main` `530b50e`: `dpl_2Ztjtfd3qcrj7r1phVoiVEJxvMpb`, tests ran in the Vercel build (fail 0). Live 19/19 PASS (OTP, PDF + photo, AI A/B/C, PDF, isolation). Push of `main` to GitHub: pending (owner action).
+
+## K-020 Stage A — open access (agent-written, 2026-11-23)
+
+- Base SHA `8088b62` (`main`); commit local-only, see run note `.kiro/evidence/runs/K-020/RUN.md`.
+- Spec: `.kiro/specs/k020-open-access/{requirements,design,tasks}.md`.

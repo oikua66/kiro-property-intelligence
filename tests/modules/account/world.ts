@@ -11,6 +11,7 @@ import { createReportHandler } from '../../../modules/report';
 import { NeonPropertyMemoryRepository } from '../../../modules/storage/neon';
 import { createCasePool } from '../property-intake/case-pgmem';
 import { createMaterialsHandler, NeonMaterialRepository } from '../../../modules/materials';
+import { DEFAULT_GUEST_LIMITS, type GuestPolicy } from '../../../modules/materials/guest';
 import { OpenAIAnalysisProvider } from '../../../modules/property-intake/openai';
 import { startFakeNeonAuth } from './fake-neon-auth';
 
@@ -18,7 +19,7 @@ import { startFakeNeonAuth } from './fake-neon-auth';
 // endpoints, in-memory photo store. Not live: no e-mail is sent, no remote database or Neon Auth is touched.
 export const SERVER_TOKEN = 'k016-test-server-token';
 
-export async function startWorld(opts: { perClient?: number; perEmail?: number; aiFetch?: typeof fetch; dailyRuns?: number; noStorage?: boolean; questions?: QuestionRepository; pool?: Pool; fictionalOnly?: boolean } = {}) {
+export async function startWorld(opts: { perClient?: number; perEmail?: number; aiFetch?: typeof fetch; dailyRuns?: number; noStorage?: boolean; questions?: QuestionRepository; pool?: Pool; fictionalOnly?: boolean; guest?: GuestPolicy } = {}) {
   const pool = opts.pool ?? createCasePool();
   const accounts = new NeonAccountRepository(pool);
   const neon = await startFakeNeonAuth();
@@ -41,7 +42,7 @@ export async function startWorld(opts: { perClient?: number; perEmail?: number; 
   const aiProvider = opts.aiFetch ? new OpenAIAnalysisProvider({ apiKey: 'test-key-not-real', fetchImpl: opts.aiFetch }) : null;
   const routes: Record<string, ReturnType<typeof createCaseHandler>> = {
     '/api/materials': createMaterialsHandler({ apiToken: () => SERVER_TOKEN, fictionalOnly: () => !!opts.fictionalOnly, cases: () => cases, materials: () => materials, storage: () => (opts.noStorage ? null : storage),
-      ai: () => ({ provider: aiProvider, dailyRuns: opts.dailyRuns ?? 100 }), auth: () => auth, log: (m) => logs.push(m) }),
+      ai: () => ({ provider: aiProvider, dailyRuns: opts.dailyRuns ?? 100 }), auth: () => auth, log: (m) => logs.push(m), guest: () => opts.guest ?? { enabled: true, limits: DEFAULT_GUEST_LIMITS } }),
     '/api/account': createAccountHandler({ auth: () => auth, serverSecret: () => SERVER_TOKEN }),
     '/api/case': createCaseHandler({ apiToken: () => SERVER_TOKEN, repo: () => cases, auth: () => auth }),
     '/api/evidence': createEvidenceHandler({ apiToken: () => SERVER_TOKEN, repo: () => cases, service: () => evidence, auth: () => auth }),

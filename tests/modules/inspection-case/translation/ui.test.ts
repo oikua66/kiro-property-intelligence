@@ -47,7 +47,8 @@ async function start(opts: { provider?: MockTranslationProvider | null } = {}) {
   const open = async (lang = 'ru') => {
     const dom = new JSDOM(renderInspectionPage(), {
       url: 'http://page.local/', runScripts: 'dangerously', pretendToBeVisual: true,
-      beforeParse(win: any) {
+      beforeParse(win: any) { win.sessionStorage.setItem("yle.session", "1"); // K-020: a visit already started (landing tested in landing.test.ts)
+
         win.alert = () => undefined; win.confirm = () => true; win.scrollTo = () => undefined;
         win.fetch = async (u: string, o: RequestInit = {}) => {
           if (u.startsWith('/api/questions')) return fetch(apiBase + u.slice('/api/questions'.length).replace(/^\//, ''), o);

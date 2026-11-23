@@ -130,7 +130,13 @@ export interface CaseRepository {
   getOverview(caseId: string): Promise<FreeOverview | null>;
   /** K-017: store a newer overview after a re-analysis (append-only). */
   appendOverview(caseId: string, overview: FreeOverview): Promise<void>;
-  appendEvent(caseId: string, type: 'report.ai_draft', payload: Record<string, unknown>): Promise<void>;
+  appendEvent(caseId: string, type: 'report.ai_draft' | 'materials.confirmed', payload: Record<string, unknown>): Promise<void>;
+  /** K-020 open access: guest research (no portfolio, own access token) under the same lock and limits as the demo. */
+  createGuestCase?(input: { profile: PropertyProfile; lang?: Lang; intake: IntakeResult; clientKey: string; limits: DemoLimits }): Promise<CreatedCase>;
+  /** K-020: guest cases created in the window, by this client key and in total. */
+  guestCaseCounts?(clientKey: string, windowMs: number): Promise<{ mine: number; total: number }>;
+  /** K-020: number of events of one type in a case (guest per-case limits). */
+  countEvents?(caseId: string, type: string): Promise<number>;
   /** True if `token` is the access token of this case. */
   verifyAccess(caseId: string, token: string): Promise<boolean>;
   caseIdOf(ref: { sessionId?: string; itemId?: string; evidenceId?: string }): Promise<string | null>;

@@ -15,7 +15,8 @@ test('report buttons call /api/report with the case token; failures show a messa
   const agg = { case: { id: CASE, profile: { type: 'house' } }, sessions: [{ id: SESSION, status: 'active' }], checklist: [], evidence: [], events: [] };
   const dom = new JSDOM(renderInspectionPage(), {
     url: 'http://page.local/', runScripts: 'dangerously', pretendToBeVisual: true,
-    beforeParse(w: any) {
+    beforeParse(w: any) { w.sessionStorage.setItem("yle.session", "1"); // K-020: a visit already started (landing tested in landing.test.ts)
+
       w.alert = () => undefined; w.scrollTo = () => undefined;
       w.URL.createObjectURL = () => 'blob:report-1'; w.URL.revokeObjectURL = () => undefined;
       w.open = (u: string) => { opened = u; return null; };

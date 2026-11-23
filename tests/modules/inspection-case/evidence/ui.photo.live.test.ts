@@ -37,7 +37,8 @@ test('page: take/choose photo, preview, send, thumbnails survive reload, full vi
 
   const open = (storageValue: string | null) => JSDOM.fromURL(base, {
     runScripts: 'dangerously', pretendToBeVisual: true,
-    beforeParse(w: any) {
+    beforeParse(w: any) { w.sessionStorage.setItem("yle.session", "1"); // K-020: a visit already started (landing tested in landing.test.ts)
+
       w.fetch = (u: string, o: RequestInit) => fetch(new URL(u, base), o);
       w.alert = () => undefined; w.confirm = () => true; w.scrollTo = () => undefined;
       w.URL.createObjectURL = () => `blob:test-${++urlCounter}`; w.URL.revokeObjectURL = () => undefined;

@@ -49,6 +49,8 @@ export interface MaterialStore {
   list(caseId: string): Promise<MaterialView[]>;
   markSent(caseId: string, sourceIds: string[]): Promise<void>;
   aiRunsSince(since: Date): Promise<number>;
+  /** K-020: AI runs without an account (guests and legacy case tokens) since the given time. */
+  guestAiRunsSince?(since: Date): Promise<number>;
   recordAiRun(r: { accountId: string | null; caseId: string | null; provider: string; model: string | null; inputChars: number; outcome: 'used' | 'failed' }): Promise<void>;
   /** v0.3 rev2 06 §4a (R5): the user's confirmation (fact, date, terms version). Migration 20261122000000. */
   recordConfirmation(c: { accountId: string; caseId: string | null; termsVersion: string; fictional: boolean; materials: number }): Promise<void>;
@@ -95,6 +97,11 @@ export class NeonMaterialRepository implements MaterialStore {
   // The daily AI budget is a server limit across all users: counted and recorded as the owner role, outside RLS.
   async aiRunsSince(since: Date): Promise<number> {
     const { rows } = await outsideRls(() => this.pool.query('select count(*) as n from public.ai_analysis_runs where created_at >= $1', [since.toISOString()]));
+    return Number(rows[0].n);
+  }
+
+  async guestAiRunsSince(since: Date): Promise<number> {
+    const { rows } = await outsideRls(() => this.pool.query('select count(*) as n from public.ai_analysis_runs where account_id is null and created_at >= $1', [since.toISOString()]));
     return Number(rows[0].n);
   }
 

@@ -32,7 +32,8 @@ test('page flow: open demo house, mark items, comment, reload and resume, switch
   const open = async (storage: string | null) => {
     const dom = await JSDOM.fromURL(base, {
       runScripts: 'dangerously', pretendToBeVisual: true,
-      beforeParse(w) {
+      beforeParse(w) { w.sessionStorage.setItem("yle.session", "1"); // K-020: a visit already started (landing tested in landing.test.ts)
+
         (w as any).fetch = (u: string, o: RequestInit) => fetch(new URL(u, base), o);
         w.alert = () => undefined;
         w.scrollTo = () => undefined;

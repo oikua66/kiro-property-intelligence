@@ -138,7 +138,9 @@ test('page: Field Notebook HANDOFF items fixed in the K-018 rework', () => {
   assert.match(html, /class:'thumbx',type:'button','aria-label':t\('removePhoto'\)/, 'remove button on each photo');
   assert.match(html, /@media\(min-width:1024px\)\{body\.has-tabs nav\.tabs\{/, 'desktop sidebar');
   assert.match(html, /function cyrUi\(root\)/, 'Serbian UI in Cyrillic');
-  assert.match(html, /'aria-label':t\('langGroup'\)\+': '\+LANG_NAME\[l\]/, 'Language: <name>');
+  // K-020: language buttons are on the landing page only (one choice per visit), each named in its own language
+  assert.match(html, /role:'radiogroup','aria-label':t\('lnLang'\)/, 'landing language group');
+  assert.doesNotMatch(html, /'data-lang':l/, 'no language switch in the header');
   assert.match(html, /h\.setAttribute\('tabindex','-1'\)/, 'focus moves to the heading on route change');
   assert.match(html, /setTimeout\(endSplash,1600\)/, 'first-run splash, auto-dismiss ≤ 1.6 s');
   assert.match(html, /'data-splash':'skip'/, 'Skip intro');
