@@ -266,3 +266,5 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Commits `dd6f637`, `7eaad3e` on `main` (local until pushed). Tests 286 / 279 pass / 0 fail / 7 skipped (offline).
 - Production `dpl_DQMb9aaGfmjqSv7Y1RUNzKYKdCyM`; live guest scenario 17/17 PASS (real gpt-5-mini, Neon production); browser 390 px and desktop.
 - Status: DEPLOYED — AWAITING OWNER ACCEPTANCE. EVIDENCE INCOMPLETE (agent note without export).
+- Open demo only (owner decision): accounts hidden in the UI, old sign-in URLs → `/`, home link. Commits `52b0628`, `c716e69` (local until pushed).
+  Production `dpl_FqWbcKVGyYbWjzEXngxwuBcCScK3` (`c716e69`); page served with the «Home» tab; `/register` → 307 `/`. Tests 281 pass / 0 fail / 7 skipped.
