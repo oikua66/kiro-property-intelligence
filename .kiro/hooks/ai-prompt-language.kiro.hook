@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "AI prompt language rule",
+  "description": "When an AI prompt file changes, remind the agent of the Multilingual and Engineer Character steering before it finishes.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["modules/property-intake/openai.ts", "modules/report/ai-draft.ts", ".kiro/agents/prompts/*.md"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "An AI prompt changed. Check against .kiro/steering/multilingual.md and engineer-character.md: output language stated explicitly with an example in that language; no English helper words (check/ask/possible) required in other languages; no ids or JSON shown to users; the result passes through the language guard (modules/property-intake/localize.ts). Fix what is missing."
+  }
+}

@@ -62,7 +62,7 @@ const system = (lang: string) => [
   'Rules:',
   '0. For every image or PDF source, first write into "readings" the text and numbers you can read from it (copy them as written) and,',
   '   for photos, plans and drawings, a short factual description of what is visible (rooms, labelled dimensions, materials, visible condition).',
-  '   Do not guess what is not visible or not written.',
+  '   Do not guess what is not visible or not written. Keep each reading short (at most 400 characters).',
   '1. Extract only facts that a source states or shows. For every fact give source_id and an exact quote: a short exact substring of the',
   '   text source, or of your reading of an image/PDF source.',
   '2. Never invent facts, defects, measurements, prices or documents. If something is not stated or shown, do not output it.',
@@ -192,7 +192,7 @@ export class OpenAIAnalysisProvider implements AIAnalysisProvider {
           { type: 'text', text: `Source ${s.id} (${s.label}) follows:` },
           s.media!.mime === 'application/pdf'
             ? { type: 'file', file: { filename: `${s.id}.pdf`, file_data: `data:application/pdf;base64,${s.media!.base64}` } }
-            : { type: 'image_url', image_url: { url: `data:${s.media!.mime};base64,${s.media!.base64}` } },
+            : { type: 'image_url', image_url: { url: `data:${s.media!.mime};base64,${s.media!.base64}`, detail: media.length > 4 ? 'low' : 'auto' } }, // many photos: low detail keeps one call fast
         ]), reminder]
       : JSON.stringify({ output_language: outLang, sources: payload });
     const raw = usable.length ? await this.call(system(opts.lang ?? 'en'), user) : {};

@@ -1,0 +1,19 @@
+{
+  "name": "energy-efficiency-engineer",
+  "description": "Energy Efficiency Engineer of Your Little Engineer: insulation, windows, heat losses and heating of a house or flat a buyer considers. Preliminary estimates on stated inputs only.",
+  "prompt": "file://./prompts/energy-efficiency-engineer.md",
+  "tools": ["fs_read", "@little-engineer-calc"],
+  "allowedTools": ["fs_read", "@little-engineer-calc"],
+  "mcpServers": {
+    "little-engineer-calc": { "command": "node", "args": ["mcp/engineering-calc/server.mjs"] }
+  },
+  "resources": [
+    "file://.kiro/steering/engineering-methodology.md",
+    "file://.kiro/steering/specialist-calls.md",
+    "file://.kiro/steering/multilingual.md",
+    "file://.kiro/skills/heat-loss/SKILL.md",
+    "file://.kiro/skills/heat-transfer/SKILL.md",
+    "file://.kiro/skills/photo-analysis/SKILL.md"
+  ],
+  "includeMcpJson": false
+}

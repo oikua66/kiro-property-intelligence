@@ -277,3 +277,10 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Correction (agent-written): the K-018 note of 2026-11-22 "This proves put and get under the Production prefix" was wrong. That run proved that the AI read the uploaded files; the originals were not stored (material status `failed`). The earlier record is kept as written.
 - 2026-11-24 owner order: unauthorized changes recorded as KCF-003 (`docs/kiroween/KIRO-CREW-FIELD-REPORT.md`); permanent steering `.kiro/steering/change-authority.md`. `S3_ENVIRONMENT=development` NOT applied. No storage, environment or configuration change made.
 - 2026-11-24 MASTER-approved fix: `a787733` reverts `f37751f`; `2cb50f6` one fixed storage path `kiro-property-intelligence/development/`, `S3_ENVIRONMENT` removed, `v0.3/03` amended. Production `dpl_5HHrHUnJWgAxRYutKPBMxdLVJHM1`: own text + photo + PDF → all `stored`; photo and PDF opened with the case token, byte-identical; without token 401. Agent-written.
+
+## K-022 Landing text, language guard, demo house, specialist agents (agent-written, 2026-11-24)
+
+- Base SHA `a631905` (`main`). Spec `.kiro/specs/k022-demo-house-specialists/`.
+- MCP server `mcp/engineering-calc` checked over stdio: tools/list 6 tools; u_value, surface_condensation, electrical_load answered.
+- Agents `.kiro/agents/{energy-efficiency,moisture,electrical}-engineer.json`: files and resources present; `kiro-cli agent validate` not run (kiro-cli not logged in on this machine). No agent run yet — none is claimed.
+- Hooks `.kiro/hooks/*.kiro.hook` created; no run observed yet. `scripts/check-translations.mjs` run by hand: complete.

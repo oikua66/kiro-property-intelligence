@@ -1,0 +1,18 @@
+{
+  "name": "moisture-engineer",
+  "description": "Moisture Engineer of Your Little Engineer: damp, leaks, condensation and mould in a house or flat a buyer considers. Preliminary findings and calculations only.",
+  "prompt": "file://./prompts/moisture-engineer.md",
+  "tools": ["fs_read", "@little-engineer-calc"],
+  "allowedTools": ["fs_read", "@little-engineer-calc"],
+  "mcpServers": {
+    "little-engineer-calc": { "command": "node", "args": ["mcp/engineering-calc/server.mjs"] }
+  },
+  "resources": [
+    "file://.kiro/steering/engineering-methodology.md",
+    "file://.kiro/steering/specialist-calls.md",
+    "file://.kiro/steering/multilingual.md",
+    "file://.kiro/skills/dew-point/SKILL.md",
+    "file://.kiro/skills/photo-analysis/SKILL.md"
+  ],
+  "includeMcpJson": false
+}

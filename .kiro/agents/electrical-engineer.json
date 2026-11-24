@@ -1,0 +1,18 @@
+{
+  "name": "electrical-engineer",
+  "description": "Electrical Engineer of Your Little Engineer: supply, panel, protection, wiring and loads of a house or flat a buyer considers. Visual signs and load estimates only, never a measurement.",
+  "prompt": "file://./prompts/electrical-engineer.md",
+  "tools": ["fs_read", "@little-engineer-calc"],
+  "allowedTools": ["fs_read", "@little-engineer-calc"],
+  "mcpServers": {
+    "little-engineer-calc": { "command": "node", "args": ["mcp/engineering-calc/server.mjs"] }
+  },
+  "resources": [
+    "file://.kiro/steering/engineering-methodology.md",
+    "file://.kiro/steering/specialist-calls.md",
+    "file://.kiro/steering/multilingual.md",
+    "file://.kiro/skills/electrical-loads/SKILL.md",
+    "file://.kiro/skills/photo-analysis/SKILL.md"
+  ],
+  "includeMcpJson": false
+}

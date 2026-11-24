@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "little-engineer-calc": {
+      "command": "node",
+      "args": ["../../mcp/engineering-calc/server.mjs"],
+      "autoApprove": ["u_value", "heat_loss", "ventilation_loss", "dew_point", "surface_condensation", "electrical_load"]
+    }
+  }
+}

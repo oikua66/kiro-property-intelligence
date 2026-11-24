@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Translation completeness",
+  "description": "After any edit of the UI dictionaries, check that every text key exists in ru, sr, en and he (Multilingual Steering).",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["modules/inspection-case/ui.ts"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "node scripts/check-translations.mjs"
+  }
+}
