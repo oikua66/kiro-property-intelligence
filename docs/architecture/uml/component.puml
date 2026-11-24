@@ -42,6 +42,7 @@ package "Domain modules (TypeScript, no Kiro runtime)" {
   component "Translation\nmodules/inspection-case/translation\nTranslationService" as Translation <<partial>>
   component "Property Intake\nmodules/property-intake\nIntakeService, PropertyTypeClassifier,\nminimizeForAI (mask), PDF text layer (no OCR)" as Intake <<implemented>>
   component "Materials\nmodules/materials\nprepare -> protect by class (mask-v0.2, ai_allowed) -> analyse -> case/portfolio,\nprotected copy in storage, AI budget gate" as Materials <<migration_pending>>
+  component "Specialists\nmodules/specialists\nselect, signed call to Kiro Runtime (separate service), poll, store findings as case events" as Specialists <<migration_pending>>
   component "Accounts and portfolios\nmodules/account\nNeonAuthOtpProvider, NeonAccountRepository,\nresolvePrincipal, canAccessCase, targetPortfolio" as Account <<migration_pending>>
   interface "AuthProvider" as IAuth
   component "Report\nmodules/report\nReportService, snapshot, HTML, PDF" as Report <<implemented>>
@@ -116,6 +117,7 @@ ApiMaterials --> Materials
 Materials --> Intake
 Materials --> Account : canAccessCase
 Materials --> IStorage : originals cases/<case>/materials/
+Materials --> Specialists : start after the talk
 Materials --> Neon : metadata, AI runs
 M3 ..> IMemory : implements
 
