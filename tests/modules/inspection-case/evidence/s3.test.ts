@@ -19,7 +19,7 @@ const KEY = `cases/${CASE}/${EV}.jpg`;
 
 const config = (over: Partial<S3EvidenceConfig> = {}): S3EvidenceConfig => ({
   endpoint: 'https://s3.eu-west-par.io.cloud.ovh.net/', region: 'eu-west-par', bucket: 'just2digi-infrastructure',
-  projectPrefix: PROJECT_PREFIX, environment: 'development', accessKeyId: 'test-id-not-real', secretAccessKey: 'test-secret-not-real',
+  projectPrefix: PROJECT_PREFIX, accessKeyId: 'test-id-not-real', secretAccessKey: 'test-secret-not-real',
   timeoutMs: 200, ...over,
 });
 
@@ -73,9 +73,6 @@ test('config: non-OVH, http, credentials in URL, wrong region, bad prefix/env/bu
     [{ projectPrefix: '' }, /S3_PREFIX/],
     [{ projectPrefix: '../' }, /S3_PREFIX/],
     [{ projectPrefix: 'kiro-property-intelligence' }, /S3_PREFIX/],
-    [{ environment: '' }, /S3_ENVIRONMENT/],
-    [{ environment: '../production' }, /S3_ENVIRONMENT/],
-    [{ environment: 'Dev/x' }, /S3_ENVIRONMENT/],
     [{ bucket: 'Bad_Bucket' }, /S3_BUCKET/],
     [{ bucket: 'a..b' }, /S3_BUCKET/],
     [{ accessKeyId: '' }, /credentials/],
@@ -92,10 +89,10 @@ test('config: non-OVH, http, credentials in URL, wrong region, bad prefix/env/bu
 test('config from environment variable names', () => {
   const env = {
     S3_ENDPOINT: 'https://s3.eu-west-par.io.cloud.ovh.net/', S3_REGION: 'eu-west-par', S3_BUCKET: 'just2digi-infrastructure',
-    S3_PREFIX: 'kiro-property-intelligence/', S3_ENVIRONMENT: 'development', S3_ACCESS_KEY_ID: 'id', S3_SECRET_ACCESS_KEY: 'secret',
+    S3_PREFIX: 'kiro-property-intelligence/', S3_ACCESS_KEY_ID: 'id', S3_SECRET_ACCESS_KEY: 'secret',
   } as NodeJS.ProcessEnv;
   const c = s3ConfigFromEnv(env);
-  assert.equal(c.environment, 'development'); assert.equal(c.forcePathStyle, false);
+  assert.equal(c.forcePathStyle, false);
   assert.equal(s3ConfigFromEnv({ ...env, S3_FORCE_PATH_STYLE: 'true' }).forcePathStyle, true);
   assert.throws(() => s3ConfigFromEnv({ ...env, S3_PREFIX: undefined }), S3ConfigError);
 });
@@ -134,14 +131,15 @@ test('put/get/exists/delete round trip; private by default; content type and len
   await store.delete(KEY); // idempotent
 });
 
-test('environments are isolated: development cannot read preview objects', async () => {
-  const s3 = new FakeS3();
-  const dev = new S3EvidenceStorage(s3, config({ environment: 'development' }));
-  const prev = new S3EvidenceStorage(s3, config({ environment: 'preview' }));
-  await prev.put(KEY, jpeg(), 'image/jpeg');
-  assert.equal(await dev.exists(KEY), false);
-  assert.equal(await dev.get(KEY), null);
-  assert.notEqual(dev.backend, prev.backend);
+test('MASTER 2026-11-24: one fixed storage path; S3_ENVIRONMENT has no effect', () => {
+  const env = {
+    EVIDENCE_STORAGE: 'ovh-s3', S3_ENDPOINT: 'https://s3.eu-west-par.io.cloud.ovh.net/', S3_REGION: 'eu-west-par', S3_BUCKET: 'just2digi-infrastructure',
+    S3_PREFIX: 'kiro-property-intelligence/', S3_ACCESS_KEY_ID: 'id', S3_SECRET_ACCESS_KEY: 'secret',
+  } as NodeJS.ProcessEnv;
+  for (const e of [undefined, 'production', 'preview']) {
+    const store = new S3EvidenceStorage(new FakeS3(), s3ConfigFromEnv({ ...env, S3_ENVIRONMENT: e }));
+    assert.equal(store.objectKey(KEY), `kiro-property-intelligence/development/${KEY}`);
+  }
 });
 
 test('HEAD/exists: missing object is false; denied, missing bucket and provider errors throw', async () => {
@@ -285,7 +283,7 @@ test('legacy rows: rows of another backend are never read, deleted or swept thro
 test('storage selection: ovh-s3 never falls back to Vercel Blob; legacy unset mode keeps old behaviour', () => {
   const s3env = {
     EVIDENCE_STORAGE: 'ovh-s3', S3_ENDPOINT: 'https://s3.eu-west-par.io.cloud.ovh.net/', S3_REGION: 'eu-west-par', S3_BUCKET: 'just2digi-infrastructure',
-    S3_PREFIX: 'kiro-property-intelligence/', S3_ENVIRONMENT: 'development', S3_ACCESS_KEY_ID: 'id', S3_SECRET_ACCESS_KEY: 'secret',
+    S3_PREFIX: 'kiro-property-intelligence/', S3_ACCESS_KEY_ID: 'id', S3_SECRET_ACCESS_KEY: 'secret',
     BLOB_READ_WRITE_TOKEN: 'legacy-token-present',
   } as NodeJS.ProcessEnv;
   const fakeMake = (c: S3EvidenceConfig) => new S3EvidenceStorage(new FakeS3(), c);

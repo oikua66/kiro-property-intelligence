@@ -15,7 +15,6 @@ export interface S3EvidenceConfig {
   region: string;            // e.g. eu-west-par
   bucket: string;
   projectPrefix: string;     // must be 'kiro-property-intelligence/'
-  environment: string;       // e.g. 'development', 'preview'; separates data between deployments
   accessKeyId: string;
   secretAccessKey: string;
   forcePathStyle?: boolean;
@@ -23,7 +22,11 @@ export interface S3EvidenceConfig {
 }
 
 export const PROJECT_PREFIX = 'kiro-property-intelligence/';
-const ENV_RE = /^[a-z][a-z0-9-]{1,30}$/;
+/**
+ * MASTER decision 2026-11-24: one working environment (Production) and ONE fixed storage path — the existing prefix the
+ * project key is granted on. The name "development" is historical; it does not define an application environment.
+ */
+export const STORAGE_PATH = 'kiro-property-intelligence/development/';
 const BUCKET_RE = /^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/;
 const REGION_RE = /^[a-z0-9-]{2,40}$/;
 // Only OVHcloud Object Storage endpoints are accepted: a typo or a pasted foreign endpoint fails at start-up.
@@ -42,11 +45,10 @@ export function validateS3Config(c: Partial<S3EvidenceConfig>): S3EvidenceConfig
   if (!url.hostname.startsWith(`s3.${c.region}.`)) throw new S3ConfigError('S3_REGION does not match S3_ENDPOINT');
   if (!BUCKET_RE.test(String(c.bucket ?? '')) || String(c.bucket).includes('..')) throw new S3ConfigError('S3_BUCKET is missing or invalid');
   if (c.projectPrefix !== PROJECT_PREFIX) throw new S3ConfigError(`S3_PREFIX must be exactly ${PROJECT_PREFIX}`);
-  if (!ENV_RE.test(String(c.environment ?? ''))) throw new S3ConfigError('S3_ENVIRONMENT is missing or invalid');
   if (!c.accessKeyId || !c.secretAccessKey) throw new S3ConfigError('S3 credentials are not configured');
   return {
     endpoint: url.origin, region: String(c.region), bucket: String(c.bucket), projectPrefix: PROJECT_PREFIX,
-    environment: String(c.environment), accessKeyId: c.accessKeyId, secretAccessKey: c.secretAccessKey,
+    accessKeyId: c.accessKeyId, secretAccessKey: c.secretAccessKey,
     forcePathStyle: Boolean(c.forcePathStyle), timeoutMs: c.timeoutMs ?? 15_000,
   };
 }
@@ -58,7 +60,6 @@ export function s3ConfigFromEnv(env: NodeJS.ProcessEnv = process.env): S3Evidenc
     region: env.S3_REGION,
     bucket: env.S3_BUCKET,
     projectPrefix: env.S3_PREFIX,
-    environment: env.S3_ENVIRONMENT,
     accessKeyId: env.S3_ACCESS_KEY_ID,
     secretAccessKey: env.S3_SECRET_ACCESS_KEY,
     forcePathStyle: env.S3_FORCE_PATH_STYLE === 'true',
@@ -87,7 +88,7 @@ function failure(op: string, e: unknown): StorageUnavailableError {
 
 /**
  * OVHcloud S3 adapter for EvidenceStorage.
- * - Objects live under `<bucket>/kiro-property-intelligence/<environment>/<logical key>`; the logical key is the
+ * - Objects live under `<bucket>/kiro-property-intelligence/development/<logical key>` (STORAGE_PATH); the logical key is the
  *   EvidenceService key (`cases/<case>/<evidence>.<ext>`), validated by assertSafeKey (no traversal, no other prefixes).
  * - No ACL is sent and no public URL is ever produced: access is private and server-side only.
  * - `backend` includes bucket and scope, so rows written by another deployment scope are never served from here.
@@ -101,7 +102,7 @@ export class S3EvidenceStorage implements EvidenceStorage {
   constructor(private readonly client: S3Like, config: S3EvidenceConfig) {
     const c = validateS3Config(config);
     this.bucket = c.bucket;
-    this.scope = `${c.projectPrefix}${c.environment}/`;
+    this.scope = STORAGE_PATH;
     this.backend = `ovh-s3:${c.bucket}/${this.scope}`;
     this.timeoutMs = c.timeoutMs ?? 15_000;
   }
