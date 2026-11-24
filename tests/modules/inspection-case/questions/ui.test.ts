@@ -88,7 +88,7 @@ test('questions page: add, link to item, answer as seller claim, history, no ans
     (selects[1] as HTMLSelectElement).value = 'high'; selects[1].dispatchEvent(new p.win.Event('change'));
     await addQuestion(p, 'Когда меняли кровлю?', 1);
     let card = p.d.querySelectorAll('.card')[1];
-    assert.match(card.textContent!, /Без ответа/); assert.match(card.textContent!, /Высокая/); assert.match(card.textContent!, /Кровля: смещения/);
+    assert.match(card.textContent!, /Без ответа/); assert.doesNotMatch(card.textContent!, /Высокая/, 'K-021: priority not shown in the demo'); assert.match(card.textContent!, /Кровля: смещения/);
     assert.equal((p.d.querySelector('.card textarea') as HTMLTextAreaElement).value, '', 'form is cleared after adding');
 
     // answer: shown as a seller claim, not as a fact

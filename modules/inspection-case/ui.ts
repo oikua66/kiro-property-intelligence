@@ -663,7 +663,7 @@ function questionCard(q){
  var card=el('div',{class:'card'});
  var tags=el('div',{});
  tags.append(el('span',{class:'tag'+(q.status==='answered'?'':' unknown'),text:t('qs_'+q.status)}));
- tags.append(document.createTextNode(' '),el('span',{class:'tag'+(q.priority==='high'?' hi':''),text:t('pr_'+q.priority)}));
+ if(D.accountsUi)tags.append(document.createTextNode(' '),el('span',{class:'tag'+(q.priority==='high'?' hi':''),text:t('pr_'+q.priority)})); // K-021: priority is the engineer's, not shown in the demo
  if(q.itemId&&itemTitle(q.itemId))tags.append(document.createTextNode(' '),el('span',{class:'tag',text:itemTitle(q.itemId)}));
  card.append(tags);
  if(st.qEdit===q.id){
