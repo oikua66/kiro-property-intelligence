@@ -275,7 +275,7 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
         if (m.bytes && storage && m.ext) {
           key = materialKey(targetCase, m.id, m.ext);
           try { await storage.put(key, m.bytes, m.mime ?? 'application/octet-stream'); status = 'stored'; }
-          catch { status = 'failed'; log('material store failed'); }
+          catch (e) { status = 'failed'; log(`material store failed: ${e instanceof Error ? e.message : 'unknown'}`); } // provider error name and HTTP status only
         }
         const prot = ran.analysis.protection?.find((p) => p.sourceId === m.sourceId);
         await deps.materials().insert({
@@ -292,7 +292,7 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
           let dkey: string | null = null;
           if (storage) {
             const k = derivedKey(targetCase, m.id, MASKING_VERSION);
-            try { await storage.put(k, copy, 'text/plain; charset=utf-8'); dkey = k; } catch { log('derived copy store failed'); }
+            try { await storage.put(k, copy, 'text/plain; charset=utf-8'); dkey = k; } catch (e) { log(`derived copy store failed: ${e instanceof Error ? e.message : 'unknown'}`); }
           }
           await deps.materials().insertDerivative({ materialId: m.id, kind: 'masked_text', storageKey: dkey, sha256: createHash('sha256').update(copy).digest('hex'),
             maskingVersion: MASKING_VERSION, detectors: p.protection[0].counts, aiAllowed: p.protection[0].aiAllowed });
