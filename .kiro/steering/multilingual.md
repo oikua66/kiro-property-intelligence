@@ -1,6 +1,7 @@
 # Multilingual Steering (permanent)
 
-Owner order 2026-11-24 (K-021 rework). Applies to every screen, now and later.
+Owner order 2026-11-24 (K-021 rework). Mandatory for every component of the application and every AI call (prompts state the
+output language explicitly, give an example in that language, and forbid untranslated values), now and later.
 
 1. Everything the user reads is in the session language (RU, SR Latin, SR Cyrillic, EN, HE): interface texts, the
    engineer's lines, AI results, characteristic names AND values, material and document names, photo captions.

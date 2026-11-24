@@ -86,7 +86,7 @@ test('§1 card first: only extracted facts (no inferred lines), location, price 
 test('§2 «Анализировать» with a joke; §3 waiting animation with the original poses (reduced motion respected); §4 talk with two choices', async () => {
   const p = await open(); await toCard(p);
   assert.match(p.d.querySelector('[data-card=say]')!.textContent!, /изучим объект и подготовим вопросы/);
-  assert.match(p.d.querySelector('[data-card=joke]')!.textContent!, /бесплатно.*инженер/);
+  assert.match(p.d.querySelector('[data-card=joke]')!.textContent!, /хакатон.*печеньки/);
   const btn = p.d.querySelector('[data-flow=analyze]') as HTMLElement;
   assert.equal(btn.textContent, 'Анализировать');
   btn.click();
@@ -96,7 +96,8 @@ test('§2 «Анализировать» with a joke; §3 waiting animation with
   const req = p.calls.find((c) => c.line.includes('action=assess'))!;
   assert.deepEqual(req.body, { display_lang: 'ru', clarify: false }); assert.equal(req.headers.get('x-case-token'), 'guest-token');
   assert.match(p.d.querySelector('[data-talk=summary]')!.textContent!, /ухоженной/);
-  for (const k of ['liked', 'doubts', 'unknown', 'kit']) assert.ok(p.d.querySelector(`[data-talk=${k}]`), k);
+  for (const k of ['liked', 'doubts']) assert.ok(p.d.querySelector(`[data-talk=${k}]`), k);
+  assert.equal(p.d.querySelectorAll('[data-talk=unknown],[data-talk=kit]').length, 0, 'short talk only');
   assert.equal(p.d.querySelector('[data-talk=cleared]'), null);
   assert.equal(p.d.querySelector('[data-flow=clarify]')!.textContent, 'Будем уточнять');
   assert.equal(p.d.querySelector('[data-flow=go]')!.textContent, 'Поедем смотреть');

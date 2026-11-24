@@ -107,10 +107,10 @@ test('questions page: add, link to item, answer as seller claim, history, no ans
     await p.until(() => p.d.querySelectorAll('.card')[1].querySelectorAll('textarea').length === 1, 'answer form 2');
     p.type(p.d.querySelectorAll('.card')[1].querySelector('textarea')!, 'Уточнил: крышу чинили частично');
     p.btn('Сохранить ответ')!.click();
-    await p.until(() => !!p.d.querySelector('details'), 'history');
-    assert.match(p.d.querySelector('summary')!.textContent!, /Прежние ответы \(1\)/);
+    await p.until(() => !!p.d.querySelector('details:not(.q-more)'), 'history');
+    assert.match(p.d.querySelector('details:not(.q-more) summary')!.textContent!, /Прежние ответы \(1\)/);
     assert.equal(p.d.querySelectorAll('.ans').length, 2);
-    assert.equal(p.d.querySelector('details .ans')!.textContent, '2015, делал мастер, без бумаг');
+    assert.equal(p.d.querySelector('details:not(.q-more) .ans')!.textContent, '2015, делал мастер, без бумаг');
 
     // no answer on a second question
     await addQuestion(p, 'Есть ли разрешение на строительство?', 2);
