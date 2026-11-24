@@ -140,6 +140,20 @@ export function createCaseHandler(deps: CaseHandlerDeps) {
         return send(res, 401, { error: 'Unauthorized' });
       }
 
+      // K-022: a conclusion of a real Kiro Custom Agent run (scripts/run-specialists.mjs). Server token only; append-only.
+      if (method === 'POST' && action === 'specialist') {
+        if (!isAdmin) return send(res, 403, { error: 'Forbidden' });
+        const id = await authorize({ caseId: uuid(url.searchParams.get('id'), 'id') });
+        const body = await readJson(req);
+        const name = body.specialist;
+        if (name !== 'energy' && name !== 'moisture' && name !== 'electrical') throw new ValidationError('specialist must be energy, moisture or electrical');
+        const reason = typeof body.reason === 'string' ? body.reason.trim().slice(0, 300) : '';
+        const result = body.result as Record<string, unknown> | undefined;
+        if (!reason || !result || typeof result.summary !== 'string' || !result.summary.trim()) throw new ValidationError('reason and result.summary are required');
+        if (JSON.stringify(result).length > 40000) throw new ValidationError('result is too large');
+        await deps.repo().appendEvent(id, 'specialist.finding', { specialist: name, reason, result, run: { runner: 'kiro-cli', agent: String(body.agent ?? '').slice(0, 80), at: new Date().toISOString() } });
+        return send(res, 201, { ok: true });
+      }
       if (method === 'GET' && action === 'overview') {
         const id = await authorize({ caseId: uuid(url.searchParams.get('id'), 'id') });
         const ov = await deps.repo().getOverview(id);
