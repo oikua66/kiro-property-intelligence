@@ -91,6 +91,11 @@ export class NeonCaseRepository implements CaseRepository {
     return Number(rows[0].n);
   }
 
+  async countEventsSince(type: string, since: Date): Promise<number> {
+    const { rows } = await this.pool.query('select count(*) as n from public.case_events where event_type = $1 and created_at >= $2', [type, since]);
+    return Number(rows[0].n);
+  }
+
   private async insertCase(
     input: { profile: PropertyProfile; lang?: Lang; intake?: IntakeResult },
     demo: { origin: 'demo' | 'guest'; fixture?: string; clientKey: string; limits: DemoLimits } | null,
@@ -306,7 +311,7 @@ export class NeonCaseRepository implements CaseRepository {
   }
 
   /** K-018: a generated artifact of the case (e.g. the AI report draft) as a history event. */
-  async appendEvent(caseId: string, type: 'report.ai_draft' | 'materials.confirmed' | 'analysis.talk' | 'analysis.clarified' | 'specialist.finding', payload: Record<string, unknown>): Promise<void> {
+  async appendEvent(caseId: string, type: 'report.ai_draft' | 'materials.confirmed' | 'analysis.talk' | 'analysis.clarified' | 'specialist.finding' | 'specialist.requested' | 'specialist.failed', payload: Record<string, unknown>): Promise<void> {
     await this.pool.query('insert into public.case_events(case_id, event_type, payload) values ($1,$2,$3::jsonb)', [caseId, type, JSON.stringify(payload)]);
   }
 

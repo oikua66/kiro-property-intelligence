@@ -17,6 +17,7 @@ import type { OpenAIAnalysisProvider } from '../property-intake/openai';
 import type { CaseEvent } from '../inspection-case/types';
 import type { MaterialStore } from './neon';
 import { TERMS_VERSION } from './terms';
+import { startSpecialists } from '../specialists';
 import { analyze, prepareMaterials, protectSources, sourcesFromOverview, withAnalysis, type AIGate, type PreparedMaterial } from './pipeline';
 
 export interface MaterialsHandlerDeps {
@@ -142,6 +143,7 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
     const next = { ...ov, schemaVersion: 'overview-v0.2' as const, ai: { ...r.findings, card: ov.ai?.card } };
     await cases.appendOverview(caseId, next);
     await cases.appendEvent(caseId, 'analysis.talk', { talk: r.talk });
+    await startSpecialists(cases, caseId, next, r.talk, lang); // K-023: real Kiro agents, once per case; never blocks the talk
     void url;
     return send(res, 201, { talk: r.talk, overview: localizeOverview(next, lang) });
   }
