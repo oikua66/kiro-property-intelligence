@@ -43,6 +43,14 @@ export function sourceText(s: IntakeSourceInput): string {
 const analyzable = (s: IntakeSourceInput) => s.kind !== 'url' && (!!sourceText(s) || !!s.media);
 const isMedia = (s: IntakeSourceInput) => !!s.media && !sourceText(s);
 
+/** K-021: one example of card facts per session language, so the model writes values in that language and style */
+const CARD_EXAMPLE: Record<string, string> = {
+  ru: '[{"label":"Этаж","value":"5-й из 5, без лифта"},{"label":"Площадь","value":"58 м² (по выписке из реестра 54 м²)"},{"label":"Окна","value":"пластиковые"},{"label":"Состояние","value":"полностью отремонтирована"}]; systems example: {"system":"heating","text":"центральное отопление"}',
+  sr: '[{"label":"Sprat","value":"5. od 5, bez lifta"},{"label":"Površina","value":"58 m² (prema izvodu 54 m²)"},{"label":"Prozori","value":"PVC stolarija"},{"label":"Stanje","value":"kompletno renoviran"}]; systems example: {"system":"heating","text":"centralno grejanje"}',
+  en: '[{"label":"Floor","value":"5th of 5, no lift"},{"label":"Area","value":"58 m² (54 m² per the register)"},{"label":"Windows","value":"plastic (PVC)"},{"label":"Condition","value":"fully renovated"}]; systems example: {"system":"heating","text":"central (district) heating"}',
+  he: '[{"label":"קומה","value":"5 מתוך 5, בלי מעלית"},{"label":"שטח","value":"58 מ״ר (לפי נסח הרישום 54 מ״ר)"},{"label":"חלונות","value":"פלסטיק"},{"label":"מצב","value":"שופץ כולו"}]; systems example: {"system":"heating","text":"הסקה מרכזית"}',
+};
+
 export const LANG_NAME: Record<string, string> = { en: 'English', ru: 'Russian', sr: 'Serbian in Latin script (never Cyrillic)', he: 'Hebrew' };
 
 // K-021 (owner decision): call 1 = extraction and the object card ONLY; no risks, questions or plan here.
@@ -78,8 +86,11 @@ const system = (lang: string) => [
   'amenities nearby; price = the asking price and its currency (ISO code) as written, or null; included = furniture, appliances and',
   `equipment the sources say are included in the sale; systems = building services (system ∈ {${SYSTEMS.join(', ')}}) and what is installed.`,
   `Write readings in the language of the source. Write ALL card texts (title, labels, values, location, included, systems, captions, titles) in ${LANG_NAME[lang] ?? 'English'}: translate every value, never leave a Serbian or English value untranslated; the English words in these instructions only show the pattern.`,
-  'Write place names in the script of that language (e.g. Russian: Нови-Сад, Лиман); units as m² (Russian: м²). Facts must not repeat the type or the',
-  'price from the title; merge related facts into one line (floor and lift together; area and the register area together). No duplicates in any list.',
+  'Write place names in the script of that language (e.g. Russian: Нови-Сад, Лиман); units as m² (Russian: м²).',
+  'facts: plain words for a buyer; never name sources inside a value except "per register/document"; never put heating, water, sewage,',
+  'electricity, gas, ventilation, cooling, internet or insulation into facts (they go to systems); never repeat the type, price or location;',
+  'merge related facts into one line; when sources disagree give both values in one line. No duplicates in any list.',
+  `Example facts in this language: ${CARD_EXAMPLE[lang] ?? CARD_EXAMPLE.en}`,
   'At most 200 characters per text, at most 12 items per list.',
   'Field building_management = who manages the building or its repair fund; mortgages and other encumbrances are not a field.',
 ].join('\n');
