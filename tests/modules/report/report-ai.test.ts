@@ -11,8 +11,12 @@ const NOW = new Date('2026-11-19T10:00:00Z');
 
 test('report keeps AI output apart from documents, claims and visit observations', async () => {
   const v = await demoHouseVisit();
-  const ai = await new IntakeService(new OpenAIAnalysisProvider({ apiKey: 'test-key-not-real', fetchImpl: fakeAI().fetch }), () => NOW).analyze(DEMO_HOUSE);
-  const s = await buildReportSnapshot({ aggregate: v.aggregate, overview: ai.overview, questions: [], readPhoto: null, lang: 'en', now: NOW });
+  const p = new OpenAIAnalysisProvider({ apiKey: 'test-key-not-real', fetchImpl: fakeAI().fetch }, () => NOW);
+  const ai = await new IntakeService(p, () => NOW).analyze(DEMO_HOUSE);
+  // K-021: the plan comes from call 2 («Analyse») and is stored as a newer overview
+  const a = await p.assess({ facts: { property: { title: ai.overview.identity.title } }, sources: DEMO_HOUSE as never }, { lang: 'en' });
+  const overview = { ...ai.overview, ai: { ...a.findings, card: ai.overview.ai?.card } };
+  const s = await buildReportSnapshot({ aggregate: v.aggregate, overview, questions: [], readPhoto: null, lang: 'en', now: NOW });
   const entries = (JSON.stringify(s).match(/"kind":"[a-z_]+","critical":(true|false),"title":"[^"]*"/g) ?? []).join('\n');
   assert.match(entries, /"kind":"inferred","critical":false,"title":"Possible risk \(AI\): Possible roof leaks above the living space"/);
   assert.match(entries, /"kind":"inferred","critical":false,"title":"Suggested check \(AI\): Compare the measured area/);

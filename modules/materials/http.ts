@@ -2,7 +2,7 @@ import { rlsRequestScope } from '../storage/rls';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { isLangCheckViolation, LANG_NOT_READY } from '../storage/lang-check';
 import { createHash } from 'node:crypto';
-import { canAccessCase, resolvePrincipal, targetPortfolio, type AuthRuntime } from '../account/access';
+import { canAccessCase, resolvePrincipal, targetPortfolio, type AuthRuntime, type Principal } from '../account/access';
 import { UUID_RE } from '../inspection-case/auth';
 import { derivedKey, materialKey, type EvidenceStorage } from '../inspection-case/evidence/storage';
 import { MASKING_VERSION, type SourceClass } from '../property-intake/privacy';
@@ -12,7 +12,9 @@ import { clientAddress, clientKey, sameOrigin } from '../inspection-case/demo';
 import { guestPolicy, type GuestPolicy } from './guest';
 import { IntakeError } from '../property-intake/service';
 import { localizeOverview, parseDisplayLang } from '../property-intake/overview-i18n';
-import type { AIAnalysisProvider } from '../property-intake/types';
+import { AIAnalysisUnavailableError, type AIAnalysisProvider, type EngineerTalk } from '../property-intake/types';
+import type { OpenAIAnalysisProvider } from '../property-intake/openai';
+import type { CaseEvent } from '../inspection-case/types';
 import type { MaterialStore } from './neon';
 import { TERMS_VERSION } from './terms';
 import { analyze, prepareMaterials, protectSources, sourcesFromOverview, withAnalysis, type AIGate, type PreparedMaterial } from './pipeline';
@@ -72,6 +74,78 @@ async function readJson(req: IncomingMessage): Promise<Record<string, unknown>> 
  */
 export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
   const log = deps.log ?? ((m: string) => console.error(m));
+
+  /** K-021: a stored photo or PDF of the case, for viewing on the object card. Private: only after the case check. */
+  async function sendOriginal(res: ServerResponse, caseId: string, materialId: string | null): Promise<void> {
+    const storage = deps.storage();
+    const store = deps.materials();
+    if (!materialId || !UUID_RE.test(materialId) || !store.originalOf) throw new NotFoundError('not found');
+    const o = await store.originalOf(caseId, materialId);
+    if (!o || !storage || !/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(o.mime ?? '')) throw new NotFoundError('not found');
+    const got = await storage.get(o.storageKey);
+    if (!got) throw new NotFoundError('not found');
+    res.statusCode = 200;
+    res.setHeader('content-type', o.mime!);
+    res.setHeader('cache-control', 'private, no-store');
+    res.setHeader('x-content-type-options', 'nosniff');
+    res.setHeader('content-security-policy', "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox");
+    res.setHeader('content-disposition', 'inline');
+    res.end(got.bytes);
+  }
+
+  /**
+   * K-021 call 2: the explicit «Analyse». One AI call over what the case already holds (the facts, the card and the
+   * sources as they were given to the AI in call 1 — masked, private ones excluded). Stores the plan (risks, seller
+   * questions, directions) as a newer overview and the engineer's talk as case event `analysis.talk`.
+   */
+  async function assess(req: IncomingMessage, res: ServerResponse, caseId: string, who: Principal, url: URL): Promise<void> {
+    const cases = deps.cases();
+    const owner = who.signedIn;
+    const policy = (deps.guest ?? (() => guestPolicy()))();
+    if (who.caseToken && !owner && !who.admin && cases.countEvents && (await cases.countEvents(caseId, 'analysis.talk')) >= policy.limits.draftsPerCase) {
+      res.setHeader('retry-after', '3600'); return send(res, 429, { error: 'guest_limit' });
+    }
+    const body = await readJson(req);
+    const clarify = body.clarify === true;
+    const lang = parseDisplayLang(body.display_lang) ?? parseDisplayLang(body.lang) ?? 'en';
+    const ov = await cases.getOverview(caseId);
+    const agg = await cases.getCase(caseId);
+    if (!ov || !agg) throw new NotFoundError('not found');
+    const ai = deps.ai();
+    const provider = ai.provider as (AIAnalysisProvider & { assess?: OpenAIAnalysisProvider['assess']; model?: string }) | null;
+    if (!provider || typeof provider.assess !== 'function') return send(res, 503, { error: 'ai_not_configured' });
+    const store = deps.materials();
+    const d = (deps.now ?? (() => new Date()))();
+    const guestCap = !owner && !who.admin && store.guestAiRunsSince
+      && (await store.guestAiRunsSince(new Date(d.getTime() - policy.limits.windowMs))) >= policy.limits.aiPerHour;
+    if (guestCap || (await store.aiRunsSince(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())))) >= ai.dailyRuns) {
+      res.setHeader('retry-after', '3600'); return send(res, 429, { error: 'ai_limit' });
+    }
+    const facts = {
+      property: { title: ov.identity.title, type: ov.identity.propertyType, location: ov.identity.location },
+      facts: [...ov.characteristics, ...ov.uncertain].map((x) => ({ text: x.text, status: x.status })),
+      contradictions: ov.contradictions.map((c) => c.text), missing: ov.missing.map((m) => m.question), card: ov.ai?.card ?? null,
+    };
+    const sources = sourcesFromOverview(ov);
+    const previousTalk = latestTalk(agg.events);
+    const chars = JSON.stringify(facts).length + sources.reduce((n, s) => n + (s.text?.length ?? 0), 0);
+    let r;
+    try { r = await provider.assess({ facts, sources, previousTalk }, { lang, clarify }); }
+    catch (e) {
+      if (e instanceof AIAnalysisUnavailableError) {
+        await store.recordAiRun({ accountId: owner?.account.id ?? null, caseId, provider: provider.name, model: provider.model ?? null, inputChars: chars, outcome: 'failed' });
+        log(`assess failed: ${e.message}`); return send(res, 502, { error: 'ai_failed' });
+      }
+      throw e;
+    }
+    await store.recordAiRun({ accountId: owner?.account.id ?? null, caseId, provider: provider.name, model: provider.model ?? null, inputChars: chars, outcome: 'used' });
+    const next = { ...ov, schemaVersion: 'overview-v0.2' as const, ai: { ...r.findings, card: ov.ai?.card } };
+    await cases.appendOverview(caseId, next);
+    await cases.appendEvent(caseId, 'analysis.talk', { talk: r.talk });
+    void url;
+    return send(res, 201, { talk: r.talk, overview: localizeOverview(next, lang) });
+  }
+
   return rlsRequestScope(async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
     try {
       const admin = deps.apiToken();
@@ -90,7 +164,9 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
         if (!UUID_RE.test(caseId) || !(await canAccessCase(who, caseId, deps.cases(), auth))) throw new NotFoundError('not found');
       }
 
+      if (method === 'GET' && caseId && url.searchParams.get('action') === 'original') return await sendOriginal(res, caseId, url.searchParams.get('material_id'));
       if (method === 'GET' && caseId) return send(res, 200, { materials: await deps.materials().list(caseId) });
+      if (method === 'POST' && caseId && url.searchParams.get('action') === 'assess') return await assess(req, res, caseId, who, url);
       if (method !== 'POST' || url.searchParams.get('action') !== 'analyze') return send(res, 405, { error: 'Method or action not allowed' });
 
       const owner = who.signedIn;
@@ -118,6 +194,10 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
       const confirmed = conf.terms_version === TERMS_VERSION;
       const fictional = conf.fictional === true || body.fictional_confirmed === true;
       const ownMaterials = prepared.some((m) => m.kind !== 'sample');
+      // K-021: «Будем уточнять» adds the user's extra information to the case ONCE (server-enforced).
+      const clarification = body.clarification === true;
+      if (clarification && !caseId) throw new ValidationError('a clarification needs case_id');
+      if (clarification && cases0.countEvents && (await cases0.countEvents(caseId!, 'analysis.clarified')) >= 1) return send(res, 409, { error: 'already_clarified' });
       if (!who.admin && (owner || ownMaterials) && !confirmed) return send(res, 400, { error: 'confirmation_required', terms_version: TERMS_VERSION });
       if (deps.fictionalOnly?.() && !who.admin && !fictional && prepared.some((m) => m.kind !== 'sample')) {
         return send(res, 400, { error: 'fictional_confirmation_required' });
@@ -218,6 +298,7 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
             maskingVersion: MASKING_VERSION, detectors: p.protection[0].counts, aiAllowed: p.protection[0].aiAllowed });
         }
       }
+      if (clarification) await cases.appendEvent(targetCase, 'analysis.clarified', { materials: fresh.length });
       const materials = await deps.materials().list(targetCase);
       if (owner && confirmed) await deps.materials().recordConfirmation({ accountId: owner.account.id, caseId: targetCase, termsVersion: TERMS_VERSION, fictional, materials: prepared.length });
       // K-020: a guest has no account row; the confirmation (fact, date, terms version) is kept in the case history.
@@ -235,4 +316,11 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
       return send(res, 500, { error: 'Internal error' });
     }
   });
+}
+
+/** K-021: the newest engineer talk of a case (event `analysis.talk`), or null. */
+export function latestTalk(events: CaseEvent[]): EngineerTalk | null {
+  const ev = [...events].reverse().find((e) => e.eventType === 'analysis.talk');
+  const t = ev?.payload?.talk as EngineerTalk | undefined;
+  return t && typeof t.summary === 'string' ? t : null;
 }

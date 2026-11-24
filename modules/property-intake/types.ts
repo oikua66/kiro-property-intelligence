@@ -101,10 +101,23 @@ export interface FocusArea {
  */
 export interface AIFinding { title: string; why: string; element: string | null; status: 'inferred' | 'unconfirmed'; citations: Citation[] }
 export interface AIQuestion { text: string; why: string; status: 'inferred' | 'unconfirmed'; citations: Citation[] }
+/** K-021 object card: what the materials state, each item with a quote found in its source. */
+export interface CardItem { text: string; citations: Citation[]; system?: string }
+export interface CardPrice { amount: number; currency: string | null; citations: Citation[] }
+export interface ObjectCard { location: CardItem[]; price: CardPrice | null; included: CardItem[]; systems: CardItem[] }
+/** K-021 the Little Engineer's plain-language talk after «Analyse» (AI reasoning over stored data; never an inspection). */
+export interface EngineerTalk {
+  version: string; lang: string; generatedAt: string; clarified: boolean;
+  summary: string; liked: string[]; doubts: string[]; unknown: string[]; kit: string[]; cleared: string[];
+}
 export interface AIFindings {
   risks: AIFinding[];
   sellerQuestions: AIQuestion[];
   directions: AIFinding[];
+  /** K-021: object card from the extraction call (stated facts with quotes only; no assessment) */
+  card?: ObjectCard;
+  /** K-021: set when the plan (risks, questions, directions) comes from the explicit «Analyse» call */
+  assessedAt?: string;
   /** what the server refused from the AI output (quotes not found, unknown fields, bad values) */
   rejected: { claims: number; items: number };
 }

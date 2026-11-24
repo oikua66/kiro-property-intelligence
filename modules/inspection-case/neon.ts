@@ -306,7 +306,7 @@ export class NeonCaseRepository implements CaseRepository {
   }
 
   /** K-018: a generated artifact of the case (e.g. the AI report draft) as a history event. */
-  async appendEvent(caseId: string, type: 'report.ai_draft' | 'materials.confirmed', payload: Record<string, unknown>): Promise<void> {
+  async appendEvent(caseId: string, type: 'report.ai_draft' | 'materials.confirmed' | 'analysis.talk' | 'analysis.clarified', payload: Record<string, unknown>): Promise<void> {
     await this.pool.query('insert into public.case_events(case_id, event_type, payload) values ($1,$2,$3::jsonb)', [caseId, type, JSON.stringify(payload)]);
   }
 

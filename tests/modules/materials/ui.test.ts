@@ -5,6 +5,7 @@ import { renderInspectionPage } from '../../../modules/inspection-case/ui';
 import { IntakeService, OpenAIAnalysisProvider } from '../../../modules/property-intake';
 import { DEMO_APARTMENT } from '../../../fixtures/intake/demo-properties';
 import { fakeAI } from '../property-intake/fake-ai';
+import { assessed, throughFirstScreens } from '../flow-helper';
 
 // K-017 AC10, offline: real page script in jsdom; /api/* answered by a fake that returns a real overview made with the FAKE AI.
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -15,6 +16,7 @@ async function page(answer: 'ok' | '422' | '415' = 'ok') {
   const overview = { ...r.overview, analysis: { provider: 'openai', kind: 'ai', model: 'gpt-4o-mini', aiStatus: 'used', maskingVersion: 'mask-v0.1', masked: { email: 1 }, sent: [], notSent: [{ sourceId: 'm-photo', reason: 'stored only' }] } };
   const agg = { case: { id: CASE, propertyId: 'p', status: 'open', lang: 'en', profile: r.profile, version: 1 }, propertyRecord: null,
     sessions: [{ id: 'sess', caseId: CASE, status: 'active', lang: 'en', startedAt: '', endedAt: null }], checklist: [], evidence: [], events: [] };
+  const after = await assessed(overview as never, DEMO_APARTMENT as never);
   const calls: Array<{ url: string; body: any }> = [];
   const dom = new JSDOM(renderInspectionPage({ accountsUi: true }), { // account mode (ACCOUNTS_UI=on; hidden in the K-020 demo version)
     url: 'http://page.local/', runScripts: 'dangerously', pretendToBeVisual: true,
@@ -30,6 +32,7 @@ async function page(answer: 'ok' | '422' | '415' = 'ok') {
           if (a === 'me') return json({ account: { email: 'anna.test@example.org', lang: 'en', emailVerified: true, createdAt: '2026-11-19T00:00:00Z' }, portfolio: { id: 'pf' } });
           return json({ entries: [] });
         }
+        if (u.startsWith('/api/materials?action=assess')) return json({ talk: after.talk, overview: { ...after.overview, analysis: overview.analysis } }, 201);
         if (u.startsWith('/api/materials')) {
           if (answer === '422') return json({ error: 'not_enough_information', overview: { ...overview, missing: [{ field: 'property_type', question: 'Is this an apartment or a house?' }] }, stored: false }, 422);
           if (answer === '415') return json({ error: 'unsupported_file', detail: 'x' }, 415);
@@ -69,6 +72,7 @@ test('add text, a PDF and a sample; remove one; analyse; see the AI result and g
   assert.equal(p.d.querySelectorAll('[data-m=list] .ovrow').length, 3);
   assert.match(p.d.getElementById('app')!.textContent!, /hide e-mails, phone numbers/);
   p.click('[data-m=run]');
+  await throughFirstScreens(p.d, p.until); // K-021: card → «Analyse» → talk → inspection → overview
   await p.until(() => !!p.d.querySelector('[data-ov=analysis]'), 'result');
   const req = p.calls.find((c) => c.url === '/api/materials?action=analyze')!;
   assert.deepEqual(req.body.materials.map((m: any) => m.kind), ['text', 'file', 'sample']);

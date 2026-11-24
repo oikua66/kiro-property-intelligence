@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
+import { throughFirstScreens } from '../flow-helper';
 import { renderInspectionPage } from '../../../modules/inspection-case/ui';
 
 // K-016 AC12 / K-018 implementation, offline: the real page script in jsdom with a fake /api/account, /api/materials and
@@ -61,6 +62,8 @@ function page(opts: { me: 'in' | 'out' | 'off'; portfolios?: number; lang?: stri
           return json({}, 404);
         }
         if (u.startsWith('/api/questions')) return json([]);
+        if (u.includes('action=assess')) return json({ talk: { summary: 'I looked at it.', liked: [], doubts: [], unknown: [], kit: [], cleared: [], clarified: false }, overview: OVERVIEW }, 201);
+        if (method === 'GET' && u.startsWith('/api/materials?case_id=')) return json({ materials: [] });
         if (u.startsWith('/api/materials')) {
           entries.push({ id: 'e1', portfolioId: body.portfolio_id ?? PF_MAIN, caseId: CASE, propertyId: 'p', createdAt: '2026-11-19T00:00:00Z', status: 'open', lang: 'en', summary: { type: 'house', area: 160, city: 'Novi Sad' } });
           return json({ ...agg, caseId: CASE, overview: OVERVIEW, analysis: OVERVIEW.analysis, materials: [] }, 201);
@@ -157,6 +160,7 @@ test('several portfolios: filter, create, and the new research goes to the chose
   const xa = p.d.querySelector('[data-m=exact-address]') as HTMLInputElement; xa.checked = true; xa.dispatchEvent(new p.w.Event('change'));
   const cf = p.d.querySelector('[data-m=confirm]') as HTMLInputElement; cf.checked = true; cf.dispatchEvent(new p.w.Event('change'));
   (p.d.querySelector('[data-m=run]') as HTMLElement).click();
+  await throughFirstScreens(p.d, p.until); // K-021 first screens
   await p.until(() => !!p.d.querySelector('[data-ov=protection]'), 'overview with protection');
   const a = p.calls.find((c) => c.url === '/api/materials?action=analyze')!;
   assert.equal(a.body.portfolio_id, PF_WORK);

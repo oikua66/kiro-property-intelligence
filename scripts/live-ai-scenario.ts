@@ -33,7 +33,12 @@ async function main() {
   check('A (materials): facts extracted', facts.length >= (textOnly ? 2 : 3), `${facts.length} facts`);
   const fromImage = ov.sources.filter((s: any) => /osnova|izvod/.test(s.label)).map((s: any) => ({ label: s.label, extraction: s.extraction, fields: s.extractedFields, reading: String(s.original ?? '').slice(0, 400) }));
   if (!textOnly) check('A (materials): the photo of the plan and the scan were read', fromImage.every((s: any) => s.extraction === 'extracted'), fromImage.map((s: any) => `${s.label}: ${s.fields.join(',')}`).join(' | '));
-  const plan = { risks: ov.ai?.risks ?? [], directions: ov.ai?.directions ?? [], sellerQuestions: ov.ai?.sellerQuestions ?? [] };
+  const card = ov.ai?.card ?? null;
+  check('A (card): call 1 extracts only — no plan in it', !(ov.ai?.risks ?? []).length && !(ov.ai?.directions ?? []).length, JSON.stringify({ price: card?.price ?? null, location: card?.location?.length ?? 0, included: card?.included?.length ?? 0, systems: card?.systems?.length ?? 0 }));
+  const as = await A.call('POST', `/api/materials?action=assess&case_id=${r.json.caseId}`, { display_lang: lang });
+  check('B (analyse): talk and plan after «Analyse»', as.status === 201 && !!as.json?.talk?.summary, `${as.status}`);
+  const ov2 = as.json?.overview ?? ov;
+  const plan = { risks: ov2.ai?.risks ?? [], directions: ov2.ai?.directions ?? [], sellerQuestions: ov2.ai?.sellerQuestions ?? [] };
   check('B (plan): directions, questions and risks', plan.directions.length > 0 && plan.sellerQuestions.length > 0 && plan.risks.length > 0, `${plan.directions.length} / ${plan.sellerQuestions.length} / ${plan.risks.length}`);
   const caseId = r.json.caseId as string;
   const again = await A.call('GET', `/api/case?id=${caseId}&action=overview`);

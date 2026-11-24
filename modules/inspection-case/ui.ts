@@ -141,6 +141,20 @@ details summary{min-height:var(--touch);display:flex;align-items:center;color:va
 /* K-020 landing: existing tokens and components only (card, primary/sec buttons, bubble, greet pose) */
 .home{flex:1;min-width:0;display:flex;gap:8px;align-items:center;color:inherit;text-decoration:none;border-radius:var(--r-md)}.home:focus-visible{outline:3px solid var(--blue);outline-offset:2px}.home .title{display:block}
 header .homelink{flex:none;white-space:nowrap}
+.card.flat{box-shadow:none}.muted{color:var(--muted)}.tag.mini{font-size:10px;margin-inline-start:6px;vertical-align:middle}
+.ovrow.price{font:700 22px var(--sans)}img.orig{display:block;max-width:100%;margin-top:8px;border:var(--border);border-radius:var(--r-md)}
+.joke{font-size:19px;margin:4px 0 12px}.back{margin:4px 0 0}ul.talk{margin:6px 0;padding-inline-start:20px}ul.talk li{margin:6px 0;line-height:1.45}
+.flow-actions{display:flex;flex-direction:column;gap:10px;margin-top:8px}.flow-actions .sec{width:100%;min-height:var(--tap)}
+.wait{display:flex;flex-direction:column;align-items:center;gap:12px;margin:28px 0}
+.wait-art{position:relative;width:170px;height:190px}.wait-art .char{position:absolute;inset:0;width:170px;height:190px}.wait-art .pb{opacity:0}
+.wait-art .doc{position:absolute;inset-inline-start:-6px;bottom:24px;width:34px;height:44px;background:var(--surface) repeating-linear-gradient(transparent 0 8px,var(--line) 8px 9px);border:var(--border);border-radius:3px}
+.wait-art .gauge{position:absolute;inset-inline-end:-8px;bottom:36px;width:44px;height:26px;border:var(--border);border-radius:24px 24px 4px 4px;background:var(--surface)}
+.wait-art .gauge i{position:absolute;bottom:2px;left:50%;width:2px;height:18px;background:var(--safety);transform-origin:50% 100%;transform:rotate(-30deg)}
+@media (prefers-reduced-motion:no-preference){.wait-art .pa{animation:wPose 3.2s infinite}.wait-art .pb{animation:wPose 3.2s 1.6s infinite}
+ .wait-art .doc{animation:wDoc 2.4s ease-in-out infinite}.wait-art .gauge i{animation:wNeedle 1.6s ease-in-out infinite alternate}}
+@keyframes wPose{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
+@keyframes wDoc{0%,100%{translate:0 0;rotate:-4deg}50%{translate:0 -6px;rotate:4deg}}
+@keyframes wNeedle{from{transform:rotate(-35deg)}to{transform:rotate(35deg)}}
 .ln-title{font-family:var(--hand);color:var(--blue);font-size:30px;margin:8px 0 4px}
 .ln-langs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .ln-lang{min-height:var(--tap);padding:8px 16px;border:var(--border);border-radius:999px;background:var(--surface);color:var(--ink);font:600 15px var(--sans);cursor:pointer}
@@ -269,6 +283,13 @@ var TL={
  en:{lnHello:'Hi! I\u2019m your Little Engineer. Together we\u2019ll look at a house or a flat, go through the documents, check the building services and the state of the building. I\u2019ll help you see which questions to ask the seller, which problems are worth checking and what to pay attention to before you buy.',lnLang:'Choose your working language',lnLangNote:'The language stays for this visit. Next time you can choose another one.',lnWhatT:'What it is',lnWhat:'An assistant for a preliminary look at a flat or a house before you buy. It works on a phone and in a browser.',lnWhoT:'Who it is for',lnWho:'For home buyers, their families and anyone who helps them choose.',lnHowT:'How it helps',lnSteps:['We find the property type and the main facts.','You upload the listing, photos, documents and plans.','The AI extracts and compares what the materials say.','We show contradictions and what is still unknown.','We make an inspection plan for this property.','We guide you through the building and its services.','We prepare questions for the seller.','You record what you see; we build the report.'],lnGetT:'What you get',lnGet:'A preliminary report: what the documents say, what the seller said, what you saw yourself, what is still unknown and what to check with a specialist. As HTML and PDF.',lnDemo:'Try a ready example',lnDemoNote:'A fictional flat, the real AI. No email needed.',lnOwn:'Check my own property',lnOwnNote:'No registration. Your property is visible only from this device.',lnResume:'Continue the started inspection',lnAccount:'My account',lnSignIn:'Sign in to my account',lnDisc:'This is a preliminary inspection. It does not find every defect and does not replace an engineer, a lawyer or a notary.',lnGuestLimit:'Too many new inspections right now. Please try again in an hour.',lnHome:'Home'},
  he:{lnHello:"שלום! אני המהנדס הקטן שלך. יחד נבדוק בית או דירה, נעבור על המסמכים, נבדוק את המערכות ההנדסיות ואת מצב הבניין. אעזור לך להבין אילו שאלות לשאול את המוכר, אילו בעיות כדאי לבדוק ולמה לשים לב לפני הקנייה.",lnLang:"בחרו את שפת העבודה",lnLangNote:"השפה נשמרת עד סוף הביקור הזה. בפעם הבאה אפשר לבחור שפה אחרת.",lnWhatT:"מה זה",lnWhat:"עוזר לבדיקה מקדימה של דירה או בית לפני קנייה. עובד בטלפון ובדפדפן.",lnWhoT:"למי זה מיועד",lnWho:"לקוני דירות, למשפחות שלהם ולכל מי שעוזר לבחור.",lnHowT:"איך זה עוזר",lnSteps:["מזהים את סוג הנכס ואת הנתונים העיקריים.","אתם מעלים את המודעה, תמונות, מסמכים ותוכניות.","ה־AI מחלץ ומשווה את מה שכתוב בחומרים.","מראים סתירות ומה שעדיין לא ידוע.","מכינים תוכנית בדיקה לנכס הזה.","מלווים אתכם בבדיקת הבניין והמערכות.","מכינים שאלות למוכר.","אתם רושמים מה ראיתם, ואנחנו בונים את הדוח."],lnGetT:"מה תקבלו",lnGet:"דוח מקדים: מה כתוב במסמכים, מה אמר המוכר, מה ראיתם בעצמכם, מה עדיין לא ידוע ומה כדאי לבדוק עם איש מקצוע. ב־HTML וב־PDF.",lnDemo:"לנסות על דוגמה מוכנה",lnDemoNote:"דירה בדיונית, AI אמיתי. לא צריך דוא״ל.",lnOwn:"לבדוק את הנכס שלי",lnOwnNote:"בלי הרשמה. הנכס שלכם גלוי רק מהמכשיר הזה.",lnResume:"להמשיך בבדיקה שהתחלתם",lnAccount:"החשבון שלי",lnSignIn:"כניסה לחשבון שלי",lnDisc:"זו בדיקה מקדימה. היא לא מוצאת כל ליקוי ואינה מחליפה מהנדס, עורך דין או נוטריון.",lnGuestLimit:"יש עכשיו יותר מדי בדיקות חדשות. נסו שוב בעוד שעה.",lnHome:"לדף הבית"}
 };
+// K-021: first screens — object card, «Analyse», the engineer's talk, one clarification, «Let's go and see».
+var TC={
+ ru:{cdTitle:'Карточка объекта',cdFacts:'Что известно',cdWhere:'Где находится',cdPrice:'Цена',cdIncl:'Что входит в продажу',cdSys:'Инженерные системы',cdMats:'Материалы',cdView:'Посмотреть',cdHide:'Скрыть',cdNone:'Не указано',cdNoneSaid:'В материалах об этом не сказано',cdSource:'Всё здесь взято из присланных материалов. Других источников я не подключал.',cdSay:'Я разложил всё по полочкам. Давай изучим объект и подготовим вопросы продавцу?',cdJoke:'Пока я работаю бесплатно, за печеньки. Живой инженер на объекте когда-нибудь попросит больше.',cdAnalyze:'Анализировать',cdToTalk:'К разбору',wtRead:'Читаю объявление и рассматриваю фото и документы…',wtThink:'Сверяю документы и прикладываю прибор к каждой цифре…',tkTitle:'Что я думаю',tkLiked:'Что мне понравилось',tkDoubts:'Что вызывает вопросы',tkUnknown:'Что не удалось установить',tkKit:'Комплектация и инженерные системы',tkCleared:'Что прояснилось',tkNote:'Это мои предварительные мысли по материалам. Это не осмотр и не заключение.',tkClarify:'Будем уточнять',tkGo:'Поедем смотреть',tkBack:'К карточке',asFail:'Не получилось разобрать материалы. Попробуйте ещё раз.',clTitle:'Что ещё вы узнали?',clNote:'Например, что рассказал риэлтор или продавец. Дополнить можно один раз.',clPlaceholder:'Запишите, что удалось узнать',clSend:'Учесть и разобрать заново',clBack:'К разбору',clEmpty:'Напишите, что вы узнали.',clLabel:'Дополнение покупателя',goSay:'Ну, поехали! А пока ты едешь, я вопросики для продавца набросаю.',sys_electricity:'Электричество',sys_water:'Вода',sys_hot_water:'Горячая вода',sys_sewage:'Канализация',sys_heating:'Отопление',sys_cooling:'Кондиционирование',sys_ventilation:'Вентиляция',sys_gas:'Газ',sys_internet:'Интернет',sys_insulation:'Утепление',sys_other:'Другое'},
+ sr:{cdTitle:'Kartica nekretnine',cdFacts:'Šta je poznato',cdWhere:'Gde se nalazi',cdPrice:'Cena',cdIncl:'Šta ulazi u prodaju',cdSys:'Instalacije',cdMats:'Materijali',cdView:'Pogledaj',cdHide:'Sakrij',cdNone:'Nije navedeno',cdNoneSaid:'Materijali o tome ništa ne kažu',cdSource:'Sve ovde je iz poslatih materijala. Druge izvore nisam koristio.',cdSay:'Sve sam složio po fiokama. Hoćemo da proučimo nekretninu i pripremimo pitanja za prodavca?',cdJoke:'Za sada radim besplatno, za kolačiće. Živi inženjer na terenu će jednog dana tražiti više.',cdAnalyze:'Analiziraj',cdToTalk:'Na razgovor',wtRead:'Čitam oglas i gledam fotografije i dokumente…',wtThink:'Upoređujem dokumente i prislanjam instrument uz svaki broj…',tkTitle:'Šta mislim',tkLiked:'Šta mi se dopalo',tkDoubts:'Šta izaziva pitanja',tkUnknown:'Šta nije utvrđeno',tkKit:'Oprema i instalacije',tkCleared:'Šta se razjasnilo',tkNote:'Ovo su moje preliminarne misli o materijalima. Nije pregled ni nalaz.',tkClarify:'Pojasnićemo',tkGo:'Idemo da gledamo',tkBack:'Na karticu',asFail:'Materijale nije bilo moguće razmotriti. Pokušajte ponovo.',clTitle:'Šta ste još saznali?',clNote:'Na primer, šta je rekao agent ili prodavac. Dopuna je moguća jednom.',clPlaceholder:'Zapišite šta ste saznali',clSend:'Uzmi u obzir i razmotri ponovo',clBack:'Na razgovor',clEmpty:'Napišite šta ste saznali.',clLabel:'Dopuna kupca',goSay:'Pa, krećemo! Dok se voziš, ja ću nabaciti pitanja za prodavca.',sys_electricity:'Struja',sys_water:'Voda',sys_hot_water:'Topla voda',sys_sewage:'Kanalizacija',sys_heating:'Grejanje',sys_cooling:'Klimatizacija',sys_ventilation:'Ventilacija',sys_gas:'Gas',sys_internet:'Internet',sys_insulation:'Izolacija',sys_other:'Ostalo'},
+ en:{cdTitle:'Property card',cdFacts:'What is known',cdWhere:'Where it is',cdPrice:'Price',cdIncl:'Included in the sale',cdSys:'Building services',cdMats:'Materials',cdView:'View',cdHide:'Hide',cdNone:'Not stated',cdNoneSaid:'The materials say nothing about it',cdSource:'Everything here comes from the materials you sent. I used no other sources.',cdSay:'I have sorted everything out. Shall we study the property and prepare questions for the seller?',cdJoke:'For now I work for free, for cookies. A real engineer on site may one day ask for more.',cdAnalyze:'Analyse',cdToTalk:'To my thoughts',wtRead:'Reading the listing, looking at the photos and documents…',wtThink:'Comparing the documents and holding my gauge to every number…',tkTitle:'What I think',tkLiked:'What I liked',tkDoubts:'What raises questions',tkUnknown:'What I could not establish',tkKit:'Equipment and building services',tkCleared:'What became clearer',tkNote:'These are my preliminary thoughts on the materials. Not an inspection, not a conclusion.',tkClarify:'Let\u2019s clarify',tkGo:'Let\u2019s go and see',tkBack:'Back to the card',asFail:'I could not go through the materials. Please try again.',clTitle:'What else did you find out?',clNote:'For example, what the agent or the seller told you. You can add this once.',clPlaceholder:'Write down what you found out',clSend:'Take it into account',clBack:'Back to my thoughts',clEmpty:'Write what you found out.',clLabel:'Buyer\u2019s addition',goSay:'Off we go! While you\u2019re on the way, I\u2019ll sketch some questions for the seller.',sys_electricity:'Electricity',sys_water:'Water',sys_hot_water:'Hot water',sys_sewage:'Sewage',sys_heating:'Heating',sys_cooling:'Cooling',sys_ventilation:'Ventilation',sys_gas:'Gas',sys_internet:'Internet',sys_insulation:'Insulation',sys_other:'Other'},
+ he:{cdTitle:"כרטיס הנכס",cdFacts:"מה ידוע",cdWhere:"איפה זה",cdPrice:"מחיר",cdIncl:"מה כלול במכירה",cdSys:"מערכות הבניין",cdMats:"חומרים",cdView:"הצגה",cdHide:"הסתרה",cdNone:"לא צוין",cdNoneSaid:"החומרים לא אומרים על כך דבר",cdSource:"כל מה שכאן לקוח מהחומרים ששלחתם. לא השתמשתי במקורות אחרים.",cdSay:"סידרתי הכול. נבחן את הנכס ונכין שאלות למוכר?",cdJoke:"בינתיים אני עובד בחינם, בשביל עוגיות. מהנדס אמיתי בשטח אולי יבקש יותר יום אחד.",cdAnalyze:"לנתח",cdToTalk:"למחשבות שלי",wtRead:"קורא את המודעה ומסתכל על התמונות והמסמכים…",wtThink:"משווה מסמכים ומצמיד את המכשיר לכל מספר…",tkTitle:"מה אני חושב",tkLiked:"מה מצא חן בעיניי",tkDoubts:"מה מעורר שאלות",tkUnknown:"מה לא הצלחתי לברר",tkKit:"ציוד ומערכות הבניין",tkCleared:"מה התברר",tkNote:"אלה מחשבות מקדימות על החומרים. זו לא בדיקה ולא חוות דעת.",tkClarify:"נברר עוד",tkGo:"יוצאים לראות",tkBack:"לכרטיס",asFail:"לא הצלחתי לעבור על החומרים. נסו שוב.",clTitle:"מה עוד גיליתם?",clNote:"למשל, מה סיפר המתווך או המוכר. אפשר להוסיף פעם אחת.",clPlaceholder:"כתבו מה גיליתם",clSend:"להתחשב ולנתח שוב",clBack:"למחשבות שלי",clEmpty:"כתבו מה גיליתם.",clLabel:"תוספת של הקונה",goSay:"נו, יוצאים לדרך! בזמן שאתה בדרך, אני אכין כמה שאלות למוכר.",sys_electricity:"חשמל",sys_water:"מים",sys_hot_water:"מים חמים",sys_sewage:"ביוב",sys_heating:"חימום",sys_cooling:"מיזוג",sys_ventilation:"אוורור",sys_gas:"גז",sys_internet:"אינטרנט",sys_insulation:"בידוד",sys_other:"אחר"}
+};
 // K-020: the working language is chosen once per visit (browser session) on the landing page; no switch inside it.
 var SESSION_KEY='yle.session';
 st.started=false;try{st.started=!!sessionStorage.getItem(SESSION_KEY);}catch(e){}
@@ -292,7 +313,7 @@ function rtl(){return st.lang==='he';}
 function iso(v){return rtl()?'\u2068'+v+'\u2069':String(v);}
 function arrow(){return rtl()?' \u2190 ':' \u2192 ';}
 function fmtDate(v){try{return new Date(v).toLocaleDateString(LOCALE[st.lang]);}catch(e){return new Date(v).toLocaleDateString();}}
-function t(k){return (TL[st.lang]&&TL[st.lang][k])||(TK[st.lang]&&TK[st.lang][k])||(TX[st.lang]&&TX[st.lang][k])||(TM[st.lang]&&TM[st.lang][k])||(TA[st.lang]&&TA[st.lang][k])||(TO[st.lang]&&TO[st.lang][k])||(TQ[st.lang]&&TQ[st.lang][k])||(TP[st.lang]&&TP[st.lang][k])||T[st.lang][k]||k;}
+function t(k){return (TC[st.lang]&&TC[st.lang][k])||(TL[st.lang]&&TL[st.lang][k])||(TK[st.lang]&&TK[st.lang][k])||(TX[st.lang]&&TX[st.lang][k])||(TM[st.lang]&&TM[st.lang][k])||(TA[st.lang]&&TA[st.lang][k])||(TO[st.lang]&&TO[st.lang][k])||(TQ[st.lang]&&TQ[st.lang][k])||(TP[st.lang]&&TP[st.lang][k])||T[st.lang][k]||k;}
 function el(tag,attrs,kids){var n=document.createElement(tag);for(var k in (attrs||{})){if(k==='class')n.className=attrs[k];else if(k==='text')n.textContent=attrs[k];else if(k.slice(0,2)==='on')n.addEventListener(k.slice(2),attrs[k]);else n.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){if(c)n.append(c);});return n;}
 function say(kind){var list=D.phrases[kind]||[];if(!list.length)return;st.bubble=list[Math.floor(Math.random()*list.length)];}
 function bubbleText(){return st.bubble?st.bubble[st.lang]:'';}
@@ -314,7 +335,50 @@ async function load(){
  st.sessionId=sess.length?sess[sess.length-1].id:null;
  if(!st.sessionId){var ns=await api('POST','?id='+st.caseId+'&action=session',{lang:srv()});st.sessionId=ns.id;await api('POST','?action=seed&session_id='+st.sessionId);st.data=await api('GET','?id='+encodeURIComponent(st.caseId));}
  persist();
+ talkFromData();
  await Promise.all([loadQuestions(),loadOverview()]);
+}
+// K-021: the newest engineer talk and whether the one clarification was used, from the case history.
+function talkFromData(){var ev=(st.data&&st.data.events)||[],tk=null,cl=false;ev.forEach(function(e){if(e.eventType==='analysis.talk'&&e.payload&&e.payload.talk)tk=e.payload.talk;if(e.eventType==='analysis.clarified')cl=true;});st.talk=tk;st.clarified=cl;}
+function caseHdr(extra){var h=extra||{};if(st.token&&!signedIn())h['x-case-token']=st.token;return h;}
+async function loadMats(){try{var r=await fetch('/api/materials?case_id='+encodeURIComponent(st.caseId),{headers:caseHdr()});var j=r.ok?await r.json():null;st.mats=j&&j.materials?j.materials:[];}catch(e){st.mats=[];}}
+async function viewOriginal(x){
+ if(st.orig&&st.orig[x.id]){st.orig[x.id]=null;render();return;}
+ var win=x.mime==='application/pdf'?window.open('','_blank'):null;
+ try{var r=await fetch('/api/materials?case_id='+encodeURIComponent(st.caseId)+'&action=original&material_id='+encodeURIComponent(x.id),{headers:caseHdr()});
+  if(!r.ok)throw new Error('HTTP '+r.status);var u=URL.createObjectURL(await r.blob());
+  if(win){win.location.href=u;return;}st.orig=st.orig||{};st.orig[x.id]=u;render();
+ }catch(e){if(win)win.close();st.flowMsg=t('photoFail');render();}
+}
+async function runAssess(clarify){
+ st.busy=true;st.busyKind='ai';st.busyText=t('wtThink');st.flowMsg=null;render();window.scrollTo(0,0);
+ try{
+  var r=await fetch('/api/materials?action=assess&case_id='+encodeURIComponent(st.caseId),{method:'POST',headers:caseHdr({'content-type':'application/json'}),body:JSON.stringify({display_lang:st.lang,clarify:!!clarify})});
+  var j=null;try{j=await r.json();}catch(e){}
+  if(r.status===201&&j&&j.talk){st.talk=j.talk;if(j.overview)st.overview=j.overview;st.view='talk';}
+  else st.flowMsg=r.status===429?t('lnGuestLimit'):t('asFail');
+ }catch(e){st.flowMsg=t('asFail');}
+ st.busy=false;st.busyKind=null;st.busyText=null;render();window.scrollTo(0,0);
+}
+async function sendClarify(text){
+ st.clText=String(text||'');text=st.clText.trim();if(!text){st.flowMsg=t('clEmpty');render();return;}
+ if(!st.fxOk){st.flowMsg=t(D.fictionalOnly?'fxNeed':'cfNeed');render();return;}
+ st.busy=true;st.busyKind='ai';st.busyText=t('wtRead');st.flowMsg=null;render();window.scrollTo(0,0);
+ var ok=false;
+ try{
+  var r=await fetch('/api/materials?action=analyze&case_id='+encodeURIComponent(st.caseId),{method:'POST',headers:caseHdr({'content-type':'application/json'}),body:JSON.stringify({materials:[{kind:'text',role:'seller',label:t('clLabel'),text:text}],lang:srv(),display_lang:st.lang,clarification:true,confirmation:{terms_version:D.termsVersion,fictional:!!D.fictionalOnly}})});
+  var j=null;try{j=await r.json();}catch(e){}
+  if(r.status===200){st.clarified=true;st.clText='';if(j&&j.overview)st.overview=j.overview;st.mats=null;ok=true;}
+  else if(r.status===409){st.clarified=true;st.view='talk';}
+  else st.flowMsg=r.status===429?t('lnGuestLimit'):r.status===400&&j&&j.error==='confirmation_required'?t('cfNeed'):t('asFail');
+ }catch(e){st.flowMsg=t('asFail');}
+ st.busy=false;st.busyKind=null;
+ if(ok){await runAssess(true);return;}
+ render();
+}
+function goInspect(){
+ st.bubble={ru:TC.ru.goSay,sr:TC.sr.goSay,en:TC.en.goSay,he:TC.he.goSay};
+ st.view='elements';render();window.scrollTo(0,0);
 }
 async function loadQuestions(){
  try{st.questions=await qApi('GET','?case_id='+encodeURIComponent(st.caseId));st.qFail=false;}
@@ -857,19 +921,20 @@ async function runAnalysis(){
  // K-020: a guest may research own materials and samples without an account; own materials need the confirmation.
  var ownMat=list.some(function(x){return x.kind!=='sample';});
  if(!st.fxOk&&(signedIn()||ownMat)){st.mMsg=t(D.fictionalOnly?'fxNeed':'cfNeed');render();return;}
- st.busy=true;st.busyText=t('mBusy');st.mMsg=null;render();
+ st.busy=true;st.busyKind='ai';st.busyText=t('wtRead');st.mMsg=null;render();
  try{
   var hdr={'content-type':'application/json'};if(st.addTo&&st.token&&!signedIn())hdr['x-case-token']=st.token;
   var r=await fetch('/api/materials?action=analyze'+(st.addTo?'&case_id='+encodeURIComponent(st.addTo):''),{method:'POST',headers:hdr,body:JSON.stringify({materials:list,lang:srv(),display_lang:st.lang,exact_address_for_ai:!!st.exactAddr,confirmation:st.fxOk?{terms_version:D.termsVersion,fictional:!!D.fictionalOnly}:null,portfolio_id:!st.addTo&&st.pfSel?st.pfSel:undefined})});
   var j=null;try{j=await r.json();}catch(e){}
   if(r.status===201||r.status===200){
    st.caseId=j.caseId;if(r.status===201)st.token=signedIn()?null:(j.accessToken||null);st.overview=j.overview;st.mat=[];st.exactAddr=false;persist();
-   if(r.status===201){st.sessionId=null;await load();st.overview=j.overview;}
-   st.view='overview';st.addTo=null;
+   var fresh=r.status===201;
+   if(fresh){st.sessionId=null;await load();st.overview=j.overview;st.talk=null;st.clarified=false;st.mats=null;st.orig=null;}
+   st.view=fresh?'card':'overview';st.addTo=null; // K-021: a new research opens on the object card
   }else st.mMsg=notReady(j)?t('langNotReady'):r.status===429?t('lnGuestLimit'):r.status===422?t('mNotEnough'):r.status===413?t('mTooBig'):r.status===415?t('mBadFile'):r.status===503&&j&&j.error==='storage_unavailable'?t('mNoStore'):r.status===400&&j&&/at least one/.test(j.error||'')?t('mEmpty'):r.status===400&&j&&j.error==='fictional_confirmation_required'?t('fxNeed'):r.status===400&&j&&j.error==='confirmation_required'?t('cfNeed'):t('mFail');
   if(r.status===422)st.draft=j.overview;
  }catch(e){st.mMsg=t('mFail');}
- st.busy=false;st.busyText=null;render();window.scrollTo(0,0);
+ st.busy=false;st.busyKind=null;st.busyText=null;render();window.scrollTo(0,0);
 }
 function viewResearch(m){
  m.append(el('h2',{text:st.addTo?t('mAddTo'):t('mTitle')}));
@@ -930,7 +995,7 @@ function viewLanding(m){
  var acts=el('div',{class:'card ln-actions','data-ln':'actions'},[
   el('button',{class:'primary',type:'button','data-start':'demo',text:t('lnDemo'),onclick:startDemo}),el('p',{class:'small',text:t('lnDemoNote')}),
   el('button',{class:'sec',type:'button','data-start':'own',text:t('lnOwn'),onclick:function(){startSession();st.addTo=null;st.mat=[];st.mMsg=null;st.view='research';render();window.scrollTo(0,0);}}),el('p',{class:'small',text:t('lnOwnNote')})]);
- if(!signedIn()&&st.caseId&&st.token)acts.append(el('button',{class:'link',type:'button','data-start':'resume',text:t('lnResume'),onclick:async function(){startSession();st.busy=true;render();try{await load();say('resume');st.view='elements';}catch(e){st.caseId=null;st.token=null;persist();st.view='start';}st.busy=false;render();}}));
+ if(!signedIn()&&st.caseId&&st.token)acts.append(el('button',{class:'link',type:'button','data-start':'resume',text:t('lnResume'),onclick:async function(){startSession();st.busy=true;render();try{await load();say('resume');st.view=st.talk||!(st.overview&&st.overview.identity)?'elements':'card';}catch(e){st.caseId=null;st.token=null;persist();st.view='start';}st.busy=false;render();}}));
  if(signedIn())acts.append(el('button',{class:'link',type:'button','data-start':'account',text:t('lnAccount'),onclick:function(){startSession();saveAccountLang();st.view='portfolio';loadPortfolio().then(render);}}));
  else if(st.acct==='out')acts.append(el('button',{class:'link',type:'button','data-start':'signin',text:t('lnSignIn'),onclick:function(){startSession();st.view='signin';st.otp=null;st.acctMsg=null;render();}}));
  if(st.mMsg)acts.append(el('div',{class:'saved err',role:'alert','data-m':'msg',text:st.mMsg}));
@@ -949,11 +1014,83 @@ async function startDemo(){
  if(signedIn()){st.view='research';render();window.scrollTo(0,0);return;} // an account confirms the terms on the research screen
  st.view='research';await runAnalysis();
 }
+function viewCard(m){
+ var o=st.overview,card=(o.ai&&o.ai.card)||{location:[],price:null,included:[],systems:[]};
+ if(st.mats==null){st.mats=[];loadMats().then(render);}
+ m.append(el('h2',{text:t('cdTitle')}));
+ var head=el('div',{class:'card','data-card':'identity'},[el('h3',{text:o.identity.title})]);
+ if(o.identity.subtype)head.append(el('p',{class:'small',text:o.identity.subtype}));
+ m.append(head);
+ function block(key,title,rows,empty){
+  var c=el('div',{class:'card flat','data-card':key},[el('h3',{text:title})]);
+  if(!rows.length)c.append(el('p',{class:'small muted',text:empty||t('cdNoneSaid')}));
+  rows.forEach(function(r){c.append(r);});
+  m.append(c);
+ }
+ var line=function(txt,tag){var r=el('div',{class:'ovrow'},[document.createTextNode(txt)]);if(tag)r.append(el('span',{class:'tag mini','data-k':tag,text:t('ov_'+tag)}));return r;};
+ var facts=(o.characteristics||[]).filter(function(x){return x.status==='confirmed'||x.status==='reported';}).concat(o.uncertain||[]);
+ block('facts',t('cdFacts'),facts.map(function(x){return line(x.text,x.status==='confirmed'?'confirmed':'reported');}));
+ var where=[];if(o.identity.location)where.push(line(o.identity.location));(card.location||[]).forEach(function(x){where.push(line(x.text));});
+ block('where',t('cdWhere'),where,t('cdNone'));
+ var pr=card.price;
+ block('price',t('cdPrice'),pr?[el('div',{class:'ovrow price',dir:'ltr',translate:'no',text:(function(){try{return new Intl.NumberFormat(LOCALE[st.lang]).format(pr.amount);}catch(e){return String(pr.amount);}})()+(pr.currency?' '+pr.currency:'')})]:[],t('cdNone'));
+ block('included',t('cdIncl'),(card.included||[]).map(function(x){return line(x.text);}));
+ block('systems',t('cdSys'),(card.systems||[]).map(function(x){return el('div',{class:'ovrow'},[el('b',{text:t('sys_'+(x.system||'other'))+': '}),document.createTextNode(x.text)]);}));
+ var mats=(st.mats||[]).map(function(x){
+  var kind=x.kind==='pdf'||x.kind==='image'?x.kind:x.kind==='sample'?'sample':'text';
+  var r=el('div',{class:'ovrow','data-mat':x.id},[el('span',{class:'tag mini',text:t('m_'+kind)}),document.createTextNode(' '+String(x.label||'').replace(/ — prepared sample$/,''))]);
+  if((x.kind==='pdf'||x.kind==='image')&&x.status==='stored'){
+   var open=!!(st.orig&&st.orig[x.id]);
+   r.append(el('button',{class:'link',type:'button','data-card':'view',text:open?t('cdHide'):t('cdView'),onclick:function(){viewOriginal(x);}}));
+   if(open)r.append(el('img',{class:'orig',src:st.orig[x.id],alt:String(x.label||'')}));
+  }
+  return r;});
+ block('materials',t('cdMats'),mats,'…');
+ m.append(el('p',{class:'small muted','data-card':'source',text:t('cdSource')}));
+ m.append(el('div',{class:'bubble','data-card':'say',text:t('cdSay')}));
+ m.append(el('p',{class:'hand joke','data-card':'joke',text:t('cdJoke')}));
+ if(st.talk)m.append(el('button',{class:'primary',type:'button','data-flow':'to-talk',text:t('cdToTalk'),onclick:function(){st.view='talk';render();window.scrollTo(0,0);}}));
+ else m.append(el('button',{class:'primary',type:'button','data-flow':'analyze',text:t('cdAnalyze'),onclick:function(){runAssess(false);}}));
+ if(st.flowMsg)m.append(el('div',{class:'saved err',role:'alert','data-flow':'msg',text:st.flowMsg}));
+}
+function viewTalk(m){
+ var k=st.talk;
+ m.append(el('button',{class:'link back',type:'button','data-flow':'back-card',text:'‹ '+t('tkBack'),onclick:function(){st.view='card';st.flowMsg=null;render();window.scrollTo(0,0);}}));
+ m.append(el('h2',{text:t('tkTitle')}));
+ m.append(el('div',{class:'bubble','data-talk':'summary',text:k.summary}));
+ function part(key,title,list){if(!list||!list.length)return;var c=el('div',{class:'card flat','data-talk':key},[el('h3',{text:title})]);var ul=el('ul',{class:'talk'});list.forEach(function(x){ul.append(el('li',{text:x}));});c.append(ul);m.append(c);}
+ if(k.clarified)part('cleared',t('tkCleared'),k.cleared);
+ part('liked',t('tkLiked'),k.liked);
+ part('doubts',t('tkDoubts'),k.doubts);
+ part('unknown',t('tkUnknown'),k.unknown);
+ part('kit',t('tkKit'),k.kit);
+ m.append(el('p',{class:'small muted',text:t('tkNote')}));
+ var acts=el('div',{class:'flow-actions'});
+ if(!st.clarified)acts.append(el('button',{class:'sec',type:'button','data-flow':'clarify',text:t('tkClarify'),onclick:function(){st.view='clarify';st.flowMsg=null;render();window.scrollTo(0,0);}}));
+ acts.append(el('button',{class:'primary',type:'button','data-flow':'go',text:t('tkGo'),onclick:goInspect}));
+ m.append(acts);
+ if(st.flowMsg)m.append(el('div',{class:'saved err',role:'alert','data-flow':'msg',text:st.flowMsg}));
+}
+function viewClarify(m){
+ m.append(el('button',{class:'link back',type:'button','data-flow':'back-talk',text:'‹ '+t('clBack'),onclick:function(){st.view='talk';st.flowMsg=null;render();window.scrollTo(0,0);}}));
+ m.append(el('h2',{text:t('clTitle')}));
+ m.append(el('div',{class:'bubble',text:t('clNote')}));
+ var ta=el('textarea',{dir:'auto','data-flow':'cl-text','aria-label':t('clTitle'),placeholder:t('clPlaceholder'),maxlength:'4000',oninput:function(){st.clText=ta.value;}});ta.value=st.clText||'';
+ var fx=el('input',{type:'checkbox','data-m':'confirm',onchange:function(){st.fxOk=fx.checked;}});if(st.fxOk)fx.checked=true;
+ m.append(el('div',{class:'card flat'},[ta,el('label',{class:'small check'},[fx,document.createTextNode(' '+t('cfText')+(D.fictionalOnly?' '+t('fxConfirm')+'.':''))])]));
+ m.append(el('button',{class:'primary',type:'button','data-flow':'cl-send',text:t('clSend'),onclick:function(){sendClarify(ta.value);}}));
+ if(st.flowMsg)m.append(el('div',{class:'saved err',role:'alert','data-flow':'msg',text:st.flowMsg}));
+}
+// K-021 waiting: the original Claude poses take turns (reading the papers / pointing with the gauge); no fake progress.
+function waitEl(){
+ var a=charEl('thinking');a.classList.add('pa');var b=charEl('guide');b.classList.add('pb');
+ return el('div',{class:'wait','data-m':'busy'},[el('div',{class:'wait-art','aria-hidden':'true'},[a,b,el('span',{class:'doc'}),el('span',{class:'gauge'},[el('i',{})])]),el('p',{class:'bubble',role:'status',text:st.busyText||'…'})]);
+}
 function viewStart(m){
  // v0.3 01 §3-§4, 04 screen 4, Q1: the entry is "New research" from the user's own materials; no house/apartment choice.
  m.append(el('div',{class:'bubble',text:bubbleText()||(st.caseId?D.phrases.resume[0][st.lang]:D.phrases.start[0][st.lang])}));
  if(st.caseId&&st.token){m.append(el('div',{class:'card','data-start':'resume'},[el('h3',{text:t('mResumeTitle')}),
-  el('button',{class:'sec',type:'button',style:'width:100%',text:t('resume'),onclick:async function(){st.busy=true;render();try{await load();say('resume');st.view='elements';}catch(e){alert(notReady(e)?t('langNotReady'):t('loadErr'));}st.busy=false;render();}}),
+  el('button',{class:'sec',type:'button',style:'width:100%',text:t('resume'),onclick:async function(){st.busy=true;render();try{await load();say('resume');st.view=st.talk||!(st.overview&&st.overview.identity)?'elements':'card';}catch(e){alert(notReady(e)?t('langNotReady'):t('loadErr'));}st.busy=false;render();}}),
   el('button',{class:'link',type:'button',text:t('reset'),onclick:function(){st.caseId=null;st.token=null;st.sessionId=null;st.data=null;st.overview=null;persist();render();}})]));}
  st.addTo=null;viewResearch(m);
  // K-020: sign-in stays optional for regular users (their accounts and portfolios); guests continue without it.
@@ -963,7 +1100,7 @@ function viewOverview(m){
  var o=st.overview;
  m.append(el('h2',{text:t('ovTitle')}));
  m.append(el('div',{class:'notice',role:'note',text:t('ovNote')}));
- m.append(analysisCard(o));
+ if(D.accountsUi)m.append(analysisCard(o)); // K-021: no model names, ids or statuses in the open demo
  var idc=el('div',{class:'card','data-ov':'identity'},[el('h3',{text:o.identity.title}),el('span',{class:'tag'+(o.identity.status==='unknown'?' unknown':''),'data-k':o.identity.status,text:t('ov_'+o.identity.status)})]);
  if(o.identity.subtype)idc.append(el('p',{class:'small',text:o.identity.subtype}));
  m.append(idc);
@@ -975,7 +1112,7 @@ function viewOverview(m){
  }
  function stmt(s){
   var row=el('div',{class:'ovrow'},[el('span',{class:'tag'+(s.status==='unknown'?' unknown':''),'data-k':s.status,text:t('ov_'+s.status)}),document.createTextNode(' '+s.text)]);
-  if(s.citations&&s.citations.length)row.append(el('div',{class:'trmeta',text:t('ovSrc')+': '+s.citations.map(function(c){return c.sourceId;}).filter(function(v,i,a){return a.indexOf(v)===i;}).map(iso).join(', ')}));
+  if(D.accountsUi&&s.citations&&s.citations.length)row.append(el('div',{class:'trmeta',text:t('ovSrc')+': '+s.citations.map(function(c){return c.sourceId;}).filter(function(v,i,a){return a.indexOf(v)===i;}).map(iso).join(', ')}));
   return row;
  }
  var focusRow=function(f){return el('div',{class:'ovrow'},[el('span',{class:'tag'+(f.status==='unknown'?' unknown':''),'data-k':f.status,text:t('ov_'+f.status)}),el('b',{text:' '+f.title}),el('div',{class:'small',text:f.why})]);};
@@ -990,14 +1127,14 @@ function viewOverview(m){
  var ai=o.ai||{};
  function finding(f){var row=el('div',{class:'ovrow'},[el('span',{class:'tag'+(f.status==='unconfirmed'?' unknown':''),'data-k':f.status,text:f.status==='unconfirmed'?t('ov_unconfirmed'):t('ov_inferred')}),el('b',{text:' '+(f.title||f.text)})]);
   if(f.why)row.append(el('div',{class:'small',text:f.why}));
-  if(f.citations&&f.citations.length)row.append(el('div',{class:'trmeta',text:t('ovSrc')+': '+f.citations.map(function(c){return iso(c.sourceId)+' «'+iso(c.quote)+'»';}).join('; ')}));
+  if(D.accountsUi&&f.citations&&f.citations.length)row.append(el('div',{class:'trmeta',text:t('ovSrc')+': '+f.citations.map(function(c){return iso(c.sourceId)+' «'+iso(c.quote)+'»';}).join('; ')}));
   return row;}
  section('ai_risks',ai.risks,finding);
  section('ai_questions',ai.sellerQuestions,finding);
  section('ai_directions',ai.directions,finding);
  if(st.data&&signedIn())m.append(el('button',{class:'link',type:'button','data-nav':'addmat',text:t('ovAddMat'),onclick:function(){openResearch(st.caseId);}}));
  if(st.data)m.append(el('button',{class:'primary',type:'button','data-nav':'inspect',text:t('ovInspect'),onclick:function(){st.view='elements';render();window.scrollTo(0,0);}}));
- m.append(el('footer',{text:o.disclaimer+' · '+t('ovGen')+': '+iso(o.generator.provider)}));
+ m.append(el('footer',{text:o.disclaimer+(D.accountsUi?' · '+t('ovGen')+': '+iso(o.generator.provider):'')}));
 }
 function analysisCard(o){
  var a=o.analysis;
@@ -1135,6 +1272,9 @@ function charEl(pose,label){var w=document.createElement('span');w.innerHTML=YLE
 function poseFor(){
  if(st.busy)return 'thinking';
  if(!st.started)return 'greet';
+ if(st.view==='card')return 'guide';
+ if(st.view==='talk')return st.talk&&st.talk.doubts&&st.talk.doubts.length?'caution':'done';
+ if(st.view==='clarify')return 'thinking';
  var v=st.view;
  if(v==='report')return 'done';
  if(v==='element')return 'thinking';
@@ -1202,8 +1342,12 @@ function render(){
  if(st.view==='show'&&st.data){root.append(showScreen());return;}
  root.append(header());
  var m=el('main',{});
- if(st.busy){m.append(el('div',{class:'say'},[charEl('thinking'),el('p',{class:'bubble',role:'status','data-m':'busy',text:st.busyText||'…'})]));}
+ if(st.busy&&st.busyKind==='ai')m.append(waitEl());
+ else if(st.busy){m.append(el('div',{class:'say'},[charEl('thinking'),el('p',{class:'bubble',role:'status','data-m':'busy',text:st.busyText||'…'})]));}
  else if(!st.started)viewLanding(m); // K-020: open welcome page first, every new visit
+ else if(st.view==='card'&&st.data&&st.overview&&st.overview.identity)viewCard(m);
+ else if(st.view==='talk'&&st.data&&st.talk)viewTalk(m);
+ else if(st.view==='clarify'&&st.data&&!st.clarified)viewClarify(m);
  else if(st.view==='element'&&st.data)viewElement(m);
  else if(st.view==='overview'&&st.data&&st.overview)viewOverview(m);
  else if(st.view==='questions'&&st.data)viewQuestions(m);

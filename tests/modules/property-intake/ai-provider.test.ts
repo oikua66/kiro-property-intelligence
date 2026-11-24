@@ -39,11 +39,28 @@ test('apartment: AI claims are kept only with real quotes; statuses come from th
   assert.equal(r.understanding.fields.foundation, undefined, 'invented "cracked foundation" quote rejected');
   assert.equal(o.ai!.rejected.claims, 3);
   assert.ok(o.focusAreas.some((f) => f.area === 'roof_above_unit'), 'top floor → roof focus (same rules as before)');
-  const risk = o.ai!.risks.find((x) => /roof/.test(x.title))!;
-  assert.equal(risk.status, 'inferred'); assert.equal(risk.citations[0].sourceId, 'listing');
-  assert.equal(o.ai!.risks.find((x) => /moisture/.test(x.title))!.status, 'unconfirmed', 'no citation → unconfirmed');
-  assert.ok(o.ai!.sellerQuestions.length && o.ai!.directions.length);
+  // K-021: call 1 extracts only — the plan items the (fake) model sent are dropped; the card keeps quoted items only
+  assert.deepEqual([o.ai!.risks.length, o.ai!.sellerQuestions.length, o.ai!.directions.length], [0, 0, 0], 'no hidden analysis in call 1');
+  assert.ok(o.ai!.card!.location.some((x) => /Novi Sad/.test(x.text)), 'stated location kept');
+  assert.ok(!o.ai!.card!.location.some((x) => /park/.test(x.text)), 'invented "park" (quote not in any source) dropped');
   assert.ok(r.profile, 'type and area known → a case can be planned');
+});
+
+test('K-021 call 2 («Analyse»): one ASSESSMENT call over stored data → talk + plan; quotes checked; no price judgement asked', async () => {
+  const { f, p } = provider();
+  const r = await new IntakeService(p).analyze(DEMO_APARTMENT);
+  const n = f.calls.length;
+  const sources = DEMO_APARTMENT.map((s: any) => ({ ...s }));
+  const a = await p.assess({ facts: { property: { title: r.overview.identity.title }, facts: r.overview.characteristics, contradictions: r.overview.contradictions.map((c) => c.text), missing: [], card: r.overview.ai!.card }, sources }, { lang: 'ru' });
+  assert.equal(f.calls.length, n + 1, 'exactly one more call');
+  const sys = f.calls[n].body.messages[0].content as string;
+  assert.match(sys, /^ASSESSMENT/); assert.match(sys, /Do not judge the price/); assert.match(sys, /Russian/);
+  assert.equal(a.findings.risks.find((x) => /roof/.test(x.title))!.status, 'inferred');
+  assert.equal(a.findings.risks.find((x) => /moisture/.test(x.title))!.status, 'unconfirmed', 'no citation → unconfirmed');
+  assert.ok(a.findings.sellerQuestions.length && a.findings.directions.length && a.findings.assessedAt);
+  assert.match(a.talk.summary, /fake AI/); assert.equal(a.talk.lang, 'ru'); assert.deepEqual(a.talk.cleared, [], 'cleared only in a clarification');
+  const c = await p.assess({ facts: {}, sources, previousTalk: a.talk }, { lang: 'ru', clarify: true });
+  assert.deepEqual(c.talk.cleared, ['The seller confirmed the heating.']); assert.equal(c.talk.clarified, true);
 });
 
 test('house: same pipeline, different plan (roof, septic tank, boiler); plot and area contradiction', async () => {
@@ -102,12 +119,12 @@ test('v0.3 rev2: photos and scanned PDFs go to the model as attachments of the s
   assert.ok(Array.isArray(parts));
   assert.ok(parts.some((x) => x.type === 'image_url' && x.image_url.url.startsWith('data:image/png;base64,')));
   assert.ok(parts.some((x) => x.type === 'file' && x.file.file_data.startsWith('data:application/pdf;base64,')));
-  assert.match(calls[0].messages[0].content, /in Russian/, 'plan written in the UI language');
+  assert.match(calls[0].messages[0].content, /in Russian/, 'card texts written in the UI language');
   assert.equal(r.understanding.fields.area_m2?.value, 68);
   assert.equal(r.understanding.fields.rooms, undefined, 'claim without a matching reading is dropped');
   const plan = r.sources.find((s) => s.id === 'plan')!;
   assert.equal(plan.extraction, 'extracted');
   assert.match(String(plan.original), /total area 68 m2/, 'the reading is kept as the text of the image');
   assert.doesNotMatch(JSON.stringify(r.overview), /iVBORw0KGgo|JVBERi0/, 'image and PDF bytes are never stored in the overview');
-  assert.equal(r.overview.ai!.directions[0].status, 'inferred');
+  assert.equal(r.overview.ai!.directions.length, 0, 'K-021: call 1 makes no plan, even when the model sends one');
 });

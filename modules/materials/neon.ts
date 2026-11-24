@@ -49,6 +49,8 @@ export interface MaterialStore {
   list(caseId: string): Promise<MaterialView[]>;
   markSent(caseId: string, sourceIds: string[]): Promise<void>;
   aiRunsSince(since: Date): Promise<number>;
+  /** K-021: storage key and type of a stored original (photo or PDF) of this case, or null. */
+  originalOf?(caseId: string, materialId: string): Promise<{ storageKey: string; mime: string | null } | null>;
   /** K-020: AI runs without an account (guests and legacy case tokens) since the given time. */
   guestAiRunsSince?(since: Date): Promise<number>;
   recordAiRun(r: { accountId: string | null; caseId: string | null; provider: string; model: string | null; inputChars: number; outcome: 'used' | 'failed' }): Promise<void>;
@@ -83,6 +85,11 @@ export class NeonMaterialRepository implements MaterialStore {
        on conflict (material_id, kind, masking_version) do nothing`,
       [d.materialId, d.kind, d.storageKey, d.sha256, d.maskingVersion, JSON.stringify(d.detectors), d.aiAllowed],
     );
+  }
+
+  async originalOf(caseId: string, materialId: string): Promise<{ storageKey: string; mime: string | null } | null> {
+    const { rows } = await this.pool.query("select storage_key, mime_type from public.case_materials where case_id = $1 and id = $2 and status = 'stored' and storage_key is not null", [caseId, materialId]);
+    return rows[0] ? { storageKey: String(rows[0].storage_key), mime: (rows[0].mime_type as string) ?? null } : null;
   }
 
   async list(caseId: string): Promise<MaterialView[]> {

@@ -76,7 +76,7 @@ test('A4: «Try a ready example» runs the normal intake with the sample and the
   const p = open({ lang: 'ru' });
   await p.until(() => !!p.d.querySelector('[data-start=demo]'), 'landing');
   (p.d.querySelector('[data-start=demo]') as HTMLElement).click();
-  await p.until(() => !!p.d.querySelector('[data-ov=identity]'), 'overview of the demo');
+  await p.until(() => !!p.d.querySelector('[data-card=identity]'), 'K-021: the object card of the demo');
   const c = p.calls.find((x) => x.line === 'POST /api/materials?action=analyze')!;
   assert.deepEqual(c.body.materials.map((m: any) => [m.kind, m.sample]), [['sample', 'apartment']]);
   assert.equal(c.body.display_lang, 'ru');
@@ -97,7 +97,7 @@ test('A4: «Check my own property» opens the research screen without sign-in; a
   (p.d.querySelector('[data-m=add-text]') as HTMLElement).click();
   (p.d.querySelector('[data-m=confirm]') as HTMLInputElement).click();
   (p.d.querySelector('[data-m=run]') as HTMLElement).click();
-  await p.until(() => !!p.d.querySelector('[data-ov=identity]'), 'overview');
+  await p.until(() => !!p.d.querySelector('[data-card=identity]'), 'object card');
   assert.ok(p.calls.find((x) => x.line === 'POST /api/materials?action=analyze')!.body.confirmation.terms_version, 'confirmation sent');
 });
 

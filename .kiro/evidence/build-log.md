@@ -268,3 +268,7 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Status: DEPLOYED — AWAITING OWNER ACCEPTANCE. EVIDENCE INCOMPLETE (agent note without export).
 - Open demo only (owner decision): accounts hidden in the UI, old sign-in URLs → `/`, home link. Commits `52b0628`, `c716e69` (local until pushed).
   Production `dpl_FqWbcKVGyYbWjzEXngxwuBcCScK3` (`c716e69`); page served with the «Home» tab; `/register` → 307 `/`. Tests 281 pass / 0 fail / 7 skipped.
+
+## K-021 First screens and the dialogue with the Little Engineer (agent-written, 2026-11-24)
+
+- Base SHA `bfebd8a` (`main`). Spec `.kiro/specs/k021-first-screens/`. Run note `.kiro/evidence/runs/K-021/RUN.md`.

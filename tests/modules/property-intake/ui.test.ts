@@ -5,6 +5,7 @@ import { renderInspectionPage } from '../../../modules/inspection-case/ui';
 import { IntakeService } from '../../../modules/property-intake';
 import { DEMO_APARTMENT, DEMO_HOUSE } from '../../../fixtures/intake/demo-properties';
 import { generateAdaptiveChecklist } from '../../../modules/inspection-case/checklist-rules';
+import { assessed, throughFirstScreens } from '../flow-helper';
 
 // Offline: the real page script with a fake /api/case that answers with real IntakeService output.
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -19,6 +20,7 @@ async function page(kind: 'apartment' | 'house', lang = 'ru') {
   }));
   const agg = { case: { id: CASE, propertyId: 'p', status: 'open', lang, profile: r.profile, version: 1 }, propertyRecord: null,
     sessions: [{ id: SESSION, caseId: CASE, status: 'active', lang, startedAt: '', endedAt: null }], checklist: items, evidence: [], events: [] };
+  const after = await assessed(r.overview, (kind === 'apartment' ? DEMO_APARTMENT : DEMO_HOUSE) as never, lang);
   const posted: any[] = [];
   const dom = new JSDOM(renderInspectionPage(), {
     url: 'http://page.local/', runScripts: 'dangerously', pretendToBeVisual: true,
@@ -30,6 +32,8 @@ async function page(kind: 'apartment' | 'house', lang = 'ru') {
         const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json' } });
         if (u.startsWith('/api/questions')) return json([]);
         // K-020: a guest's prepared example runs through the normal intake (materials, real AI), not the K-012b demo path
+        if (u.startsWith('/api/materials?action=assess')) return json({ talk: after.talk, overview: after.overview }, 201);
+        if (u.startsWith('/api/materials?case_id=')) return json({ materials: [] });
         if ((o.method ?? 'GET') === 'POST' && u === '/api/materials?action=analyze') { posted.push({ body: JSON.parse(String(o.body)), headers: new Headers(o.headers as any) }); return json({ ...agg, accessToken: 'case-token', caseId: CASE, overview: r.overview }, 201); }
         if (u.startsWith('/api/case')) {
           if ((o.method ?? 'GET') === 'POST' && u === '/api/case?action=demo') { posted.push({ body: JSON.parse(String(o.body)), headers: new Headers(o.headers as any) }); return json({ ...agg, accessToken: 'case-token', overview: r.overview, demo: true }, 201); }
@@ -49,7 +53,7 @@ async function page(kind: 'apartment' | 'house', lang = 'ru') {
   await until(() => !!d.querySelector('[data-m=run]'), 'research screen');
   (d.querySelector(`[data-m=sample-${kind}]`) as HTMLElement).click();
   (d.querySelector('[data-m=run]') as HTMLElement).click();
-  await until(() => !!d.querySelector('[data-ov=identity]'), 'overview view');
+  await throughFirstScreens(d, until);
   return { d, w, posted, overview: r.overview, storage: () => w.localStorage.getItem('yle.v1') as string };
 }
 
@@ -74,14 +78,15 @@ test('"What we learned" shows the property-specific sections with statuses and s
   assert.match(a.d.querySelector('h2')!.textContent!, /Что мы узнали/);
   assert.match(text('identity'), /Apartment, 54 m², Novi Sad/);
   assert.match(text('characteristics'), /Living area: 54 m²/);
-  assert.match(text('characteristics'), /Living area: 54 m²Источник: register/, 'the confirmed value cites only the record that supports it');
+  assert.doesNotMatch(text('characteristics'), /Источник:/, 'K-021: the open demo shows no source ids (citations stay in the data)');
+  assert.deepEqual(a.overview.characteristics.find((x: any) => /Living area: 54/.test(x.text))!.citations.map((c: any) => c.sourceId), ['register'], 'the confirmed value cites only the record that supports it');
   assert.match(text('uncertain'), /nema vlage.*not verified/);
   assert.match(text('uncertain'), /со слов/);
   assert.match(text('contradictions'), /58 m² \(listing, agent-fields\) vs 54 m² \(register\)/);
   assert.match(text('missing'), /energy certificate/i);
   assert.match(text('focus'), /Ceiling under the building roof/);
   assert.match(text('focus'), /вывод/, 'inferred items are labelled');
-  assert.match(a.d.querySelector('footer')!.textContent!, /deterministic-rules/, 'K-018: generator id in the footer; the rules/AI kind is shown in the analysis notice');
+  assert.doesNotMatch(a.d.querySelector('footer')!.textContent!, /deterministic-rules|openai/, 'K-021: no generator id in the open demo');
   assert.match(a.d.querySelector('.notice')!.textContent!, /не осмотр и не заключение/);
 });
 
