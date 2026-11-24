@@ -77,7 +77,10 @@ const system = (lang: string) => [
   '(e.g. "Listing text", "Seller message", "Property register extract"). location = district, street area, surroundings, transport or',
   'amenities nearby; price = the asking price and its currency (ISO code) as written, or null; included = furniture, appliances and',
   `equipment the sources say are included in the sale; systems = building services (system ∈ {${SYSTEMS.join(', ')}}) and what is installed.`,
-  `Write readings in the language of the source. Write ALL card texts (title, labels, values, captions, titles) in ${LANG_NAME[lang] ?? 'English'} (translate; keep proper names and street names), at most 200 characters each, at most 12 items per list.`,
+  `Write readings in the language of the source. Write ALL card texts (title, labels, values, location, included, systems, captions, titles) in ${LANG_NAME[lang] ?? 'English'}: translate every value, never leave a Serbian or English value untranslated; the English words in these instructions only show the pattern.`,
+  'Write place names in the script of that language (e.g. Russian: Нови-Сад, Лиман); units as m² (Russian: м²). Facts must not repeat the type or the',
+  'price from the title; merge related facts into one line (floor and lift together; area and the register area together). No duplicates in any list.',
+  'At most 200 characters per text, at most 12 items per list.',
   'Field building_management = who manages the building or its repair fund; mortgages and other encumbrances are not a field.',
 ].join('\n');
 
