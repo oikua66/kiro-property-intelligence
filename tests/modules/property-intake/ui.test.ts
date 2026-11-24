@@ -22,7 +22,7 @@ async function page(kind: 'apartment' | 'house', lang = 'ru') {
     sessions: [{ id: SESSION, caseId: CASE, status: 'active', lang, startedAt: '', endedAt: null }], checklist: items, evidence: [], events: [] };
   const after = await assessed(r.overview, (kind === 'apartment' ? DEMO_APARTMENT : DEMO_HOUSE) as never, lang);
   const posted: any[] = [];
-  const dom = new JSDOM(renderInspectionPage(), {
+  const dom = new JSDOM(renderInspectionPage({ accountsUi: true }), { // the full overview screen exists in account mode only (K-021)
     url: 'http://page.local/', runScripts: 'dangerously', pretendToBeVisual: true,
     beforeParse(w: any) { w.sessionStorage.setItem("yle.session", "1"); // K-020: a visit already started (landing tested in landing.test.ts)
 
@@ -78,7 +78,6 @@ test('"What we learned" shows the property-specific sections with statuses and s
   assert.match(a.d.querySelector('h2')!.textContent!, /Что мы узнали/);
   assert.match(text('identity'), /Apartment, 54 m², Novi Sad/);
   assert.match(text('characteristics'), /Living area: 54 m²/);
-  assert.doesNotMatch(text('characteristics'), /Источник:/, 'K-021: the open demo shows no source ids (citations stay in the data)');
   assert.deepEqual(a.overview.characteristics.find((x: any) => /Living area: 54/.test(x.text))!.citations.map((c: any) => c.sourceId), ['register'], 'the confirmed value cites only the record that supports it');
   assert.match(text('uncertain'), /nema vlage.*not verified/);
   assert.match(text('uncertain'), /со слов/);
@@ -86,7 +85,7 @@ test('"What we learned" shows the property-specific sections with statuses and s
   assert.match(text('missing'), /energy certificate/i);
   assert.match(text('focus'), /Ceiling under the building roof/);
   assert.match(text('focus'), /вывод/, 'inferred items are labelled');
-  assert.doesNotMatch(a.d.querySelector('footer')!.textContent!, /deterministic-rules|openai/, 'K-021: no generator id in the open demo');
+  assert.match(a.d.querySelector('footer')!.textContent!, /deterministic-rules/, 'account mode: generator id in the footer');
   assert.match(a.d.querySelector('.notice')!.textContent!, /не осмотр и не заключение/);
 });
 
