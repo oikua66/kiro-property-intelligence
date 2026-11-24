@@ -141,6 +141,20 @@ details summary{min-height:var(--touch);display:flex;align-items:center;color:va
 /* K-020 landing: existing tokens and components only (card, primary/sec buttons, bubble, greet pose) */
 .home{flex:1;min-width:0;display:flex;gap:8px;align-items:center;color:inherit;text-decoration:none;border-radius:var(--r-md)}.home:focus-visible{outline:3px solid var(--blue);outline-offset:2px}.home .title{display:block}
 header .homelink{flex:none;white-space:nowrap}
+.gallery{margin:-4px 0 10px}.g-main{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.g-main img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-md)}
+.g-thumbs{display:flex;gap:6px;margin-top:6px;overflow-x:auto}.g-th{flex:0 0 auto;padding:0;border:0;background:none;cursor:zoom-in}
+.g-th img{display:block;width:72px;height:56px;object-fit:cover;border-radius:6px}
+.c-head{margin:6px 0 4px}.c-title{margin:0 0 4px;font-size:21px;line-height:1.25}.c-price{font:700 24px var(--sans);color:var(--blue-d)}
+.c-where{margin:4px 0 0;color:var(--muted)}.c-sec{padding:10px 0;border-top:1px solid var(--line)}.c-sec h3{margin:0 0 6px;font-size:15px}
+dl.c-facts{display:grid;grid-template-columns:minmax(90px,38%) 1fr;gap:4px 12px;margin:0}dl.c-facts dt{color:var(--muted)}dl.c-facts dd{margin:0}
+.c-doc{margin-inline-start:6px;font-size:11px;color:var(--ok-t,var(--muted));white-space:nowrap}
+ul.c-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}ul.c-chips li{padding:4px 10px;border-radius:999px;background:var(--blue-t);color:var(--blue-d)}
+ul.c-docs{margin:0;padding:0;list-style:none}ul.c-docs li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0}
+.lightbox{position:fixed;inset:0;z-index:20;background:rgba(20,22,26,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+.lightbox img{max-width:100%;max-height:80vh;border-radius:6px}.lb-cap{color:#fff;margin:8px 0 0}
+.lb-x,.lb-prev,.lb-next{position:absolute;min-width:var(--touch);min-height:var(--touch);border:0;border-radius:999px;background:rgba(255,255,255,.15);color:#fff;font-size:26px;cursor:pointer}
+.lb-x{top:12px;inset-inline-end:12px}.lb-prev{left:8px;top:50%}.lb-next{right:8px;top:50%}
 .card.flat{box-shadow:none}.muted{color:var(--muted)}.tag.mini{font-size:10px;margin-inline-start:6px;vertical-align:middle}
 .ovrow.price{font:700 22px var(--sans)}img.orig{display:block;max-width:100%;margin-top:8px;border:var(--border);border-radius:var(--r-md)}
 .joke{font-size:19px;margin:4px 0 12px}.back{margin:4px 0 0}ul.talk{margin:6px 0;padding-inline-start:20px}ul.talk li{margin:6px 0;line-height:1.45}
@@ -285,10 +299,10 @@ var TL={
 };
 // K-021: first screens — object card, «Analyse», the engineer's talk, one clarification, «Let's go and see».
 var TC={
- ru:{cdTitle:'Карточка объекта',cdFacts:'Что известно',cdWhere:'Где находится',cdPrice:'Цена',cdIncl:'Что входит в продажу',cdSys:'Инженерные системы',cdMats:'Материалы',cdView:'Посмотреть',cdHide:'Скрыть',cdNone:'Не указано',cdNoneSaid:'В материалах об этом не сказано',cdSource:'Всё здесь взято из присланных материалов. Других источников я не подключал.',cdSay:'Я разложил всё по полочкам. Давай изучим объект и подготовим вопросы продавцу?',cdJoke:'Пока я работаю бесплатно, за печеньки. Живой инженер на объекте когда-нибудь попросит больше.',cdAnalyze:'Анализировать',cdToTalk:'К разбору',wtRead:'Читаю объявление и рассматриваю фото и документы…',wtThink:'Сверяю документы и прикладываю прибор к каждой цифре…',tkTitle:'Что я думаю',tkLiked:'Что мне понравилось',tkDoubts:'Что вызывает вопросы',tkUnknown:'Что не удалось установить',tkKit:'Комплектация и инженерные системы',tkCleared:'Что прояснилось',tkNote:'Это мои предварительные мысли по материалам. Это не осмотр и не заключение.',tkClarify:'Будем уточнять',tkGo:'Поедем смотреть',tkBack:'К карточке',asFail:'Не получилось разобрать материалы. Попробуйте ещё раз.',clTitle:'Что ещё вы узнали?',clNote:'Например, что рассказал риэлтор или продавец. Дополнить можно один раз.',clPlaceholder:'Запишите, что удалось узнать',clSend:'Учесть и разобрать заново',clBack:'К разбору',clEmpty:'Напишите, что вы узнали.',clLabel:'Дополнение покупателя',goSay:'Ну, поехали! А пока ты едешь, я вопросики для продавца набросаю.',sys_electricity:'Электричество',sys_water:'Вода',sys_hot_water:'Горячая вода',sys_sewage:'Канализация',sys_heating:'Отопление',sys_cooling:'Кондиционирование',sys_ventilation:'Вентиляция',sys_gas:'Газ',sys_internet:'Интернет',sys_insulation:'Утепление',sys_other:'Другое'},
- sr:{cdTitle:'Kartica nekretnine',cdFacts:'Šta je poznato',cdWhere:'Gde se nalazi',cdPrice:'Cena',cdIncl:'Šta ulazi u prodaju',cdSys:'Instalacije',cdMats:'Materijali',cdView:'Pogledaj',cdHide:'Sakrij',cdNone:'Nije navedeno',cdNoneSaid:'Materijali o tome ništa ne kažu',cdSource:'Sve ovde je iz poslatih materijala. Druge izvore nisam koristio.',cdSay:'Sve sam složio po fiokama. Hoćemo da proučimo nekretninu i pripremimo pitanja za prodavca?',cdJoke:'Za sada radim besplatno, za kolačiće. Živi inženjer na terenu će jednog dana tražiti više.',cdAnalyze:'Analiziraj',cdToTalk:'Na razgovor',wtRead:'Čitam oglas i gledam fotografije i dokumente…',wtThink:'Upoređujem dokumente i prislanjam instrument uz svaki broj…',tkTitle:'Šta mislim',tkLiked:'Šta mi se dopalo',tkDoubts:'Šta izaziva pitanja',tkUnknown:'Šta nije utvrđeno',tkKit:'Oprema i instalacije',tkCleared:'Šta se razjasnilo',tkNote:'Ovo su moje preliminarne misli o materijalima. Nije pregled ni nalaz.',tkClarify:'Pojasnićemo',tkGo:'Idemo da gledamo',tkBack:'Na karticu',asFail:'Materijale nije bilo moguće razmotriti. Pokušajte ponovo.',clTitle:'Šta ste još saznali?',clNote:'Na primer, šta je rekao agent ili prodavac. Dopuna je moguća jednom.',clPlaceholder:'Zapišite šta ste saznali',clSend:'Uzmi u obzir i razmotri ponovo',clBack:'Na razgovor',clEmpty:'Napišite šta ste saznali.',clLabel:'Dopuna kupca',goSay:'Pa, krećemo! Dok se voziš, ja ću nabaciti pitanja za prodavca.',sys_electricity:'Struja',sys_water:'Voda',sys_hot_water:'Topla voda',sys_sewage:'Kanalizacija',sys_heating:'Grejanje',sys_cooling:'Klimatizacija',sys_ventilation:'Ventilacija',sys_gas:'Gas',sys_internet:'Internet',sys_insulation:'Izolacija',sys_other:'Ostalo'},
- en:{cdTitle:'Property card',cdFacts:'What is known',cdWhere:'Where it is',cdPrice:'Price',cdIncl:'Included in the sale',cdSys:'Building services',cdMats:'Materials',cdView:'View',cdHide:'Hide',cdNone:'Not stated',cdNoneSaid:'The materials say nothing about it',cdSource:'Everything here comes from the materials you sent. I used no other sources.',cdSay:'I have sorted everything out. Shall we study the property and prepare questions for the seller?',cdJoke:'For now I work for free, for cookies. A real engineer on site may one day ask for more.',cdAnalyze:'Analyse',cdToTalk:'To my thoughts',wtRead:'Reading the listing, looking at the photos and documents…',wtThink:'Comparing the documents and holding my gauge to every number…',tkTitle:'What I think',tkLiked:'What I liked',tkDoubts:'What raises questions',tkUnknown:'What I could not establish',tkKit:'Equipment and building services',tkCleared:'What became clearer',tkNote:'These are my preliminary thoughts on the materials. Not an inspection, not a conclusion.',tkClarify:'Let\u2019s clarify',tkGo:'Let\u2019s go and see',tkBack:'Back to the card',asFail:'I could not go through the materials. Please try again.',clTitle:'What else did you find out?',clNote:'For example, what the agent or the seller told you. You can add this once.',clPlaceholder:'Write down what you found out',clSend:'Take it into account',clBack:'Back to my thoughts',clEmpty:'Write what you found out.',clLabel:'Buyer\u2019s addition',goSay:'Off we go! While you\u2019re on the way, I\u2019ll sketch some questions for the seller.',sys_electricity:'Electricity',sys_water:'Water',sys_hot_water:'Hot water',sys_sewage:'Sewage',sys_heating:'Heating',sys_cooling:'Cooling',sys_ventilation:'Ventilation',sys_gas:'Gas',sys_internet:'Internet',sys_insulation:'Insulation',sys_other:'Other'},
- he:{cdTitle:"כרטיס הנכס",cdFacts:"מה ידוע",cdWhere:"איפה זה",cdPrice:"מחיר",cdIncl:"מה כלול במכירה",cdSys:"מערכות הבניין",cdMats:"חומרים",cdView:"הצגה",cdHide:"הסתרה",cdNone:"לא צוין",cdNoneSaid:"החומרים לא אומרים על כך דבר",cdSource:"כל מה שכאן לקוח מהחומרים ששלחתם. לא השתמשתי במקורות אחרים.",cdSay:"סידרתי הכול. נבחן את הנכס ונכין שאלות למוכר?",cdJoke:"בינתיים אני עובד בחינם, בשביל עוגיות. מהנדס אמיתי בשטח אולי יבקש יותר יום אחד.",cdAnalyze:"לנתח",cdToTalk:"למחשבות שלי",wtRead:"קורא את המודעה ומסתכל על התמונות והמסמכים…",wtThink:"משווה מסמכים ומצמיד את המכשיר לכל מספר…",tkTitle:"מה אני חושב",tkLiked:"מה מצא חן בעיניי",tkDoubts:"מה מעורר שאלות",tkUnknown:"מה לא הצלחתי לברר",tkKit:"ציוד ומערכות הבניין",tkCleared:"מה התברר",tkNote:"אלה מחשבות מקדימות על החומרים. זו לא בדיקה ולא חוות דעת.",tkClarify:"נברר עוד",tkGo:"יוצאים לראות",tkBack:"לכרטיס",asFail:"לא הצלחתי לעבור על החומרים. נסו שוב.",clTitle:"מה עוד גיליתם?",clNote:"למשל, מה סיפר המתווך או המוכר. אפשר להוסיף פעם אחת.",clPlaceholder:"כתבו מה גיליתם",clSend:"להתחשב ולנתח שוב",clBack:"למחשבות שלי",clEmpty:"כתבו מה גיליתם.",clLabel:"תוספת של הקונה",goSay:"נו, יוצאים לדרך! בזמן שאתה בדרך, אני אכין כמה שאלות למוכר.",sys_electricity:"חשמל",sys_water:"מים",sys_hot_water:"מים חמים",sys_sewage:"ביוב",sys_heating:"חימום",sys_cooling:"מיזוג",sys_ventilation:"אוורור",sys_gas:"גז",sys_internet:"אינטרנט",sys_insulation:"בידוד",sys_other:"אחר"}
+ ru:{cdDoc:'по документу',cdNote:'Сведения из объявления и со слов продавца пока не проверены.',cdDocs:'Документы',docPhoto:'Фото',docListing:'Текст объявления',docSeller:'Сообщение продавца',docOfficial:'Официальный документ',cdTitle:'Карточка объекта',cdFacts:'Что известно',cdWhere:'Где находится',cdPrice:'Цена',cdIncl:'Что входит в продажу',cdSys:'Инженерные системы',cdMats:'Материалы',cdView:'Посмотреть',cdHide:'Скрыть',cdNone:'Не указано',cdNoneSaid:'В материалах об этом не сказано',cdSource:'Всё здесь взято из присланных материалов. Других источников я не подключал.',cdSay:'Я разложил всё по полочкам. Давай изучим объект и подготовим вопросы продавцу?',cdJoke:'Пока я работаю бесплатно, за печеньки. Живой инженер на объекте когда-нибудь попросит больше.',cdAnalyze:'Анализировать',cdToTalk:'К разбору',wtRead:'Читаю объявление и рассматриваю фото и документы…',wtThink:'Сверяю документы и прикладываю прибор к каждой цифре…',tkTitle:'Что я думаю',tkLiked:'Что мне понравилось',tkDoubts:'Что вызывает вопросы',tkUnknown:'Что не удалось установить',tkKit:'Комплектация и инженерные системы',tkCleared:'Что прояснилось',tkNote:'Это мои предварительные мысли по материалам. Это не осмотр и не заключение.',tkClarify:'Будем уточнять',tkGo:'Поедем смотреть',tkBack:'К карточке',asFail:'Не получилось разобрать материалы. Попробуйте ещё раз.',clTitle:'Что ещё вы узнали?',clNote:'Например, что рассказал риэлтор или продавец. Дополнить можно один раз.',clPlaceholder:'Запишите, что удалось узнать',clSend:'Учесть и разобрать заново',clBack:'К разбору',clEmpty:'Напишите, что вы узнали.',clLabel:'Дополнение покупателя',goSay:'Ну, поехали! А пока ты едешь, я вопросики для продавца набросаю.',sys_electricity:'Электричество',sys_water:'Вода',sys_hot_water:'Горячая вода',sys_sewage:'Канализация',sys_heating:'Отопление',sys_cooling:'Кондиционирование',sys_ventilation:'Вентиляция',sys_gas:'Газ',sys_internet:'Интернет',sys_insulation:'Утепление',sys_other:'Другое'},
+ sr:{cdDoc:'po dokumentu',cdNote:'Podaci iz oglasa i reči prodavca još nisu provereni.',cdDocs:'Dokumenti',docPhoto:'Fotografija',docListing:'Tekst oglasa',docSeller:'Poruka prodavca',docOfficial:'Službeni dokument',cdTitle:'Kartica nekretnine',cdFacts:'Šta je poznato',cdWhere:'Gde se nalazi',cdPrice:'Cena',cdIncl:'Šta ulazi u prodaju',cdSys:'Instalacije',cdMats:'Materijali',cdView:'Pogledaj',cdHide:'Sakrij',cdNone:'Nije navedeno',cdNoneSaid:'Materijali o tome ništa ne kažu',cdSource:'Sve ovde je iz poslatih materijala. Druge izvore nisam koristio.',cdSay:'Sve sam složio po fiokama. Hoćemo da proučimo nekretninu i pripremimo pitanja za prodavca?',cdJoke:'Za sada radim besplatno, za kolačiće. Živi inženjer na terenu će jednog dana tražiti više.',cdAnalyze:'Analiziraj',cdToTalk:'Na razgovor',wtRead:'Čitam oglas i gledam fotografije i dokumente…',wtThink:'Upoređujem dokumente i prislanjam instrument uz svaki broj…',tkTitle:'Šta mislim',tkLiked:'Šta mi se dopalo',tkDoubts:'Šta izaziva pitanja',tkUnknown:'Šta nije utvrđeno',tkKit:'Oprema i instalacije',tkCleared:'Šta se razjasnilo',tkNote:'Ovo su moje preliminarne misli o materijalima. Nije pregled ni nalaz.',tkClarify:'Pojasnićemo',tkGo:'Idemo da gledamo',tkBack:'Na karticu',asFail:'Materijale nije bilo moguće razmotriti. Pokušajte ponovo.',clTitle:'Šta ste još saznali?',clNote:'Na primer, šta je rekao agent ili prodavac. Dopuna je moguća jednom.',clPlaceholder:'Zapišite šta ste saznali',clSend:'Uzmi u obzir i razmotri ponovo',clBack:'Na razgovor',clEmpty:'Napišite šta ste saznali.',clLabel:'Dopuna kupca',goSay:'Pa, krećemo! Dok se voziš, ja ću nabaciti pitanja za prodavca.',sys_electricity:'Struja',sys_water:'Voda',sys_hot_water:'Topla voda',sys_sewage:'Kanalizacija',sys_heating:'Grejanje',sys_cooling:'Klimatizacija',sys_ventilation:'Ventilacija',sys_gas:'Gas',sys_internet:'Internet',sys_insulation:'Izolacija',sys_other:'Ostalo'},
+ en:{cdDoc:'per document',cdNote:'What the listing and the seller say is not verified yet.',cdDocs:'Documents',docPhoto:'Photo',docListing:'Listing text',docSeller:'Seller message',docOfficial:'Official document',cdTitle:'Property card',cdFacts:'What is known',cdWhere:'Where it is',cdPrice:'Price',cdIncl:'Included in the sale',cdSys:'Building services',cdMats:'Materials',cdView:'View',cdHide:'Hide',cdNone:'Not stated',cdNoneSaid:'The materials say nothing about it',cdSource:'Everything here comes from the materials you sent. I used no other sources.',cdSay:'I have sorted everything out. Shall we study the property and prepare questions for the seller?',cdJoke:'For now I work for free, for cookies. A real engineer on site may one day ask for more.',cdAnalyze:'Analyse',cdToTalk:'To my thoughts',wtRead:'Reading the listing, looking at the photos and documents…',wtThink:'Comparing the documents and holding my gauge to every number…',tkTitle:'What I think',tkLiked:'What I liked',tkDoubts:'What raises questions',tkUnknown:'What I could not establish',tkKit:'Equipment and building services',tkCleared:'What became clearer',tkNote:'These are my preliminary thoughts on the materials. Not an inspection, not a conclusion.',tkClarify:'Let\u2019s clarify',tkGo:'Let\u2019s go and see',tkBack:'Back to the card',asFail:'I could not go through the materials. Please try again.',clTitle:'What else did you find out?',clNote:'For example, what the agent or the seller told you. You can add this once.',clPlaceholder:'Write down what you found out',clSend:'Take it into account',clBack:'Back to my thoughts',clEmpty:'Write what you found out.',clLabel:'Buyer\u2019s addition',goSay:'Off we go! While you\u2019re on the way, I\u2019ll sketch some questions for the seller.',sys_electricity:'Electricity',sys_water:'Water',sys_hot_water:'Hot water',sys_sewage:'Sewage',sys_heating:'Heating',sys_cooling:'Cooling',sys_ventilation:'Ventilation',sys_gas:'Gas',sys_internet:'Internet',sys_insulation:'Insulation',sys_other:'Other'},
+ he:{cdDoc:"לפי מסמך",cdNote:"מה שכתוב במודעה ומה שאמר המוכר עדיין לא נבדק.",cdDocs:"מסמכים",docPhoto:"תמונה",docListing:"טקסט המודעה",docSeller:"הודעת המוכר",docOfficial:"מסמך רשמי",cdTitle:"כרטיס הנכס",cdFacts:"מה ידוע",cdWhere:"איפה זה",cdPrice:"מחיר",cdIncl:"מה כלול במכירה",cdSys:"מערכות הבניין",cdMats:"חומרים",cdView:"הצגה",cdHide:"הסתרה",cdNone:"לא צוין",cdNoneSaid:"החומרים לא אומרים על כך דבר",cdSource:"כל מה שכאן לקוח מהחומרים ששלחתם. לא השתמשתי במקורות אחרים.",cdSay:"סידרתי הכול. נבחן את הנכס ונכין שאלות למוכר?",cdJoke:"בינתיים אני עובד בחינם, בשביל עוגיות. מהנדס אמיתי בשטח אולי יבקש יותר יום אחד.",cdAnalyze:"לנתח",cdToTalk:"למחשבות שלי",wtRead:"קורא את המודעה ומסתכל על התמונות והמסמכים…",wtThink:"משווה מסמכים ומצמיד את המכשיר לכל מספר…",tkTitle:"מה אני חושב",tkLiked:"מה מצא חן בעיניי",tkDoubts:"מה מעורר שאלות",tkUnknown:"מה לא הצלחתי לברר",tkKit:"ציוד ומערכות הבניין",tkCleared:"מה התברר",tkNote:"אלה מחשבות מקדימות על החומרים. זו לא בדיקה ולא חוות דעת.",tkClarify:"נברר עוד",tkGo:"יוצאים לראות",tkBack:"לכרטיס",asFail:"לא הצלחתי לעבור על החומרים. נסו שוב.",clTitle:"מה עוד גיליתם?",clNote:"למשל, מה סיפר המתווך או המוכר. אפשר להוסיף פעם אחת.",clPlaceholder:"כתבו מה גיליתם",clSend:"להתחשב ולנתח שוב",clBack:"למחשבות שלי",clEmpty:"כתבו מה גיליתם.",clLabel:"תוספת של הקונה",goSay:"נו, יוצאים לדרך! בזמן שאתה בדרך, אני אכין כמה שאלות למוכר.",sys_electricity:"חשמל",sys_water:"מים",sys_hot_water:"מים חמים",sys_sewage:"ביוב",sys_heating:"חימום",sys_cooling:"מיזוג",sys_ventilation:"אוורור",sys_gas:"גז",sys_internet:"אינטרנט",sys_insulation:"בידוד",sys_other:"אחר"}
 };
 // K-020: the working language is chosen once per visit (browser session) on the landing page; no switch inside it.
 var SESSION_KEY='yle.session';
@@ -929,7 +943,7 @@ async function runAnalysis(){
   if(r.status===201||r.status===200){
    st.caseId=j.caseId;if(r.status===201)st.token=signedIn()?null:(j.accessToken||null);st.overview=j.overview;st.mat=[];st.exactAddr=false;persist();
    var fresh=r.status===201;
-   if(fresh){st.sessionId=null;await load();st.overview=j.overview;st.talk=null;st.clarified=false;st.mats=null;st.orig=null;}
+   if(fresh){st.sessionId=null;await load();st.overview=j.overview;st.talk=null;st.clarified=false;st.mats=null;st.orig=null;st.purl=null;st.lightbox=null;}
    st.view=fresh?'card':'overview';st.addTo=null; // K-021: a new research opens on the object card
   }else st.mMsg=notReady(j)?t('langNotReady'):r.status===429?t('lnGuestLimit'):r.status===422?t('mNotEnough'):r.status===413?t('mTooBig'):r.status===415?t('mBadFile'):r.status===503&&j&&j.error==='storage_unavailable'?t('mNoStore'):r.status===400&&j&&/at least one/.test(j.error||'')?t('mEmpty'):r.status===400&&j&&j.error==='fictional_confirmation_required'?t('fxNeed'):r.status===400&&j&&j.error==='confirmation_required'?t('cfNeed'):t('mFail');
   if(r.status===422)st.draft=j.overview;
@@ -1014,39 +1028,59 @@ async function startDemo(){
  if(signedIn()){st.view='research';render();window.scrollTo(0,0);return;} // an account confirms the terms on the research screen
  st.view='research';await runAnalysis();
 }
+function cardPhotos(){return (st.mats||[]).filter(function(x){return x.kind==='image'&&x.status==='stored';});}
+async function loadPhotoUrls(){
+ st.purl=st.purl||{};
+ await Promise.all(cardPhotos().map(async function(x){if(st.purl[x.id])return;try{var r=await fetch('/api/materials?case_id='+encodeURIComponent(st.caseId)+'&action=original&material_id='+encodeURIComponent(x.id),{headers:caseHdr()});if(r.ok)st.purl[x.id]=URL.createObjectURL(await r.blob());}catch(e){}}));
+}
+function nameOf(x,card,i){
+ var list=x.kind==='image'?(card.photos||[]):(card.documents||[]);
+ for(var k=0;k<list.length;k++)if(list[k].sourceId===x.sourceId)return list[k].text;
+ if(x.kind==='image')return t('docPhoto')+' '+(i+1);
+ return t(x.role==='seller'?'docSeller':x.role==='official'?'docOfficial':'docListing');
+}
+function lightboxEl(){
+ var ph=cardPhotos(),i=st.lightbox;if(i==null||!ph[i]||!st.purl[ph[i].id])return null;
+ var card=(st.overview.ai&&st.overview.ai.card)||{};
+ var go=function(d){st.lightbox=(i+d+ph.length)%ph.length;render();};
+ var o=el('div',{class:'lightbox',role:'dialog','aria-modal':'true','data-card':'lightbox',onclick:function(ev){if(ev.target===o){st.lightbox=null;render();}}},[
+  el('img',{src:st.purl[ph[i].id],alt:nameOf(ph[i],card,i)}),
+  el('p',{class:'lb-cap',text:nameOf(ph[i],card,i)+' · '+(i+1)+'/'+ph.length}),
+  el('button',{type:'button',class:'lb-x','aria-label':t('close'),text:'×',onclick:function(){st.lightbox=null;render();}})]);
+ if(ph.length>1){o.append(el('button',{type:'button',class:'lb-prev','aria-label':'‹',text:'‹',onclick:function(){go(-1);}}));o.append(el('button',{type:'button',class:'lb-next','aria-label':'›',text:'›',onclick:function(){go(1);}}));}
+ return o;
+}
 function viewCard(m){
  var o=st.overview,card=(o.ai&&o.ai.card)||{location:[],price:null,included:[],systems:[]};
- if(st.mats==null){st.mats=[];loadMats().then(render);}
- m.append(el('h2',{text:t('cdTitle')}));
- var head=el('div',{class:'card','data-card':'identity'},[el('h3',{text:o.identity.title})]);
- if(o.identity.subtype)head.append(el('p',{class:'small',text:o.identity.subtype}));
- m.append(head);
- function block(key,title,rows,empty){
-  var c=el('div',{class:'card flat','data-card':key},[el('h3',{text:title})]);
-  if(!rows.length)c.append(el('p',{class:'small muted',text:empty||t('cdNoneSaid')}));
-  rows.forEach(function(r){c.append(r);});
-  m.append(c);
+ if(st.mats==null){st.mats=[];loadMats().then(loadPhotoUrls).then(render);}
+ // gallery: the user's photos (or the example's), first large, others as thumbnails; click to enlarge
+ var ph=cardPhotos(),shown=ph.filter(function(x){return st.purl&&st.purl[x.id];});
+ if(shown.length){
+  var g=el('div',{class:'gallery','data-card':'gallery'});
+  g.append(el('button',{type:'button',class:'g-main','aria-label':nameOf(shown[0],card,0),onclick:function(){st.lightbox=ph.indexOf(shown[0]);render();}},[el('img',{src:st.purl[shown[0].id],alt:nameOf(shown[0],card,0)})]));
+  if(shown.length>1){var th=el('div',{class:'g-thumbs'});shown.slice(1).forEach(function(x){var i=ph.indexOf(x);th.append(el('button',{type:'button',class:'g-th','aria-label':nameOf(x,card,i),onclick:function(){st.lightbox=i;render();}},[el('img',{src:st.purl[x.id],alt:nameOf(x,card,i)})]));});g.append(th);}
+  m.append(g);
  }
- var line=function(txt,tag){var r=el('div',{class:'ovrow'},[document.createTextNode(txt)]);if(tag)r.append(el('span',{class:'tag mini','data-k':tag,text:t('ov_'+tag)}));return r;};
- var facts=(o.characteristics||[]).filter(function(x){return x.status==='confirmed'||x.status==='reported';}).concat(o.uncertain||[]);
- block('facts',t('cdFacts'),facts.map(function(x){return line(x.text,x.status==='confirmed'?'confirmed':'reported');}));
- var where=[];if(o.identity.location)where.push(line(o.identity.location));(card.location||[]).forEach(function(x){where.push(line(x.text));});
- block('where',t('cdWhere'),where,t('cdNone'));
- var pr=card.price;
- block('price',t('cdPrice'),pr?[el('div',{class:'ovrow price',dir:'ltr',translate:'no',text:(function(){try{return new Intl.NumberFormat(LOCALE[st.lang]).format(pr.amount);}catch(e){return String(pr.amount);}})()+(pr.currency?' '+pr.currency:'')})]:[],t('cdNone'));
- block('included',t('cdIncl'),(card.included||[]).map(function(x){return line(x.text);}));
- block('systems',t('cdSys'),(card.systems||[]).map(function(x){return el('div',{class:'ovrow'},[el('b',{text:t('sys_'+(x.system||'other'))+': '}),document.createTextNode(x.text)]);}));
- var mats=(st.mats||[]).map(function(x){
-  var kind=x.kind==='pdf'||x.kind==='image'?x.kind:x.kind==='sample'?'sample':'text';
-  var r=el('div',{class:'ovrow','data-mat':x.id},[el('span',{class:'tag mini',text:t('m_'+kind)}),document.createTextNode(' '+String(x.label||'').replace(/ — prepared sample$/,''))]);
-  if((x.kind==='pdf'||x.kind==='image')&&x.status==='stored'){
-   var open=!!(st.orig&&st.orig[x.id]);
-   r.append(el('button',{class:'link',type:'button','data-card':'view',text:open?t('cdHide'):t('cdView'),onclick:function(){viewOriginal(x);}}));
-   if(open)r.append(el('img',{class:'orig',src:st.orig[x.id],alt:String(x.label||'')}));
-  }
-  return r;});
- block('materials',t('cdMats'),mats,'…');
- m.append(el('p',{class:'small muted','data-card':'source',text:t('cdSource')}));
+ // headline: title, price, where
+ var head=el('div',{class:'c-head','data-card':'identity'},[el('h2',{class:'c-title',text:card.title||o.identity.title})]);
+ if(card.price)head.append(el('div',{class:'c-price','data-card':'price',dir:'ltr',translate:'no',text:(function(){try{return new Intl.NumberFormat(LOCALE[st.lang]).format(card.price.amount);}catch(e){return String(card.price.amount);}})()+(card.price.currency?' '+card.price.currency:'')}));
+ var where=(card.location||[]).map(function(x){return x.text;});if(!where.length&&o.identity.location)where.push(o.identity.location);
+ if(where.length)head.append(el('p',{class:'c-where','data-card':'where',text:'📍 '+where.join(' · ')}));
+ m.append(head);
+ // facts: merged label/value lines; official ones marked once
+ var facts=card.facts&&card.facts.length?card.facts:null;
+ var dl=el('dl',{class:'c-facts','data-card':'facts'});
+ if(facts)facts.forEach(function(f){dl.append(el('dt',{text:f.label}));var dd=el('dd',{text:f.value});if(f.status==='confirmed')dd.append(el('span',{class:'c-doc',text:t('cdDoc')}));dl.append(dd);});
+ else (o.characteristics||[]).filter(function(x){return x.status==='confirmed'||x.status==='reported';}).concat(o.uncertain||[]).forEach(function(x){var p=String(x.text).split(': ');dl.append(el('dt',{text:p.length>1?p[0]:''}));dl.append(el('dd',{text:p.length>1?p.slice(1).join(': '):x.text}));});
+ if(dl.children.length)m.append(el('section',{class:'c-sec'},[el('h3',{text:t('cdFacts')}),dl]));
+ if((card.included||[]).length){var ul=el('ul',{class:'c-chips','data-card':'included'});card.included.forEach(function(x){ul.append(el('li',{text:x.text}));});m.append(el('section',{class:'c-sec'},[el('h3',{text:t('cdIncl')}),ul]));}
+ if((card.systems||[]).length){var sl=el('dl',{class:'c-facts','data-card':'systems'});card.systems.forEach(function(x){sl.append(el('dt',{text:t('sys_'+(x.system||'other'))}));sl.append(el('dd',{text:x.text}));});m.append(el('section',{class:'c-sec'},[el('h3',{text:t('cdSys')}),sl]));}
+ // documents below the characteristics
+ var docs=(st.mats||[]).filter(function(x){return x.kind!=='image'&&x.kind!=='url';});
+ if(docs.length){var dlst=el('ul',{class:'c-docs','data-card':'materials'});docs.forEach(function(x,i){var li=el('li',{'data-mat':x.id},[el('span',{text:'📄 '+nameOf(x,card,i)})]);
+   if(x.kind==='pdf'&&x.status==='stored')li.append(el('button',{class:'link',type:'button','data-card':'view',text:t('cdView'),onclick:function(){viewOriginal(x);}}));dlst.append(li);});
+  m.append(el('section',{class:'c-sec'},[el('h3',{text:t('cdDocs')}),dlst]));}
+ m.append(el('p',{class:'small muted','data-card':'source',text:t('cdSource')+' '+t('cdNote')}));
  m.append(el('div',{class:'bubble','data-card':'say',text:t('cdSay')}));
  m.append(el('p',{class:'hand joke','data-card':'joke',text:t('cdJoke')}));
  if(st.talk)m.append(el('button',{class:'primary',type:'button','data-flow':'to-talk',text:t('cdToTalk'),onclick:function(){st.view='talk';render();window.scrollTo(0,0);}}));
@@ -1361,6 +1395,7 @@ function render(){
  sayWrap(m);
  root.append(m);
  var vw=viewerEl();if(vw)root.append(vw);
+ if(st.view==='card'&&st.overview&&st.lightbox!=null){var lb=lightboxEl();if(lb)root.append(lb);}
  if(st.splash&&!document.querySelector('.splash'))root.append(splashEl());
  var hasTabs=st.data&&['element','elements','questions','overview','report'].indexOf(st.view)>=0;
  if(hasTabs)root.append(tabs());

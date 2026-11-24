@@ -34,7 +34,7 @@ test('AC1: apartment and house samples run the same pipeline with the AI; differ
       assert.equal(r.json.analysis.aiStatus, 'used');
       assert.equal(r.json.accessToken, undefined);
       assert.doesNotMatch(r.text, /storage_?key|cases\/[0-9a-f-]{36}\/materials/i, 'no storage keys leave the server');
-      assert.ok(r.json.materials.every((m: any) => m.kind === 'sample' && m.status === 'stored' && m.sentToAI === (m.extraction === 'text')));
+      assert.ok(r.json.materials.every((m: any) => m.status === 'stored' && (m.kind === 'sample' ? m.sentToAI === (m.extraction === 'text') : m.kind === 'image' && m.sentToAI)), 'K-021: example texts and photos');
     }
     assert.equal(apt.json.overview.identity.propertyType, 'apartment');
     assert.equal(house.json.overview.identity.propertyType, 'house');
@@ -43,7 +43,7 @@ test('AC1: apartment and house samples run the same pipeline with the AI; differ
     assert.ok(fh.includes('septic') && !fa.includes('septic'));
     assert.equal(ai.calls.length, 2, 'one AI call per analysis');
     assert.equal((await a.call('GET', '/api/account?action=portfolio')).json.entries.length, 2, 'both in the owner portfolio');
-    assert.equal([...w.storage.objects.keys()].filter((k) => /\/materials\//.test(k)).length, 9, 'originals in the private object store');
+    assert.equal([...w.storage.objects.keys()].filter((k) => /\/materials\//.test(k)).length, 14, 'originals in the private object store (incl. 5 example photos)');
   } finally { await w.close(); }
 });
 
@@ -146,7 +146,7 @@ test('AC6: another user cannot list, add to or re-analyse A\'s case; unauthentic
     assert.equal((await analyze(b, [{ kind: 'text', text: 'Stan 50 m2' }], id)).status, 404);
     assert.equal((await analyze(b, [], id)).status, 404);
     assert.equal((await fetch(`${w.base()}/api/materials?case_id=${id}`)).status, 401);
-    assert.equal((await a.call('GET', `/api/materials?case_id=${id}`)).json.materials.length, 4);
+    assert.equal((await a.call('GET', `/api/materials?case_id=${id}`)).json.materials.length, 9, '4 texts + 5 example photos');
     assert.equal((await w.pool.query("select count(*) as n from case_events where event_type = 'intake.analyzed'")).rows[0].n, 1);
   } finally { await w.close(); }
 });

@@ -193,17 +193,17 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
       const conf = (body.confirmation && typeof body.confirmation === 'object' ? body.confirmation : {}) as { terms_version?: unknown; fictional?: unknown };
       const confirmed = conf.terms_version === TERMS_VERSION;
       const fictional = conf.fictional === true || body.fictional_confirmed === true;
-      const ownMaterials = prepared.some((m) => m.kind !== 'sample');
+      const ownMaterials = prepared.some((m) => m.kind !== 'sample' && !m.sourceId.startsWith('sample-'));
       // K-021: «Будем уточнять» adds the user's extra information to the case ONCE (server-enforced).
       const clarification = body.clarification === true;
       if (clarification && !caseId) throw new ValidationError('a clarification needs case_id');
       if (clarification && cases0.countEvents && (await cases0.countEvents(caseId!, 'analysis.clarified')) >= 1) return send(res, 409, { error: 'already_clarified' });
       if (!who.admin && (owner || ownMaterials) && !confirmed) return send(res, 400, { error: 'confirmation_required', terms_version: TERMS_VERSION });
-      if (deps.fictionalOnly?.() && !who.admin && !fictional && prepared.some((m) => m.kind !== 'sample')) {
+      if (deps.fictionalOnly?.() && !who.admin && !fictional && prepared.some((m) => m.kind !== 'sample' && !m.sourceId.startsWith('sample-'))) {
         return send(res, 400, { error: 'fictional_confirmation_required' });
       }
       const storage = deps.storage();
-      if (!storage && prepared.some((m) => m.kind === 'pdf' || m.kind === 'image')) return send(res, 503, { error: 'storage_unavailable' });
+      if (!storage && prepared.some((m) => (m.kind === 'pdf' || m.kind === 'image') && !m.sourceId.startsWith('sample-'))) return send(res, 503, { error: 'storage_unavailable' });
 
       const cases = deps.cases();
       const previous = caseId ? sourcesFromOverview(await cases.getOverview(caseId)) : [];

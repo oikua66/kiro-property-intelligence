@@ -2,7 +2,7 @@ import { understand } from './classify';
 import { statusForSource } from './extract';
 import {
   AIAnalysisUnavailableError, type AIAnalysisProvider, type AIFinding, type AIFindings, type AIQuestion, type CardItem, type CardPrice, type Citation, type Claim,
-  type EngineerTalk, type FieldName, type ObjectCard,
+  type CardFact, type EngineerTalk, type FieldName, type ObjectCard,
   type IntakeSourceInput, type IntakeSourceRecord,
 } from './types';
 
@@ -65,12 +65,19 @@ const system = (lang: string) => [
   'Answer with ONE JSON object only:',
   '{"readings":[{"source_id":"...","text":"..."}],',
   ' "claims":[{"field":"...","value":...,"source_id":"...","quote":"..."}],',
-  ' "card":{"location":[{"text":"...","source_id":"...","quote":"..."}],"price":{"amount":0,"currency":"EUR","source_id":"...","quote":"..."},',
-  '         "included":[{"text":"...","source_id":"...","quote":"..."}],"systems":[{"system":"...","text":"...","source_id":"...","quote":"..."}]}}',
-  'card = only what the sources state, each with an exact quote (rule 1): location = district, street area, surroundings, transport or',
+  ' "card":{"title":"...","facts":[{"label":"...","value":"...","citations":[{"source_id":"...","quote":"..."}]}],',
+  '         "location":[{"text":"...","source_id":"...","quote":"..."}],"price":{"amount":0,"currency":"EUR","source_id":"...","quote":"..."},',
+  '         "included":[{"text":"...","source_id":"...","quote":"..."}],"systems":[{"system":"...","text":"...","source_id":"...","quote":"..."}],',
+  '         "photos":[{"source_id":"...","caption":"..."}],"documents":[{"source_id":"...","title":"..."}]}}',
+  'card = a short property listing for a person, only what the sources state, each item with an exact quote (rule 1), no duplicates:',
+  'title = like a listing headline (type, rooms, area, town); facts = the main characteristics as label + value, related facts merged into',
+  'one line (e.g. "Floor": "5th of 5, no lift"; "Condition": "fully renovated"); facts never repeat price, location, included items or',
+  'building services, which have their own lists; every value is translated (e.g. "Centralno grejanje" -> "central heating", "PVC stolarija"',
+  '-> "plastic windows"); photos = a short caption of what each image source shows; documents = a plain title for every other source',
+  '(e.g. "Listing text", "Seller message", "Property register extract"). location = district, street area, surroundings, transport or',
   'amenities nearby; price = the asking price and its currency (ISO code) as written, or null; included = furniture, appliances and',
   `equipment the sources say are included in the sale; systems = building services (system ∈ {${SYSTEMS.join(', ')}}) and what is installed.`,
-  `Write readings in the language of the source. Write card texts in ${LANG_NAME[lang] ?? 'English'} (translate; keep proper names), at most 200 characters each, at most 12 items per list.`,
+  `Write readings in the language of the source. Write ALL card texts (title, labels, values, captions, titles) in ${LANG_NAME[lang] ?? 'English'} (translate; keep proper names and street names), at most 200 characters each, at most 12 items per list.`,
   'Field building_management = who manages the building or its repair fund; mortgages and other encumbrances are not a field.',
 ].join('\n');
 
@@ -307,7 +314,21 @@ export function validateAIOutput(raw: unknown, sources: IntakeSourceInput[]): { 
     const ci = cite(p.source_id, p.quote);
     if (Number.isFinite(amount) && amount > 0 && amount < 1e10 && ci) price = { amount, currency, citations: [ci] }; else rejectedItems++;
   }
-  const card: ObjectCard = { location: stated(co.location), price, included: stated(co.included), systems: stated(co.systems, true) };
+  // facts: label + value, kept with at least one quote found in its source; the status follows the first valid quote's source kind
+  const facts: CardFact[] = (Array.isArray(co.facts) ? co.facts : []).slice(0, 16).flatMap((x) => {
+    const r = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
+    const label = clip(r.label, 60), val = clip(r.value, 160), cs = citations(r.citations);
+    if (!label || !val || !cs.length) { rejectedItems++; return []; }
+    return [{ label, value: val, status: statusForSource(byId.get(cs[0].sourceId)!.s.kind) as CardFact['status'], citations: cs }];
+  });
+  // captions and document titles name a source; no quote is needed, the source must exist
+  const named = (v: unknown, key: 'caption' | 'title') => (Array.isArray(v) ? v : []).slice(0, 30).flatMap((x) => {
+    const r = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
+    const id = typeof r.source_id === 'string' && sources.some((s) => s.id === r.source_id) ? r.source_id : null, t = clip(r[key], 80);
+    return id && t ? [{ sourceId: id, text: t }] : [];
+  });
+  const card: ObjectCard = { title: clip(co.title, 120) || undefined, facts, location: stated(co.location), price, included: stated(co.included), systems: stated(co.systems, true),
+    photos: named(co.photos, 'caption'), documents: named(co.documents, 'title') };
   return { readings, claims, card, findings: { risks: items('risks', 'title'), sellerQuestions: questions, directions: items('directions', 'title'), rejected: { claims: rejectedClaims, items: rejectedItems } } };
 }
 

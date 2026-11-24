@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { DEMO_FIXTURES } from '../../fixtures/intake/demo-properties';
+import { DEMO_PHOTOS } from '../../fixtures/intake/demo-photos';
 import { detectImage } from '../inspection-case/evidence/image';
 import { PayloadTooLargeError, UnsupportedMediaError, ValidationError } from '../inspection-case/types';
 import { extractPdfText } from '../property-intake/pdf-text';
@@ -91,6 +92,14 @@ export function prepareMaterials(raw: unknown): PreparedMaterial[] {
           mime: 'application/json', ext: 'json', bytes, sha256: sha(bytes), extraction: link ? 'not_supported' : 'text',
           note: link ? 'Fictional prepared link: kept, not fetched.' : 'Fictional prepared material, processed like any other material.', sourceClass: classOfSourceKind(s.kind),
           source: { ...s, id: `sample-${m.sample}-${s.id}`.slice(0, 40) } });
+      }
+      // K-021: the prepared example also has photos; they go through the normal photo path (stored privately, read by the AI)
+      for (const p of DEMO_PHOTOS[m.sample as 'apartment' | 'house'] ?? []) {
+        const bytes = Buffer.from(p.base64, 'base64');
+        const sid = `sample-${m.sample}-${p.id}`.slice(0, 40);
+        out.push({ id: randomUUID(), sourceId: sid, kind: 'image', role: 'listing', label: p.label, mime: p.mime, ext: 'jpg', bytes, sha256: sha(bytes), extraction: 'not_analysed',
+          note: 'Fictional prepared photo, processed like any uploaded photo.', sourceClass: 'public',
+          source: { id: sid, kind: 'document', label: p.label, reference: `sample:${p.id}`, media: { mime: p.mime, base64: p.base64 } } });
       }
       return;
     }

@@ -104,7 +104,12 @@ export interface AIQuestion { text: string; why: string; status: 'inferred' | 'u
 /** K-021 object card: what the materials state, each item with a quote found in its source. */
 export interface CardItem { text: string; citations: Citation[]; system?: string }
 export interface CardPrice { amount: number; currency: string | null; citations: Citation[] }
-export interface ObjectCard { location: CardItem[]; price: CardPrice | null; included: CardItem[]; systems: CardItem[] }
+export interface CardFact { label: string; value: string; status: 'confirmed' | 'reported' | 'inferred'; citations: Citation[] }
+export interface ObjectCard {
+  title?: string; facts?: CardFact[]; location: CardItem[]; price: CardPrice | null; included: CardItem[]; systems: CardItem[];
+  /** captions of photo sources and plain titles of the other sources, in the session language (names only) */
+  photos?: Array<{ sourceId: string; text: string }>; documents?: Array<{ sourceId: string; text: string }>;
+}
 /** K-021 the Little Engineer's plain-language talk after «Analyse» (AI reasoning over stored data; never an inspection). */
 export interface EngineerTalk {
   version: string; lang: string; generatedAt: string; clarified: boolean;
