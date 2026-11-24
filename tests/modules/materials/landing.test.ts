@@ -78,7 +78,7 @@ test('A4: «Try a ready example» runs the normal intake with the sample and the
   (p.d.querySelector('[data-start=demo]') as HTMLElement).click();
   await p.until(() => !!p.d.querySelector('[data-card=identity]'), 'K-021: the object card of the demo');
   const c = p.calls.find((x) => x.line === 'POST /api/materials?action=analyze')!;
-  assert.deepEqual(c.body.materials.map((m: any) => [m.kind, m.sample]), [['sample', 'apartment']]);
+  assert.deepEqual(c.body.materials.map((m: any) => [m.kind, m.sample]), [['sample', 'demo']]);
   assert.equal(c.body.display_lang, 'ru');
   assert.equal(c.headers.get('x-case-token'), null);
   assert.match(p.w.localStorage.getItem('yle.v1'), /guest-case-token/, 'the guest keeps the case token of this case only');

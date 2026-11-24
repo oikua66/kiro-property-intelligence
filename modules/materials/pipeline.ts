@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { DEMO_FIXTURES } from '../../fixtures/intake/demo-properties';
 import { DEMO_PHOTOS } from '../../fixtures/intake/demo-photos';
+import { DEMO_HOUSE_DOCS, DEMO_HOUSE_PHOTOS, DEMO_HOUSE_TEXTS } from '../../fixtures/intake/demo-house';
 import { detectImage } from '../inspection-case/evidence/image';
 import { PayloadTooLargeError, UnsupportedMediaError, ValidationError } from '../inspection-case/types';
 import { extractPdfText } from '../property-intake/pdf-text';
@@ -83,7 +84,7 @@ export function prepareMaterials(raw: unknown): PreparedMaterial[] {
       return;
     }
     if (m.kind === 'sample') {
-      const set = m.sample === 'apartment' || m.sample === 'house' ? DEMO_FIXTURES[m.sample] : null;
+      const set = m.sample === 'apartment' || m.sample === 'house' ? DEMO_FIXTURES[m.sample] : m.sample === 'demo' ? DEMO_HOUSE_TEXTS : null;
       if (!set) throw new ValidationError(`${n}: unknown sample set`);
       for (const s of set) {
         const bytes = Buffer.from(JSON.stringify(s), 'utf8');
@@ -94,6 +95,23 @@ export function prepareMaterials(raw: unknown): PreparedMaterial[] {
           source: { ...s, id: `sample-${m.sample}-${s.id}`.slice(0, 40) } });
       }
       // K-021: the prepared example also has photos; they go through the normal photo path (stored privately, read by the AI)
+      // K-022: the demo house — licensed photos and a fictional plan/cadastre extract as PDF documents
+      if (m.sample === 'demo') {
+        for (const p of DEMO_HOUSE_PHOTOS) {
+          const bytes = Buffer.from(p.base64, 'base64'), sid = `sample-demo-${p.id}`.slice(0, 40);
+          out.push({ id: randomUUID(), sourceId: sid, kind: 'image', role: 'listing', label: p.label, mime: 'image/jpeg', ext: 'jpg', bytes, sha256: sha(bytes), extraction: 'not_analysed',
+            note: p.credit ? `Photo: ${p.credit}` : 'Fictional prepared drawing.', sourceClass: 'public',
+            source: { id: sid, kind: 'document', label: p.label, reference: `sample:${p.id}`, media: { mime: 'image/jpeg', base64: p.base64 } } });
+        }
+        for (const p of DEMO_HOUSE_DOCS) {
+          const bytes = Buffer.from(p.base64, 'base64'), sid = `sample-demo-${p.id}`.slice(0, 40), r = extractPdfText(bytes), ok = r.status === 'extracted';
+          out.push({ id: randomUUID(), sourceId: sid, kind: 'pdf', role: p.id === 'cadastre-pdf' ? 'official' : 'seller', label: p.label, mime: 'application/pdf', ext: 'pdf', bytes, sha256: sha(bytes),
+            extraction: r.status, note: 'Fictional prepared document.', sourceClass: 'public',
+            source: ok ? { id: sid, kind: p.id === 'cadastre-pdf' ? 'official_record' : 'seller_statement', label: p.label, text: r.text, reference: `sample:${p.id}`, media: { mime: 'application/pdf', base64: p.base64 } }
+              : { id: sid, kind: 'document', label: p.label, reference: `sample:${p.id}`, media: { mime: 'application/pdf', base64: p.base64 } } });
+        }
+        return;
+      }
       for (const p of DEMO_PHOTOS[m.sample as 'apartment' | 'house'] ?? []) {
         const bytes = Buffer.from(p.base64, 'base64');
         const sid = `sample-${m.sample}-${p.id}`.slice(0, 40);
