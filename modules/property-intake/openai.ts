@@ -1,4 +1,5 @@
 import { understand } from './classify';
+import { localizeFields } from './localize';
 import { statusForSource } from './extract';
 import {
   AIAnalysisUnavailableError, type AIAnalysisProvider, type AIFinding, type AIFindings, type AIQuestion, type CardItem, type CardPrice, type Citation, type Claim,
@@ -132,6 +133,18 @@ const assessSystem = (lang: string, clarify: boolean) => [
   `Write EVERYTHING (talk, risks, questions, directions) in ${LANG_NAME[lang] ?? 'English'}; translate every value; keep proper names in that language's script. summary at most 300 characters, talk items at most 220, plan items at most 300, at most 12 plan items per list.`,
 ].join('\n');
 
+type Ref = { get: () => string; set: (v: string) => void };
+const ref = <T extends object>(o: T, k: keyof T): Ref => ({ get: () => String(o[k] ?? ''), set: (v) => { (o as Record<string, unknown>)[k as string] = v; } });
+const arrRefs = (a: string[]): Ref[] => a.map((_, i) => ({ get: () => a[i], set: (v) => { a[i] = v; } }));
+function cardRefs(c: ObjectCard): Ref[] {
+  return [...(c.title ? [ref(c, 'title')] : []), ...(c.facts ?? []).flatMap((f) => [ref(f, 'label'), ref(f, 'value')]),
+    ...[...c.location, ...c.included, ...c.systems].map((x) => ref(x, 'text')), ...(c.photos ?? []).map((x) => ref(x, 'text'))];
+}
+function talkRefs(t: EngineerTalk): Ref[] { return [ref(t, 'summary'), ...arrRefs(t.liked), ...arrRefs(t.doubts), ...arrRefs(t.cleared)]; }
+function findingRefs(f: AIFindings): Ref[] {
+  return [...f.risks, ...f.directions].flatMap((x) => [ref(x, 'title'), ref(x, 'why')]).concat(f.sellerQuestions.flatMap((q) => [ref(q, 'text'), ref(q, 'why')]));
+}
+
 export interface OpenAIAnalysisOptions {
   apiKey: string;
   model?: string;
@@ -203,6 +216,7 @@ export class OpenAIAnalysisProvider implements AIAnalysisProvider {
       return rec;
     });
     // K-021: the extraction call never produces a plan; anything of that kind in the answer is dropped.
+    if (usable.length) await localizeFields((a, b, c) => this.call(a, b, c), opts.lang ?? 'en', cardRefs(out.card)); // Multilingual Steering
     const findings: AIFindings = { risks: [], sellerQuestions: [], directions: [], card: out.card, rejected: out.findings.rejected };
     return { records, understanding: understand(out.claims, this.now()), findings, model: this.model };
   }
@@ -227,7 +241,9 @@ export class OpenAIAnalysisProvider implements AIAnalysisProvider {
     const issues = lines(t.issues).length ? lines(t.issues) : [...lines(t.doubts), ...lines(t.unknown)];
     const talk: EngineerTalk = { version: ASSESS_PROMPT_VERSION, lang, generatedAt: this.now().toISOString(), clarified: !!opts.clarify,
       summary, liked: lines(t.liked).slice(0, 3), doubts: issues.slice(0, 5), unknown: [], kit: [], cleared: opts.clarify ? lines(t.cleared).slice(0, 3) : [] };
-    return { findings: { ...out.findings, card: undefined, assessedAt: talk.generatedAt }, talk };
+    const findings: AIFindings = { ...out.findings, card: undefined, assessedAt: talk.generatedAt };
+    await localizeFields((a, b, c) => this.call(a, b, c), lang, [...talkRefs(talk), ...findingRefs(findings)]); // Multilingual Steering
+    return { findings, talk };
   }
 
   /** One JSON-mode chat call. The answer body is never logged or copied into errors. */

@@ -1,5 +1,6 @@
 import { LANG_NAME, type OpenAIAnalysisProvider } from '../property-intake/openai';
 import { AIAnalysisUnavailableError, type FreeOverview } from '../property-intake/types';
+import { localizeFields } from '../property-intake/localize';
 import type { CaseAggregate } from '../inspection-case/types';
 
 /**
@@ -63,10 +64,15 @@ export async function generateAIDraft(ai: OpenAIAnalysisProvider, agg: CaseAggre
   const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const summary = clip(o.summary, 800);
   if (!summary) throw new AIAnalysisUnavailableError('AI report draft without a summary');
-  return {
+  const d: AIReportDraft = {
     version: AI_DRAFT_VERSION, model: ai.model, lang, generatedAt: now.toISOString(), summary,
     established: list(o.established), contradictions: list(o.contradictions), risks: list(o.risks), unknowns: list(o.unknowns), nextSteps: list(o.next_steps),
   };
+  // Multilingual Steering: wrong-language texts are translated in one small extra call
+  const lists = [d.established, d.contradictions, d.risks, d.unknowns, d.nextSteps];
+  const refs = [{ get: () => d.summary, set: (v: string) => { d.summary = v; } }, ...lists.flatMap((a) => a.map((_, i) => ({ get: () => a[i], set: (v: string) => { a[i] = v; } })))];
+  await localizeFields((a, b, c) => ai.call(a, b, c), lang, refs);
+  return d;
 }
 
 /** Newest stored draft of a case (event `report.ai_draft`), or null. */

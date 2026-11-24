@@ -47,8 +47,8 @@ test('A1/A2: the site opens on the welcome page — greeting, what/who/how/resul
     const p = open({ lang });
     await p.until(() => !!p.d.querySelector('[data-ln=actions]'), lang);
     assert.match(p.d.querySelector('[data-ln=hello]')!.textContent!, hello[lang], lang + ': greeting');
-    assert.equal(p.d.querySelectorAll('[data-ln=about] h3').length, 4, lang + ': what, who, how, result');
-    assert.equal(p.d.querySelectorAll('.ln-steps li').length, 8, lang + ': the 8 steps of the scenario');
+    assert.equal(p.d.querySelectorAll('[data-ln=about] h3').length, 1, lang + ': one question headline (owner text 2026-11-24)');
+    assert.ok(p.d.querySelector('[data-ln=about] .ln-motto')!.textContent!.length > 20, lang + ': motto');
     assert.equal(p.d.querySelectorAll('input[type=email],[data-acct=signin]').length, 0, lang + ': no e-mail before getting to know the program');
     assert.ok(p.d.querySelector('main .say svg'), lang + ': the character next to the greeting');
     assert.match(p.d.querySelector('main .say svg')!.outerHTML, /M74 160Q50 150 46 124/, lang + ': greet pose (waving arm of design/character/little-engineer-greet.svg)');

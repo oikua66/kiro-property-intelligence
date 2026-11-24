@@ -66,6 +66,8 @@ export function fakeAI(): FakeAI {
     calls: [], mode: 'ok',
     fetch: (async (url: string, init: RequestInit) => {
       const body = JSON.parse(String(init.body));
+      // K-022 language guard: answered with the same strings and not counted, so call counts stay those of the main calls
+      if (/^Translate every string/.test(body.messages[0].content)) return new Response(JSON.stringify({ choices: [{ message: { content: body.messages[1].content } }] }), { status: 200, headers: { 'content-type': 'application/json' } });
       f.calls.push({ url, auth: String((init.headers as any).authorization), body });
       if (f.mode === 'timeout') { const e = new Error('aborted'); e.name = 'AbortError'; throw e; }
       if (f.mode === 'http500') return new Response('{"error":{"message":"echo of input text"}}', { status: 500 });
