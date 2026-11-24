@@ -1,0 +1,370 @@
+{
+  "app": "https://kiro-property-intelligence.vercel.app",
+  "at": "2026-11-24T08:10:48.573Z",
+  "card": {
+    "title": "Квартира, 54 м², Novi Sad, Serbia",
+    "location": "Novi Sad, Serbia",
+    "card": {
+      "location": [
+        {
+          "text": "Нови Сад, микрорајон Liman",
+          "citations": [
+            {
+              "sourceId": "sample-apartment-listing",
+              "quote": "Novi Sad, Liman"
+            }
+          ]
+        },
+        {
+          "text": "стамбена зграда, 5. спрат од 5",
+          "citations": [
+            {
+              "sourceId": "sample-apartment-listing",
+              "quote": "5. sprat od 5"
+            }
+          ]
+        },
+        {
+          "text": "постоји управник зграде",
+          "citations": [
+            {
+              "sourceId": "sample-apartment-seller",
+              "quote": "Upravnik zgrade postoji."
+            }
+          ]
+        }
+      ],
+      "price": {
+        "amount": 89000,
+        "currency": "EUR",
+        "citations": [
+          {
+            "sourceId": "sample-apartment-listing",
+            "quote": "Cena 89.000 EUR."
+          }
+        ]
+      },
+      "included": [],
+      "systems": [
+        {
+          "text": "централизовано (centralno) греење",
+          "citations": [
+            {
+              "sourceId": "sample-apartment-listing",
+              "quote": "Centralno grejanje"
+            }
+          ],
+          "system": "heating"
+        },
+        {
+          "text": "централизовано (centralno) греење",
+          "citations": [
+            {
+              "sourceId": "sample-apartment-seller",
+              "quote": "Grejanje je centralno grejanje."
+            }
+          ],
+          "system": "heating"
+        },
+        {
+          "text": "PVC столарија (прозори)",
+          "citations": [
+            {
+              "sourceId": "sample-apartment-listing",
+              "quote": "PVC stolarija"
+            }
+          ],
+          "system": "other"
+        }
+      ]
+    },
+    "facts": [
+      "Жилая площадь: 54 м²",
+      "Возраст около 48 лет, если указанный год 1978 верен. (вывод)",
+      "Квартира на последнем этаже: прямо над ней крыша дома. (вывод)"
+    ]
+  },
+  "talk": {
+    "version": "assess-ai-v0.1",
+    "lang": "ru",
+    "generatedAt": "2026-11-24T08:11:52.893Z",
+    "clarified": false,
+    "summary": "Коротко: в материалах указана квартира на Лиману, верхний, 5-й этаж, площадь либо 54, либо 58 м², заявлена централизация отопления и «комплектная» реновация. Перед визитом надо проверить расхождения по площади и числу комнат и уточнить документы.",
+    "liked": [
+      "В объявлении указано «Stan je kompletno renoviran» — возможно, много работ уже сделано (источник: Listing text).",
+      "Указано «PVC stolarija» — пластиковые окна могут быть заменены (источник: Listing text).",
+      "Есть упоминание о центральном отоплении — система уже указана в материалах (источник: Listing text).",
+      "Присутствует информация «Upravnik zgrade postoji.» — есть управленец дома (источник: Seller message)."
+    ],
+    "doubts": [
+      "Площадь: 58 m2 в объявлении против 54 m2 в выписке — нужно уточнить, возможно, опечатка или разные методы измерения.",
+      "Число комнат: «2 sobe» в тексте объявления vs «\"rooms\":3» в полях агента — несоответствие.",
+      "Верхний этаж/кровля: указано «5. sprat od 5» — это верхний этаж, значит кровля прямо над квартирой, что требует проверки на герметичность."
+    ],
+    "unknown": [
+      "Наличие энерго‑сертификата не указано — нужно спросить и посмотреть (ask).",
+      "Полная комплектация и список включённого в цену оборудования неизвестны — нужно уточнить (check).",
+      "Права и узаконенность пристроек/перепланировок и наличие всех разрешений не установлены — проверить документы (check)."
+    ],
+    "kit": [
+      "Отопление: «Centralno grejanje» (источник: Listing text; Seller message).",
+      "Окна: «PVC stolarija» (источник: Listing text).",
+      "Балкон/терраса: «terasa» / «terasa» упомянута в объявлении (источник: Listing text).",
+      "Управление домом: «Upravnik zgrade postoji.» (источник: Seller message).",
+      "Лифт: «zgrada bez lifta» указано в объявлении — лифта может не быть (источник: Listing text)."
+    ],
+    "cleared": []
+  },
+  "clarifiedTalk": {
+    "version": "assess-ai-v0.1",
+    "lang": "ru",
+    "generatedAt": "2026-11-24T08:13:04.270Z",
+    "clarified": true,
+    "summary": "Коротко: материалы описывают квартиру в Нови Саде, Лиман, верхний — 5-й этаж, площадь указана как 54 m² (в выписке) или 58 m² (в объявлении), заявлено центральное отопление и PVC окна; в объявлении говорится о «комплектной реновации». Перед визитом надо прояснить расхождения по площади и числу комнат, а также посмотреть документы на отопление и перепланировки.",
+    "liked": [
+      "В объявлении указано «Stan je kompletno renoviran» — возможно, много работ уже сделано (источник: Listing text).",
+      "Указано «PVC stolarija» — пластиковые окна могли быть заменены (источник: Listing text).",
+      "Упоминание «Centralno grejanje» — отопительная система названа (источник: Listing text).",
+      "Сообщено «Upravnik zgrade postoji.» — есть управленец дома (источник: Seller message)."
+    ],
+    "doubts": [
+      "Площадь: «58 m2» в объявлении против «površina 54 m2» в выписке — расхождение (источники: Listing text; Property register extract).",
+      "Число комнат: «2 sobe» в объявлении vs «\\\"rooms\\\":3» в полях агента — несоответствие (источники: Listing text; Agent listing fields).",
+      "В объявлении «5. sprat od 5» — это верхний этаж, значит кровля прямо над квартирой; требует проверки (источник: Listing text).",
+      "Заявлена «kompletno renoviran» — нужно уточнить, какие работы выполнены и есть ли документы/гарантии (источник: Listing text)."
+    ],
+    "unknown": [
+      "Есть ли энергетический сертификат? (ask) — не указано в материалах.",
+      "Какие точные приборы и мебель включены в цену кроме кухни и стиралки? (check) — перечисление неполное.",
+      "Есть ли сервисные бумаги на центральное отопление и кто оплачивает grejanje? (ask/check) — материалы только утверждают «Centralno grejanje».",
+      "Законны ли перепланировки и есть ли građevinska dozvola/upotrebna? (check) — не указано в документах."
+    ],
+    "kit": [
+      "Отопление: «Centralno grejanje» упомянуто в объявлении и у продавца — возможная централизованная система (источники: Listing text; Seller message).",
+      "Окна: «PVC stolarija» указано в объявлении — пластиковые окна, вероятно установлены (источник: Listing text).",
+      "В цену включено: «кухня и стиральная машина» — упомянуто агентом/продавцом (источник: m-c6f837c1)."
+    ],
+    "cleared": [
+      "Стало яснее: в выписке зарегистрирована площадь 54 m2 («površina 54 m2») — это официальная запись (источник: Property register extract).",
+      "Остаётся открытым: фактическая жилая площадь и количество комнат — объявление и поля агента дают 58 m2/2 sobe и 58 m2/3 комнаты соответственно; требуется уточнение (источники: Listing text; Agent listing fields).",
+      "Стало яснее: в объявлении явно указано, что здание «bez lifta» и этаж 5/5 — лифта возможно нет (источник: Listing text); всё ещё нужно подтвердить на месте."
+    ]
+  },
+  "cardAfter": {
+    "price": {
+      "amount": 89000,
+      "currency": "EUR",
+      "citations": [
+        {
+          "quote": "Cena 89.000 EUR.",
+          "sourceId": "sample-apartment-listing"
+        }
+      ]
+    },
+    "systems": [
+      {
+        "text": "Centralno grejanje",
+        "system": "heating",
+        "citations": [
+          {
+            "quote": "Centralno grejanje",
+            "sourceId": "sample-apartment-listing"
+          }
+        ]
+      },
+      {
+        "text": "PVC stolarija",
+        "system": "other",
+        "citations": [
+          {
+            "quote": "PVC stolarija",
+            "sourceId": "sample-apartment-listing"
+          }
+        ]
+      }
+    ],
+    "included": [
+      {
+        "text": "кухня и стиральная машина",
+        "citations": [
+          {
+            "quote": "квартира продаётся с кухней и стиральной машиной",
+            "sourceId": "m-c6f837c1"
+          }
+        ]
+      }
+    ],
+    "location": [
+      {
+        "text": "Novi Sad, район Liman",
+        "citations": [
+          {
+            "quote": "Novi Sad, Liman",
+            "sourceId": "sample-apartment-listing"
+          }
+        ]
+      },
+      {
+        "text": "5-й этаж из 5",
+        "citations": [
+          {
+            "quote": "5. sprat od 5",
+            "sourceId": "sample-apartment-listing"
+          }
+        ]
+      }
+    ]
+  },
+  "ownCard": {
+    "location": [
+      {
+        "text": "Novi Sad, Liman 3, рядом с парком и Дунаем",
+        "citations": [
+          {
+            "sourceId": "m-dbf444ce",
+            "quote": "Novi Sad, Liman 3, blizu parka i Dunava"
+          }
+        ]
+      }
+    ],
+    "price": {
+      "amount": 128000,
+      "currency": "EUR",
+      "citations": [
+        {
+          "sourceId": "m-dbf444ce",
+          "quote": "Cena 128.000 EUR"
+        }
+      ]
+    },
+    "included": [
+      {
+        "text": "кухня (меблирована)",
+        "citations": [
+          {
+            "sourceId": "m-dbf444ce",
+            "quote": "nameštena kuhinja"
+          }
+        ]
+      },
+      {
+        "text": "кондиционер",
+        "citations": [
+          {
+            "sourceId": "m-dbf444ce",
+            "quote": "klima uređaj"
+          }
+        ]
+      }
+    ],
+    "systems": [
+      {
+        "text": "Centralno grejanje",
+        "citations": [
+          {
+            "sourceId": "m-dbf444ce",
+            "quote": "Centralno grejanje"
+          }
+        ],
+        "system": "heating"
+      },
+      {
+        "text": "optički internet",
+        "citations": [
+          {
+            "sourceId": "m-dbf444ce",
+            "quote": "optički internet"
+          }
+        ],
+        "system": "internet"
+      }
+    ]
+  },
+  "results": [
+    [
+      "demo: case created as a guest",
+      true,
+      "201 in 29 s"
+    ],
+    [
+      "call 1: extraction only, no plan",
+      true,
+      "plan items 0"
+    ],
+    [
+      "call 1: AI used",
+      true,
+      "used"
+    ],
+    [
+      "card: facts present",
+      true,
+      "3 facts"
+    ],
+    [
+      "«Analyse»: talk returned",
+      true,
+      "201 in 36 s"
+    ],
+    [
+      "talk: sections",
+      true,
+      "liked 4, doubts 3, unknown 3, kit 5"
+    ],
+    [
+      "talk: no model names or ids",
+      true,
+      ""
+    ],
+    [
+      "call 2: plan stored",
+      true,
+      "8 / 9 / 6"
+    ],
+    [
+      "clarification: accepted once",
+      true,
+      "200 in 29 s"
+    ],
+    [
+      "clarification: second refused",
+      true,
+      "409"
+    ],
+    [
+      "«what became clearer»",
+      true,
+      "201 in 42 s, 3 items"
+    ],
+    [
+      "isolation: «Analyse» without the token refused",
+      true,
+      "401"
+    ],
+    [
+      "own text + photo: card created",
+      true,
+      "201 in 24 s"
+    ],
+    [
+      "own card: price and currency",
+      true,
+      "{\"amount\":128000,\"currency\":\"EUR\",\"citations\":[{\"sourceId\":\"m-dbf444ce\",\"quote\":\"Cena 128.000 EUR\"}]}"
+    ],
+    [
+      "own card: included and systems",
+      true,
+      "included 2, systems 2"
+    ],
+    [
+      "photo viewable with its case token",
+      false,
+      "404 21 bytes"
+    ],
+    [
+      "photo not viewable with another case token",
+      true,
+      "404"
+    ]
+  ]
+}

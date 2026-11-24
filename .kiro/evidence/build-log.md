@@ -272,3 +272,6 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 ## K-021 First screens and the dialogue with the Little Engineer (agent-written, 2026-11-24)
 
 - Base SHA `bfebd8a` (`main`). Spec `.kiro/specs/k021-first-screens/`. Run note `.kiro/evidence/runs/K-021/RUN.md`.
+- Production `dpl_6pgCvdLrsnnwzzGscjAqw9zTBW4d`. Live API (guest, real AI): card → «Анализировать» → talk → one clarification (200, then 409) → «what became clearer»: 16/17; result `.kiro/evidence/runs/K-021/first-screens.json`.
+- Storage check in the build log: Production prefix `kiro-property-intelligence/production/` → put `AccessDenied (403)`; the same key on `kiro-property-intelligence/development/` (Preview build) → put/get/delete ok. The OVH key policy does not cover the Production prefix.
+- Correction (agent-written): the K-018 note of 2026-11-22 "This proves put and get under the Production prefix" was wrong. That run proved that the AI read the uploaded files; the originals were not stored (material status `failed`). The earlier record is kept as written.
