@@ -1,3 +1,4 @@
+import { buildSummaryDoc, renderSummaryHtml, renderSummaryPdf } from './summary';
 import { rlsRequestScope } from '../storage/rls';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { UUID_RE } from '../inspection-case/auth';
@@ -107,6 +108,19 @@ export function createReportHandler(deps: ReportDeps) {
       if (!['html', 'pdf', 'json'].includes(format)) return json(res, 400, { error: 'format must be html, pdf or json' });
       if (format === 'pdf' && !PDF_LANGS.includes(lang)) return json(res, 422, { error: 'PDF is available in English only for now' });
 
+      // K-024: the main document is the short report (HTML and PDF carry the same results). `full=1` keeps the long protocol.
+      if ((format === 'html' || format === 'pdf') && url.searchParams.get('full') !== '1') {
+        const cases = deps.cases();
+        const agg = await cases.getCase(id);
+        if (!agg) return json(res, 404, { error: 'not found' });
+        const doc = buildSummaryDoc(agg, await cases.getOverview(id), lang, deps.now?.() ?? new Date());
+        const short = `report-${id.slice(0, 8)}`;
+        if (format === 'pdf') return send(res, 200, 'application/pdf', await renderSummaryPdf(doc), { 'content-disposition': `attachment; filename="${short}.pdf"` });
+        return send(res, 200, 'text/html; charset=utf-8', renderSummaryHtml(doc), {
+          'content-security-policy': "default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          'content-disposition': `inline; filename="${short}.html"`,
+        });
+      }
       const snap = await service.snapshot(id, lang);
       const name = `protocol-${snap.caseRef.shortRef}-${snap.snapshotId}`;
       if (format === 'json') return json(res, 200, { ...snap, photos: snap.photos.map(({ data: _data, ...p }) => p) });

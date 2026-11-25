@@ -224,3 +224,18 @@ export async function pollSpecialists(cases: CaseRepository, caseId: string, rt:
   }
   return out;
 }
+
+/** Finished specialist conclusions of a case, read from the stored events only (no network). Used by the report. */
+export function storedSpecialists(ev: CaseEvent[], lang: string): SpecialistStatus[] {
+  const all = jobsOf(ev);
+  const out: SpecialistStatus[] = [];
+  for (const k of ORDER) {
+    const j = [...all].reverse().find((x) => x.specialist === k);
+    if (!j) continue;
+    const found = [...ev].reverse().find((e) => e.eventType === 'specialist.finding' && pl(e).jobKey === j.jobKey);
+    if (!found) continue;
+    const p = pl(found) as { reason: string; result: Record<string, unknown> };
+    out.push({ specialist: k, state: 'done', reason: p.reason, summary: str(p.result.summary), view: toView(p.result), fields: fieldsFor(k, lang), example: false, dataSource: latestData(ev, k)?.source });
+  }
+  return out;
+}

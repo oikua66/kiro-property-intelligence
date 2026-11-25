@@ -1,0 +1,225 @@
+// K-024: the main report (2-3 pages): «Preliminary assessment of the property» or, after a visit, the inspection report.
+// One document model, rendered to HTML and PDF, so both carry the same results in the chosen language. Internal analytics
+// (full checklist, evidence structure, model names) are not exported here.
+import { createRequire } from 'node:module';
+import PDFDocument from 'pdfkit';
+import { escapeHtml as esc } from '../renderer/html';
+import { stripControls, visualRunsRtl } from './bidi';
+import { latestDraft } from './ai-draft';
+import type { CaseAggregate } from '../inspection-case/types';
+import type { EngineerTalk, FreeOverview } from '../property-intake/types';
+import { storedSpecialists } from '../specialists';
+import type { ReportLang } from './types';
+
+type Lg = ReportLang;
+export interface SpecBlock {
+  name: string; reason: string; key?: { label: string; value: string }; cmp?: { label: string; unit?: string; a: { label: string; value: number }; b: { label: string; value: number } };
+  text: string; rec?: string; note?: string; needs: string[];
+}
+export type Block =
+  | { t: 'h'; text: string }
+  | { t: 'p'; text: string; muted?: boolean }
+  | { t: 'ul'; items: string[] }
+  | { t: 'kv'; rows: Array<[string, string]> }
+  | { t: 'spec'; spec: SpecBlock };
+export interface SummaryDoc { lang: Lg; dir: 'ltr' | 'rtl'; title: string; subtitle: string; blocks: Block[]; disclaimer: string; footer: string }
+
+const L: Record<Lg, Record<string, string>> = {
+  en: { prelim: 'Preliminary assessment of the property', report: 'Property inspection report', s1: 'The property and the price', s2: 'The Little Engineer’s overall view', s3: 'Main problems and contradictions', s4: 'What the specialists found', s5: 'What is still unknown', s7: 'Before you buy', price: 'Price', where: 'Where', systems: 'Building services', included: 'Included in the sale', seen: 'Seen at the visit', why: 'Why', fict: 'Fictional example data, not measurements.', need: 'To calculate, this is still needed', disc: 'This is a preliminary assessment. It does not find every defect and does not replace an engineer, a lawyer or a notary.', foot: 'Your Little Engineer', spE: 'Energy Efficiency Engineer', spM: 'Moisture Engineer', spL: 'Electrical Engineer', none: 'Nothing to add yet.', date: 'Date' },
+  ru: { prelim: 'Предварительная оценка объекта', report: 'Отчёт об осмотре объекта', s1: 'Объект и цена', s2: 'Общее заключение Маленького инженера', s3: 'Существенные проблемы и противоречия', s4: 'Что нашли специалисты', s5: 'Что пока неизвестно', s7: 'Перед покупкой', price: 'Цена', where: 'Где', systems: 'Инженерные системы', included: 'Входит в продажу', seen: 'Замечено при осмотре', why: 'Зачем', fict: 'Вымышленные данные примера, не измерения.', need: 'Чтобы посчитать, ещё нужно', disc: 'Это предварительная оценка. Она не находит все дефекты и не заменяет инженера, юриста или нотариуса.', foot: 'Твой Маленький инженер', spE: 'Инженер по энергосбережению', spM: 'Инженер по сырости', spL: 'Инженер-электрик', none: 'Пока добавить нечего.', date: 'Дата' },
+  sr: { prelim: 'Preliminarna procena nekretnine', report: 'Izveštaj o pregledu nekretnine', s1: 'Nekretnina i cena', s2: 'Opšti utisak Malog inženjera', s3: 'Glavni problemi i protivrečnosti', s4: 'Šta su stručnjaci utvrdili', s5: 'Šta je još nepoznato', s7: 'Pre kupovine', price: 'Cena', where: 'Gde', systems: 'Instalacije', included: 'Ulazi u prodaju', seen: 'Viđeno na pregledu', why: 'Zašto', fict: 'Izmišljeni podaci primera, ne merenja.', need: 'Da bi se izračunalo, još treba', disc: 'Ovo je preliminarna procena. Ne otkriva sve nedostatke i ne zamenjuje inženjera, advokata ili notara.', foot: 'Tvoj Mali inženjer', spE: 'Inženjer za energetsku efikasnost', spM: 'Inženjer za vlagu', spL: 'Inženjer elektrotehnike', none: 'Za sada nema šta da se doda.', date: 'Datum' },
+  he: { prelim: 'הערכה ראשונית של הנכס', report: 'דוח בדיקת הנכס', s1: 'הנכס והמחיר', s2: 'התרשמות כללית של המהנדס הקטן', s3: 'בעיות עיקריות וסתירות', s4: 'מה מצאו המומחים', s5: 'מה עדיין לא ידוע', s7: 'לפני הקנייה', price: 'מחיר', where: 'איפה', systems: 'מערכות הבניין', included: 'כלול במכירה', seen: 'נראה בביקור', why: 'למה', fict: 'נתוני דוגמה בדויים, לא מדידות.', need: 'כדי לחשב עדיין חסר', disc: 'זו הערכה ראשונית. היא לא מוצאת כל ליקוי ולא מחליפה מהנדס, עורך דין או נוטריון.', foot: 'המהנדס הקטן שלך', spE: 'מהנדס יעילות אנרגטית', spM: 'מהנדס רטיבות', spL: 'מהנדס חשמל', none: 'אין עדיין מה להוסיף.', date: 'תאריך' },
+};
+
+const num = (v: number, lang: Lg): string => { const r = String(Math.round(v * 10) / 10); return lang === 'ru' || lang === 'sr' ? r.replace('.', ',') : r; };
+const ltr = (lang: Lg, t: string): string => (lang === 'he' ? `\u2068${t}\u2069` : t);
+const uniq = (a: string[]): string[] => { const seen = new Set<string>(); return a.map((x) => x.trim()).filter((x) => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())); };
+
+export function buildSummaryDoc(agg: CaseAggregate, ov: FreeOverview | null, lang: Lg, now = new Date()): SummaryDoc {
+  const S = L[lang];
+  const talk: EngineerTalk | null = (() => { const e = [...agg.events].reverse().find((x) => x.eventType === 'analysis.talk'); return (e?.payload as { talk?: EngineerTalk } | undefined)?.talk ?? null; })();
+  const draft = latestDraft(agg);
+  const card = ov?.ai?.card;
+  const sessionId = agg.sessions.length ? agg.sessions[agg.sessions.length - 1].id : null;
+  const visit = agg.checklist.filter((i) => i.sessionId === sessionId);
+  const inspected = visit.some((i) => i.status !== 'not_checked');
+  const blocks: Block[] = [];
+
+  // 1. property and price
+  const rows: Array<[string, string]> = [];
+  if (card?.price) rows.push([S.price, ltr(lang, `${card.price.amount.toLocaleString('en-US').replace(/,/g, ' ')} ${card.price.currency ?? ''}`.trim())]);
+  if (card?.location?.length) rows.push([S.where, uniq(card.location.map((x) => x.text)).join('; ')]);
+  for (const f of card?.facts ?? []) rows.push([f.label, f.value]);
+  if (card?.systems?.length) rows.push([S.systems, uniq(card.systems.map((x) => x.text)).join('; ')]);
+  if (card?.included?.length) rows.push([S.included, uniq(card.included.map((x) => x.text)).join('; ')]);
+  blocks.push({ t: 'h', text: S.s1 });
+  blocks.push({ t: 'p', text: card?.title || ov?.identity.title || '' });
+  if (rows.length) blocks.push({ t: 'kv', rows: rows.slice(0, 14) });
+
+  // 2. overall view
+  blocks.push({ t: 'h', text: S.s2 });
+  blocks.push({ t: 'p', text: talk?.summary || draft?.summary || S.none });
+  if (talk?.liked?.length) blocks.push({ t: 'ul', items: talk.liked.slice(0, 3) });
+
+  // 3. problems and contradictions (+ what was seen at the visit)
+  const seen = visit.filter((i) => i.status === 'attention').map((i) => `${S.seen}: ${i.title}${i.comment?.trim() ? ` — ${i.comment.trim()}` : ''}`);
+  const problems = uniq([...(talk?.doubts ?? []), ...(draft?.contradictions ?? []), ...(draft?.risks ?? [])]).slice(0, 6);
+  blocks.push({ t: 'h', text: S.s3 });
+  blocks.push(problems.length || seen.length ? { t: 'ul', items: [...problems, ...seen.slice(0, 5)] } : { t: 'p', text: S.none, muted: true });
+
+  // 4. specialists
+  const specs = storedSpecialists(agg.events, agg.case.lang);
+  const specName: Record<string, string> = { energy: S.spE, moisture: S.spM, electrical: S.spL };
+  const needs: string[] = [];
+  if (specs.length) {
+    blocks.push({ t: 'h', text: S.s4 });
+    for (const x of specs) {
+      const v = x.view;
+      if (!v?.keyResult) needs.push(...(v?.needs ?? []));
+      blocks.push({ t: 'spec', spec: {
+        name: specName[x.specialist], reason: x.reason ?? '', needs: v?.keyResult ? [] : (v?.needs ?? []).slice(0, 5),
+        key: v?.keyResult ? { label: v.keyResult.label, value: ltr(lang, `${v.keyResult.value}${v.keyResult.unit ? ` ${v.keyResult.unit}` : ''}`) } : undefined,
+        cmp: v?.comparison ? { label: v.comparison.label, unit: v.comparison.unit, a: v.comparison.before, b: v.comparison.after } : undefined,
+        text: v?.explanation || x.summary || '', rec: v?.recommendation, note: x.dataSource === 'example' ? S.fict : undefined,
+      } });
+    }
+  }
+
+  // 5. unknowns
+  const unknown = uniq([...(talk?.unknown ?? []), ...(draft?.unknowns ?? []), ...needs]).slice(0, 8);
+  blocks.push({ t: 'h', text: S.s5 });
+  blocks.push(unknown.length ? { t: 'ul', items: unknown } : { t: 'p', text: S.none, muted: true });
+
+  // 7. recommendations (section 6, possible costs, appears only when there is a basis for an estimate: none is stored yet)
+  const recs = uniq([...specs.map((x) => x.view?.recommendation ?? ''), ...(draft?.nextSteps ?? [])]).slice(0, 8);
+  if (recs.length) { blocks.push({ t: 'h', text: S.s7 }); blocks.push({ t: 'ul', items: recs }); }
+
+  const date = now.toISOString().slice(0, 10);
+  return { lang, dir: lang === 'he' ? 'rtl' : 'ltr', title: inspected ? S.report : S.prelim, subtitle: `${S.date}: ${date}`, blocks, disclaimer: S.disc, footer: S.foot };
+}
+
+// ---------------------------------------------------------------- HTML
+const CSS = `:root{--paper:#f6f1e7;--surface:#fffdf8;--ink:#2b2f36;--muted:#5a5f68;--rule:#b9b3a6;--blue:#2f5f93;--blue-t:#e6eef7;--ok:#2f6b3a;--bad:#c2491a}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 'IBM Plex Sans','IBM Plex Sans Hebrew',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink);background:var(--paper)}
+main{max-width:760px;margin:0 auto;padding:22px 16px 40px}h1{font-size:26px;line-height:1.15;margin:0 0 2px}.sub{color:var(--muted);font-size:13px}
+h2{font-size:17px;margin:22px 0 6px;padding-block-end:5px;border-block-end:2px solid var(--ink);break-after:avoid}p{margin:6px 0}ul{margin:6px 0;padding-inline-start:20px}li{margin:4px 0}
+.kv{display:grid;grid-template-columns:minmax(120px,32%) 1fr;gap:3px 12px;font-size:14px}.kv b{font-weight:600}
+.spec{border:2px solid var(--ink);border-radius:12px;background:var(--surface);padding:10px 14px;margin:10px 0;break-inside:avoid}.spec h3{margin:0 0 2px;font-size:16px}.why{color:var(--muted);font-size:13px}
+.key{margin:6px 0}.key small{display:block;color:var(--muted)}.key b{font-size:26px;color:var(--blue)}
+.bar{display:grid;grid-template-columns:34% 1fr auto;gap:6px;align-items:center;margin:3px 0;font-size:13px}.bg{background:#e9e4d8;border-radius:6px;height:11px}.fg{height:11px;border-radius:6px;background:var(--bad)}.fg.b{background:var(--ok)}
+.note{color:var(--muted);font-size:13px}.disc{margin:20px 0 0;padding:10px 14px;border:2px solid var(--blue);border-radius:12px;background:var(--blue-t);font-size:14px}footer{margin-top:14px;color:var(--muted);font-size:12px}
+@page{size:A4;margin:16mm 14mm}@media print{body{background:#fff}main{max-width:none;padding:0}}`;
+
+const bars = (c: NonNullable<SpecBlock['cmp']>, lang: Lg): string => {
+  const mx = Math.max(c.a.value, c.b.value, 1);
+  const row = (b: { label: string; value: number }, cls: string) => `<div class="bar"><span>${esc(b.label)}</span><div class="bg"><div class="fg ${cls}" style="width:${Math.max(3, Math.round((b.value / mx) * 100))}%"></div></div><b>${num(b.value, lang)}${c.unit ? ` ${esc(c.unit)}` : ''}</b></div>`;
+  return `<div><div class="note">${esc(c.label)}</div>${row(c.a, '')}${row(c.b, 'b')}</div>`;
+};
+
+export function renderSummaryHtml(d: SummaryDoc): string {
+  const S = L[d.lang];
+  const body = d.blocks.map((b) => {
+    switch (b.t) {
+      case 'h': return `<h2>${esc(b.text)}</h2>`;
+      case 'p': return `<p${b.muted ? ' class="note"' : ''}>${esc(b.text)}</p>`;
+      case 'ul': return `<ul>${b.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
+      case 'kv': return `<div class="kv">${b.rows.map(([k, v]) => `<b>${esc(k)}</b><span>${esc(v)}</span>`).join('')}</div>`;
+      case 'spec': { const s = b.spec; return `<section class="spec"><h3>${esc(s.name)}</h3>${s.reason ? `<div class="why">${esc(S.why)}: ${esc(s.reason)}</div>` : ''}`
+        + (s.key ? `<div class="key"><small>${esc(s.key.label)}</small><b>${esc(s.key.value)}</b></div>` : '') + (s.cmp ? bars(s.cmp, d.lang) : '')
+        + (s.text ? `<p>${esc(s.text)}</p>` : '') + (s.rec ? `<p>${esc(s.rec)}</p>` : '')
+        + (s.needs.length ? `<p class="note">${esc(S.need)}:</p><ul>${s.needs.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : '') + (s.note ? `<p class="note">${esc(s.note)}</p>` : '') + '</section>'; }
+    }
+  }).join('\n');
+  return `<!doctype html><html lang="${d.lang === 'sr' ? 'sr-Latn' : d.lang}" dir="${d.dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(d.title)}</title><style>${CSS}</style></head><body><main><h1>${esc(d.title)}</h1><div class="sub">${esc(d.subtitle)}</div>${body}<div class="disc">${esc(d.disclaimer)}</div><footer>${esc(d.footer)}</footer></main></body></html>`;
+}
+
+// ---------------------------------------------------------------- PDF (pdfkit; DejaVu Sans covers Latin, Cyrillic, Hebrew)
+const req = createRequire(__filename);
+const FONT = { regular: req.resolve('dejavu-fonts-ttf/ttf/DejaVuSans.ttf'), bold: req.resolve('dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf') };
+const C = { ink: '#2b2f36', muted: '#5a5f68', rule: '#b9b3a6', blue: '#2f5f93', blueT: '#e6eef7', ok: '#2f6b3a', bad: '#c2491a' };
+const M = { top: 40, bottom: 46, side: 46 };
+
+export function renderSummaryPdf(d: SummaryDoc): Promise<Buffer> {
+  const S = L[d.lang];
+  const rtl = d.dir === 'rtl';
+  const doc = new PDFDocument({ size: 'A4', margins: { top: M.top, bottom: M.bottom, left: M.side, right: M.side }, bufferPages: true, font: FONT.regular, lang: d.lang, displayTitle: true, compress: true,
+    info: { Title: stripControls(d.title), Author: 'Your Little Engineer', Creator: 'Your Little Engineer', Producer: 'pdfkit', CreationDate: new Date(0) } });
+  doc.registerFont('R', FONT.regular).registerFont('B', FONT.bold);
+  const chunks: Buffer[] = [];
+  doc.on('data', (b: Buffer) => chunks.push(b));
+  const done = new Promise<Buffer>((resolve, reject) => { doc.on('end', () => resolve(Buffer.concat(chunks))); doc.on('error', reject); });
+  const X = M.side, W = doc.page.width - M.side * 2;
+  const ensure = (h: number) => { if (doc.y + h > doc.page.height - M.bottom) doc.addPage(); };
+
+  const wrap = (text: string, width: number): string[] => {
+    const out: string[] = [];
+    for (const para of text.split('\n')) {
+      let line = '';
+      for (const word of para.split(' ')) {
+        const cand = line ? `${line} ${word}` : word;
+        if (doc.widthOfString(stripControls(cand)) <= width || !line) line = cand; else { out.push(line); line = word; }
+      }
+      out.push(line);
+    }
+    return out;
+  };
+  const drawLine = (line: string, x: number, y: number, width: number) => {
+    const runs = visualRunsRtl(line).filter((r) => r.text);
+    let cx = x + width - runs.reduce((a, r) => a + doc.widthOfString(r.text), 0);
+    for (const r of runs) { doc.text(r.text, cx, y, { lineBreak: false }); cx += doc.widthOfString(r.text); }
+  };
+  const height = (text: string, width: number) => (rtl ? wrap(text, width).length * doc.currentLineHeight(true) : doc.heightOfString(stripControls(text), { width }));
+  /** Writes text in the box [x, x+width]; RTL lines are right-aligned and bidi-ordered. */
+  const T = (text: string, x: number, width: number, font: 'R' | 'B' = 'R', size = 10, color = C.ink) => {
+    doc.font(font).fontSize(size).fillColor(color);
+    ensure(height(text, width) + 3);
+    const y = doc.y;
+    if (!rtl) { doc.text(stripControls(text), x, y, { width }); return; }
+    const lh = doc.currentLineHeight(true); let cy = y;
+    for (const line of wrap(text, width)) { if (line) drawLine(line, x, cy, width); cy += lh; }
+    doc.x = x; doc.y = cy;
+  };
+  const gap = (n = 4) => { doc.y += n; };
+
+  T(d.title, X, W, 'B', 19, C.ink); T(d.subtitle, X, W, 'R', 9, C.muted); gap(2);
+  for (const b of d.blocks) {
+    if (b.t === 'h') { ensure(40); gap(7); T(b.text, X, W, 'B', 12); doc.save().lineWidth(1.4).moveTo(X, doc.y + 1).lineTo(X + W, doc.y + 1).stroke(C.ink).restore(); gap(6); }
+    else if (b.t === 'p') { T(b.text, X, W, 'R', 10, b.muted ? C.muted : C.ink); gap(3); }
+    else if (b.t === 'ul') { for (const it of b.items) { const bx = rtl ? X : X + 14, bw = W - 14; T(it, bx, bw); const yEnd = doc.y; const dotX = rtl ? X + W - 8 : X + 4; doc.circle(dotX, yEnd - height(it, bw) + 5, 1.6).fill(C.blue); doc.y = yEnd; gap(2); } }
+    else if (b.t === 'kv') { const kw = W * 0.32; for (const [k, v] of b.rows) { const hh = Math.max(height(k, kw - 6), height(v, W - kw - 6)); ensure(hh + 4); const y0 = doc.y;
+      if (rtl) { doc.y = y0; T(k, X + W - kw, kw, 'B', 10); const y1 = doc.y; doc.y = y0; T(v, X, W - kw - 6, 'R', 10); doc.y = Math.max(y1, doc.y); }
+      else { T(k, X, kw - 6, 'B', 10); const y1 = doc.y; doc.y = y0; T(v, X + kw, W - kw, 'R', 10); doc.y = Math.max(y1, doc.y); } gap(3); } }
+    else {
+      const s = b.spec; ensure(80); gap(4);
+      const top = doc.y; doc.save().rect(X, top, W, 3).fill(C.blue).restore(); gap(6);
+      T(s.name, X + 6, W - 12, 'B', 12); if (s.reason) T(`${S.why}: ${s.reason}`, X + 6, W - 12, 'R', 9, C.muted); gap(3);
+      if (s.key) { T(s.key.label, X + 6, W - 12, 'R', 9, C.muted); T(s.key.value, X + 6, W - 12, 'B', 15, C.blue); gap(1); }
+      if (s.cmp) {
+        T(s.cmp.label, X + 6, W - 12, 'R', 9, C.muted); const mx = Math.max(s.cmp.a.value, s.cmp.b.value, 1);
+        for (const [i, v] of [s.cmp.a, s.cmp.b].entries()) {
+          ensure(18); const y0 = doc.y; const bw = (W - 12) * 0.4, bx = rtl ? X + 6 + 62 : X + 6 + (W - 12) * 0.38;
+          const w = Math.max(4, (v.value / mx) * bw);
+          doc.save().rect(rtl ? bx + bw - w : bx, y0 + 2, w, 9).fill(i ? C.ok : C.bad).restore();
+          const lab = rtl ? X + 6 + 62 + bw + 6 : X + 6; const labW = rtl ? W - 12 - 62 - bw - 6 : (W - 12) * 0.38 - 6;
+          doc.font('R').fontSize(8.5).fillColor(C.ink);
+          if (rtl) drawLine(v.label, lab, y0, labW); else doc.text(stripControls(v.label), lab, y0, { width: labW, lineBreak: false, ellipsis: true });
+          const numX = rtl ? X + 6 : bx + bw + 6; doc.font('B').text(`${num(v.value, d.lang)}${s.cmp.unit ? ` ${s.cmp.unit}` : ''}`, numX, y0, { lineBreak: false });
+          doc.x = X; doc.y = y0 + 13;
+        }
+        gap(2);
+      }
+      if (s.text) { T(s.text, X + 6, W - 12, 'R', 10); gap(2); }
+      if (s.rec) { T(s.rec, X + 6, W - 12, 'B', 10); gap(2); }
+      if (s.needs.length) { T(`${S.need}:`, X + 6, W - 12, 'R', 9, C.muted); for (const n of s.needs) T(`• ${n}`, X + 12, W - 24, 'R', 9.5); }
+      if (s.note) T(s.note, X + 6, W - 12, 'R', 8.5, C.muted);
+      gap(4);
+    }
+  }
+  gap(10); ensure(46);
+  const y0 = doc.y; const h = height(d.disclaimer, W - 20) + 14; doc.save().roundedRect(X, y0, W, h, 6).fill(C.blueT).restore(); doc.y = y0 + 7; T(d.disclaimer, X + 10, W - 20, 'R', 9.5);
+  doc.y = y0 + h + 6;
+  const range = doc.bufferedPageRange();
+  for (let i = range.start; i < range.start + range.count; i++) { doc.switchToPage(i); doc.page.margins.bottom = 0; doc.font('R').fontSize(8).fillColor(C.muted).text(stripControls(`${d.footer} · ${i + 1}/${range.count}`), X, doc.page.height - 32, { width: W, align: rtl ? 'right' : 'left', lineBreak: false }); }
+  doc.end();
+  return done;
+}

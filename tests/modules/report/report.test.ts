@@ -203,10 +203,10 @@ test('report API: auth, formats, languages and safe headers', async () => {
     assert.equal(html.status, 200); assert.match(html.headers.get('content-type')!, /text\/html/);
     assert.match(html.headers.get('content-security-policy')!, /default-src 'none'; img-src data:/);
     assert.equal(html.headers.get('cache-control'), 'private, no-store');
-    assert.match(await html.text(), /Inspection protocol/);
+    assert.match(await html.text(), /Property inspection report|Preliminary assessment/);
     const pdf = await get(`?id=${id}&format=pdf`);
     assert.equal(pdf.status, 200); assert.equal(pdf.headers.get('content-type'), 'application/pdf');
-    assert.match(pdf.headers.get('content-disposition')!, /attachment; filename="protocol-[0-9A-F]{8}-[0-9a-f]{12}\.pdf"/);
+    assert.match(pdf.headers.get('content-disposition')!, /attachment; filename="report-[0-9a-f]{8}\.pdf"/);
     assert.equal(Buffer.from(await pdf.arrayBuffer()).subarray(0, 5).toString(), '%PDF-');
     const js = await (await get(`?id=${id}&format=json`)).json() as any;
     assert.equal(js.schemaVersion, 'report-v0.1'); assert.ok(js.photos.every((p: any) => !('data' in p)));
