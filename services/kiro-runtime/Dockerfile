@@ -14,6 +14,7 @@ COPY .kiro/agents ./.kiro/agents
 COPY .kiro/steering ./.kiro/steering
 COPY .kiro/skills ./.kiro/skills
 COPY mcp/engineering-calc ./mcp/engineering-calc
+COPY scripts/hook-tool-use.mjs ./scripts/hook-tool-use.mjs
 COPY services/kiro-runtime/server.mjs ./server.mjs
 COPY services/kiro-runtime/entrypoint.sh /entrypoint.sh
 RUN chmod 755 /entrypoint.sh

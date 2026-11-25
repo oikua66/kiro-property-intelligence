@@ -1,0 +1,8 @@
+node_modules/
+.vercel/
+.env*
+docs/design/
+fixtures/intake/demo-house/*.jpg
+fixtures/intake/demo-photos/*.jpg
+*.pdf
+*.bak
