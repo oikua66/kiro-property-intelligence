@@ -1,3 +1,4 @@
+import { isReasoningModel, modelsFromEnv, resolveModel } from './models';
 import { understand } from './classify';
 import { localizeFields } from './localize';
 import { statusForSource } from './extract';
@@ -170,7 +171,7 @@ export class OpenAIAnalysisProvider implements AIAnalysisProvider {
 
   constructor(private readonly o: OpenAIAnalysisOptions, private readonly now: () => Date = () => new Date()) {
     if (!o.apiKey) throw new Error('OpenAI API key is required');
-    this.model = o.model || 'gpt-5-mini';
+    this.model = resolveModel(o.model);
     this.version = `${AI_PROMPT_VERSION}/${this.model}`;
     this.baseUrl = (o.baseUrl || 'https://api.openai.com/v1').replace(/\/+$/, '');
     this.timeoutMs = o.timeoutMs ?? 45_000;
@@ -252,7 +253,7 @@ export class OpenAIAnalysisProvider implements AIAnalysisProvider {
     const timer = setTimeout(() => ctl.abort(), this.timeoutMs);
     let res: Response;
     // gpt-5 family: no temperature, max_completion_tokens, low reasoning effort (one economical call)
-    const gpt5 = /^gpt-5|^o\d/.test(this.model);
+    const gpt5 = isReasoningModel(this.model);
     try {
       res = await this.fetchImpl(`${this.baseUrl}/chat/completions`, {
         method: 'POST',
@@ -385,7 +386,7 @@ export interface AnalysisProviderChoice {
 
 /**
  * v0.3 rev2 (R4): one provider (OpenAI), one model. ON when OPENAI_API_KEY is set (AI_ANALYSIS_ENABLED=false turns it
- * off). Model: OPENAI_MODEL (default gpt-5-mini). The owner's budget is a notice, not a cut-off: AI_ANALYSIS_DAILY_RUNS
+ * off). Model: OPENAI_MODEL (default and retirement rules in models.ts). The owner's budget is a notice, not a cut-off: AI_ANALYSIS_DAILY_RUNS
  * is an optional technical guard (default 10 000 runs a day); token counts are logged per call.
  */
 export function createAnalysisProvider(env: NodeJS.ProcessEnv = process.env, fetchImpl?: typeof fetch): AnalysisProviderChoice {
@@ -396,6 +397,6 @@ export function createAnalysisProvider(env: NodeJS.ProcessEnv = process.env, fet
   if ((env.AI_ANALYSIS_ENABLED ?? '').trim() === 'false') return { provider: null, dailyRuns, reason: 'AI_ANALYSIS_ENABLED is false' };
   const apiKey = (env.OPENAI_API_KEY ?? '').trim();
   if (!apiKey) return { provider: null, dailyRuns, reason: 'OPENAI_API_KEY is not set' };
-  const model = (env.OPENAI_MODEL ?? env.AI_ANALYSIS_MODEL ?? '').trim() || 'gpt-5-mini';
+  const model = modelsFromEnv(env).analysis;
   return { provider: new OpenAIAnalysisProvider({ apiKey, model, fetchImpl, timeoutMs: 120_000 }), dailyRuns };
 }

@@ -1,3 +1,4 @@
+import { isReasoningModel, modelsFromEnv, resolveModel } from '../../property-intake/models';
 import type { Lang } from '../types';
 import { MAX_TRANSLATION_CHARS, TranslationUnavailableError, type TranslationKind, type TranslationProvider } from './types';
 
@@ -43,7 +44,7 @@ export class OpenAITranslationProvider implements TranslationProvider {
   constructor(o: OpenAIOptions) {
     if (!o.apiKey) throw new Error('OpenAI API key is required');
     this.apiKey = o.apiKey;
-    this.model = o.model || 'gpt-4o-mini';
+    this.model = resolveModel(o.model);
     this.baseUrl = (o.baseUrl || 'https://api.openai.com/v1').replace(/\/+$/, '');
     this.timeoutMs = o.timeoutMs ?? 15_000;
     this.fetchImpl = o.fetchImpl ?? fetch;
@@ -63,7 +64,7 @@ export class OpenAITranslationProvider implements TranslationProvider {
         method: 'POST',
         headers: { 'content-type': 'application/json', authorization: `Bearer ${this.apiKey}` },
         body: JSON.stringify({
-          model: this.model, ...(/^gpt-5/.test(this.model) ? { max_completion_tokens: 4000, reasoning_effort: 'low' } : { temperature: 0, max_tokens: 1500 }),
+          model: this.model, ...(isReasoningModel(this.model) ? { max_completion_tokens: 4000, reasoning_effort: 'low' } : { temperature: 0, max_tokens: 1500 }),
           messages: [{ role: 'system', content: system }, { role: 'user', content: input.text }],
         }),
         signal: ctl.signal,
@@ -101,7 +102,7 @@ export function createTranslationProvider(env: NodeJS.ProcessEnv = process.env, 
   // daily character cap defaults to 200 000. TRANSLATION_ENABLED=false switches it off.
   if (!kind) {
     if (!env.OPENAI_API_KEY || env.TRANSLATION_ENABLED === 'false') return { provider: null, dailyCharLimit, reason: 'TRANSLATION_PROVIDER is not set' };
-    return { provider: new OpenAITranslationProvider({ apiKey: env.OPENAI_API_KEY, model: env.OPENAI_TRANSLATION_MODEL || env.OPENAI_MODEL, fetchImpl }), dailyCharLimit: dailyCharLimit || 200_000 };
+    return { provider: new OpenAITranslationProvider({ apiKey: env.OPENAI_API_KEY, model: modelsFromEnv(env).translation, fetchImpl }), dailyCharLimit: dailyCharLimit || 200_000 };
   }
   if (kind === 'mock') {
     if (env.VERCEL || env.VERCEL_ENV || env.NODE_ENV === 'production') return { provider: null, dailyCharLimit, reason: 'the mock provider is not allowed here' };
@@ -111,5 +112,5 @@ export function createTranslationProvider(env: NodeJS.ProcessEnv = process.env, 
   if (env.TRANSLATION_ENABLED !== 'true') return { provider: null, dailyCharLimit, reason: 'TRANSLATION_ENABLED is not true' };
   if (!env.OPENAI_API_KEY) return { provider: null, dailyCharLimit, reason: 'OPENAI_API_KEY is not set' };
   if (!dailyCharLimit) return { provider: null, dailyCharLimit, reason: 'TRANSLATION_DAILY_CHAR_LIMIT is not set to a positive number' };
-  return { provider: new OpenAITranslationProvider({ apiKey: env.OPENAI_API_KEY, model: env.OPENAI_TRANSLATION_MODEL, fetchImpl }), dailyCharLimit };
+  return { provider: new OpenAITranslationProvider({ apiKey: env.OPENAI_API_KEY, model: modelsFromEnv(env).translation, fetchImpl }), dailyCharLimit };
 }
