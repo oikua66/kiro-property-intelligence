@@ -32,6 +32,7 @@ function signedIn() {
 const jobs = new Map(); // jobKey -> {state, specialist, result?, createdAt}
 const queue = [];
 let running = 0;
+let lastStart = 0;
 
 const hmac = (ts, data) => createHmac('sha256', SECRET).update(`${ts}.${data}`).digest();
 function verify(req, data) {
@@ -96,7 +97,12 @@ function pump() {
   while (running < MAX_PARALLEL && queue.length) {
     const key = queue.shift(); const job = jobs.get(key); if (!job) continue;
     running++; job.state = 'running';
-    runAgent(job.specialist, job.lang, job.brief)
+    // Kiro sessions started at the same moment can fail at session start ("ACP new_session failed"):
+    // starts are spaced 4 s apart and such a start failure is retried once.
+    const wait = Math.max(0, lastStart + 4000 - Date.now()); lastStart = Date.now() + wait;
+    const once = () => runAgent(job.specialist, job.lang, job.brief);
+    new Promise((r) => setTimeout(r, wait)).then(once)
+      .catch((e) => (/new_session|shut down unexpectedly/i.test(`${e.message} ${e.detail || ''}`) ? new Promise((r) => setTimeout(r, 5000)).then(once) : Promise.reject(e)))
       .then((r) => { job.state = 'done'; job.result = r; job.agent = AGENTS[job.specialist]; })
       .catch((e) => { job.state = 'failed'; job.error = `${e.message}: ${e.detail || ''}`.slice(0, 500); console.error(`job ${key.slice(0, 8)} ${job.specialist}: ${job.error}`); })
       .finally(() => { job.brief = undefined; running--; pump(); });
