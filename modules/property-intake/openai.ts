@@ -1,6 +1,6 @@
 import { isReasoningModel, modelChain, modelsFromEnv } from './models';
 import { understand } from './classify';
-import { localizeFields } from './localize';
+import { localizeFields, sourcesInOtherLanguage } from './localize';
 import { statusForSource } from './extract';
 import {
   AIAnalysisUnavailableError, type AIAnalysisProvider, type AIFinding, type AIFindings, type AIQuestion, type CardItem, type CardPrice, type Citation, type Claim,
@@ -152,6 +152,8 @@ export interface OpenAIAnalysisOptions {
   baseUrl?: string;
   timeoutMs?: number;
   fetchImpl?: typeof fetch; // tests inject a fake: no network there
+  /** check the whole answer with the model when the documents are in another language; default: on, off when a fake fetch is injected */
+  languageCheck?: boolean;
 }
 
 /**
@@ -165,6 +167,7 @@ export class OpenAIAnalysisProvider implements AIAnalysisProvider {
   readonly kind = 'ai' as const;
   private active: string;
   private readonly chain: string[];
+  private readonly languageCheck: boolean;
   get model(): string { return this.active; }
   get version(): string { return `${AI_PROMPT_VERSION}/${this.active}`; }
   private readonly baseUrl: string;
@@ -174,6 +177,7 @@ export class OpenAIAnalysisProvider implements AIAnalysisProvider {
   constructor(private readonly o: OpenAIAnalysisOptions, private readonly now: () => Date = () => new Date()) {
     if (!o.apiKey) throw new Error('OpenAI API key is required');
     this.chain = modelChain(o.model);
+    this.languageCheck = o.languageCheck ?? !o.fetchImpl;
     this.active = this.chain[0];
     this.baseUrl = (o.baseUrl || 'https://api.openai.com/v1').replace(/\/+$/, '');
     this.timeoutMs = o.timeoutMs ?? 45_000;
@@ -219,7 +223,7 @@ export class OpenAIAnalysisProvider implements AIAnalysisProvider {
       return rec;
     });
     // K-021: the extraction call never produces a plan; anything of that kind in the answer is dropped.
-    if (usable.length) await localizeFields((a, b, c) => this.call(a, b, c), opts.lang ?? 'en', cardRefs(out.card)); // Multilingual Steering
+    if (usable.length) await localizeFields((a, b, c) => this.call(a, b, c), opts.lang ?? 'en', cardRefs(out.card), this.languageCheck && sourcesInOtherLanguage(sources, opts.lang ?? 'en')); // Multilingual Steering; the whole card is checked when the documents are in another language
     const findings: AIFindings = { risks: [], sellerQuestions: [], directions: [], card: out.card, rejected: out.findings.rejected };
     return { records, understanding: understand(out.claims, this.now()), findings, model: this.model };
   }
@@ -245,7 +249,7 @@ export class OpenAIAnalysisProvider implements AIAnalysisProvider {
     const talk: EngineerTalk = { version: ASSESS_PROMPT_VERSION, lang, generatedAt: this.now().toISOString(), clarified: !!opts.clarify,
       summary, liked: lines(t.liked).slice(0, 3), doubts: issues.slice(0, 5), unknown: [], kit: [], cleared: opts.clarify ? lines(t.cleared).slice(0, 3) : [] };
     const findings: AIFindings = { ...out.findings, card: undefined, assessedAt: talk.generatedAt };
-    await localizeFields((a, b, c) => this.call(a, b, c), lang, [...talkRefs(talk), ...findingRefs(findings)]); // Multilingual Steering
+    await localizeFields((a, b, c) => this.call(a, b, c), lang, [...talkRefs(talk), ...findingRefs(findings)], this.languageCheck && sourcesInOtherLanguage(input.sources, lang)); // Multilingual Steering
     return { findings, talk };
   }
 
