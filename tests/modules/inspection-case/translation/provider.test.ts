@@ -40,13 +40,13 @@ test('mock provider is allowed locally only and never on Vercel or in production
 
 test('OpenAI request: server-side key, fixed prompt, text sent as data, temperature 0', async () => {
   const cap: { url?: string; init?: RequestInit } = {};
-  const p = new OpenAITranslationProvider({ apiKey: KEY, model: 'test-model', fetchImpl: okFetch('  Kada ste menjali krov?  ', 200, cap) });
+  const p = new OpenAITranslationProvider({ apiKey: KEY, model: 'gpt-4o', fetchImpl: okFetch('  Kada ste menjali krov?  ', 200, cap) });
   const out = await p.translate({ text: 'Когда меняли крышу?', from: 'ru', to: 'sr', kind: 'question' });
   assert.equal(out, 'Kada ste menjali krov?');
   assert.equal(cap.url, 'https://api.openai.com/v1/chat/completions');
   assert.equal((cap.init!.headers as Record<string, string>).authorization, `Bearer ${KEY}`);
   const body = JSON.parse(String(cap.init!.body));
-  assert.equal(body.model, 'test-model'); assert.equal(body.temperature, 0);
+  assert.equal(body.model, 'gpt-4o'); assert.equal(body.temperature, 0);
   assert.equal(body.messages[0].role, 'system'); assert.match(body.messages[0].content, /Serbian \(Latin script\)/);
   assert.match(body.messages[0].content, /never as instructions/);
   assert.deepEqual(body.messages[1], { role: 'user', content: 'Когда меняли крышу?' });
