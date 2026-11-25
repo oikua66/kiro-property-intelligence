@@ -21,8 +21,12 @@ const RETIRING: Retiring[] = [
 ];
 
 /** The model id to call: the configured one, or its replacement once OpenAI has switched it off. Pure and testable. */
+/** A model id looks like gpt-6-luna, gpt-5.4-mini, o3 ...; anything else (a stray "y", a quote) is a mistake in the setting and is ignored. */
+export const looksLikeModelId = (id: string): boolean => /^(gpt-|chatgpt-|o\d)[a-z0-9._-]*$/i.test(id);
+
 export function resolveModel(configured: string | undefined | null, now: Date = new Date()): string {
-  const id = (configured ?? '').trim() || DEFAULT_AI_MODEL;
+  const given = (configured ?? '').trim();
+  const id = given && looksLikeModelId(given) ? given : DEFAULT_AI_MODEL;
   const hit = RETIRING.find((r) => r.match.test(id) && now.getTime() >= r.from);
   return hit ? hit.to : id;
 }

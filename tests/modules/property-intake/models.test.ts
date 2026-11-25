@@ -18,6 +18,12 @@ test('retiring models are replaced on their shutdown date, not before; current m
   assert.equal(resolveModel(undefined, on), DEFAULT_AI_MODEL);
 });
 
+test('a value that is not a model id (a stray "y" from a CLI prompt) is ignored, not sent to OpenAI', () => {
+  const now = new Date('2026-11-25T00:00:00Z');
+  for (const bad of ['y', 'yes', '"gpt-6-luna"', ' ', 'luna']) assert.equal(resolveModel(bad, now), DEFAULT_AI_MODEL, bad);
+  assert.equal(resolveModel('gpt-5.4-mini', now), 'gpt-5.4-mini');
+});
+
 test('one place for the ids: analysis and translation models come from the environment', () => {
   const now = new Date('2026-11-25T00:00:00Z');
   assert.deepEqual(modelsFromEnv({ OPENAI_MODEL: 'gpt-6.1-terra' } as NodeJS.ProcessEnv, now), { analysis: 'gpt-6.1-terra', translation: 'gpt-6.1-terra' });
