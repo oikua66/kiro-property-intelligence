@@ -192,7 +192,7 @@ export function renderSummaryPdf(d: SummaryDoc): Promise<Buffer> {
       if (rtl) { doc.y = y0; T(k, X + W - kw, kw, 'B', 10); const y1 = doc.y; doc.y = y0; T(v, X, W - kw - 6, 'R', 10); doc.y = Math.max(y1, doc.y); }
       else { T(k, X, kw - 6, 'B', 10); const y1 = doc.y; doc.y = y0; T(v, X + kw, W - kw, 'R', 10); doc.y = Math.max(y1, doc.y); } gap(3); } }
     else {
-      const s = b.spec; ensure(80); gap(4);
+      const s = b.spec; ensure(s.cmp ? 215 : 120); gap(4); // a specialist card is kept on one page
       const top = doc.y; doc.save().rect(X, top, W, 3).fill(C.blue).restore(); gap(6);
       T(s.name, X + 6, W - 12, 'B', 12); if (s.reason) T(`${S.why}: ${s.reason}`, X + 6, W - 12, 'R', 9, C.muted); gap(3);
       if (s.key) { T(s.key.label, X + 6, W - 12, 'R', 9, C.muted); T(s.key.value, X + 6, W - 12, 'B', 15, C.blue); gap(1); }
