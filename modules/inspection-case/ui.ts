@@ -156,7 +156,7 @@ ul.c-docs{margin:0;padding:0;list-style:none}ul.c-docs li{display:flex;justify-c
 .lb-x,.lb-prev,.lb-next{position:absolute;min-width:var(--touch);min-height:var(--touch);border:0;border-radius:999px;background:rgba(255,255,255,.15);color:#fff;font-size:26px;cursor:pointer}
 .lb-x{top:12px;inset-inline-end:12px}.lb-prev{left:8px;top:50%}.lb-next{right:8px;top:50%}
 .q-more{margin:6px 0}.q-more summary{cursor:pointer;color:var(--muted)}
-.card.flat{box-shadow:none}.spkey{margin:6px 0}.spnum{font-family:var(--hand);font-size:34px;color:var(--blue);line-height:1}.spbar{display:grid;grid-template-columns:34% 1fr auto;gap:6px;align-items:center;margin:3px 0}.spbarbg{background:var(--surface-2,#eee);border-radius:6px;height:12px}.spbarfg{height:12px;border-radius:6px;background:#c2491a}.spbarfg.after{background:#2f7d4f}.spdet,.spform{margin:6px 0}.spdet summary,.spform summary{cursor:pointer;color:var(--blue)}.spjson{white-space:pre-wrap;font-size:12px;margin:4px 0}.spform label{display:block;margin:6px 0}.muted{color:var(--muted)}.tag.mini{font-size:10px;margin-inline-start:6px;vertical-align:middle}
+.card.flat{box-shadow:none}.q-more{display:inline-block}.q-more summary{cursor:pointer;padding:6px 12px;border:var(--border);border-radius:10px;list-style:none}.q-more[open]{display:block;width:100%}.spkey{margin:6px 0}.spnum{font-family:var(--hand);font-size:34px;color:var(--blue);line-height:1}.spbar{display:grid;grid-template-columns:34% 1fr auto;gap:6px;align-items:center;margin:3px 0}.spbarbg{background:var(--surface-2,#eee);border-radius:6px;height:12px}.spbarfg{height:12px;border-radius:6px;background:#c2491a}.spbarfg.after{background:#2f7d4f}.spdet,.spform{margin:6px 0}.spdet summary,.spform summary{cursor:pointer;color:var(--blue)}.spjson{white-space:pre-wrap;font-size:12px;margin:4px 0}.spform label{display:block;margin:6px 0}.muted{color:var(--muted)}.tag.mini{font-size:10px;margin-inline-start:6px;vertical-align:middle}
 .ovrow.price{font:700 22px var(--sans)}img.orig{display:block;max-width:100%;margin-top:8px;border:var(--border);border-radius:var(--r-md)}
 .joke{font-size:19px;margin:4px 0 12px}.back{margin:4px 0 0}ul.talk{margin:6px 0;padding-inline-start:20px}ul.talk li{margin:6px 0;line-height:1.45}
 .flow-actions{display:flex;flex-direction:column;gap:10px;margin-top:8px}.flow-actions .sec{width:100%;min-height:var(--tap)}
@@ -243,10 +243,10 @@ var T={
  he:{app:"Your Little Engineer",sub:"בדיקת נכס",token:"אסימון שרת (פעם אחת)",demo:"פתיחת בית לדוגמה",resume:"המשך הבדיקה",begin:"התחלת הבדיקה",all:"כל האזורים",of:"מתוך",st_not_checked:"לא נבדק",st_ok:"לא נראתה בעיה",st_attention:"נראתה בעיה",st_not_applicable:"לא ניתן לבדוק",comment:"הערה: מה ראיתם?",saving:"שומר…",saved:"נשמר",fail:"השמירה נכשלה. נסו שוב.",claimed:"נטען",unknown:"לא צוין",general:"פריט כללי",nav:"חזרה לאזורים",reset:"להתחיל מחדש",demoNote:"הדגמה: בית דו־קומתי בדיוני בסרביה, כ־160 מ״ר. בדיקה חזותית מקדימה, לא חוות דעת הנדסית.",loadErr:"לא ניתן לפתוח את התיק.",done:"סומן",disc:"זו בדיקה מקדימה. היא אינה מחליפה מהנדס, עורך דין או נוטריון."}
 };
 var TP={
- ru:{photoCam:'Сфотографировать',photoPick:'Загрузить фото',photos:'Фото',send:'Отправить',cancel:'Отмена',preparing:'Готовлю фото…',uploading:'Отправляю…',uploaded:'Фото сохранено',photoFail:'Не удалось отправить фото. Попробуйте ещё раз.',tooBig:'Фото слишком большое.',unsupported:'Этот формат не подходит. Нужны JPEG, PNG или WebP.',heic:'Браузер не смог открыть это фото (возможно, HEIC). Сделайте снимок камерой или выберите JPEG, PNG, WebP.',dup:'Это фото уже прикреплено к пункту.',limit:'К одному пункту можно прикрепить не больше 10 фото.',storageDown:'Хранилище фото сейчас недоступно. Попробуйте позже.',del:'Удалить фото',delConfirm:'Удалить это фото?',close:'Закрыть',viewerAlt:'Фото осмотра',previewAlt:'Предпросмотр',kb:'КБ',mb:'МБ'},
- sr:{photoCam:'Slikaj',photoPick:'Otpremi fotografiju',photos:'Fotografije',send:'Pošalji',cancel:'Otkaži',preparing:'Pripremam fotografiju…',uploading:'Šaljem…',uploaded:'Fotografija je sačuvana',photoFail:'Slanje nije uspelo. Pokušajte ponovo.',tooBig:'Fotografija je prevelika.',unsupported:'Format nije podržan. Potrebni su JPEG, PNG ili WebP.',heic:'Pregledač nije mogao da otvori fotografiju (možda HEIC). Slikajte kamerom ili izaberite JPEG, PNG, WebP.',dup:'Ova fotografija je već priložena stavci.',limit:'Uz jednu stavku može najviše 10 fotografija.',storageDown:'Skladište fotografija trenutno nije dostupno. Pokušajte kasnije.',del:'Obriši fotografiju',delConfirm:'Obrisati ovu fotografiju?',close:'Zatvori',viewerAlt:'Fotografija pregleda',previewAlt:'Pregled',kb:'KB',mb:'MB'},
- en:{photoCam:'Take a photo',photoPick:'Upload photo',photos:'Photos',send:'Send',cancel:'Cancel',preparing:'Preparing photo…',uploading:'Uploading…',uploaded:'Photo saved',photoFail:'Could not send the photo. Please retry.',tooBig:'The photo is too large.',unsupported:'Unsupported format. Use JPEG, PNG or WebP.',heic:'The browser could not open this photo (maybe HEIC). Take a new photo with the camera or pick JPEG, PNG, WebP.',dup:'This photo is already attached to the item.',limit:'At most 10 photos per item.',storageDown:'Photo storage is unavailable right now. Please try later.',del:'Delete photo',delConfirm:'Delete this photo?',close:'Close',viewerAlt:'Inspection photo',previewAlt:'Preview',kb:'KB',mb:'MB'},
- he:{photoCam:"צילום",photoPick:"העלאת תמונה",photos:"תמונות",send:"שליחה",cancel:"ביטול",preparing:"מכין את התמונה…",uploading:"מעלה…",uploaded:"התמונה נשמרה",photoFail:"שליחת התמונה נכשלה. נסו שוב.",tooBig:"התמונה גדולה מדי.",unsupported:"הפורמט אינו נתמך. השתמשו ב־JPEG, PNG או WebP.",heic:"הדפדפן לא הצליח לפתוח את התמונה (אולי HEIC). צלמו מחדש במצלמה או בחרו JPEG, PNG, WebP.",dup:"התמונה הזו כבר מצורפת לפריט.",limit:"עד 10 תמונות לפריט.",storageDown:"אחסון התמונות אינו זמין כרגע. נסו מאוחר יותר.",del:"מחיקת התמונה",delConfirm:"למחוק את התמונה?",close:"סגירה",viewerAlt:"תמונה מהבדיקה",previewAlt:"תצוגה מקדימה",kb:"ק״ב",mb:"מ״ב"}
+ ru:{sellerLang:'Язык продавца',forSeller:'Для продавца',trWait:'Перевожу…',trRetry:'Перевести ещё раз',exAns:'Использовать данные примера',exAnsNote:'Вымышленный ответ примера.',qMore:'Ещё',secList:'К списку разделов',photoCam:'Сфотографировать',photoPick:'Загрузить фото',photos:'Фото',send:'Отправить',cancel:'Отмена',preparing:'Готовлю фото…',uploading:'Отправляю…',uploaded:'Фото сохранено',photoFail:'Не удалось отправить фото. Попробуйте ещё раз.',tooBig:'Фото слишком большое.',unsupported:'Этот формат не подходит. Нужны JPEG, PNG или WebP.',heic:'Браузер не смог открыть это фото (возможно, HEIC). Сделайте снимок камерой или выберите JPEG, PNG, WebP.',dup:'Это фото уже прикреплено к пункту.',limit:'К одному пункту можно прикрепить не больше 10 фото.',storageDown:'Хранилище фото сейчас недоступно. Попробуйте позже.',del:'Удалить фото',delConfirm:'Удалить это фото?',close:'Закрыть',viewerAlt:'Фото осмотра',previewAlt:'Предпросмотр',kb:'КБ',mb:'МБ'},
+ sr:{sellerLang:'Jezik prodavca',forSeller:'Za prodavca',trWait:'Prevodim…',trRetry:'Prevedi ponovo',exAns:'Koristi podatke primera',exAnsNote:'Izmišljen odgovor iz primera.',qMore:'Još',secList:'Na listu odeljaka',photoCam:'Slikaj',photoPick:'Otpremi fotografiju',photos:'Fotografije',send:'Pošalji',cancel:'Otkaži',preparing:'Pripremam fotografiju…',uploading:'Šaljem…',uploaded:'Fotografija je sačuvana',photoFail:'Slanje nije uspelo. Pokušajte ponovo.',tooBig:'Fotografija je prevelika.',unsupported:'Format nije podržan. Potrebni su JPEG, PNG ili WebP.',heic:'Pregledač nije mogao da otvori fotografiju (možda HEIC). Slikajte kamerom ili izaberite JPEG, PNG, WebP.',dup:'Ova fotografija je već priložena stavci.',limit:'Uz jednu stavku može najviše 10 fotografija.',storageDown:'Skladište fotografija trenutno nije dostupno. Pokušajte kasnije.',del:'Obriši fotografiju',delConfirm:'Obrisati ovu fotografiju?',close:'Zatvori',viewerAlt:'Fotografija pregleda',previewAlt:'Pregled',kb:'KB',mb:'MB'},
+ en:{sellerLang:'Seller’s language',forSeller:'For the seller',trWait:'Translating…',trRetry:'Translate again',exAns:'Use the example data',exAnsNote:'Fictional example answer.',qMore:'More',secList:'To the list of sections',photoCam:'Take a photo',photoPick:'Upload photo',photos:'Photos',send:'Send',cancel:'Cancel',preparing:'Preparing photo…',uploading:'Uploading…',uploaded:'Photo saved',photoFail:'Could not send the photo. Please retry.',tooBig:'The photo is too large.',unsupported:'Unsupported format. Use JPEG, PNG or WebP.',heic:'The browser could not open this photo (maybe HEIC). Take a new photo with the camera or pick JPEG, PNG, WebP.',dup:'This photo is already attached to the item.',limit:'At most 10 photos per item.',storageDown:'Photo storage is unavailable right now. Please try later.',del:'Delete photo',delConfirm:'Delete this photo?',close:'Close',viewerAlt:'Inspection photo',previewAlt:'Preview',kb:'KB',mb:'MB'},
+ he:{sellerLang:"שפת המוכר",forSeller:"למוכר",trWait:"מתרגם…",trRetry:"לתרגם שוב",exAns:"להשתמש בנתוני הדוגמה",exAnsNote:"תשובת דוגמה בדויה.",qMore:"עוד",secList:"לרשימת הקטעים",photoCam:"צילום",photoPick:"העלאת תמונה",photos:"תמונות",send:"שליחה",cancel:"ביטול",preparing:"מכין את התמונה…",uploading:"מעלה…",uploaded:"התמונה נשמרה",photoFail:"שליחת התמונה נכשלה. נסו שוב.",tooBig:"התמונה גדולה מדי.",unsupported:"הפורמט אינו נתמך. השתמשו ב־JPEG, PNG או WebP.",heic:"הדפדפן לא הצליח לפתוח את התמונה (אולי HEIC). צלמו מחדש במצלמה או בחרו JPEG, PNG, WebP.",dup:"התמונה הזו כבר מצורפת לפריט.",limit:"עד 10 תמונות לפריט.",storageDown:"אחסון התמונות אינו זמין כרגע. נסו מאוחר יותר.",del:"מחיקת התמונה",delConfirm:"למחוק את התמונה?",close:"סגירה",viewerAlt:"תמונה מהבדיקה",previewAlt:"תצוגה מקדימה",kb:"ק״ב",mb:"מ״ב"}
 };
 var KEY='yle.v1';
 var st={lang:'ru',caseId:null,token:null,sessionId:null,data:null,view:'start',element:null,busy:false,bubble:null,flash:null,pending:null,photoMsg:null,viewer:null,overview:null,rpMsg:null,demoMsg:null,questions:null,qFail:false,qDraft:{text:'',itemId:'',priority:'normal',lang:''},qEdit:null,qEditText:'',qAnswering:null,aDraft:{},qMsg:null,aLang:{},qTarget:{},trEdit:null,trText:'',showIdx:0,showMode:'seller',script:'lat'};
@@ -525,6 +525,7 @@ async function deletePhoto(id){
  }catch(e){alert(t('photoFail'));}
  render();
 }
+function canCapture(){try{return navigator.maxTouchPoints>0&&/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)&&'capture' in document.createElement('input');}catch(e){return false;}}
 function fileButton(item,key,capture){
  var inp=el('input',{type:'file',accept:'image/jpeg,image/png,image/webp,image/heic,image/heif','aria-label':t(key)});
  if(capture)inp.setAttribute('capture','environment');
@@ -555,7 +556,7 @@ function photoBlock(item){
   bar.append(send,el('button',{class:'link',type:'button',text:t('cancel'),onclick:cancelPhoto}));
   box.append(bar);
  }else{
-  box.append(fileButton(item,'photoCam',true),fileButton(item,'photoPick',false));
+  if(canCapture())box.append(fileButton(item,'photoCam',true));box.append(fileButton(item,'photoPick',false));
  }
  if(st.photoMsg&&st.photoMsg.id===item.id)box.append(el('div',{class:'saved'+(st.photoMsg.err?' err':''),role:st.photoMsg.err?'alert':'status',text:st.photoMsg.text}));
  return box;
@@ -608,38 +609,45 @@ async function doTranslate(q,aid,target){
  catch(e){st.qMsg={id:q.id,text:qError(e),err:true};if(e.status===409||e.status===404)await loadQuestions();}
  render();
 }
+function buyerLang(){return st.lang==='sr'||st.lang==='en'||st.lang==='he'?st.lang:'ru';}
+function sellerLang(){return st.sellerLang||'sr';}
+function setSellerLang(v){st.sellerLang=v;st.autoTr={};try{localStorage.setItem('yle.sl.'+st.caseId,v);}catch(e){}}
+function isDemoCase(){return !!(st.overview&&st.overview.sources&&st.overview.sources.some(function(x){return /^sample-demo/.test(x.sourceId||x.id||'');}));}
+var DEMO_ANS={moisture:'Vlaga se javlja posle jakih kiša. Spoljna hidroizolacija podruma dugo nije obnavljana. Prinudne ventilacije podruma nema.',electric:'Napajanje je trofazno, glavni osigurač je 25 A po fazi. Instalacija je delimično zamenjena 2008. godine. Uzemljenje i FID sklopku niko nije proveravao.',heat:'Tavan je izolovan mineralnom vunom, oko 5 cm. Gasa potrošimo oko 2400 m3 godišnje. Prozori su PVC u prizemlju, a stari drveni na spratu.',other:'Kuća je 150 m2 sa dogradnjom na spratu; izvod iz katastra je stariji od dogradnje.'};
+function demoAnswer(q){var x=(q.text||'').toLowerCase()+' '+((q.translations||[]).map(function(y){return y.text;}).join(' ')).toLowerCase();
+ if(/vlag|сыр|влаж|подвал|podrum|damp|basement|кров|krov|крыш|tavan|протеч|רטיב|מרתף/.test(x))return DEMO_ANS.moisture;
+ if(/struj|электр|щит|elektr|panel|wiring|fuse|חשמל|осигур|проводк/.test(x))return DEMO_ANS.electric;
+ if(/grej|отоплен|утепл|izolac|kotao|котёл|котел|gas|газ|heat|insulat|prozor|окн|window|חימום/.test(x))return DEMO_ANS.heat;
+ return DEMO_ANS.other;}
+async function autoTr(q,aid,target){
+ var key=q.id+':'+(aid||'q')+':'+target;st.autoTr=st.autoTr||{};if(st.autoTr[key])return;st.autoTr[key]=1;
+ try{qReplace(await qApi('POST','?id='+q.id+'&action=translate',{to:target,answer_id:aid}));}catch(e){st.autoTrFail=true;}
+ if(st.view==='questions'||st.view==='show')render();
+}
+function autoTranslateAll(){
+ var sl=sellerLang(),bl=buyerLang();
+ (st.questions||[]).forEach(function(q){
+  if(q.lang!==sl&&!trFor(q,null,sl))autoTr(q,null,sl);
+  (q.answers||[]).forEach(function(a){if(a.lang!==bl&&!trFor(q,a.id,bl))autoTr(q,a.id,bl);});
+ });
+}
 function trBlock(q,answer){
- var aid=answer?answer.id:null,subj=answer?answer.lang:q.lang,key=aid||q.id;
- var target=st.qTarget[key]||defaultTarget(subj);if(target===subj)target=defaultTarget(subj);
- var box=el('div',{class:'tr'});
- var cur=trFor(q,aid,target);
+ var aid=answer?answer.id:null,subj=answer?answer.lang:q.lang,target=answer?buyerLang():sellerLang();
+ if(subj===target)return el('span',{});
+ var box=el('div',{class:'tr'}),cur=trFor(q,aid,target);
  if(cur){
-  var origin=cur.origin==='manual'?t('trManual'):(cur.provider==='mock'?t('trMock'):t('trMachine'));
-  box.append(el('div',{class:'trmeta',text:t('qTranslation')+arrow()+t('l_'+target)+' · '+origin}));
+  box.append(el('div',{class:'trmeta',text:(answer?t('qTranslation'):t('forSeller'))+arrow()+t('l_'+target)}));
   var tx=el('div',{class:'trtext',dir:'auto',text:cur.text});tx.setAttribute('lang',target);box.append(tx);
   if(cur.stale)box.append(el('div',{class:'stale',role:'status',text:t('trStale')}));
   if(answer)box.append(el('div',{class:'trmeta',text:t('trNote')}));
+ }else{
+  box.append(el('div',{class:'trmeta','data-tr':'wait',text:st.autoTrFail?'':t('trWait')}));
+  if(st.autoTrFail)box.append(el('button',{class:'link',type:'button','data-tr':'retry',text:t('trRetry'),onclick:function(){st.autoTrFail=false;st.autoTr={};render();}}));
  }
- if(st.trEdit===key+':'+target){
-  var ta=el('textarea',{maxlength:'4000','aria-label':t('trEdit')});ta.value=st.trText;ta.addEventListener('input',function(){st.trText=ta.value;});
-  box.append(ta,el('div',{class:'trrow'},[
-   el('button',{class:'primary',type:'button',text:t('qSave'),onclick:function(){qRun(q.id,async function(){
-    var text=st.trText.trim();if(!text)throw invalid();
-    qReplace(await qApi('POST','?id='+q.id+'&action=set_translation',{to:target,text:text,answer_id:aid}));st.trEdit=null;});}}),
-   el('button',{class:'sec',type:'button',text:t('qCancel'),onclick:function(){st.trEdit=null;render();}})
-  ]));
-  return box;
- }
- var row=el('div',{class:'trrow'});
- row.append(selectEl(t('qTranslateTo'),langOptions(subj),target,function(v){st.qTarget[key]=v;render();}));
- var label=(target==='sr'&&!answer)?t('qTranslateSeller'):t('qTranslateTo')+' '+t('l_'+target);
- row.append(el('button',{class:'sec','data-tr':'auto',type:'button',text:label,onclick:function(){doTranslate(q,aid,target);}}));
- row.append(el('button',{class:'sec','data-tr':'manual',type:'button',text:cur?t('trEdit'):t('trManualBtn'),onclick:function(){st.trEdit=key+':'+target;st.trText=cur?cur.text:'';render();}}));
- box.append(row);
  return box;
 }
-function serbianTextOf(q){return q.lang==='sr'?q.text:(trFor(q,null,'sr')||{}).text;}
-function otherTextOf(q){if(q.lang!=='sr')return q.text;var x=trFor(q,null,'ru')||trFor(q,null,'en');return x?x.text:undefined;}
+function serbianTextOf(q){var sl=sellerLang();return q.lang===sl?q.text:(trFor(q,null,sl)||{}).text;}
+function otherTextOf(q){return q.lang===buyerLang()?q.text:(trFor(q,null,buyerLang())||{}).text||q.text;}
 function showScreen(){
  var list=st.questions||[],q=list[st.showIdx];
  var wrap=el('div',{class:'show'});
@@ -648,11 +656,11 @@ function showScreen(){
  if(!q){wrap.append(el('div',{class:'showtext none',text:t('qEmpty')}));return wrap;}
  var seller=st.showMode!=='other',txt=seller?serbianTextOf(q):otherTextOf(q);
  bar.append(el('button',{type:'button','data-show':'toggle',text:seller?t('showOther'):t('showSerbian'),onclick:function(){st.showMode=seller?'other':'seller';render();}}));
- if(seller&&txt)bar.append(el('button',{type:'button','data-show':'script',text:st.script==='cyr'?t('showLat'):t('showCyr'),onclick:function(){st.script=st.script==='cyr'?'lat':'cyr';render();}}));
- var shown=txt?(seller?(st.script==='cyr'?toCyr(txt):toLat(txt)):txt):(seller?t('showNone'):t('showNoOther'));
+ if(seller&&txt&&sellerLang()==='sr')bar.append(el('button',{type:'button','data-show':'script',text:st.script==='cyr'?t('showLat'):t('showCyr'),onclick:function(){st.script=st.script==='cyr'?'lat':'cyr';render();}}));
+ var shown=txt?(seller&&sellerLang()==='sr'?(st.script==='cyr'?toCyr(txt):toLat(txt)):txt):(seller?t('showNone'):t('showNoOther'));
  bar.append(el('button',{type:'button','data-show':'larger','aria-pressed':String(st.large),text:t('larger'),onclick:function(){st.large=!st.large;render();}}));
  var big=el('div',{class:'showtext'+(txt?'':' none')+(st.large?' large':''),'data-show':'text',dir:txt?'auto':null,text:shown});if(!txt)big.removeAttribute('dir');
- if(txt){var bl=seller?'sr':(q.lang==='sr'?((trFor(q,null,'ru')&&'ru')||'en'):q.lang);big.setAttribute('lang',bl);big.setAttribute('dir',bl==='he'?'rtl':'auto');}
+ if(txt){var bl=seller?sellerLang():buyerLang();big.setAttribute('lang',bl);big.setAttribute('dir',bl==='he'?'rtl':'auto');}
  wrap.append(big);
  var nav=el('div',{class:'shownav'});
  nav.append(el('button',{type:'button','aria-label':t('showPrev'),'data-show':'prev',text:'‹',onclick:function(){st.showIdx=(st.showIdx+list.length-1)%list.length;render();}}));
@@ -679,8 +687,6 @@ function questionCard(q){
   ]));
  }else{
   card.append(el('p',{class:'qtext',dir:'auto',lang:q.lang,text:q.text}),trBlock(q,null));
-  card.append(el('div',{class:'trrow'},[el('button',{class:'sec','data-show':'open',type:'button',text:t('showSeller'),onclick:function(){
-   st.showIdx=Math.max(0,(st.questions||[]).indexOf(q));st.showMode='seller';st.view='show';render();window.scrollTo(0,0);}})]));
  }
  if(q.answers.length){
   var last=q.answers[q.answers.length-1];
@@ -698,20 +704,25 @@ function questionCard(q){
  if(st.qAnswering===q.id){
   var at=el('textarea',{maxlength:'2000',placeholder:t('qAnswerPlaceholder'),'aria-label':t('qAnswer')});at.value=st.aDraft[q.id]||'';
   at.addEventListener('input',function(){st.aDraft[q.id]=at.value;});
-  card.append(at,selectEl(t('qAnswerLang'),[['sr',t('l_sr')],['ru',t('l_ru')],['en',t('l_en')],['he',t('l_he')]],st.aLang[q.id]||'sr',function(v){st.aLang[q.id]=v;}),el('div',{class:'qrow'},[
+  card.append(at,el('div',{class:'small muted',text:t('qAnswerLang')+': '+t('l_'+sellerLang())}));
+  if(isDemoCase())card.append(el('button',{class:'link','data-q':'example-answer',type:'button',text:t('exAns'),onclick:function(){st.aDraft[q.id]=demoAnswer(q);st.aEx=st.aEx||{};st.aEx[q.id]=1;render();}}));
+  if(st.aEx&&st.aEx[q.id])card.append(el('div',{class:'small muted',text:t('exAnsNote')}));
+  card.append(el('div',{class:'qrow'},[
    el('button',{class:'primary',type:'button',text:t('qSaveAnswer'),onclick:function(){qRun(q.id,async function(){
     var text=(st.aDraft[q.id]||'').trim();if(!text)throw invalid();
-    qReplace(await qApi('POST','?id='+q.id+'&action=answer',{text:text,lang:st.aLang[q.id]||'sr',source:'typed',expected_version:q.version}));
-    st.aDraft[q.id]='';st.qAnswering=null;say('answer');});}}),
+    var v=await qApi('POST','?id='+q.id+'&action=answer',{text:text,lang:sellerLang(),source:'typed',expected_version:q.version});
+    qReplace(v);st.aDraft[q.id]='';st.qAnswering=null;if(st.aEx)st.aEx[q.id]=0;say('answer');autoTranslateAll();});}}),
    el('button',{class:'sec',type:'button',text:t('qCancel'),onclick:function(){st.qAnswering=null;render();}})
   ]));
  }else if(st.qEdit!==q.id){
   var row=el('div',{class:'qrow'});
-  row.append(el('button',{class:'sec',type:'button',text:t('qAnswer'),onclick:function(){st.qAnswering=q.id;render();}}));
-  if(q.status!=='no_answer')row.append(el('button',{class:'sec',type:'button',text:t('qNoAnswerBtn'),onclick:function(){qRun(q.id,async function(){qReplace(await qApi('POST','?id='+q.id+'&action=no_answer',{expected_version:q.version}));});}}));
-  row.append(el('button',{class:'sec',type:'button',text:t('qEdit'),onclick:function(){st.qEdit=q.id;st.qEditText=q.text;render();}}));
-  row.append(el('button',{class:'sec warn',type:'button',text:t('qDelete'),onclick:function(){if(!confirm(t('qDeleteConfirm')))return;qRun(q.id,async function(){
-   await qApi('DELETE','?id='+q.id);st.questions=st.questions.filter(function(x){return x.id!==q.id;});});}}));
+  row.append(el('button',{class:'primary','data-show':'open',type:'button',text:t('showSeller'),onclick:function(){st.showIdx=Math.max(0,(st.questions||[]).indexOf(q));st.showMode='seller';st.view='show';render();window.scrollTo(0,0);}}));
+  row.append(el('button',{class:'sec','data-q':'answer',type:'button',text:t('qAnswer'),onclick:function(){st.qAnswering=q.id;render();}}));
+  if(q.status!=='no_answer')row.append(el('button',{class:'sec','data-q':'noanswer',type:'button',text:t('qNoAnswerBtn'),onclick:function(){qRun(q.id,async function(){qReplace(await qApi('POST','?id='+q.id+'&action=no_answer',{expected_version:q.version}));});}}));
+  var more=el('details',{class:'q-more','data-q':'more'},[el('summary',{text:'⋯','aria-label':t('qMore')})]);
+  more.append(el('button',{class:'sec',type:'button',text:t('qEdit'),onclick:function(){st.qEdit=q.id;st.qEditText=q.text;render();}}),
+   el('button',{class:'sec warn',type:'button',text:t('qDelete'),onclick:function(){if(!confirm(t('qDeleteConfirm')))return;qRun(q.id,async function(){await qApi('DELETE','?id='+q.id);st.questions=st.questions.filter(function(x){return x.id!==q.id;});});}}));
+  row.append(more);
   card.append(row);
  }
  if(st.qMsg&&st.qMsg.id===q.id)card.append(el('div',{class:'saved'+(st.qMsg.err?' err':''),role:st.qMsg.err?'alert':'status',text:st.qMsg.text}));
@@ -720,6 +731,9 @@ function questionCard(q){
 function viewQuestions(m){
  m.append(el('button',{class:'link back',type:'button','data-flow':'back-insp',text:'‹ '+t('qBack'),onclick:function(){st.view='elements';render();window.scrollTo(0,0);}}));
  m.append(el('h2',{text:t('questions')}));
+ if(!st.sellerLang){try{st.sellerLang=localStorage.getItem('yle.sl.'+st.caseId)||'sr';}catch(e){st.sellerLang='sr';}}
+ m.append(el('div',{class:'trrow','data-q':'seller-lang'},[selectEl(t('sellerLang'),LANGS.map(function(l){return [l,t('l_'+l)];}),sellerLang(),function(v){setSellerLang(v);render();})]));
+ setTimeout(autoTranslateAll,0);
  if(st.questions&&!st.questions.length&&!st.qSeeding)seedQuestions();
  m.append(el('div',{class:'bubble',text:(st.questions&&st.questions.length&&st.qSeededNow)?t('qSeeded'):bubbleText()}));
  m.append(el('div',{class:'notice',role:'note',text:t('qNote')}));
@@ -1298,6 +1312,8 @@ function viewElements(m){
  m.append(el('footer',{text:t('disc')}));
 }
 function viewElement(m){
+ var toList=function(){return el('button',{class:'link back',type:'button','data-flow':'to-sections',text:'‹ '+t('secList'),onclick:function(){st.view='elements';render();window.scrollTo(0,0);}});};
+ m.append(toList());
  m.append(el('h2',{text:elLabel(st.element)}));
  m.append(el('div',{class:'bubble',text:bubbleText()}));
  items().filter(function(i){return (i.element||'general')===st.element;}).forEach(function(it){
@@ -1322,6 +1338,7 @@ function viewElement(m){
   ta.addEventListener('blur',flush);
   card.append(row,ta,saved,photoBlock(it),el('button',{class:'link',type:'button','data-q':'link',text:t('qLink'),onclick:function(){st.qDraft.itemId=it.id;st.view='questions';st.qMsg=null;render();window.scrollTo(0,0);}}));m.append(card);
  });
+ m.append(toList());
 }
 // Little Engineer character, 6 poses: original artwork of the approved design package (docs/design/claude-v0.1/prototype/character.js).
 var YLE=(function(){

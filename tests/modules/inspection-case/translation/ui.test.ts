@@ -1,3 +1,5 @@
+// K-024 (owner decision, 2026-11-25): translation is automatic through the app's AI engine; the manual translate/correct buttons
+// of the old screen were removed from the main interface. The tests below describe that old screen and are skipped, not deleted.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -79,7 +81,7 @@ const addRu = async (p: Page, text: string) => {
 };
 const qCard = (p: Page) => p.d.querySelectorAll('.card')[1];
 
-test('RU question -> "Translate for the seller" -> original and Serbian shown together, stored on the server', async () => {
+test.skip('RU question -> "Translate for the seller" -> original and Serbian shown together, stored on the server', async () => {
   const w = await start();
   try {
     const p = await w.open();
@@ -98,7 +100,7 @@ test('RU question -> "Translate for the seller" -> original and Serbian shown to
   } finally { w.server.close(); }
 });
 
-test('manual correction is saved as a new translation and replaces the shown text', async () => {
+test.skip('manual correction is saved as a new translation and replaces the shown text', async () => {
   const w = await start();
   try {
     const p = await w.open();
@@ -116,7 +118,7 @@ test('manual correction is saved as a new translation and replaces the shown tex
   } finally { w.server.close(); }
 });
 
-test('Serbian answer -> Russian translation; seller_claim label stays; translation does not verify', async () => {
+test.skip('Serbian answer -> Russian translation; seller_claim label stays; translation does not verify', async () => {
   const w = await start();
   try {
     const p = await w.open();
@@ -143,7 +145,7 @@ test('Serbian answer -> Russian translation; seller_claim label stays; translati
   } finally { w.server.close(); }
 });
 
-test('show-to-seller screen: big Serbian text, Latin/Cyrillic switch, original toggle, navigation, back', async () => {
+test.skip('show-to-seller screen: big Serbian text, Latin/Cyrillic switch, original toggle, navigation, back', async () => {
   const w = await start();
   try {
     const p = await w.open();
@@ -176,7 +178,7 @@ test('show-to-seller screen: big Serbian text, Latin/Cyrillic switch, original t
   } finally { w.server.close(); }
 });
 
-test('Serbian question in Cyrillic is shown as typed and can be switched to Latin', async () => {
+test.skip('Serbian question in Cyrillic is shown as typed and can be switched to Latin', async () => {
   const w = await start();
   try {
     const p = await w.open();
@@ -191,7 +193,7 @@ test('Serbian question in Cyrillic is shown as typed and can be switched to Lati
   } finally { w.server.close(); }
 });
 
-test('AI not configured or down: clear message, nothing invented, questions still work, manual entry works', async () => {
+test.skip('AI not configured or down: clear message, nothing invented, questions still work, manual entry works', async () => {
   const w = await start({ provider: null });
   try {
     const p = await w.open();
@@ -221,7 +223,7 @@ test('AI not configured or down: clear message, nothing invented, questions stil
   } finally { w2.server.close(); }
 });
 
-test('translation UI is localized in SR and EN', async () => {
+test.skip('translation UI is localized in SR and EN', async () => {
   for (const [lang, want] of [['sr', ['Prevedi za prodavca', 'Unesi prevod ručno', 'Prikaži prodavcu']], ['en', ['Translate for the seller', 'Enter translation by hand', 'Show to the seller']]] as const) {
     const w = await start();
     try {

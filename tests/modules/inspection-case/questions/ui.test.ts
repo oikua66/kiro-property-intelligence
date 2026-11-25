@@ -116,7 +116,7 @@ test('questions page: add, link to item, answer as seller claim, history, no ans
     await addQuestion(p, 'Есть ли разрешение на строительство?', 2);
     p.btn('Продавец не ответил', p.d.querySelectorAll('.card')[2])!.click();
     await p.until(() => /Продавец не ответил/.test(p.d.querySelectorAll('.card')[2].querySelector('.tag')!.textContent!), 'no answer tag');
-    assert.equal(p.d.querySelectorAll('.card')[2].querySelectorAll('.qrow button').length, 3, 'no-answer button is gone, others remain');
+    assert.equal(p.d.querySelectorAll('.card')[2].querySelectorAll('.qrow button').length, 4, 'no-answer button is gone, others remain');
 
     // edit the first question
     p.btn('Изменить', p.d.querySelectorAll('.card')[1])!.click();

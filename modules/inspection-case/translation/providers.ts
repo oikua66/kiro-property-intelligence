@@ -63,7 +63,7 @@ export class OpenAITranslationProvider implements TranslationProvider {
         method: 'POST',
         headers: { 'content-type': 'application/json', authorization: `Bearer ${this.apiKey}` },
         body: JSON.stringify({
-          model: this.model, temperature: 0, max_tokens: 1500,
+          model: this.model, ...(/^gpt-5/.test(this.model) ? { max_completion_tokens: 4000, reasoning_effort: 'low' } : { temperature: 0, max_tokens: 1500 }),
           messages: [{ role: 'system', content: system }, { role: 'user', content: input.text }],
         }),
         signal: ctl.signal,
@@ -97,7 +97,12 @@ export function createTranslationProvider(env: NodeJS.ProcessEnv = process.env, 
   const kind = (env.TRANSLATION_PROVIDER ?? '').trim().toLowerCase();
   const limit = Number(env.TRANSLATION_DAILY_CHAR_LIMIT);
   const dailyCharLimit = Number.isInteger(limit) && limit > 0 ? limit : 0;
-  if (!kind) return { provider: null, dailyCharLimit, reason: 'TRANSLATION_PROVIDER is not set' };
+  // K-024: with no separate translation setting the app's own AI engine (OPENAI_API_KEY, OPENAI_MODEL) translates; the
+  // daily character cap defaults to 200 000. TRANSLATION_ENABLED=false switches it off.
+  if (!kind) {
+    if (!env.OPENAI_API_KEY || env.TRANSLATION_ENABLED === 'false') return { provider: null, dailyCharLimit, reason: 'TRANSLATION_PROVIDER is not set' };
+    return { provider: new OpenAITranslationProvider({ apiKey: env.OPENAI_API_KEY, model: env.OPENAI_TRANSLATION_MODEL || env.OPENAI_MODEL, fetchImpl }), dailyCharLimit: dailyCharLimit || 200_000 };
+  }
   if (kind === 'mock') {
     if (env.VERCEL || env.VERCEL_ENV || env.NODE_ENV === 'production') return { provider: null, dailyCharLimit, reason: 'the mock provider is not allowed here' };
     return { provider: new MockTranslationProvider(), dailyCharLimit: dailyCharLimit || 100_000 };

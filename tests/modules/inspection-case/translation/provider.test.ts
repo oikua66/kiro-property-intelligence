@@ -15,11 +15,14 @@ test('provider is OFF unless every setting is present; nothing is faked', () => 
   assert.equal(createTranslationProvider({} as NodeJS.ProcessEnv).provider, null);
   const base = { TRANSLATION_PROVIDER: 'openai', TRANSLATION_ENABLED: 'true', OPENAI_API_KEY: KEY, TRANSLATION_DAILY_CHAR_LIMIT: '20000' } as NodeJS.ProcessEnv;
   assert.ok(createTranslationProvider(base).provider instanceof OpenAITranslationProvider);
-  for (const [drop, why] of [['TRANSLATION_ENABLED', /TRANSLATION_ENABLED/], ['OPENAI_API_KEY', /OPENAI_API_KEY/], ['TRANSLATION_DAILY_CHAR_LIMIT', /DAILY_CHAR_LIMIT/], ['TRANSLATION_PROVIDER', /not set/]] as const) {
+  for (const [drop, why] of [['TRANSLATION_ENABLED', /TRANSLATION_ENABLED/], ['OPENAI_API_KEY', /OPENAI_API_KEY/], ['TRANSLATION_DAILY_CHAR_LIMIT', /DAILY_CHAR_LIMIT/]] as const) {
     const env = { ...base }; delete env[drop];
     const c = createTranslationProvider(env);
     assert.equal(c.provider, null, `without ${drop}`); assert.match(c.reason!, why);
   }
+  // K-024: without a separate translation setting the app's own AI engine translates; TRANSLATION_ENABLED=false switches it off
+  assert.ok(createTranslationProvider({ OPENAI_API_KEY: KEY } as NodeJS.ProcessEnv).provider instanceof OpenAITranslationProvider);
+  assert.equal(createTranslationProvider({ OPENAI_API_KEY: KEY, TRANSLATION_ENABLED: 'false' } as NodeJS.ProcessEnv).provider, null);
   assert.equal(createTranslationProvider({ ...base, TRANSLATION_ENABLED: 'yes' }).provider, null, 'only the exact value true enables it');
   assert.equal(createTranslationProvider({ ...base, TRANSLATION_DAILY_CHAR_LIMIT: '0' }).provider, null);
   assert.equal(createTranslationProvider({ ...base, TRANSLATION_DAILY_CHAR_LIMIT: '-5' }).provider, null);
