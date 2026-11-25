@@ -100,6 +100,7 @@ export async function pollSpecialists(cases: CaseRepository, caseId: string, rt:
     if (found) { const p = found.payload as { reason: string; result: { summary: string } }; out.push({ specialist: j.specialist, state: 'done', reason: p.reason, summary: p.result.summary }); continue; }
     if (ev.some((e) => e.eventType === 'specialist.failed' && (e.payload as { specialist?: string }).specialist === j.specialist)) { out.push({ specialist: j.specialist, state: 'failed' }); continue; }
     let state: JobState = 'queued';
+    let why = '';
     try {
       if (!rt) throw new Error('no runtime');
       const r = await call(rt, 'GET', `/jobs/${j.jobKey}`);
@@ -110,12 +111,12 @@ export async function pollSpecialists(cases: CaseRepository, caseId: string, rt:
           await cases.appendEvent(caseId, 'specialist.finding', { specialist: j.specialist, reason, result: res, run: { runner: 'kiro-runtime', agent: String(r.json.agent ?? ''), at: new Date().toISOString() } });
           out.push({ specialist: j.specialist, state: 'done', reason, summary: res.summary }); continue;
         }
-        state = 'failed';
+        state = 'failed'; why = 'incomplete answer';
       } else if (r.status === 200 && (r.json.state === 'queued' || r.json.state === 'running')) state = r.json.state as JobState;
-      else state = 'failed';
+      else { state = 'failed'; why = r.status === 200 ? String(r.json.error ?? r.json.state ?? '').slice(0, 500) : `runtime HTTP ${r.status}`; }
     } catch { state = old ? 'failed' : 'queued'; }
     if (old && state !== 'failed' && state !== 'done') state = 'failed';
-    if (state === 'failed') await cases.appendEvent(caseId, 'specialist.failed', { specialist: j.specialist });
+    if (state === 'failed') await cases.appendEvent(caseId, 'specialist.failed', { specialist: j.specialist, why });
     out.push({ specialist: j.specialist, state });
   }
   return out;

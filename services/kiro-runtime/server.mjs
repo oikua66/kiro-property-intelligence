@@ -65,9 +65,10 @@ function runAgent(specialist, lang, brief) {
     const child = spawn('kiro-cli', ['chat', '--agent', AGENTS[specialist], '--no-interactive', '--trust-all-tools', task], {
       cwd: CWD, env: { PATH: process.env.PATH, HOME: process.env.HOME, ...(process.env.KIRO_API_KEY ? { KIRO_API_KEY: process.env.KIRO_API_KEY } : {}) }, stdio: ['ignore', 'pipe', 'pipe'],
     });
-    let out = '';
+    let out = '', err = '';
     const timer = setTimeout(() => { child.kill('SIGKILL'); fail(new Error('timeout')); }, AGENT_TIMEOUT_MS);
     child.stdout.on('data', (d) => { if (out.length < 2_000_000) out += d; });
+    child.stderr.on('data', (d) => { if (err.length < 20_000) err += d; });
     child.on('error', (e) => { clearTimeout(timer); fail(e); });
     child.on('close', (code) => {
       clearTimeout(timer);
@@ -76,7 +77,7 @@ function runAgent(specialist, lang, brief) {
         const r = parseJson(out);
         if (typeof r.summary !== 'string' || !r.summary.trim() || typeof r.why_called !== 'string' || !r.why_called.trim()) throw new Error('incomplete answer');
         ok(r);
-      } catch (e) { fail(e); }
+      } catch (e) { e.detail = (err.trim() || out.trim()).replace(/\x1b\[[0-9;]*m/g, '').slice(-400); fail(e); }
     });
   });
 }
@@ -87,7 +88,7 @@ function pump() {
     running++; job.state = 'running';
     runAgent(job.specialist, job.lang, job.brief)
       .then((r) => { job.state = 'done'; job.result = r; job.agent = AGENTS[job.specialist]; })
-      .catch((e) => { job.state = 'failed'; console.error(`job ${key.slice(0, 8)} ${job.specialist}: ${e.message}`); })
+      .catch((e) => { job.state = 'failed'; job.error = `${e.message}: ${e.detail || ''}`.slice(0, 500); console.error(`job ${key.slice(0, 8)} ${job.specialist}: ${job.error}`); })
       .finally(() => { job.brief = undefined; running--; pump(); });
   }
 }
@@ -113,7 +114,7 @@ createServer(async (req, res) => {
     if (req.method === 'GET' && m) {
       if (!verify(req, url.pathname)) return send(res, 401, { error: 'unauthorized' });
       const j = jobs.get(m[1]); if (!j) return send(res, 404, { error: 'unknown job' });
-      return send(res, 200, { state: j.state, ...(j.state === 'done' ? { result: j.result, agent: j.agent } : {}) });
+      return send(res, 200, { state: j.state, ...(j.state === 'done' ? { result: j.result, agent: j.agent } : {}), ...(j.state === 'failed' ? { error: j.error } : {}) });
     }
     send(res, 404, { error: 'not found' });
   } catch { send(res, 400, { error: 'bad request' }); }
