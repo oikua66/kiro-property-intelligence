@@ -1,8 +1,8 @@
 // Kiro Runtime (K-023): runs the real Kiro Custom Agents for Your Little Engineer.
-// Holds only RUNTIME_SECRET and KIRO_API_KEY. It never sees database, storage or user secrets and has no public UI.
+// Holds only the shared secret and the Kiro sign-in (GitHub login stored in the /data volume, or an optional KIRO_API_KEY). It never sees database, storage or user secrets and has no public UI.
 //   POST /jobs        {jobKey, specialist, lang, brief}   -> 202 {state}      (HMAC signed)
 //   GET  /jobs/<key>                                      -> 200 {state, result?}
-//   GET  /health
+//   GET  /health, GET /ready  (ready = Kiro is signed in; no identity is shown)
 import { createServer } from 'node:http';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { spawn } from 'node:child_process';
@@ -19,6 +19,16 @@ if (SECRET.length < 32) { console.error('KIRO_RUNTIME_SECRET must be at least 32
 
 const AGENTS = { moisture: 'moisture-engineer', energy: 'energy-efficiency-engineer', electrical: 'electrical-engineer' };
 const LANGS = { ru: 'русский', sr: 'srpski (latinica)', en: 'English', he: 'עברית' };
+let readyAt = 0, readyVal = false;
+function signedIn() {
+  if (Date.now() - readyAt < 30_000) return Promise.resolve(readyVal);
+  return new Promise((ok) => {
+    const c = spawn('kiro-cli', ['whoami'], { env: { PATH: process.env.PATH, HOME: process.env.HOME, ...(process.env.KIRO_API_KEY ? { KIRO_API_KEY: process.env.KIRO_API_KEY } : {}) }, stdio: 'ignore' });
+    const t = setTimeout(() => c.kill('SIGKILL'), 15_000);
+    c.on('error', () => { clearTimeout(t); ok(false); });
+    c.on('close', (code) => { clearTimeout(t); readyAt = Date.now(); readyVal = code === 0; ok(readyVal); });
+  });
+}
 const jobs = new Map(); // jobKey -> {state, specialist, result?, createdAt}
 const queue = [];
 let running = 0;
@@ -53,7 +63,7 @@ function runAgent(specialist, lang, brief) {
     `Ответь одним JSON-объектом по своей схеме и добавь поле "why_called": одно короткое предложение на языке сеанса: зачем в этом деле нужен специалист твоего профиля (о себе в третьем лице, без обращения «ты»). Расчёты делай только через MCP little-engineer-calc.`;
   return new Promise((ok, fail) => {
     const child = spawn('kiro-cli', ['chat', '--agent', AGENTS[specialist], '--no-interactive', '--trust-all-tools', task], {
-      cwd: CWD, env: { PATH: process.env.PATH, HOME: process.env.HOME, KIRO_API_KEY: process.env.KIRO_API_KEY }, stdio: ['ignore', 'pipe', 'pipe'],
+      cwd: CWD, env: { PATH: process.env.PATH, HOME: process.env.HOME, ...(process.env.KIRO_API_KEY ? { KIRO_API_KEY: process.env.KIRO_API_KEY } : {}) }, stdio: ['ignore', 'pipe', 'pipe'],
     });
     let out = '';
     const timer = setTimeout(() => { child.kill('SIGKILL'); fail(new Error('timeout')); }, AGENT_TIMEOUT_MS);
@@ -87,6 +97,7 @@ createServer(async (req, res) => {
   try {
     const url = new URL(req.url || '/', 'http://x');
     if (req.method === 'GET' && url.pathname === '/health') return send(res, 200, { ok: true });
+    if (req.method === 'GET' && url.pathname === '/ready') { const ok = await signedIn(); return send(res, ok ? 200 : 503, { ready: ok }); }
     if (req.method === 'POST' && url.pathname === '/jobs') {
       const raw = await readBody(req);
       if (!verify(req, raw)) return send(res, 401, { error: 'unauthorized' });
