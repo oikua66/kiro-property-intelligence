@@ -52,9 +52,19 @@ function readBody(req) {
 }
 
 function parseJson(out) {
-  const fence = [...out.matchAll(/```json\s*([\s\S]*?)```/g)].pop();
-  const raw = fence ? fence[1] : out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1);
-  return JSON.parse(raw);
+  const text = out.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '');
+  const tries = [...text.matchAll(/```json\s*([\s\S]*?)```/g)].map((m) => m[1]).reverse();
+  // Without a fence: every balanced {...} block, last first; the answer is the one with a summary.
+  for (let end = text.lastIndexOf('}'); end >= 0; end = text.lastIndexOf('}', end - 1)) {
+    let depth = 0;
+    for (let i = end; i >= 0; i--) {
+      if (text[i] === '}') depth++;
+      else if (text[i] === '{' && --depth === 0) { tries.push(text.slice(i, end + 1)); break; }
+    }
+    if (tries.length > 40) break;
+  }
+  for (const t of tries) { try { const j = JSON.parse(t); if (j && typeof j.summary === 'string') return j; } catch { /* next */ } }
+  throw new Error('no JSON answer');
 }
 
 function runAgent(specialist, lang, brief) {
