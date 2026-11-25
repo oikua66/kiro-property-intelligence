@@ -1,4 +1,4 @@
-import { pollSpecialists, startSpecialists } from '../specialists';
+import { pollSpecialists, startSpecialists, submitSpecialistData, SpecialistInputError } from '../specialists';
 import type { EngineerTalk } from '../property-intake/types';
 import { rlsRequestScope } from '../storage/rls';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -156,7 +156,8 @@ export function createCaseHandler(deps: CaseHandlerDeps) {
         await deps.repo().appendEvent(id, 'specialist.finding', { specialist: name, reason, result, run: { runner: 'kiro-cli', agent: String(body.agent ?? '').slice(0, 80), at: new Date().toISOString() } });
         return send(res, 201, { ok: true });
       }
-      // K-023: «Try again» after every specialist failed (limits inside startSpecialists). Uses the stored analysis, no new AI call.
+      // K-023/K-024: POST without a body = «call the specialists again» (failed ones only); with {specialist, values | use_example}
+      // = the data for one specialist's calculations. Limits and «no repeat on unchanged data» live in the specialists module.
       if (method === 'POST' && action === 'specialists') {
         const id = await authorize({ caseId: uuid(url.searchParams.get('id'), 'id') });
         const repo = deps.repo();
@@ -164,8 +165,15 @@ export function createCaseHandler(deps: CaseHandlerDeps) {
         const ov = agg ? await repo.getOverview(id) : null;
         if (!agg || !ov) return send(res, 404, { error: 'Case not found' });
         const tk = [...agg.events].reverse().find((e) => e.eventType === 'analysis.talk');
-        await startSpecialists(repo, id, ov, ((tk?.payload as { talk?: EngineerTalk } | undefined)?.talk) ?? null, agg.case.lang);
-        return send(res, 200, { specialists: await pollSpecialists(repo, id) });
+        const talk = ((tk?.payload as { talk?: EngineerTalk } | undefined)?.talk) ?? null;
+        const raw = req.headers['content-length'] && req.headers['content-length'] !== '0' ? await readJson(req) : {};
+        if (raw.specialist === undefined) {
+          await startSpecialists(repo, id, ov, talk, agg.case.lang);
+          return send(res, 200, { specialists: await pollSpecialists(repo, id) });
+        }
+        if (raw.specialist !== 'energy' && raw.specialist !== 'moisture' && raw.specialist !== 'electrical') throw new ValidationError('unknown specialist');
+        try { return send(res, 200, { specialists: await submitSpecialistData(repo, id, raw.specialist, { values: raw.values, useExample: raw.use_example === true }, talk) }); }
+        catch (e) { if (e instanceof SpecialistInputError) throw new ValidationError(e.message); throw e; }
       }
       if (method === 'GET' && action === 'specialists') {
         const id = await authorize({ caseId: uuid(url.searchParams.get('id'), 'id') });

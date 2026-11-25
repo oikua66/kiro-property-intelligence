@@ -88,7 +88,12 @@ export function electricalLoad({ loads, phases = 1, voltage_V, main_breaker_A, d
   need(Array.isArray(loads) && loads.length > 0, 'loads: at least one appliance');
   need(phases === 1 || phases === 3, 'phases is 1 or 3');
   const U = Number(voltage_V ?? (phases === 3 ? 400 : 230));
-  const rows = loads.map((l, i) => { need(Number(l.power_W) > 0, `load ${i + 1}: power_W > 0`); return { name: String(l.name ?? `load ${i + 1}`), power_W: Number(l.power_W), count: Number(l.count ?? 1) }; });
+  const PH = ['L1', 'L2', 'L3', '3P'];
+  const rows = loads.map((l, i) => {
+    need(Number(l.power_W) > 0, `load ${i + 1}: power_W > 0`);
+    if (l.phase !== undefined) need(PH.includes(l.phase), `load ${i + 1}: phase is L1, L2, L3 or 3P`);
+    return { name: String(l.name ?? `load ${i + 1}`), power_W: Number(l.power_W), count: Number(l.count ?? 1), ...(l.phase !== undefined ? { phase: l.phase } : {}) };
+  });
   const connected = rows.reduce((a, r) => a + r.power_W * r.count, 0);
   const demand = connected * Number(diversity);
   const I = phases === 3 ? demand / (Math.sqrt(3) * U * Number(cos_phi)) : demand / (U * Number(cos_phi));
@@ -97,9 +102,21 @@ export function electricalLoad({ loads, phases = 1, voltage_V, main_breaker_A, d
     const cap = phases === 3 ? Math.sqrt(3) * U * Number(main_breaker_A) * Number(cos_phi) : U * Number(main_breaker_A) * Number(cos_phi);
     Object.assign(res, { main_breaker_A: Number(main_breaker_A), available_W: Math.round(cap), utilisation_percent: r1((demand / cap) * 100), over_limit: demand > cap });
   }
+  // Per-phase view when the appliances are assigned to phases (three-phase appliances '3P' split equally).
+  // Phase voltage = U_LL/√3; all appliances switched on together (worst case, diversity 1) and with the diversity factor.
+  if (phases === 3 && rows.length && rows.every((r) => r.phase !== undefined)) {
+    const Uph = U / Math.sqrt(3), per = { L1: 0, L2: 0, L3: 0 };
+    for (const r of rows) { const w = r.power_W * r.count; if (r.phase === '3P') for (const k of Object.keys(per)) per[k] += w / 3; else per[r.phase] += w; }
+    const cur = (w, k) => r1((w * k) / (Uph * Number(cos_phi)));
+    res.per_phase = Object.fromEntries(Object.keys(per).map((k) => [k, {
+      connected_W: Math.round(per[k]), current_all_on_A: cur(per[k], 1), current_with_diversity_A: cur(per[k], Number(diversity)),
+      ...(main_breaker_A !== undefined ? { over_breaker_all_on: cur(per[k], 1) > Number(main_breaker_A), over_breaker_with_diversity: cur(per[k], Number(diversity)) > Number(main_breaker_A) } : {}),
+    }]));
+    res.busiest_phase = Object.keys(per).sort((x, y) => per[y] - per[x])[0];
+  }
   return {
     formula: phases === 3 ? 'P_d = k·ΣP; I = P_d/(√3·U_LL·cosφ)' : 'P_d = k·ΣP; I = P_d/(U·cosφ)', units: { P: 'W', I: 'A', U: 'V' },
-    assumptions: [`diversity factor k = ${diversity}`, `cos φ = ${cos_phi}`, phases === 3 ? 'balanced phases' : 'single phase', 'estimate only, not a measurement of the installation'],
+    assumptions: [`diversity factor k = ${diversity}`, `cos φ = ${cos_phi}`, phases === 3 ? 'balanced phases' : 'single phase', 'estimate only, not a measurement of the installation', ...(phases === 3 ? ['per-phase view: phase voltage U_LL/√3, three-phase appliances split equally; only when every load has a phase'] : [])],
     inputs: { loads: rows, phases, voltage_V: U, ...(main_breaker_A !== undefined ? { main_breaker_A: Number(main_breaker_A) } : {}) }, result: res,
   };
 }
@@ -116,5 +133,5 @@ export const TOOLS = {
   surface_condensation: { fn: surfaceCondensation, description: 'Inner surface temperature, f_Rsi and condensation/mould risk of an element.',
     schema: { type: 'object', required: ['U_W_m2K'], properties: { U_W_m2K: { type: 'number' }, t_inside_C: { type: 'number' }, t_outside_C: { type: 'number' }, rh_percent: { type: 'number' }, rsi: { type: 'number' } } } },
   electrical_load: { fn: electricalLoad, description: 'Connected power, simultaneous demand and current per phase vs. the main breaker.',
-    schema: { type: 'object', required: ['loads'], properties: { loads: { type: 'array', items: { type: 'object', required: ['power_W'], properties: { name: { type: 'string' }, power_W: { type: 'number' }, count: { type: 'number' } } } }, phases: { type: 'number', enum: [1, 3] }, voltage_V: { type: 'number' }, main_breaker_A: { type: 'number' }, diversity: { type: 'number' }, cos_phi: { type: 'number' } } } },
+    schema: { type: 'object', required: ['loads'], properties: { loads: { type: 'array', items: { type: 'object', required: ['power_W'], properties: { name: { type: 'string' }, power_W: { type: 'number' }, count: { type: 'number' }, phase: { type: 'string', enum: ['L1', 'L2', 'L3', '3P'] } } } }, phases: { type: 'number', enum: [1, 3] }, voltage_V: { type: 'number' }, main_breaker_A: { type: 'number' }, diversity: { type: 'number' }, cos_phi: { type: 'number' } } } },
 };
