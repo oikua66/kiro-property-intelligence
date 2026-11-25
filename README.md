@@ -6,6 +6,40 @@
 
 Hackathon project for Kiroween 2026. Working category: **Frankenstein**.
 
+## Your Little Engineer (the product)
+
+A friend who knows buildings, for people who buy a flat or a house. The buyer opens the site (no sign-up, five languages: Russian,
+Serbian Latin and Cyrillic, English, Hebrew), shows the listing, photos and documents, and gets: a property card, a short honest
+talk about doubts and contradictions, three **Kiro Custom Agents** (moisture, energy efficiency, electrical) that run real
+calculations through an **MCP** server, automatic translation for talking to the seller, and a 2-page report (HTML and PDF).
+It is a preliminary assessment, not an engineering certificate.
+
+- Live: https://kiro-property-intelligence.vercel.app (open; the button "Try the ready example" needs nothing else).
+- Demo script and submission notes: [docs/kiroween/](docs/kiroween/).
+
+### Run it locally
+```bash
+npm install
+npm test                 # typecheck, UML/docs checks and the offline suites (no secrets needed)
+npm run dev:demo         # local server; needs DATABASE_URL-style settings in .env.k002 (see .env.example)
+```
+Production settings (Neon, S3, AI key) live in the Vercel project; none is stored in the repository.
+
+### Kiro Runtime (the three specialist agents)
+`services/kiro-runtime/` is a small separate service (Docker) that runs the agents with `kiro-cli` and answers signed requests
+from the website. Setup steps for Coolify and the Kiro sign-in: [services/kiro-runtime/README.md](services/kiro-runtime/README.md).
+Without it the app works and simply shows no specialists.
+
+### How Kiro is used
+`.kiro/agents` (three agents with `postToolUse` hooks), `.kiro/skills` (heat loss, heat transfer, dew point, electrical loads,
+photo analysis), `.kiro/steering` (architecture, multilingual, engineer character, UX flow, methodology, change authority),
+`.kiro/specs`, `.kiro/hooks`, `powers/little-engineer`, `mcp/engineering-calc` (the MCP server), `.kiroignore`.
+Details and evidence: [docs/kiroween/SUBMISSION-CHECKLIST.md](docs/kiroween/SUBMISSION-CHECKLIST.md).
+
+### Licence and third-party material
+Licence: to be chosen by the owner before the repository is made public. Demo photos: see `fixtures/intake/demo-house/LICENSES.md`
+and `fixtures/intake/demo-photos/LICENSES.md`.
+
 A modular AI property intelligence platform that combines property discovery, heterogeneous intake and normalization, persistent Property Memory, field/visual inspection, preliminary assessment, localization, change monitoring, optional preliminary legal screening, and a synthetic cross-border agent cooperation/settlement layer.
 
 ## Core principles
