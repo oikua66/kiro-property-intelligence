@@ -13,7 +13,7 @@ export interface CalcView { title: string; formula: string; inputs: unknown; res
 export interface SpecialistView {
   needs: string[]; inputsUsed: Array<{ label: string; value: string }>;
   keyResult?: { label: string; value: string; unit?: string };
-  comparison?: { label: string; unit?: string; before: { label: string; value: number }; after: { label: string; value: number } };
+  comparison?: { label: string; unit?: string; before: { label: string; value: number }; after: { label: string; value: number }; limit?: { label: string; value: number } };
   explanation?: string; recommendation?: string; calculations: CalcView[]; checkOnSite: string[]; sellerQuestions: string[]; professional?: string;
 }
 export interface SpecialistStatus {
@@ -168,7 +168,13 @@ export async function submitSpecialistData(
 
 const str = (x: unknown, n = 600): string => (typeof x === 'string' ? x.slice(0, n) : typeof x === 'number' ? String(x) : '');
 const arr = (x: unknown): unknown[] => (Array.isArray(x) ? x : []);
-export function toView(res: Record<string, unknown>): SpecialistView {
+const LIMIT_LABEL: Record<string, string> = { ru: 'Допустимый предел (вводной автомат)', sr: 'Dozvoljena granica (glavni osigurač)', en: 'Allowed limit (main breaker)', he: 'הגבול המותר (מפסק ראשי)' };
+/** The allowed limit shown next to the calculated values: the main breaker the buyer (or the example) gave, never invented. */
+export function limitFor(key: SpecialistKey, values: Values | undefined, lang: string): { label: string; value: number } | undefined {
+  const a = key === 'electrical' ? Number(values?.breaker_a) : NaN;
+  return Number.isFinite(a) && a > 0 ? { label: LIMIT_LABEL[lang] ?? LIMIT_LABEL.ru, value: a } : undefined;
+}
+export function toView(res: Record<string, unknown>, limit?: { label: string; value: number }): SpecialistView {
   const kr = res.key_result as Record<string, unknown> | undefined;
   const cmp = res.comparison as Record<string, unknown> | undefined;
   const b = cmp?.before as Record<string, unknown> | undefined, a = cmp?.after as Record<string, unknown> | undefined;
@@ -176,7 +182,7 @@ export function toView(res: Record<string, unknown>): SpecialistView {
     needs: arr(res.needs).map((x) => str(x, 300)).filter(Boolean).slice(0, 10),
     inputsUsed: arr(res.inputs_used).map((x) => ({ label: str((x as Record<string, unknown>)?.label, 120), value: str((x as Record<string, unknown>)?.value, 200) })).filter((x) => x.label).slice(0, 20),
     ...(kr && str(kr.label) && str(kr.value) ? { keyResult: { label: str(kr.label, 160), value: str(kr.value, 60), ...(str(kr.unit) ? { unit: str(kr.unit, 30) } : {}) } } : {}),
-    ...(cmp && b && a && Number.isFinite(Number(b.value)) && Number.isFinite(Number(a.value)) ? { comparison: { label: str(cmp.label, 160), ...(str(cmp.unit) ? { unit: str(cmp.unit, 30) } : {}), before: { label: str(b.label, 80), value: Number(b.value) }, after: { label: str(a.label, 80), value: Number(a.value) } } } : {}),
+    ...(cmp && b && a && Number.isFinite(Number(b.value)) && Number.isFinite(Number(a.value)) ? { comparison: { label: str(cmp.label, 160), ...(str(cmp.unit) ? { unit: str(cmp.unit, 30) } : {}), before: { label: str(b.label, 80), value: Number(b.value) }, after: { label: str(a.label, 80), value: Number(a.value) }, ...(limit ? { limit } : {}) } } : {}),
     explanation: str(res.explanation, 900) || undefined, recommendation: str(res.recommendation, 500) || undefined,
     calculations: arr(res.calculations).slice(0, 6).map((c) => { const o = c as Record<string, unknown>; return { title: str(o.title, 160) || str(o.tool, 60), formula: str(o.formula, 300), inputs: o.inputs ?? {}, result: o.result ?? {}, assumptions: arr(o.assumptions).map((x) => str(x, 240)).filter(Boolean) }; }),
     checkOnSite: arr(res.check_on_site).map((x) => str(x, 300)).filter(Boolean).slice(0, 8),
@@ -200,7 +206,7 @@ export async function pollSpecialists(cases: CaseRepository, caseId: string, rt:
     if (!j) continue;
     const base = { specialist: k, fields: fieldsFor(k, agg.case.lang), example: demo, dataSource: latestData(ev, k)?.source };
     const found = [...ev].reverse().find((e) => e.eventType === 'specialist.finding' && pl(e).jobKey === j.jobKey);
-    if (found) { const p = pl(found) as { reason: string; result: Record<string, unknown> }; out.push({ ...base, state: 'done', reason: p.reason, summary: str(p.result.summary), view: toView(p.result) }); continue; }
+    if (found) { const p = pl(found) as { reason: string; result: Record<string, unknown> }; out.push({ ...base, state: 'done', reason: p.reason, summary: str(p.result.summary), view: toView(p.result, limitFor(k, latestData(ev, k)?.values, agg.case.lang)) }); continue; }
     if (ev.some((e) => e.eventType === 'specialist.failed' && pl(e).jobKey === j.jobKey)) { out.push({ ...base, state: 'failed' }); continue; }
     let state: JobState = 'queued'; let why = '';
     const old = Date.now() - j.at > 20 * 60_000;
@@ -212,7 +218,7 @@ export async function pollSpecialists(cases: CaseRepository, caseId: string, rt:
         const reason = str(res.why_called, 300); delete res.why_called;
         if (reason && typeof res.summary === 'string') {
           await cases.appendEvent(caseId, 'specialist.finding', { specialist: k, jobKey: j.jobKey, inputsHash: j.inputsHash, reason, result: res, run: { runner: 'kiro-runtime', agent: str(r.json.agent, 80), at: new Date().toISOString() } });
-          out.push({ ...base, state: 'done', reason, summary: res.summary, view: toView(res) }); continue;
+          out.push({ ...base, state: 'done', reason, summary: res.summary, view: toView(res, limitFor(k, latestData(ev, k)?.values, agg.case.lang)) }); continue;
         }
         state = 'failed'; why = 'incomplete answer';
       } else if (r.status === 200 && (r.json.state === 'queued' || r.json.state === 'running')) state = r.json.state as JobState;
@@ -235,7 +241,7 @@ export function storedSpecialists(ev: CaseEvent[], lang: string): SpecialistStat
     const found = [...ev].reverse().find((e) => e.eventType === 'specialist.finding' && pl(e).jobKey === j.jobKey);
     if (!found) continue;
     const p = pl(found) as { reason: string; result: Record<string, unknown> };
-    out.push({ specialist: k, state: 'done', reason: p.reason, summary: str(p.result.summary), view: toView(p.result), fields: fieldsFor(k, lang), example: false, dataSource: latestData(ev, k)?.source });
+    out.push({ specialist: k, state: 'done', reason: p.reason, summary: str(p.result.summary), view: toView(p.result, limitFor(k, latestData(ev, k)?.values, lang)), fields: fieldsFor(k, lang), example: false, dataSource: latestData(ev, k)?.source });
   }
   return out;
 }

@@ -13,7 +13,7 @@ import type { ReportLang } from './types';
 
 type Lg = ReportLang;
 export interface SpecBlock {
-  name: string; reason: string; key?: { label: string; value: string }; cmp?: { label: string; unit?: string; a: { label: string; value: number }; b: { label: string; value: number } };
+  name: string; reason: string; key?: { label: string; value: string }; cmp?: { label: string; unit?: string; a: { label: string; value: number }; b: { label: string; value: number }; limit?: { label: string; value: number } };
   text: string; rec?: string; note?: string; needs: string[];
 }
 export type Block =
@@ -79,7 +79,7 @@ export function buildSummaryDoc(agg: CaseAggregate, ov: FreeOverview | null, lan
       blocks.push({ t: 'spec', spec: {
         name: specName[x.specialist], reason: x.reason ?? '', needs: v?.keyResult ? [] : (v?.needs ?? []).slice(0, 5),
         key: v?.keyResult ? { label: v.keyResult.label, value: ltr(lang, `${v.keyResult.value}${v.keyResult.unit ? ` ${v.keyResult.unit}` : ''}`) } : undefined,
-        cmp: v?.comparison ? { label: v.comparison.label, unit: v.comparison.unit, a: v.comparison.before, b: v.comparison.after } : undefined,
+        cmp: v?.comparison ? { label: v.comparison.label, unit: v.comparison.unit, a: v.comparison.before, b: v.comparison.after, limit: v.comparison.limit } : undefined,
         text: v?.explanation || x.summary || '', rec: v?.recommendation, note: x.dataSource === 'example' ? S.fict : undefined,
       } });
     }
@@ -111,9 +111,11 @@ h2{font-size:17px;margin:22px 0 6px;padding-block-end:5px;border-block-end:2px s
 @page{size:A4;margin:16mm 14mm}@media print{body{background:#fff}main{max-width:none;padding:0}}`;
 
 const bars = (c: NonNullable<SpecBlock['cmp']>, lang: Lg): string => {
-  const mx = Math.max(c.a.value, c.b.value, 1);
-  const row = (b: { label: string; value: number }, cls: string) => `<div class="bar"><span>${esc(b.label)}</span><div class="bg"><div class="fg ${cls}" style="width:${Math.max(3, Math.round((b.value / mx) * 100))}%"></div></div><b>${num(b.value, lang)}${c.unit ? ` ${esc(c.unit)}` : ''}</b></div>`;
-  return `<div><div class="note">${esc(c.label)}</div>${row(c.a, '')}${row(c.b, 'b')}</div>`;
+  const mx = Math.max(c.a.value, c.b.value, c.limit?.value ?? 0, 1);
+  const over = (v: number) => (c.limit ? v > c.limit.value : false);
+  const row = (b: { label: string; value: number }, cls: string) => `<div class="bar"><span>${esc(b.label)}</span><div class="bg"><div class="fg ${cls}" style="width:${Math.max(3, Math.round((b.value / mx) * 100))}%"></div></div><b${over(b.value) ? ' style="color:#c2491a"' : ''}>${over(b.value) ? '! ' : ''}${num(b.value, lang)}${c.unit ? ` ${esc(c.unit)}` : ''}</b></div>`;
+  const lim = c.limit ? `<div class="bar"><span>${esc(c.limit.label)}</span><div class="bg"><div class="fg" style="width:${Math.max(3, Math.round((c.limit.value / mx) * 100))}%;background:#2b2f36"></div></div><b>${num(c.limit.value, lang)}${c.unit ? ` ${esc(c.unit)}` : ''}</b></div>` : '';
+  return `<div><div class="note">${esc(c.label)}</div>${row(c.a, over(c.a.value) ? '' : 'b')}${row(c.b, over(c.b.value) || !c.limit ? '' : 'b')}${lim}</div>`;
 };
 
 export function renderSummaryHtml(d: SummaryDoc): string {
@@ -196,14 +198,18 @@ export function renderSummaryPdf(d: SummaryDoc): Promise<Buffer> {
       if (s.key) { T(s.key.label, X + 6, W - 12, 'R', 9, C.muted); T(s.key.value, X + 6, W - 12, 'B', 15, C.blue); gap(1); }
       if (s.cmp) {
         T(s.cmp.label, X + 6, W - 12, 'R', 9, C.muted); const mx = Math.max(s.cmp.a.value, s.cmp.b.value, 1);
-        for (const [i, v] of [s.cmp.a, s.cmp.b].entries()) {
+        const lim = s.cmp.limit; const mx2 = Math.max(s.cmp.a.value, s.cmp.b.value, lim?.value ?? 0, 1);
+        const rowsList: Array<[{ label: string; value: number }, string]> = [[s.cmp.a, lim ? (s.cmp.a.value > lim.value ? C.bad : C.ok) : C.bad], [s.cmp.b, lim ? (s.cmp.b.value > lim.value ? C.bad : C.ok) : C.ok]];
+        if (lim) rowsList.push([lim, C.ink]);
+        for (const [v, col] of rowsList) {
           ensure(18); const y0 = doc.y; const bw = (W - 12) * 0.4, bx = rtl ? X + 6 + 62 : X + 6 + (W - 12) * 0.38;
-          const w = Math.max(4, (v.value / mx) * bw);
-          doc.save().rect(rtl ? bx + bw - w : bx, y0 + 2, w, 9).fill(i ? C.ok : C.bad).restore();
+          const w = Math.max(4, (v.value / mx2) * bw);
+          doc.save().rect(rtl ? bx + bw - w : bx, y0 + 2, w, 9).fill(col).restore();
           const lab = rtl ? X + 6 + 62 + bw + 6 : X + 6; const labW = rtl ? W - 12 - 62 - bw - 6 : (W - 12) * 0.38 - 6;
           doc.font('R').fontSize(8.5).fillColor(C.ink);
           if (rtl) drawLine(v.label, lab, y0, labW); else doc.text(stripControls(v.label), lab, y0, { width: labW, lineBreak: false, ellipsis: true });
-          const numX = rtl ? X + 6 : bx + bw + 6; doc.font('B').text(`${num(v.value, d.lang)}${s.cmp.unit ? ` ${s.cmp.unit}` : ''}`, numX, y0, { lineBreak: false });
+          const isOver = !!lim && v !== lim && v.value > lim.value;
+          const numX = rtl ? X + 6 : bx + bw + 6; doc.font('B').fillColor(isOver ? C.bad : C.ink).text(`${isOver ? '! ' : ''}${num(v.value, d.lang)}${s.cmp.unit ? ` ${s.cmp.unit}` : ''}`, numX, y0, { lineBreak: false });
           doc.x = X; doc.y = y0 + 13;
         }
         gap(2);

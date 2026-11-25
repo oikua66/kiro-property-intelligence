@@ -13,9 +13,11 @@ const SR_WORDS = new Set(['grejanje', 'centralno', 'stan', 'kuca', 'sprat', 'sob
 function latinWords(t: string): string[] { return t.match(/[A-Za-zÀ-ÿčćžšđČĆŽŠĐ][A-Za-zÀ-ÿčćžšđČĆŽŠĐ'-]{2,}/g) ?? []; }
 
 /** True when the text is clearly not written in the session language. Proper names in Latin are tolerated in small amounts. */
+const SR_CYR = /[јљњћђџ]|приземљ|приземле|\bспрат\b|кућ[аеу]|подрум|\bвлаг[аеу]\b|грејањ|\bструја\b|поселен|обновљ/i;
 export function wrongLanguage(text: string, lang: string): boolean {
   const t = String(text ?? '').trim();
   if (!t) return false;
+  if ((lang === 'ru' || lang === 'en' || lang === 'he') && SR_CYR.test(t)) return true; // Serbian Cyrillic words in another session language
   if (lang === 'ru' || lang === 'he') {
     const own = lang === 'ru' ? /[А-Яа-яЁё]/ : /[\u0590-\u05FF]/;
     const words = latinWords(t).filter((w) => !ALLOWED_LATIN.test(w));
