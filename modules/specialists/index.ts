@@ -46,7 +46,8 @@ export function runtimeFromEnv(env: NodeJS.ProcessEnv = process.env): RuntimeCon
 }
 
 const sign = (secret: string, ts: string, data: string): string => createHmac('sha256', secret).update(`${ts}.${data}`).digest('hex');
-const jobKey = (caseId: string, k: SpecialistKey): string => createHash('sha256').update(`${caseId}:${k}`).digest('hex').slice(0, 40);
+const jobKey = (caseId: string, k: SpecialistKey, attempt: number): string => createHash('sha256').update(`${caseId}:${k}:${attempt}`).digest('hex').slice(0, 40);
+export const MAX_ATTEMPTS = 3;
 
 async function call(rt: RuntimeConfig, method: 'GET' | 'POST', path: string, body?: unknown): Promise<{ status: number; json: Record<string, unknown> }> {
   const raw = body === undefined ? '' : JSON.stringify(body);
@@ -70,14 +71,20 @@ export async function startSpecialists(
 ): Promise<void> {
   try {
     if (!rt || !cases.countEvents || !cases.countEventsSince) return;
-    if ((await cases.countEvents(caseId, 'specialist.requested')) > 0) return; // no repeated runs for a case
+    // One run per case; a new attempt only when every specialist of the previous one failed (at most MAX_ATTEMPTS).
+    const attempt = await cases.countEvents(caseId, 'specialist.requested');
+    if (attempt >= MAX_ATTEMPTS) return;
+    if (attempt > 0) {
+      const prev = await pollSpecialists(cases, caseId, rt);
+      if (!prev.length || prev.some((x) => x.state !== 'failed')) return;
+    }
     if ((await cases.countEventsSince('specialist.requested', new Date(Date.now() - 3600_000))) >= limits.perHour) return;
     const brief = buildBrief(ov, talk, lang);
     const chosen = selectSpecialists(ov, brief);
     if (!chosen.length) return;
     const jobs: Array<{ specialist: SpecialistKey; jobKey: string }> = [];
     for (const k of chosen) {
-      const key = jobKey(caseId, k);
+      const key = jobKey(caseId, k, attempt);
       const r = await call(rt, 'POST', '/jobs', { jobKey: key, specialist: k, lang, brief });
       if (r.status === 202 || r.status === 200) jobs.push({ specialist: k, jobKey: key });
     }
@@ -94,11 +101,12 @@ export async function pollSpecialists(cases: CaseRepository, caseId: string, rt:
   if (!req) return [];
   const jobs = ((req.payload as { jobs?: Array<{ specialist: SpecialistKey; jobKey: string }> }).jobs ?? []);
   const old = Date.now() - new Date(String(req.createdAt)).getTime() > 20 * 60_000;
+  const after = ev.slice(ev.indexOf(req) + 1);
   const out: SpecialistStatus[] = [];
   for (const j of jobs) {
-    const found = [...ev].reverse().find((e) => e.eventType === 'specialist.finding' && (e.payload as { specialist?: string }).specialist === j.specialist);
+    const found = [...after].reverse().find((e) => e.eventType === 'specialist.finding' && (e.payload as { specialist?: string }).specialist === j.specialist);
     if (found) { const p = found.payload as { reason: string; result: { summary: string } }; out.push({ specialist: j.specialist, state: 'done', reason: p.reason, summary: p.result.summary }); continue; }
-    if (ev.some((e) => e.eventType === 'specialist.failed' && (e.payload as { specialist?: string }).specialist === j.specialist)) { out.push({ specialist: j.specialist, state: 'failed' }); continue; }
+    if (after.some((e) => e.eventType === 'specialist.failed' && (e.payload as { specialist?: string }).specialist === j.specialist)) { out.push({ specialist: j.specialist, state: 'failed' }); continue; }
     let state: JobState = 'queued';
     let why = '';
     try {

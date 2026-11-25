@@ -1,4 +1,5 @@
-import { pollSpecialists } from '../specialists';
+import { pollSpecialists, startSpecialists } from '../specialists';
+import type { EngineerTalk } from '../property-intake/types';
 import { rlsRequestScope } from '../storage/rls';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { UUID_RE } from './auth';
@@ -154,6 +155,17 @@ export function createCaseHandler(deps: CaseHandlerDeps) {
         if (JSON.stringify(result).length > 40000) throw new ValidationError('result is too large');
         await deps.repo().appendEvent(id, 'specialist.finding', { specialist: name, reason, result, run: { runner: 'kiro-cli', agent: String(body.agent ?? '').slice(0, 80), at: new Date().toISOString() } });
         return send(res, 201, { ok: true });
+      }
+      // K-023: «Try again» after every specialist failed (limits inside startSpecialists). Uses the stored analysis, no new AI call.
+      if (method === 'POST' && action === 'specialists') {
+        const id = await authorize({ caseId: uuid(url.searchParams.get('id'), 'id') });
+        const repo = deps.repo();
+        const agg = await repo.getCase(id);
+        const ov = agg ? await repo.getOverview(id) : null;
+        if (!agg || !ov) return send(res, 404, { error: 'Case not found' });
+        const tk = [...agg.events].reverse().find((e) => e.eventType === 'analysis.talk');
+        await startSpecialists(repo, id, ov, ((tk?.payload as { talk?: EngineerTalk } | undefined)?.talk) ?? null, agg.case.lang);
+        return send(res, 200, { specialists: await pollSpecialists(repo, id) });
       }
       if (method === 'GET' && action === 'specialists') {
         const id = await authorize({ caseId: uuid(url.searchParams.get('id'), 'id') });
