@@ -159,7 +159,7 @@ export async function submitSpecialistData(
   const cur = now.find((x) => x.specialist === key);
   if (cur && (cur.state === 'queued' || cur.state === 'running')) return now;
   const same = jobsOf(agg.events).filter((j) => j.specialist === key && j.inputsHash === hash).pop();
-  if (same && cur && cur.state === 'done') return now; // same data, already calculated: nothing to repeat
+  if (same && cur && cur.state === 'done' && cur.view?.keyResult) return now; // same data, already calculated: nothing to repeat (a run without a result may be asked again, within the job limit)
   if (!rt || !(await underLimits(cases, caseId, limits, key))) return now;
   await cases.appendEvent(caseId, 'specialist.data', { specialist: key, values, source, hash });
   await request(cases, caseId, rt, agg.case.lang, buildBrief(ov, talk, agg.case.lang), [{ key, hash, data: { values, source } }]);
