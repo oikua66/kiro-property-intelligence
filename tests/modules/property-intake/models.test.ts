@@ -7,12 +7,12 @@ import { DEFAULT_AI_MODEL, isReasoningModel, modelsFromEnv, resolveModel } from 
 test('retiring models are replaced on their shutdown date, not before; current models are left alone', () => {
   const before = new Date('2026-12-10T23:59:00Z'), on = new Date('2026-12-11T00:00:00Z'), jan = new Date('2027-01-14T00:00:00Z');
   assert.equal(resolveModel('gpt-5-mini', before), 'gpt-5-mini');
-  assert.equal(resolveModel('gpt-5-mini', on), 'gpt-6-luna');
-  assert.equal(resolveModel('gpt-5-mini-2025-08-07', on), 'gpt-6-luna');
+  assert.equal(resolveModel('gpt-5-mini', on), 'gpt-6.1-terra');
+  assert.equal(resolveModel('gpt-5-mini-2025-08-07', on), 'gpt-6.1-terra');
   assert.equal(resolveModel('gpt-5', on), 'gpt-6.1-terra');
   assert.equal(resolveModel('o3-pro', on), 'gpt-6.1-terra');
   assert.equal(resolveModel('gpt-4o-mini', on), 'gpt-4o-mini');
-  assert.equal(resolveModel('gpt-4o-mini', jan), 'gpt-6-luna');
+  assert.equal(resolveModel('gpt-4o-mini', jan), 'gpt-6.1-terra');
   assert.equal(resolveModel('gpt-6.1-terra', jan), 'gpt-6.1-terra');
   assert.equal(resolveModel('', on), DEFAULT_AI_MODEL);
   assert.equal(resolveModel(undefined, on), DEFAULT_AI_MODEL);

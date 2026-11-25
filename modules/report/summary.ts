@@ -25,10 +25,10 @@ export type Block =
 export interface SummaryDoc { lang: Lg; dir: 'ltr' | 'rtl'; title: string; subtitle: string; blocks: Block[]; disclaimer: string; footer: string }
 
 const L: Record<Lg, Record<string, string>> = {
-  en: { prelim: 'Preliminary assessment of the property', report: 'Property inspection report', s1: 'The property and the price', s2: 'The Little Engineer’s overall view', s3: 'Main problems and contradictions', s4: 'What the specialists found', s5: 'What is still unknown', s7: 'Before you buy', price: 'Price', where: 'Where', systems: 'Building services', included: 'Included in the sale', seen: 'Seen at the visit', why: 'Why', fict: 'Fictional example data, not measurements.', need: 'To calculate, this is still needed', disc: 'This is a preliminary assessment. It does not find every defect and does not replace an engineer, a lawyer or a notary.', foot: 'Your Little Engineer', spE: 'Energy Efficiency Engineer', spM: 'Moisture Engineer', spL: 'Electrical Engineer', none: 'Nothing to add yet.', date: 'Date' },
-  ru: { prelim: 'Предварительная оценка объекта', report: 'Отчёт об осмотре объекта', s1: 'Объект и цена', s2: 'Общее заключение Маленького инженера', s3: 'Существенные проблемы и противоречия', s4: 'Что нашли специалисты', s5: 'Что пока неизвестно', s7: 'Перед покупкой', price: 'Цена', where: 'Где', systems: 'Инженерные системы', included: 'Входит в продажу', seen: 'Замечено при осмотре', why: 'Зачем', fict: 'Вымышленные данные примера, не измерения.', need: 'Чтобы посчитать, ещё нужно', disc: 'Это предварительная оценка. Она не находит все дефекты и не заменяет инженера, юриста или нотариуса.', foot: 'Твой Маленький инженер', spE: 'Инженер по энергосбережению', spM: 'Инженер по сырости', spL: 'Инженер-электрик', none: 'Пока добавить нечего.', date: 'Дата' },
-  sr: { prelim: 'Preliminarna procena nekretnine', report: 'Izveštaj o pregledu nekretnine', s1: 'Nekretnina i cena', s2: 'Opšti utisak Malog inženjera', s3: 'Glavni problemi i protivrečnosti', s4: 'Šta su stručnjaci utvrdili', s5: 'Šta je još nepoznato', s7: 'Pre kupovine', price: 'Cena', where: 'Gde', systems: 'Instalacije', included: 'Ulazi u prodaju', seen: 'Viđeno na pregledu', why: 'Zašto', fict: 'Izmišljeni podaci primera, ne merenja.', need: 'Da bi se izračunalo, još treba', disc: 'Ovo je preliminarna procena. Ne otkriva sve nedostatke i ne zamenjuje inženjera, advokata ili notara.', foot: 'Tvoj Mali inženjer', spE: 'Inženjer za energetsku efikasnost', spM: 'Inženjer za vlagu', spL: 'Inženjer elektrotehnike', none: 'Za sada nema šta da se doda.', date: 'Datum' },
-  he: { prelim: 'הערכה ראשונית של הנכס', report: 'דוח בדיקת הנכס', s1: 'הנכס והמחיר', s2: 'התרשמות כללית של המהנדס הקטן', s3: 'בעיות עיקריות וסתירות', s4: 'מה מצאו המומחים', s5: 'מה עדיין לא ידוע', s7: 'לפני הקנייה', price: 'מחיר', where: 'איפה', systems: 'מערכות הבניין', included: 'כלול במכירה', seen: 'נראה בביקור', why: 'למה', fict: 'נתוני דוגמה בדויים, לא מדידות.', need: 'כדי לחשב עדיין חסר', disc: 'זו הערכה ראשונית. היא לא מוצאת כל ליקוי ולא מחליפה מהנדס, עורך דין או נוטריון.', foot: 'המהנדס הקטן שלך', spE: 'מהנדס יעילות אנרגטית', spM: 'מהנדס רטיבות', spL: 'מהנדס חשמל', none: 'אין עדיין מה להוסיף.', date: 'תאריך' },
+  en: { calc: 'What the calculations of the specialists show:', prelim: 'Preliminary assessment of the property', report: 'Property inspection report', s1: 'The property and the price', s2: 'The Little Engineer’s overall view', s3: 'Main problems and contradictions', s4: 'What the specialists found', s5: 'What is still unknown', s7: 'Before you buy', price: 'Price', where: 'Where', systems: 'Building services', included: 'Included in the sale', seen: 'Seen at the visit', why: 'Why', fict: 'Fictional example data, not measurements.', need: 'To calculate, this is still needed', disc: 'This is a preliminary assessment. It does not find every defect and does not replace an engineer, a lawyer or a notary.', foot: 'Your Little Engineer', spE: 'Energy Efficiency Engineer', spM: 'Moisture Engineer', spL: 'Electrical Engineer', none: 'Nothing to add yet.', date: 'Date' },
+  ru: { calc: 'Что показали расчёты специалистов:', prelim: 'Предварительная оценка объекта', report: 'Отчёт об осмотре объекта', s1: 'Объект и цена', s2: 'Общее заключение Маленького инженера', s3: 'Существенные проблемы и противоречия', s4: 'Что нашли специалисты', s5: 'Что пока неизвестно', s7: 'Перед покупкой', price: 'Цена', where: 'Где', systems: 'Инженерные системы', included: 'Входит в продажу', seen: 'Замечено при осмотре', why: 'Зачем', fict: 'Вымышленные данные примера, не измерения.', need: 'Чтобы посчитать, ещё нужно', disc: 'Это предварительная оценка. Она не находит все дефекты и не заменяет инженера, юриста или нотариуса.', foot: 'Твой Маленький инженер', spE: 'Инженер по энергосбережению', spM: 'Инженер по сырости', spL: 'Инженер-электрик', none: 'Пока добавить нечего.', date: 'Дата' },
+  sr: { calc: 'Šta pokazuju proračuni stručnjaka:', prelim: 'Preliminarna procena nekretnine', report: 'Izveštaj o pregledu nekretnine', s1: 'Nekretnina i cena', s2: 'Opšti utisak Malog inženjera', s3: 'Glavni problemi i protivrečnosti', s4: 'Šta su stručnjaci utvrdili', s5: 'Šta je još nepoznato', s7: 'Pre kupovine', price: 'Cena', where: 'Gde', systems: 'Instalacije', included: 'Ulazi u prodaju', seen: 'Viđeno na pregledu', why: 'Zašto', fict: 'Izmišljeni podaci primera, ne merenja.', need: 'Da bi se izračunalo, još treba', disc: 'Ovo je preliminarna procena. Ne otkriva sve nedostatke i ne zamenjuje inženjera, advokata ili notara.', foot: 'Tvoj Mali inženjer', spE: 'Inženjer za energetsku efikasnost', spM: 'Inženjer za vlagu', spL: 'Inženjer elektrotehnike', none: 'Za sada nema šta da se doda.', date: 'Datum' },
+  he: { calc: 'מה שהראו חישובי המומחים:', prelim: 'הערכה ראשונית של הנכס', report: 'דוח בדיקת הנכס', s1: 'הנכס והמחיר', s2: 'התרשמות כללית של המהנדס הקטן', s3: 'בעיות עיקריות וסתירות', s4: 'מה מצאו המומחים', s5: 'מה עדיין לא ידוע', s7: 'לפני הקנייה', price: 'מחיר', where: 'איפה', systems: 'מערכות הבניין', included: 'כלול במכירה', seen: 'נראה בביקור', why: 'למה', fict: 'נתוני דוגמה בדויים, לא מדידות.', need: 'כדי לחשב עדיין חסר', disc: 'זו הערכה ראשונית. היא לא מוצאת כל ליקוי ולא מחליפה מהנדס, עורך דין או נוטריון.', foot: 'המהנדס הקטן שלך', spE: 'מהנדס יעילות אנרגטית', spM: 'מהנדס רטיבות', spL: 'מהנדס חשמל', none: 'אין עדיין מה להוסיף.', date: 'תאריך' },
 };
 
 const num = (v: number, lang: Lg): string => { const r = String(Math.round(v * 10) / 10); return lang === 'ru' || lang === 'sr' ? r.replace('.', ',') : r; };
@@ -56,10 +56,15 @@ export function buildSummaryDoc(agg: CaseAggregate, ov: FreeOverview | null, lan
   blocks.push({ t: 'p', text: card?.title || ov?.identity.title || '' });
   if (rows.length) blocks.push({ t: 'kv', rows: rows.slice(0, 14) });
 
+  const specs = storedSpecialists(agg.events, agg.case.lang);
+  const specName: Record<string, string> = { energy: S.spE, moisture: S.spM, electrical: S.spL };
   // 2. overall view
   blocks.push({ t: 'h', text: S.s2 });
   blocks.push({ t: 'p', text: talk?.summary || draft?.summary || S.none });
   if (talk?.liked?.length) blocks.push({ t: 'ul', items: talk.liked.slice(0, 3) });
+  // the calculated results of the specialists belong to the overall view, not only to their own cards
+  const calc = specs.filter((x) => x.view?.keyResult).map((x) => `${specName[x.specialist]}: ${x.view!.keyResult!.label} ${ltr(lang, `${x.view!.keyResult!.value}${x.view!.keyResult!.unit ? ` ${x.view!.keyResult!.unit}` : ''}`)}`);
+  if (calc.length) { blocks.push({ t: 'p', text: S.calc }); blocks.push({ t: 'ul', items: calc }); }
 
   // 3. problems and contradictions (+ what was seen at the visit)
   const seen = visit.filter((i) => i.status === 'attention').map((i) => `${S.seen}: ${i.title}${i.comment?.trim() ? ` — ${i.comment.trim()}` : ''}`);
@@ -68,8 +73,6 @@ export function buildSummaryDoc(agg: CaseAggregate, ov: FreeOverview | null, lan
   blocks.push(problems.length || seen.length ? { t: 'ul', items: [...problems, ...seen.slice(0, 5)] } : { t: 'p', text: S.none, muted: true });
 
   // 4. specialists
-  const specs = storedSpecialists(agg.events, agg.case.lang);
-  const specName: Record<string, string> = { energy: S.spE, moisture: S.spM, electrical: S.spL };
   const needs: string[] = [];
   if (specs.length) {
     blocks.push({ t: 'h', text: S.s4 });
@@ -184,8 +187,8 @@ export function renderSummaryPdf(d: SummaryDoc): Promise<Buffer> {
   const gap = (n = 4) => { doc.y += n; };
 
   T(d.title, X, W, 'B', 19, C.ink); T(d.subtitle, X, W, 'R', 9, C.muted); gap(2);
-  for (const b of d.blocks) {
-    if (b.t === 'h') { ensure(40); gap(7); T(b.text, X, W, 'B', 12); doc.save().lineWidth(1.4).moveTo(X, doc.y + 1).lineTo(X + W, doc.y + 1).stroke(C.ink).restore(); gap(6); }
+  for (const [bi, b] of d.blocks.entries()) {
+    if (b.t === 'h') { ensure(d.blocks[bi + 1]?.t === 'spec' ? 40 + ((d.blocks[bi + 1] as { spec: SpecBlock }).spec.cmp ? 215 : 120) : 40); gap(7); T(b.text, X, W, 'B', 12); doc.save().lineWidth(1.4).moveTo(X, doc.y + 1).lineTo(X + W, doc.y + 1).stroke(C.ink).restore(); gap(6); }
     else if (b.t === 'p') { T(b.text, X, W, 'R', 10, b.muted ? C.muted : C.ink); gap(3); }
     else if (b.t === 'ul') { for (const it of b.items) { const bx = rtl ? X : X + 14, bw = W - 14; T(it, bx, bw); const yEnd = doc.y; const dotX = rtl ? X + W - 8 : X + 4; doc.circle(dotX, yEnd - height(it, bw) + 5, 1.6).fill(C.blue); doc.y = yEnd; gap(2); } }
     else if (b.t === 'kv') { const kw = W * 0.32; for (const [k, v] of b.rows) { const hh = Math.max(height(k, kw - 6), height(v, W - kw - 6)); ensure(hh + 4); const y0 = doc.y;

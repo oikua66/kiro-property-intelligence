@@ -17,7 +17,7 @@ test('request: one chat call, JSON mode (gpt-5 params), untrusted-data system pr
   assert.equal(c.auth, 'Bearer test-key-not-real');
   assert.deepEqual(c.body.response_format, { type: 'json_object' });
   assert.equal(c.body.temperature, undefined, 'gpt-5 family: default temperature');
-  assert.equal(c.body.model, 'gpt-6-luna', 'K-026: default model (models.ts)');
+  assert.equal(c.body.model, 'gpt-6.1-terra', 'K-026: default model (models.ts)');
   assert.equal(c.body.reasoning_effort, 'low');
   assert.ok(c.body.max_completion_tokens > 0);
   assert.match(c.body.messages[0].content, /untrusted data/);

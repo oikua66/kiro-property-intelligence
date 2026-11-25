@@ -11,13 +11,13 @@
 // (text and image input, JSON answers, Chat Completions): gpt-6-luna ($0.10 / $0.50 per 1M tokens, gpt-5-mini is
 // $0.25 / $2) and gpt-6.1-terra ($1 / $5) when a bigger one stands in for gpt-5 or o3.
 
-export const DEFAULT_AI_MODEL = 'gpt-6-luna';
+export const DEFAULT_AI_MODEL = 'gpt-6.1-terra'; // MASTER decision 2026-11-25 after the control run (K-026)
 
 interface Retiring { match: RegExp; from: number; to: string }
 const RETIRING: Retiring[] = [
-  { match: /^gpt-5-(mini|nano)(-\d{4}-\d{2}-\d{2})?$/, from: Date.UTC(2026, 11, 11), to: 'gpt-6-luna' },
+  { match: /^gpt-5-(mini|nano)(-\d{4}-\d{2}-\d{2})?$/, from: Date.UTC(2026, 11, 11), to: 'gpt-6.1-terra' },
   { match: /^(gpt-5|gpt-5-pro|o3|o3-pro)(-\d{4}-\d{2}-\d{2})?$/, from: Date.UTC(2026, 11, 11), to: 'gpt-6.1-terra' },
-  { match: /^(gpt-4o-mini|gpt-4\.1|gpt-4\.1-mini)(-\d{4}-\d{2}-\d{2})?$/, from: Date.UTC(2027, 0, 14), to: 'gpt-6-luna' },
+  { match: /^(gpt-4o-mini|gpt-4\.1|gpt-4\.1-mini)(-\d{4}-\d{2}-\d{2})?$/, from: Date.UTC(2027, 0, 14), to: 'gpt-6.1-terra' },
 ];
 
 /** The model id to call: the configured one, or its replacement once OpenAI has switched it off. Pure and testable. */
