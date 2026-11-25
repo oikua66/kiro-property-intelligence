@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { OpenAITranslationProvider } from '../../../modules/inspection-case/translation/providers';
 import { DEFAULT_AI_MODEL, isReasoningModel, modelsFromEnv, resolveModel } from '../../../modules/property-intake/models';
 
 // K-026: OpenAI retires gpt-5, gpt-5-mini, gpt-5-nano, gpt-5-pro, o3, o3-pro on 2026-12-11 and gpt-4o-mini, gpt-4.1(-mini) on 2027-01-14.
@@ -26,7 +27,6 @@ test('one place for the ids: analysis and translation models come from the envir
 });
 
 test('a model the key cannot use (HTTP 404) falls back to the next supported model and keeps it', async () => {
-  const { OpenAITranslationProvider } = await import('../../../modules/inspection-case/translation/providers');
   const seen: string[] = [];
   const fetchImpl = (async (_u: unknown, init: { body: string }) => {
     const model = JSON.parse(init.body).model as string; seen.push(model);
