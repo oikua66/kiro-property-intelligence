@@ -24,3 +24,18 @@ test('one place for the ids: analysis and translation models come from the envir
   assert.deepEqual(modelsFromEnv({} as NodeJS.ProcessEnv, now), { analysis: DEFAULT_AI_MODEL, translation: DEFAULT_AI_MODEL });
   assert.ok(isReasoningModel('gpt-6-luna') && isReasoningModel('gpt-5-mini') && !isReasoningModel('gpt-4o-mini'));
 });
+
+test('a model the key cannot use (HTTP 404) falls back to the next supported model and keeps it', async () => {
+  const { OpenAITranslationProvider } = await import('../../../modules/inspection-case/translation/providers');
+  const seen: string[] = [];
+  const fetchImpl = (async (_u: unknown, init: { body: string }) => {
+    const model = JSON.parse(init.body).model as string; seen.push(model);
+    return model === 'gpt-6-luna' ? new Response('{}', { status: 404 }) : new Response(JSON.stringify({ choices: [{ message: { content: 'Zdravo' } }] }), { status: 200 });
+  }) as unknown as typeof fetch;
+  const p = new OpenAITranslationProvider({ apiKey: 'k', model: 'gpt-6-luna', fetchImpl });
+  assert.equal(await p.translate({ text: 'Hello', from: 'en', to: 'sr', kind: 'question' }), 'Zdravo');
+  assert.deepEqual(seen, ['gpt-6-luna', 'gpt-5-mini']);
+  await p.translate({ text: 'Hello', from: 'en', to: 'sr', kind: 'question' });
+  assert.equal(seen[2], 'gpt-5-mini', 'the working model is remembered');
+  assert.equal(p.model, 'gpt-5-mini');
+});

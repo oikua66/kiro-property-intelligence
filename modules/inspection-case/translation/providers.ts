@@ -1,4 +1,4 @@
-import { isReasoningModel, modelsFromEnv, resolveModel } from '../../property-intake/models';
+import { isReasoningModel, modelChain, modelsFromEnv } from '../../property-intake/models';
 import type { Lang } from '../types';
 import { MAX_TRANSLATION_CHARS, TranslationUnavailableError, type TranslationKind, type TranslationProvider } from './types';
 
@@ -35,7 +35,9 @@ export interface OpenAIOptions {
  */
 export class OpenAITranslationProvider implements TranslationProvider {
   readonly name = 'openai';
-  readonly model: string;
+  private active: string;
+  private readonly chain: string[];
+  get model(): string { return this.active; }
   private readonly apiKey: string;
   private readonly baseUrl: string;
   private readonly timeoutMs: number;
@@ -44,7 +46,8 @@ export class OpenAITranslationProvider implements TranslationProvider {
   constructor(o: OpenAIOptions) {
     if (!o.apiKey) throw new Error('OpenAI API key is required');
     this.apiKey = o.apiKey;
-    this.model = resolveModel(o.model);
+    this.chain = modelChain(o.model);
+    this.active = this.chain[0];
     this.baseUrl = (o.baseUrl || 'https://api.openai.com/v1').replace(/\/+$/, '');
     this.timeoutMs = o.timeoutMs ?? 15_000;
     this.fetchImpl = o.fetchImpl ?? fetch;
@@ -60,15 +63,22 @@ export class OpenAITranslationProvider implements TranslationProvider {
     const timer = setTimeout(() => ctl.abort(), this.timeoutMs);
     let res: Response;
     try {
-      res = await this.fetchImpl(`${this.baseUrl}/chat/completions`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${this.apiKey}` },
-        body: JSON.stringify({
-          model: this.model, ...(isReasoningModel(this.model) ? { max_completion_tokens: 4000, reasoning_effort: 'low' } : { temperature: 0, max_tokens: 1500 }),
-          messages: [{ role: 'system', content: system }, { role: 'user', content: input.text }],
-        }),
-        signal: ctl.signal,
-      });
+      // a model this key cannot use answers 404: the next model of the chain is tried once and remembered
+      for (let i = this.chain.indexOf(this.active); ; i++) {
+        const model = this.chain[i];
+        res = await this.fetchImpl(`${this.baseUrl}/chat/completions`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', authorization: `Bearer ${this.apiKey}` },
+          body: JSON.stringify({
+            model, ...(isReasoningModel(model) ? { max_completion_tokens: 4000, reasoning_effort: 'low' } : { temperature: 0, max_tokens: 1500 }),
+            messages: [{ role: 'system', content: system }, { role: 'user', content: input.text }],
+          }),
+          signal: ctl.signal,
+        });
+        if (res.status === 404 && i + 1 < this.chain.length) { console.error(`translation model ${model} is not available (HTTP 404); trying ${this.chain[i + 1]}`); continue; }
+        this.active = model;
+        break;
+      }
     } catch (e) {
       throw new TranslationUnavailableError(e instanceof Error && e.name === 'AbortError' ? 'translation timed out' : 'translation service is unreachable');
     } finally { clearTimeout(timer); }

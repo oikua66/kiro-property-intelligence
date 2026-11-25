@@ -35,3 +35,11 @@ export function modelsFromEnv(env: NodeJS.ProcessEnv = process.env, now: Date = 
   const analysis = resolveModel(env.OPENAI_MODEL ?? env.AI_ANALYSIS_MODEL, now);
   return { analysis, translation: resolveModel(env.OPENAI_TRANSLATION_MODEL || env.OPENAI_MODEL || env.AI_ANALYSIS_MODEL, now) };
 }
+
+/** Models to try, in order, when OpenAI answers "not found" for the configured one (a model the key cannot use).
+ *  The configured model first, then a model that is still supported and costs no more than gpt-6.1-terra. */
+export function modelChain(configured: string | undefined | null, now: Date = new Date()): string[] {
+  const first = resolveModel(configured, now);
+  const alt = ['gpt-5-mini', 'gpt-6-luna', 'gpt-6.1-terra'].map((x) => resolveModel(x, now));
+  return [first, ...alt].filter((x, i, a) => a.indexOf(x) === i);
+}

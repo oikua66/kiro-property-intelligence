@@ -1,4 +1,4 @@
-import { isReasoningModel, modelsFromEnv, resolveModel } from './models';
+import { isReasoningModel, modelChain, modelsFromEnv } from './models';
 import { understand } from './classify';
 import { localizeFields } from './localize';
 import { statusForSource } from './extract';
@@ -163,16 +163,18 @@ export interface OpenAIAnalysisOptions {
 export class OpenAIAnalysisProvider implements AIAnalysisProvider {
   readonly name = 'openai';
   readonly kind = 'ai' as const;
-  readonly version: string;
-  readonly model: string;
+  private active: string;
+  private readonly chain: string[];
+  get model(): string { return this.active; }
+  get version(): string { return `${AI_PROMPT_VERSION}/${this.active}`; }
   private readonly baseUrl: string;
   private readonly timeoutMs: number;
   private readonly fetchImpl: typeof fetch;
 
   constructor(private readonly o: OpenAIAnalysisOptions, private readonly now: () => Date = () => new Date()) {
     if (!o.apiKey) throw new Error('OpenAI API key is required');
-    this.model = resolveModel(o.model);
-    this.version = `${AI_PROMPT_VERSION}/${this.model}`;
+    this.chain = modelChain(o.model);
+    this.active = this.chain[0];
     this.baseUrl = (o.baseUrl || 'https://api.openai.com/v1').replace(/\/+$/, '');
     this.timeoutMs = o.timeoutMs ?? 45_000;
     this.fetchImpl = o.fetchImpl ?? fetch;
@@ -252,19 +254,26 @@ export class OpenAIAnalysisProvider implements AIAnalysisProvider {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), this.timeoutMs);
     let res: Response;
-    // gpt-5 family: no temperature, max_completion_tokens, low reasoning effort (one economical call)
-    const gpt5 = isReasoningModel(this.model);
     try {
-      res = await this.fetchImpl(`${this.baseUrl}/chat/completions`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${this.o.apiKey}` },
-        body: JSON.stringify({
-          model: this.model, response_format: { type: 'json_object' },
-          ...(gpt5 ? { max_completion_tokens: maxTokens, reasoning_effort: 'low' } : { temperature: 0, max_tokens: 3000 }),
-          messages: [{ role: 'system', content: systemText }, { role: 'user', content: user }],
-        }),
-        signal: ctl.signal,
-      });
+      // A model the key cannot use answers 404: the next model of the chain is tried once and remembered.
+      for (let i = this.chain.indexOf(this.active); ; i++) {
+        const model = this.chain[i];
+        // reasoning models: no temperature, max_completion_tokens, low reasoning effort (one economical call)
+        const gpt5 = isReasoningModel(model);
+        res = await this.fetchImpl(`${this.baseUrl}/chat/completions`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', authorization: `Bearer ${this.o.apiKey}` },
+          body: JSON.stringify({
+            model, response_format: { type: 'json_object' },
+            ...(gpt5 ? { max_completion_tokens: maxTokens, reasoning_effort: 'low' } : { temperature: 0, max_tokens: 3000 }),
+            messages: [{ role: 'system', content: systemText }, { role: 'user', content: user }],
+          }),
+          signal: ctl.signal,
+        });
+        if (res.status === 404 && i + 1 < this.chain.length) { console.error(`ai model ${model} is not available (HTTP 404); trying ${this.chain[i + 1]}`); continue; }
+        this.active = model;
+        break;
+      }
     } catch (e) {
       throw new AIAnalysisUnavailableError(e instanceof Error && e.name === 'AbortError' ? 'AI analysis timed out' : 'AI service is unreachable');
     } finally { clearTimeout(timer); }
