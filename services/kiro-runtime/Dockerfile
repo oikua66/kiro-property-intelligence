@@ -3,11 +3,12 @@
 FROM node:22-bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends curl unzip ca-certificates bash util-linux \
  && apt-get clean
-# kiro-cli lives outside the volume; installed as root into /opt/kiro, readable by everyone.
-RUN HOME=/opt/kiro bash -c 'curl -fsSL https://cli.kiro.dev/install | bash' \
- && chmod -R a+rX /opt/kiro && HOME=/opt/kiro /opt/kiro/.local/bin/kiro-cli --version
+# kiro-cli is installed system-wide (/usr/local/bin) by the official installer: Q_INSTALL_GLOBAL=1 runs it as root, outside the volume.
+RUN curl -fsSL https://cli.kiro.dev/install -o /tmp/kiro-install.sh \
+ && Q_INSTALL_GLOBAL=1 KIRO_CLI_INSTALL_GLOBAL=1 bash /tmp/kiro-install.sh --no-modify-path --force \
+ && rm /tmp/kiro-install.sh && kiro-cli --version
 RUN useradd -u 10001 -d /data -M runtime && mkdir -p /data
-ENV HOME=/data PATH=/opt/kiro/.local/bin:$PATH PORT=8080 REPO_DIR=/app
+ENV HOME=/data PORT=8080 REPO_DIR=/app
 WORKDIR /app
 COPY .kiro/agents ./.kiro/agents
 COPY .kiro/steering ./.kiro/steering
