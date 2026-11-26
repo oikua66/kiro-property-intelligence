@@ -41,7 +41,7 @@ test('page: Hebrew switch, RTL direction, Hebrew font and RTL rules of the desig
   assert.match(html, /document\.documentElement\.dir=rtl\(\)\?'rtl':'ltr'/);
   assert.match(html, /function srv\(\)\{return st\.lang;\}/, 'rework 2: the stored language is the UI language (no EN substitution)');
   assert.match(html, /langNotReady:/, 'a database without the Hebrew migration is reported, not hidden');
-  assert.match(html, /function suggestLang\(\)/, 'browser language suggestion');
+  assert.match(html, /if\(!had\)st\.lang='en'/, 'K-031: English on the first visit');
   assert.match(html, /@media\(min-width:1280px\)\{body\.has-tabs main>\.say:first-of-type\{position:fixed/, 'companion column');
   assert.match(html, /@font-face\{font-family:'IBM Plex Sans Hebrew';font-weight:500;[^}]*ibm-plex-sans-hebrew-hebrew-500-normal\.woff2/);
   assert.match(html, /\[dir=rtl\]\{--sans:'IBM Plex Sans Hebrew'/);
@@ -139,7 +139,7 @@ test('page: Field Notebook HANDOFF items fixed in the K-018 rework', () => {
   assert.match(html, /@media\(min-width:1024px\)\{body\.has-tabs nav\.tabs\{/, 'desktop sidebar');
   assert.match(html, /function cyrUi\(root\)/, 'Serbian UI in Cyrillic');
   // K-020: language buttons are on the landing page only (one choice per visit), each named in its own language
-  assert.match(html, /role:'radiogroup','aria-label':t\('lnLang'\)/, 'landing language group');
+  assert.match(html, /'data-ln':'langs',role:'radiogroup','aria-label':t\('lnLang2'\)/, 'K-031: header language group');
   assert.doesNotMatch(html, /'data-lang':l/, 'no language switch in the header');
   assert.match(html, /h\.setAttribute\('tabindex','-1'\)/, 'focus moves to the heading on route change');
   assert.match(html, /setTimeout\(endSplash,1600\)/, 'first-run splash, auto-dismiss ≤ 1.6 s');

@@ -1830,7 +1830,7 @@ export function renderInspectionPage(opts: { fictionalOnly?: boolean; accountsUi
     phrases: ENGINEER_PHRASES,
   });
   return (
-    '<!doctype html><html lang="ru"><head><meta charset="utf-8">' +
+    '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
     '<meta name="robots" content="noindex"><title>Your Little Engineer</title><style>' + CSS + '</style></head><body>' +
     '<div id="app"></div><script type="application/json" id="boot">' + boot + '</script><script>' + SERBIAN_SCRIPT_JS + UI_JS + '</script></body></html>'
