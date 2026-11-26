@@ -14,6 +14,7 @@ const DEMO_PROFILE = {
 const safeJson = (v: unknown): string => JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 
 const CSS = String.raw`
+.imp-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}.imp-ph{position:relative}.imp-ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block}.imp-x{position:absolute;top:4px;inset-inline-end:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:28px;padding:0;cursor:pointer}.imp-row{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}.imp-desc{flex:1;min-width:0}.imp-body{white-space:pre-wrap;max-height:240px;overflow:auto;font-size:13px;margin-top:6px}.imp-src a{word-break:break-all}
 /* Field Notebook v0.1 (approved design, docs/design/claude-v0.1) — tokens mirror tokens/tokens.json */
 @font-face{font-family:'IBM Plex Sans';font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-sans-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'IBM Plex Sans';font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-sans-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -312,7 +313,10 @@ st.started=false;try{st.started=!!sessionStorage.getItem(SESSION_KEY);}catch(e){
 var LANG_OPTS=[['ru',null,'Русский','ru','RU'],['sr','lat','Srpski — latinica','sr-Latn','SR'],['sr','cyr','Српски — ћирилица','sr-Cyrl','СР'],['en',null,'English','en','EN'],['he',null,'עברית','he','HE']];
 function langCode(){return st.lang+(st.lang==='sr'?'-'+st.uiScript:'');}
 function applyLangCode(c){var p=String(c||'').split('-');if(['ru','sr','en','he'].indexOf(p[0])<0)return false;st.lang=p[0];if(p[0]==='sr')st.uiScript=p[1]==='cyr'?'cyr':'lat';return true;}
-function setLang(l,script){st.lang=l;if(script)st.uiScript=script;st.bubble=null;persist();try{if(st.caseId)localStorage.setItem('yle.lang.'+st.caseId,langCode());if(st.started)sessionStorage.setItem(SESSION_KEY,langCode());}catch(e){}render();}
+function setLang(l,script){var was=st.lang;st.lang=l;if(script)st.uiScript=script;st.bubble=null;persist();try{if(st.caseId)localStorage.setItem('yle.lang.'+st.caseId,langCode());if(st.started)sessionStorage.setItem(SESSION_KEY,langCode());}catch(e){}render();
+ if(was!==l&&st.caseId&&st.data)relang();}
+// K-030: the server copies made for a language (overview labels, specialist forms) are read again; AI texts are translated, not recomputed
+async function relang(){try{await loadOverview();if(st.specs&&st.specs.length){var r=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists&lang='+st.lang,{headers:caseHdr()});if(r.ok){var j=await r.json();if(j&&j.specialists)st.specs=j.specialists;}}}catch(e){}render();}
 function startSession(){try{sessionStorage.setItem(SESSION_KEY,st.lang+(st.lang==='sr'?'-'+st.uiScript:''));}catch(e){}st.started=true;persist();}
 function endSession(){try{sessionStorage.removeItem(SESSION_KEY);}catch(e){}st.started=false;}
 if(LANGS.indexOf(st.lang)<0)st.lang='ru';
@@ -342,7 +346,36 @@ function fmtDate(v){try{return new Date(v).toLocaleDateString(LOCALE[st.lang]);}
  he:{frSaved:"נשמרו תמונות: {n}. הן מופיעות גם במחשב.",matMark:"יש חומר מהבדיקה",matCount:"עם חומר, ללא הערכה",prTitle:"לפני הביקור",prSay:"נו, יוצאים לראות? פתח את הקישור הזה בטלפון — יהיה לך נוח יותר לצלם. כל מה שכבר גילינו נשאר איתנו.",prQrNote:"כוון את מצלמת הטלפון אל הקוד, או העתק את הקישור.",prCopy:"העתקת הקישור",prCopied:"הקישור הועתק",prExpire:"הקישור תקף ל־15 דקות ונפתח פעם אחת בלבד.",prHere:"או התחל ממש כאן:",prWithMe:"סיור איתי",prWithMeNote:"הולכים לפי הרשימה שהכנתי בדיוק לנכס הזה.",prFree:"סיור חופשי",prFreeNote:"טייל בבית וצלם מה שבא לך. אפשר להוסיף הערה לכל תמונה.",prLinkFail:"לא הצלחתי ליצור קישור לטלפון. אפשר להתחיל כאן.",prExpired:"הקישור פג או כבר נוצל. פתח את הנכס שוב במחשב.",prQrAlt:"קוד לפתיחת הנכס בטלפון",frSay:"לא רוצה ללכת לפי הרשימה שלי? פשוט טייל בבית וצלם כל מה שמוצא חן בעיניך או מעורר ספק. אפשר להוסיף הערות משלך. אני אבחן את התמונות אחר כך ואעזור להבין.",frTitle:"סיור חופשי",frItem:"תמונה חופשית",frNone:"עדיין אין תמונות. לחץ על הכפתור למעלה וצלם.",frProg:"מעלה {n} מתוך {m}…",frComment:"הערה או תגובה (לא חובה)",frReview:"לעבור על התמונות",frReviewing:"בוחן את התמונות…",frDone:"מוכן: התצפיות מוינו לפי חלקים וייכנסו לדוח.",frFail:"לא הצלחתי לעבור על התמונות. נסו שוב.",frLimit:"כבר יש יותר מדי בדיקות לנכס הזה.",frObsTitle:"מהסיור החופשי",frConcern:"כדאי שמומחה יבדוק",frCalled:"קראתי למומחה",frToWithMe:"לרשימת הבדיקה"}
 };for(var l in X)for(var k in X[l])TC[l][k]=X[l][k];})();
 function t(k){return (TC[st.lang]&&TC[st.lang][k])||(TL[st.lang]&&TL[st.lang][k])||(TK[st.lang]&&TK[st.lang][k])||(TX[st.lang]&&TX[st.lang][k])||(TM[st.lang]&&TM[st.lang][k])||(TA[st.lang]&&TA[st.lang][k])||(TO[st.lang]&&TO[st.lang][k])||(TQ[st.lang]&&TQ[st.lang][k])||(TP[st.lang]&&TP[st.lang][k])||T[st.lang][k]||k;}
-function el(tag,attrs,kids){var n=document.createElement(tag);for(var k in (attrs||{})){if(k==='class')n.className=attrs[k];else if(k==='text')n.textContent=attrs[k];else if(k.slice(0,2)==='on')n.addEventListener(k.slice(2),attrs[k]);else n.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){if(c)n.append(c);});return n;}
+// K-030: results that already exist are shown in the screen language. Texts of the case (card, talk, analysis, specialists,
+// questions, plan, notes) are translated for display by the server once per language and cached there; nothing is analysed
+// or calculated again. Interface texts are already localized; stored originals never change.
+var TR={c:{},asked:{},busy:false,timer:null},DSET={};
+function dictSet(){if(DSET[st.lang])return DSET[st.lang];var s={};[TC,TL,TK,TX,TM,TA,TO,TQ,TP,T].forEach(function(d){var o=d&&d[st.lang];if(o)for(var k in o)if(typeof o[k]==='string')s[o[k].trim()]=1;});DSET[st.lang]=s;return s;}
+function baseLang(){return (st.data&&st.data.case&&st.data.case.lang)||st.lang;}
+function looksWrong(s){var lat=(s.match(/[A-Za-z\u00C0-\u017F]{3,}/g)||[]).filter(function(w){return /^[a-z\u00E0-\u017F]/.test(w)&&!/^(eur|usd|rsd|pvc|kwh|led|wifi)$/i.test(w);}),cy=/[\u0400-\u04FF]/.test(s),he=/[\u0590-\u05FF]/.test(s);
+ if(st.lang==='ru')return he||lat.length>0||/[\u0402\u0452\u0408\u0458\u0409\u0459\u040A\u045A\u040B\u045B\u040F\u045F]/.test(s);
+ if(st.lang==='he')return cy||lat.length>0;
+ if(st.lang==='en')return cy||he||/[\u010D\u0107\u017E\u0161\u0111]/.test(s);
+ return cy||he||/\b(the|and|with|is|are|of|not|this|that)\b/i.test(s);}
+function trNeed(seg){var k=seg.trim();if(!k||(k.match(/\p{L}/gu)||[]).length<2||!st.caseId)return false;if(dictSet()[k])return false;return st.lang!==baseLang()||looksWrong(k);}
+function trText(s){
+ if(typeof s!=='string'||!st.caseId||!st.data||!st.started||st.view==='research'||st.view==='portfolio')return s;
+ var c=TR.c[st.lang]||(TR.c[st.lang]={}),a=TR.asked[st.lang]||(TR.asked[st.lang]={}),pend=false;
+ var whole=s.trim();if(c[whole]!==undefined)return s.replace(whole,c[whole]);
+ var out=s.split(/(: | · |; |\n)/).map(function(p){var k=p.trim();if(!trNeed(p))return p;if(c[k]!==undefined)return p.replace(k,c[k]);if(!a[k]){a[k]=1;pend=true;(TR.q||(TR.q=[])).push(k);}return p;}).join('');
+ if(trNeed(whole)&&c[whole]===undefined&&!a[whole]){a[whole]=1;(TR.q||(TR.q=[])).push(whole);pend=true;}
+ if(pend&&!TR.timer)TR.timer=setTimeout(trFlush,30);
+ return out;
+}
+async function trFlush(){
+ TR.timer=null;if(TR.busy||!TR.q||!TR.q.length||!st.caseId)return;
+ var lang=st.lang,q=TR.q.splice(0,300),c=TR.c[lang]||(TR.c[lang]={});TR.busy=true;
+ try{var r=await fetch('/api/report?action=translate&id='+encodeURIComponent(st.caseId)+'&lang='+lang,{method:'POST',headers:caseHdr({'content-type':'application/json'}),body:JSON.stringify({texts:q})});
+  var j=r.ok?await r.json():null,ch=false;q.forEach(function(k){var v=j&&j.t?j.t[k]:undefined;c[k]=typeof v==='string'?v:k;if(c[k]!==k)ch=true;});
+  TR.busy=false;if(TR.q.length)trFlush();if(ch&&lang===st.lang)render();
+ }catch(e){TR.busy=false;q.forEach(function(k){if(TR.asked[lang])delete TR.asked[lang][k];});}
+}
+function el(tag,attrs,kids){var n=document.createElement(tag);for(var k in (attrs||{})){if(k==='class')n.className=attrs[k];else if(k==='text')n.textContent=(attrs.translate==='no'||attrs['data-notr'])?attrs[k]:trText(attrs[k]);else if(k.slice(0,2)==='on')n.addEventListener(k.slice(2),attrs[k]);else n.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){if(c)n.append(c);});return n;}
 function say(kind){var list=D.phrases[kind]||[];if(!list.length)return;st.bubble=list[Math.floor(Math.random()*list.length)];}
 function bubbleText(){return st.bubble?st.bubble[st.lang]:'';}
 async function api(method,qs,body,tok){
@@ -399,7 +432,7 @@ async function runAssess(clarify){
  try{
   var r=await fetch('/api/materials?action=assess&case_id='+encodeURIComponent(st.caseId),{method:'POST',headers:caseHdr({'content-type':'application/json'}),body:JSON.stringify({display_lang:st.lang,clarify:!!clarify})});
   var j=null;try{j=await r.json();}catch(e){}
-  if(r.status===201&&j&&j.talk){st.talk=j.talk;if(j.overview)st.overview=j.overview;specTries=0;try{var q=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists',{headers:caseHdr()});if(q.ok){var qj=await q.json();st.specs=qj.specialists||[];}}catch(e){}st.view='talk';}
+  if(r.status===201&&j&&j.talk){st.talk=j.talk;if(j.overview)st.overview=j.overview;specTries=0;try{var q=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists&lang='+st.lang,{headers:caseHdr()});if(q.ok){var qj=await q.json();st.specs=qj.specialists||[];}}catch(e){}st.view='talk';}
   else st.flowMsg=r.status===429?t('lnGuestLimit'):t('asFail');
  }catch(e){st.flowMsg=t('asFail');}
  st.busy=false;st.busyKind=null;st.busyText=null;render();window.scrollTo(0,0);
@@ -1136,15 +1169,15 @@ async function runAnalysis(){
  var list=(st.mat||[]).map(function(x){var y={};for(var k in x)if(k!=='size')y[k]=x[k];return y;});
  if(!list.length&&!st.addTo){st.mMsg=t('mEmpty');render();return;}
  // K-020: a guest may research own materials and samples without an account; own materials need the confirmation.
- var ownMat=list.some(function(x){return x.kind!=='sample';});
- if(!st.fxOk&&(signedIn()||ownMat)){st.mMsg=t('cfNeed');render();return;}
+ var ownMat=list.some(function(x){return x.kind!=='sample'&&x.origin!=='link';}); // K-030: a public listing needs no extra confirmation
+ if(!st.fxOk&&ownMat){st.mMsg=t('cfNeed');render();return;}
  st.busy=true;st.busyKind='ai';st.busyText=t('wtRead');st.mMsg=null;render();
  try{
   var hdr={'content-type':'application/json'};if(st.addTo&&st.token&&!signedIn())hdr['x-case-token']=st.token;
-  var r=await fetch('/api/materials?action=analyze'+(st.addTo?'&case_id='+encodeURIComponent(st.addTo):''),{method:'POST',headers:hdr,body:JSON.stringify({materials:list,lang:srv(),display_lang:st.lang,exact_address_for_ai:!!st.exactAddr,confirmation:st.fxOk?{terms_version:D.termsVersion,fictional:!!D.fictionalOnly}:null,portfolio_id:!st.addTo&&st.pfSel?st.pfSel:undefined})});
+  var r=await fetch('/api/materials?action=analyze'+(st.addTo?'&case_id='+encodeURIComponent(st.addTo):''),{method:'POST',headers:hdr,body:JSON.stringify({materials:list,lang:srv(),display_lang:st.lang,confirmation:st.fxOk&&ownMat?{terms_version:D.termsVersion,fictional:!!D.fictionalOnly}:null,portfolio_id:!st.addTo&&st.pfSel?st.pfSel:undefined})});
   var j=null;try{j=await r.json();}catch(e){}
   if(r.status===201||r.status===200){
-   st.caseId=j.caseId;if(r.status===201)st.token=signedIn()?null:(j.accessToken||null);st.overview=j.overview;st.mat=[];st.exactAddr=false;persist();
+   st.caseId=j.caseId;if(r.status===201)st.token=signedIn()?null:(j.accessToken||null);st.overview=j.overview;st.mat=[];st.link={busy:false,msg:null,ok:false};st.showManual=false;persist();
    var fresh=r.status===201;
    if(fresh){st.sessionId=null;await load();st.overview=j.overview;st.talk=null;st.clarified=false;st.mats=null;st.orig=null;st.purl=null;st.lightbox=null;}
    st.view=fresh?'card':'overview';st.addTo=null; // K-021: a new research opens on the object card
@@ -1156,10 +1189,10 @@ async function runAnalysis(){
 
 // K-033: a pasted listing link is the main way in: the page is read in a permitted way and becomes ordinary materials.
 (function(){var X={
- ru:{lkTitle:'Вставь ссылку на объявление',lkNote:'Я сам открою объявление и возьму описание, цену, характеристики и фото — если сайт это разрешает.',lkGet:'Получить материалы объявления',lkBusy:'Открываю объявление…',lkOk:'Готово: взял текст объявления и фото: {n}. Проверь список ниже.',lkOkNoPhoto:'Готово: взял текст объявления. Фото с сайта получить не удалось — загрузи их сам.',lkBlocked:'Сайт не дал мне открыть объявление. Скопируй описание в поле ниже и загрузи фото — разберёмся вместе.',lkRobots:'Этот сайт просит роботов не читать такие страницы. Скопируй описание в поле ниже и загрузи фото сам.',lkNotFound:'Объявление по этой ссылке не найдено. Проверь ссылку или скопируй описание вручную.',lkUnsafe:'Эту ссылку я открыть не могу. Нужна обычная ссылка https:// на страницу объявления.',lkFail:'Не получилось открыть объявление. Скопируй описание в поле ниже и загрузи фото.',lkLimit:'Слишком много ссылок за час. Скопируй описание вручную или попробуй позже.',lkPage:'Страница объявления',lkPhoto:'Фото из объявления',lkOr:'Или добавь материалы сам:'},
- sr:{lkTitle:'Nalepi link oglasa',lkNote:'Sam ću otvoriti oglas i uzeti opis, cenu, karakteristike i slike — ako sajt to dozvoljava.',lkGet:'Preuzmi materijale oglasa',lkBusy:'Otvaram oglas…',lkOk:'Gotovo: uzeo sam tekst oglasa i slike: {n}. Proveri listu ispod.',lkOkNoPhoto:'Gotovo: uzeo sam tekst oglasa. Slike sa sajta nisam mogao da preuzmem — dodaj ih sam.',lkBlocked:'Sajt mi nije dozvolio da otvorim oglas. Kopiraj opis u polje ispod i dodaj slike — razmotrićemo zajedno.',lkRobots:'Ovaj sajt traži od robota da ne čitaju takve stranice. Kopiraj opis u polje ispod i sam dodaj slike.',lkNotFound:'Oglas na ovom linku nije pronađen. Proveri link ili ručno kopiraj opis.',lkUnsafe:'Ovaj link ne mogu da otvorim. Potreban je običan https:// link na stranicu oglasa.',lkFail:'Nije uspelo otvaranje oglasa. Kopiraj opis u polje ispod i dodaj slike.',lkLimit:'Previše linkova za sat vremena. Kopiraj opis ručno ili pokušaj kasnije.',lkPage:'Stranica oglasa',lkPhoto:'Slika iz oglasa',lkOr:'Ili sam dodaj materijale:'},
- en:{lkTitle:'Paste the link to the listing',lkNote:'I will open the listing myself and take the description, price, features and photos — if the site allows it.',lkGet:'Get the listing materials',lkBusy:'Opening the listing…',lkOk:'Done: I took the listing text and {n} photos. Check the list below.',lkOkNoPhoto:'Done: I took the listing text. I could not get the photos from the site — please upload them.',lkBlocked:'The site did not let me open the listing. Copy the description into the field below and upload the photos — we will go through it together.',lkRobots:'This site asks robots not to read such pages. Copy the description into the field below and upload the photos yourself.',lkNotFound:'No listing found at this link. Check the link or copy the description by hand.',lkUnsafe:'I cannot open this link. I need an ordinary https:// link to the listing page.',lkFail:'I could not open the listing. Copy the description into the field below and upload the photos.',lkLimit:'Too many links this hour. Copy the description by hand or try later.',lkPage:'Listing page',lkPhoto:'Photo from the listing',lkOr:'Or add the materials yourself:'},
- he:{lkTitle:"הדבק קישור למודעה",lkNote:"אפתח את המודעה בעצמי ואקח את התיאור, המחיר, המאפיינים והתמונות — אם האתר מאפשר זאת.",lkGet:"לקבל את חומרי המודעה",lkBusy:"פותח את המודעה…",lkOk:"מוכן: לקחתי את טקסט המודעה ו־{n} תמונות. בדוק את הרשימה למטה.",lkOkNoPhoto:"מוכן: לקחתי את טקסט המודעה. לא הצלחתי לקבל את התמונות מהאתר — העלה אותן בעצמך.",lkBlocked:"האתר לא איפשר לי לפתוח את המודעה. העתק את התיאור לשדה למטה והעלה את התמונות — נעבור על זה יחד.",lkRobots:"האתר הזה מבקש מרובוטים לא לקרוא דפים כאלה. העתק את התיאור לשדה למטה והעלה את התמונות בעצמך.",lkNotFound:"לא נמצאה מודעה בקישור הזה. בדוק את הקישור או העתק את התיאור ידנית.",lkUnsafe:"אני לא יכול לפתוח את הקישור הזה. צריך קישור https:// רגיל לדף המודעה.",lkFail:"לא הצלחתי לפתוח את המודעה. העתק את התיאור לשדה למטה והעלה את התמונות.",lkLimit:"יותר מדי קישורים בשעה. העתק את התיאור ידנית או נסה מאוחר יותר.",lkPage:"דף המודעה",lkPhoto:"תמונה מהמודעה",lkOr:"או הוסף את החומרים בעצמך:"}
+ ru:{lkRes:'Вот что я взял из объявления',lkSrc:'Ссылка',lkDesc:'Описание объявления',lkPhotos:'Фото',lkDel:'Удалить',lkAsk:'Хочешь что-нибудь добавить или приступим к изучению объекта?',lkAdd:'Добавить материалы',lkStudy:'Изучить объект',lkTitle:'Вставь ссылку на объявление',lkNote:'Я сам открою объявление и возьму описание, цену, характеристики и фото — если сайт это разрешает.',lkGet:'Получить материалы объявления',lkBusy:'Открываю объявление…',lkOk:'Готово: взял текст объявления и фото: {n}. Проверь список ниже.',lkOkNoPhoto:'Готово: взял текст объявления. Фото с сайта получить не удалось — загрузи их сам.',lkBlocked:'Сайт не дал мне открыть объявление. Скопируй описание в поле ниже и загрузи фото — разберёмся вместе.',lkRobots:'Этот сайт просит роботов не читать такие страницы. Скопируй описание в поле ниже и загрузи фото сам.',lkNotFound:'Объявление по этой ссылке не найдено. Проверь ссылку или скопируй описание вручную.',lkUnsafe:'Эту ссылку я открыть не могу. Нужна обычная ссылка https:// на страницу объявления.',lkFail:'Не получилось открыть объявление. Скопируй описание в поле ниже и загрузи фото.',lkLimit:'Слишком много ссылок за час. Скопируй описание вручную или попробуй позже.',lkPage:'Страница объявления',lkPhoto:'Фото из объявления',lkOr:'Или добавь материалы сам:'},
+ sr:{lkRes:'Evo šta sam uzeo iz oglasa',lkSrc:'Link',lkDesc:'Opis oglasa',lkPhotos:'Slike',lkDel:'Ukloni',lkAsk:'Hoćeš li nešto da dodaš ili da počnemo da proučavamo nekretninu?',lkAdd:'Dodaj materijale',lkStudy:'Prouči nekretninu',lkTitle:'Nalepi link oglasa',lkNote:'Sam ću otvoriti oglas i uzeti opis, cenu, karakteristike i slike — ako sajt to dozvoljava.',lkGet:'Preuzmi materijale oglasa',lkBusy:'Otvaram oglas…',lkOk:'Gotovo: uzeo sam tekst oglasa i slike: {n}. Proveri listu ispod.',lkOkNoPhoto:'Gotovo: uzeo sam tekst oglasa. Slike sa sajta nisam mogao da preuzmem — dodaj ih sam.',lkBlocked:'Sajt mi nije dozvolio da otvorim oglas. Kopiraj opis u polje ispod i dodaj slike — razmotrićemo zajedno.',lkRobots:'Ovaj sajt traži od robota da ne čitaju takve stranice. Kopiraj opis u polje ispod i sam dodaj slike.',lkNotFound:'Oglas na ovom linku nije pronađen. Proveri link ili ručno kopiraj opis.',lkUnsafe:'Ovaj link ne mogu da otvorim. Potreban je običan https:// link na stranicu oglasa.',lkFail:'Nije uspelo otvaranje oglasa. Kopiraj opis u polje ispod i dodaj slike.',lkLimit:'Previše linkova za sat vremena. Kopiraj opis ručno ili pokušaj kasnije.',lkPage:'Stranica oglasa',lkPhoto:'Slika iz oglasa',lkOr:'Ili sam dodaj materijale:'},
+ en:{lkRes:'Here is what I took from the listing',lkSrc:'Link',lkDesc:'Listing description',lkPhotos:'Photos',lkDel:'Remove',lkAsk:'Do you want to add something, or shall we start studying the property?',lkAdd:'Add materials',lkStudy:'Study the property',lkTitle:'Paste the link to the listing',lkNote:'I will open the listing myself and take the description, price, features and photos — if the site allows it.',lkGet:'Get the listing materials',lkBusy:'Opening the listing…',lkOk:'Done: I took the listing text and {n} photos. Check the list below.',lkOkNoPhoto:'Done: I took the listing text. I could not get the photos from the site — please upload them.',lkBlocked:'The site did not let me open the listing. Copy the description into the field below and upload the photos — we will go through it together.',lkRobots:'This site asks robots not to read such pages. Copy the description into the field below and upload the photos yourself.',lkNotFound:'No listing found at this link. Check the link or copy the description by hand.',lkUnsafe:'I cannot open this link. I need an ordinary https:// link to the listing page.',lkFail:'I could not open the listing. Copy the description into the field below and upload the photos.',lkLimit:'Too many links this hour. Copy the description by hand or try later.',lkPage:'Listing page',lkPhoto:'Photo from the listing',lkOr:'Or add the materials yourself:'},
+ he:{lkRes:"זה מה שלקחתי מהמודעה",lkSrc:"קישור",lkDesc:"תיאור המודעה",lkPhotos:"תמונות",lkDel:"הסרה",lkAsk:"רוצה להוסיף משהו, או שנתחיל לבדוק את הנכס?",lkAdd:"להוסיף חומרים",lkStudy:"לבדוק את הנכס",lkTitle:"הדבק קישור למודעה",lkNote:"אפתח את המודעה בעצמי ואקח את התיאור, המחיר, המאפיינים והתמונות — אם האתר מאפשר זאת.",lkGet:"לקבל את חומרי המודעה",lkBusy:"פותח את המודעה…",lkOk:"מוכן: לקחתי את טקסט המודעה ו־{n} תמונות. בדוק את הרשימה למטה.",lkOkNoPhoto:"מוכן: לקחתי את טקסט המודעה. לא הצלחתי לקבל את התמונות מהאתר — העלה אותן בעצמך.",lkBlocked:"האתר לא איפשר לי לפתוח את המודעה. העתק את התיאור לשדה למטה והעלה את התמונות — נעבור על זה יחד.",lkRobots:"האתר הזה מבקש מרובוטים לא לקרוא דפים כאלה. העתק את התיאור לשדה למטה והעלה את התמונות בעצמך.",lkNotFound:"לא נמצאה מודעה בקישור הזה. בדוק את הקישור או העתק את התיאור ידנית.",lkUnsafe:"אני לא יכול לפתוח את הקישור הזה. צריך קישור https:// רגיל לדף המודעה.",lkFail:"לא הצלחתי לפתוח את המודעה. העתק את התיאור לשדה למטה והעלה את התמונות.",lkLimit:"יותר מדי קישורים בשעה. העתק את התיאור ידנית או נסה מאוחר יותר.",lkPage:"דף המודעה",lkPhoto:"תמונה מהמודעה",lkOr:"או הוסף את החומרים בעצמך:"}
 };for(var l in X)for(var k in X[l])TC[l][k]=X[l][k];})();
 st.link={busy:false,msg:null,ok:false};
 async function getListing(v){
@@ -1174,12 +1207,36 @@ async function getListing(v){
   if(j.outcome!=='ok'){st.link={busy:false,msg:t(key[j.outcome]||'lkFail'),ok:false};if(!(st.mat||[]).some(function(x){return x.kind==='url'&&x.url===v;}))addMat({kind:'url',url:v,label:v.slice(0,60)});else render();return;}
   var host='';try{host=new URL(j.finalUrl||v).host;}catch(e){}
   var room=Math.max(0,10-(st.mat||[]).length-2),imgs=(j.images||[]).slice(0,room);
-  var add=[{kind:'url',url:v,label:v.slice(0,60)},{kind:'text',role:'listing',label:(t('lkPage')+': '+(j.title||host)).slice(0,120),text:String(j.text||'').slice(0,20000)}];
-  imgs.forEach(function(im,i){add.push({kind:'file',role:'listing',name:t('lkPhoto')+' '+(i+1)+(im.mime==='image/png'?'.png':im.mime==='image/webp'?'.webp':'.jpg'),content_base64:im.base64,size:Math.round(im.base64.length*0.75)});});
+  var add=[{kind:'url',origin:'link',url:v,label:v.slice(0,60)},{kind:'text',origin:'link',role:'listing',label:(t('lkPage')+': '+(j.title||host)).slice(0,120),text:String(j.text||'').slice(0,20000),title:j.title||host}];
+  imgs.forEach(function(im,i){add.push({kind:'file',origin:'link',mime:im.mime,role:'listing',name:t('lkPhoto')+' '+(i+1)+(im.mime==='image/png'?'.png':im.mime==='image/webp'?'.webp':'.jpg'),content_base64:im.base64,size:Math.round(im.base64.length*0.75)});});
   st.mat=(st.mat||[]).filter(function(x){return !(x.kind==='url'&&x.url===v);}).concat(add);
-  st.link={busy:false,msg:imgs.length?t('lkOk').replace('{n}',imgs.length):t('lkOkNoPhoto'),ok:true};render();
+  st.link={busy:false,msg:imgs.length?t('lkOk').replace('{n}',imgs.length):t('lkOkNoPhoto'),ok:true,url:v};st.showManual=false;render();
+  var pn=document.querySelector('[data-m=import]');if(pn)try{pn.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}
  }catch(e){st.link={busy:false,msg:t('lkFail'),ok:false};render();}
 }
+// K-030: the result of a link import is shown at once: the link, the description, the photos as a gallery; each can be removed.
+function importPanel(){
+ var c=el('div',{class:'card','data-m':'import'},[el('h3',{text:t('lkRes')})]);
+ var rm=function(x){var i=st.mat.indexOf(x);if(i>=0)st.mat.splice(i,1);render();};
+ (st.mat||[]).forEach(function(x){
+  if(x.origin!=='link')return;
+  if(x.kind==='url')c.append(el('p',{class:'small imp-src'},[document.createTextNode(t('lkSrc')+': '),el('a',{href:x.url,target:'_blank',rel:'noopener noreferrer',dir:'ltr',translate:'no','data-m':'import-link',text:x.url.length>70?x.url.slice(0,70)+'…':x.url})]));
+  else if(x.kind==='text'){var d=el('details',{class:'imp-desc','data-m':'import-text'},[el('summary',{},[el('b',{text:t('lkDesc')+': '}),el('span',{translate:'no',text:x.title||''})]),el('div',{class:'imp-body',dir:'auto',translate:'no',text:x.text})]);
+   c.append(el('div',{class:'imp-row'},[d,el('button',{class:'link',type:'button','data-m':'import-remove',text:t('lkDel'),onclick:function(){rm(x);}})]));}
+ });
+ var ph=(st.mat||[]).filter(function(x){return x.origin==='link'&&x.kind==='file';});
+ if(ph.length){var g=el('div',{class:'imp-gal','data-m':'import-photos'});
+  ph.forEach(function(x){g.append(el('div',{class:'imp-ph'},[el('img',{src:'data:'+(x.mime||'image/jpeg')+';base64,'+x.content_base64,alt:x.name}),el('button',{type:'button',class:'imp-x','data-m':'import-photo-remove','aria-label':t('lkDel'),text:'×',onclick:function(){rm(x);}})]));});
+  c.append(el('p',{class:'small muted',text:t('lkPhotos')+': '+ph.length}));c.append(g);}
+ c.append(el('div',{class:'say'},[charEl('guide'),el('p',{class:'bubble','data-m':'import-ask',text:t('lkAsk')})]));
+ if(ownMatOnScreen())c.append(confirmEl());
+ c.append(el('div',{class:'flow-actions'},[
+  el('button',{class:'sec',type:'button','data-m':'import-add',text:t('lkAdd'),onclick:function(){st.showManual=true;render();var a=document.querySelector('[data-m=manual]');if(a)try{a.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}}}),
+  el('button',{class:'primary',type:'button','data-m':'import-study',text:t('lkStudy'),onclick:runAnalysis})]));
+ return c;
+}
+function ownMatOnScreen(){return (st.mat||[]).some(function(x){return x.kind!=='sample'&&x.origin!=='link';});}
+function confirmEl(){var fx=el('input',{type:'checkbox','data-m':'confirm',onchange:function(){st.fxOk=fx.checked;}});if(st.fxOk)fx.checked=true;return el('label',{class:'small check'},[fx,document.createTextNode(' '+t('cfText'))]);}
 function viewResearch(m){
  m.append(el('h2',{text:st.addTo?t('mAddTo'):t('mTitle')}));
  m.append(el('p',{class:'small',text:t('mIntro')}));
@@ -1194,29 +1251,29 @@ function viewResearch(m){
  lcard.append(lb);
  if(st.link.msg)lcard.append(el('div',{class:'saved'+(st.link.ok||st.link.busy?'':' err'),role:st.link.ok||st.link.busy?'status':'alert','data-m':'link-msg',text:st.link.msg}));
  m.append(lcard);
- m.append(el('p',{class:'small',text:t('lkOr')}));
+ var imported=(st.mat||[]).filter(function(x){return x.origin==='link';});
+ var panel=st.link.ok&&imported.length;
+ if(panel)m.append(importPanel());
+ if(panel&&!st.showManual){if(st.mMsg)m.append(el('div',{class:'saved err',role:'alert','data-m':'msg',text:st.mMsg}));return;}
+ m.append(el('p',{class:'small','data-m':'manual',text:t('lkOr')}));
  function privBox(key){var cb=el('input',{type:'checkbox','data-m':key});return {box:cb,row:el('label',{class:'small check'},[cb,document.createTextNode(' '+t('mPrivate'))])};}
  var ta=el('textarea',{dir:'auto','data-m':'text','aria-label':t('mText'),placeholder:t('mText'),maxlength:'20000'}),rs=roleSelect(),tp=privBox('text-private');
  m.append(el('div',{class:'card'},[ta,rs,tp.row,el('button',{class:'primary',type:'button','data-m':'add-text',text:t('mAddText'),onclick:function(){var v=ta.value.trim();if(v)addMat({kind:'text',role:rs.value,label:v.slice(0,40),text:v,private:tp.box.checked});}})]));
  var fs=roleSelect(),fp=privBox('file-private'),fi=el('input',{type:'file','data-m':'file',accept:'application/pdf,image/jpeg,image/png,image/webp','aria-label':t('mFile'),onchange:function(){if(fi.files&&fi.files[0])readFile(fi.files[0],fs.value,fp.box.checked);}});
  m.append(el('div',{class:'card'},[el('p',{class:'small',text:t('mFile')}),fi,fs,fp.row,el('p',{class:'small','data-m':'image-note',text:t('mImgNote')})]));
  var lc=el('div',{class:'card','data-m':'list'},[el('h3',{text:t('mList')})]);
- if(!(st.mat||[]).length)lc.append(el('p',{class:'small',text:t('mNone')}));
+ if(!(st.mat||[]).filter(function(x){return !(panel&&x.origin==='link');}).length)lc.append(el('p',{class:'small',text:t('mNone')}));
  (st.mat||[]).forEach(function(x,i){
+  if(panel&&x.origin==='link')return;
   var kind=x.kind==='file'?(/\.pdf$/i.test(x.name||'')?'pdf':'image'):x.kind;
   lc.append(el('div',{class:'ovrow'},[el('span',{class:'tag',text:t('m_'+kind)}),document.createTextNode(' '+(x.name||x.label||'')+(x.role&&x.kind!=='sample'&&x.kind!=='url'?' · '+t('r_'+x.role):'')+(x.private?' · '+t('cls_private'):'')),
    el('button',{class:'link',type:'button','data-m':'remove',text:t('mRemove'),onclick:function(){st.mat.splice(i,1);render();}})]));
  });
  m.append(lc);
  m.append(el('p',{class:'small',text:t('mPrivacy')}));
- // D11: the exact street address goes to an external AI only when the user marks it as needed for this research.
- var xa=el('input',{type:'checkbox','data-m':'exact-address',onchange:function(){st.exactAddr=xa.checked;}});if(st.exactAddr)xa.checked=true;
- m.append(el('label',{class:'small check'},[xa,document.createTextNode(' '+t('mExactAddr'))]));
- m.append(el('p',{class:'small',text:t('mExactAddrNote')}));
- // v0.3 rev2 06 §4a (R5): one confirmation for every material; until O6/O7 it also declares the materials fictional (06 §9)
- var fx=el('input',{type:'checkbox','data-m':'confirm',onchange:function(){st.fxOk=fx.checked;}});if(st.fxOk)fx.checked=true;
- m.append(el('label',{class:'small check'},[fx,document.createTextNode(' '+t('cfText'))]));
- m.append(el('p',{class:'small','data-m':'terms-version',translate:'no',dir:'ltr',text:D.termsVersion}));
+ // K-030: data minimization is automatic (the exact address is not sent to the AI); a public listing needs no extra confirmation.
+ // The user's own uploads keep the one confirmation (06 §4a), right next to the button.
+ if(ownMatOnScreen())m.append(confirmEl());
  m.append(el('button',{class:'primary',type:'button','data-m':'run',text:st.addTo&&!(st.mat||[]).length?t('mRerun'):t('mRun'),onclick:runAnalysis}));
  if(st.mMsg)m.append(el('div',{class:'saved err',role:'alert','data-m':'msg',text:st.mMsg}));
  if(st.draft&&st.mMsg===t('mNotEnough')){
@@ -1296,7 +1353,7 @@ function viewCard(m){
  var head=el('div',{class:'c-head','data-card':'identity'},[el('h2',{class:'c-title',text:card.title||o.identity.title})]);
  if(card.price)head.append(el('div',{class:'c-price','data-card':'price',dir:'ltr',translate:'no',text:(function(){try{return new Intl.NumberFormat(LOCALE[st.lang]).format(card.price.amount);}catch(e){return String(card.price.amount);}})()+(card.price.currency?' '+card.price.currency:'')}));
  var where=(card.location||[]).map(function(x){return x.text;});if(!where.length&&o.identity.location)where.push(o.identity.location);
- if(where.length)head.append(el('p',{class:'c-where','data-card':'where',text:'📍 '+where.join(' · ')}));
+ if(where.length)head.append(el('p',{class:'c-where','data-card':'where','data-notr':'1',text:'📍 '+where.map(trText).join(' · ')}));
  m.append(head);
  // facts: merged label/value lines; official ones marked once
  var facts=card.facts&&card.facts.length?card.facts:null;
@@ -1322,7 +1379,7 @@ function viewCard(m){
 var specTimer=null,specTries=0;
 async function sendSpec(x,body,box){
  box.className='saved';box.textContent=t('spCalc');
- try{var r=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists',{method:'POST',headers:caseHdr({'content-type':'application/json'}),body:JSON.stringify(body)});
+ try{var r=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists&lang='+st.lang,{method:'POST',headers:caseHdr({'content-type':'application/json'}),body:JSON.stringify(body)});
   var j=await r.json().catch(function(){return null;});
   if(!r.ok||!j||!j.specialists)throw new Error('x');st.specs=j.specialists;specTries=0;render();
  }catch(e){box.className='saved err';box.textContent=t('spErr');}
@@ -1363,7 +1420,7 @@ function specCard(x){
  if(v.keyResult)c.append(el('div',{class:'spkey','data-spec-key':'1'},[el('div',{class:'small muted',text:v.keyResult.label}),el('div',{class:'spnum',text:v.keyResult.value+(v.keyResult.unit?' '+v.keyResult.unit:'')})]));
  if(v.comparison)c.append(specBars(v.comparison));
  c.append(el('p',{text:v.explanation||x.summary}));
- if(v.recommendation)c.append(el('p',{},[el('b',{text:t('spRec')+': '}),document.createTextNode(v.recommendation)]));
+ if(v.recommendation)c.append(el('p',{},[el('b',{text:t('spRec')+': '}),document.createTextNode(trText(v.recommendation))]));
  if(x.dataSource==='example')c.append(el('p',{class:'small muted',text:t('spFict')}));
  if(!v.keyResult&&v.needs&&v.needs.length){var ul=el('ul',{class:'talk'});v.needs.forEach(function(n){ul.append(el('li',{text:n}));});c.append(el('p',{class:'small',text:t('spNeeds')+':'}));c.append(ul);}
  if(v.keyResult&&v.inputsUsed&&v.inputsUsed.length){var d1=el('details',{class:'spdet'},[el('summary',{text:t('spInputs')})]);var u1=el('ul',{class:'talk'});v.inputsUsed.forEach(function(i){u1.append(el('li',{text:i.label+': '+i.value}));});d1.append(u1);c.append(d1);}
@@ -1377,7 +1434,7 @@ function pollSpecs(){
  var pend=(st.specs||[]).some(function(x){return x.state==='queued'||x.state==='running';});
  if(!pend||specTimer||specTries>80)return;
  specTimer=setTimeout(async function(){specTimer=null;specTries++;
-  try{var r=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists',{headers:caseHdr()});
+  try{var r=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists&lang='+st.lang,{headers:caseHdr()});
    if(r.ok){var j=await r.json();if(j&&j.specialists){st.specs=j.specialists;if(st.view==='talk')render();}}}catch(e){}
   if(st.view==='talk')pollSpecs();},5000);
 }
@@ -1389,7 +1446,7 @@ function viewTalk(m){
  function part(key,title,list){if(!list||!list.length)return;var c=el('div',{class:'card flat','data-talk':key},[el('h3',{text:title})]);var ul=el('ul',{class:'talk'});list.forEach(function(x){ul.append(el('li',{text:x}));});c.append(ul);m.append(c);}
  (st.specs||[]).forEach(function(x){m.append(specCard(x));});
  if(st.specs&&st.specs.length&&st.specs.every(function(x){return x.state==='failed';}))m.append(el('button',{class:'link',type:'button','data-flow':'spec-retry',text:t('spRetry'),onclick:async function(){
-  try{var r=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists',{method:'POST',headers:caseHdr()});if(r.ok){var j=await r.json();st.specs=j.specialists||[];specTries=0;}}catch(e){}render();}}));
+  try{var r=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists&lang='+st.lang,{method:'POST',headers:caseHdr()});if(r.ok){var j=await r.json();st.specs=j.specialists||[];specTries=0;}}catch(e){}render();}}));
  pollSpecs();
  if((st.specs||[]).some(function(x){return x.state==='done';}))m.append(el('p',{class:'small muted',text:t('spNote')}));
  if(k.clarified)part('cleared',t('tkCleared'),k.cleared);
@@ -1566,12 +1623,12 @@ async function fillDemo(){
  // 4. the specialists: the example data; a calculation already done on the same data is not repeated (server)
  st.fill.msg=t('fillSpec');render();
  try{
-  var sr=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists',{headers:caseHdr()});var sj=sr.ok?await sr.json():null;
+  var sr=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists&lang='+st.lang,{headers:caseHdr()});var sj=sr.ok?await sr.json():null;
   var known=(sj&&sj.specialists)||[];
-  if(!known.length){var s0=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists',{method:'POST',headers:caseHdr()});var s0j=s0.ok?await s0.json():null;known=(s0j&&s0j.specialists)||[];}
+  if(!known.length){var s0=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists&lang='+st.lang,{method:'POST',headers:caseHdr()});var s0j=s0.ok?await s0.json():null;known=(s0j&&s0j.specialists)||[];}
   for(var x=0;x<known.length;x++){
    var sp=known[x];if(sp.view&&sp.view.keyResult)continue;
-   await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists',{method:'POST',headers:caseHdr({'content-type':'application/json'}),body:JSON.stringify({specialist:sp.specialist,use_example:true})});
+   await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists&lang='+st.lang,{method:'POST',headers:caseHdr({'content-type':'application/json'}),body:JSON.stringify({specialist:sp.specialist,use_example:true})});
   }
  }catch(e){}
  try{await load();}catch(e){}

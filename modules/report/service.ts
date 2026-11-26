@@ -15,6 +15,7 @@ import { sameOrigin } from '../inspection-case/demo';
 import type { OpenAIAnalysisProvider } from '../property-intake/openai';
 import { AIAnalysisUnavailableError } from '../property-intake/types';
 import { guestPolicy } from '../materials/guest';
+import { applyTr, segments, translateCase, TR_LANGS, type TrLang } from './translate';
 
 export interface ReportDeps {
   cases: () => CaseRepository;
@@ -73,7 +74,7 @@ export function createReportHandler(deps: ReportDeps) {
     try {
       const method = req.method ?? 'GET';
       const action0 = new URL(req.url ?? '/', 'https://local.invalid').searchParams.get('action');
-      if (method !== 'GET' && !(method === 'POST' && action0 === 'ai_draft')) return json(res, 405, { error: 'Method not allowed' });
+      if (method !== 'GET' && !(method === 'POST' && (action0 === 'ai_draft' || action0 === 'translate'))) return json(res, 405, { error: 'Method not allowed' });
       if (method === 'POST' && !sameOrigin(req) && !req.headers['x-case-token']) return json(res, 403, { error: 'cross_site_refused' });
       const admin = deps.apiToken();
       if (!admin) return json(res, 503, { error: 'API is not configured' });
@@ -86,6 +87,16 @@ export function createReportHandler(deps: ReportDeps) {
       const id = url.searchParams.get('id') ?? '';
       if (!UUID_RE.test(id)) return json(res, isAdmin ? 400 : 401, { error: isAdmin ? 'id must be a UUID' : 'Unauthorized' });
       if (!(await canAccessCase(who, id, deps.cases(), auth))) return json(res, 404, { error: 'not found' });
+      if (method === 'POST' && url.searchParams.get('action') === 'translate') {
+        // K-030: display translation of results that already exist (cached per case and language; nothing is recomputed)
+        const tl = url.searchParams.get('lang') as TrLang;
+        if (!TR_LANGS.includes(tl)) return json(res, 400, { error: 'lang must be en, ru, sr or he' });
+        const body = await readBody(req);
+        const texts = Array.isArray(body.texts) ? (body.texts as unknown[]).filter((x): x is string => typeof x === 'string') : [];
+        const ai = deps.ai?.() ?? null;
+        const map = await translateCase(deps.cases(), ai ? (a, b, c) => ai.call(a, b, c) : null, id, tl, texts, [await service.questions(id)]);
+        return json(res, 200, { lang: tl, t: map });
+      }
       if (method === 'POST') {
         // K-018 function C: one AI call over the stored case data; the draft is kept as a case event and shown in HTML/PDF.
         const ai = deps.ai?.() ?? null;
@@ -120,7 +131,16 @@ export function createReportHandler(deps: ReportDeps) {
         const cases = deps.cases();
         const agg = await cases.getCase(id);
         if (!agg) return json(res, 404, { error: 'not found' });
-        const doc = buildSummaryDoc(agg, await cases.getOverview(id), lang, deps.now?.() ?? new Date(), await service.questions(id));
+        const qs = await service.questions(id);
+        const ov = await cases.getOverview(id);
+        const when = deps.now?.() ?? new Date();
+        // K-030: every text of the case in the report language. Pass 1 collects the case texts, one cached translation step,
+        // pass 2 builds the document with them. Static report texts are already localized; numbers and results stay.
+        const seen: string[] = [];
+        buildSummaryDoc(agg, ov, lang, when, qs, (x) => { seen.push(x, ...segments(x)); return x; });
+        const ai = deps.ai?.() ?? null;
+        const map = await translateCase(cases, ai ? (a, b, c) => ai.call(a, b, c) : null, id, lang as TrLang, seen, [qs]);
+        const doc = buildSummaryDoc(agg, ov, lang, when, qs, (x) => { const k = x.trim(); return map[k] !== undefined ? x.replace(k, map[k]) : applyTr(x, map); });
         const short = `report-${id.slice(0, 8)}`;
         if (format === 'pdf') return send(res, 200, 'application/pdf', await renderSummaryPdf(doc), { 'content-disposition': `attachment; filename="${short}.pdf"` });
         return send(res, 200, 'text/html; charset=utf-8', renderSummaryHtml(doc), {
@@ -147,4 +167,10 @@ export function createReportHandler(deps: ReportDeps) {
       return json(res, 500, { error: 'Internal error' });
     }
   });
+}
+
+async function readBody(req: IncomingMessage): Promise<Record<string, unknown>> {
+  const chunks: Buffer[] = []; let n = 0;
+  for await (const c of req) { n += (c as Buffer).length; if (n > 400_000) break; chunks.push(c as Buffer); }
+  try { const v = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
 }

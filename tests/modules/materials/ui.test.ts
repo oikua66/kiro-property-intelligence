@@ -112,13 +112,17 @@ test('honest messages: not enough information (with what is missing), unsupporte
   await b.until(() => /not supported. Use PDF, JPEG, PNG or WebP/.test(b.d.getElementById('app')!.textContent!), '415 message');
 });
 
-test('v0.3 rev2 06 §4a: without the confirmation nothing is sent; the request carries the terms version', async () => {
+test('v0.3 rev2 06 §4a + K-030: own materials need the one confirmation (no terms id on screen); a sample needs none', async () => {
   const p = await page();
-  p.click('[data-m=sample-house]');
+  (p.d.querySelector('[data-m=text]') as HTMLTextAreaElement).value = 'Seller note: house 160 m2 in Novi Sad.';
+  p.click('[data-m=add-text]');
+  await p.until(() => !!p.d.querySelector('[data-m=confirm]'), 'confirmation next to the button');
   (p.d.querySelector('[data-m=run]') as HTMLElement).click(); // no confirmation ticked
   assert.match(p.d.querySelector('[data-m=msg]')!.textContent!, /Please confirm that you may provide the materials/);
   assert.equal(p.calls.filter((c: any) => /action=analyze/.test(c.url)).length, 0, 'nothing sent');
-  assert.match(p.d.querySelector('[data-m=terms-version]')!.textContent!, /processing-terms-draft-2026-11-22/);
+  assert.equal(p.d.querySelector('[data-m=terms-version]'), null, 'K-030: no technical terms id on screen');
+  assert.equal(p.d.querySelector('[data-m=exact-address]'), null, 'K-030: no exact-address box');
+  p.click('[data-m=confirm]');
   p.click('[data-m=run]');
   await p.until(() => p.calls.some((c: any) => /action=analyze/.test(c.url)), 'sent after confirming');
   const body = p.calls.find((c: any) => /action=analyze/.test(c.url))!.body;

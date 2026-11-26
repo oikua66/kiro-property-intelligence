@@ -120,7 +120,7 @@ test('own materials end to end: OTP sign-in → own portfolio → text + PDF + p
     assert.equal(draft.status, 201, draft.text.slice(0, 200));
     assert.match(draft.json.draft.summary, /Preliminary summary/);
     assert.ok(draft.json.draft.nextSteps.some((x: string) => /Recheck/.test(x)), 'the inspection results reach the draft');
-    const html2 = await a.call('GET', `/api/report?id=${caseId}&format=html`);
+    const html2 = await a.call('GET', `/api/report?id=${caseId}&format=html&full=1`); // the long protocol carries the draft section
     assert.match(html2.text, /id="ai-draft"/); assert.match(html2.text, /Preliminary summary/);
     const pdf2 = await fetch(`${w.base()}/api/report?id=${caseId}&format=pdf`, { headers: { cookie: a.cookie! } });
     assert.equal(pdf2.status, 200);

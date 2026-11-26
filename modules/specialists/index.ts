@@ -146,24 +146,25 @@ export class SpecialistInputError extends Error {}
  *  Unchanged data is never calculated twice; a specialist that is still working is not asked again. */
 export async function submitSpecialistData(
   cases: CaseRepository, caseId: string, key: SpecialistKey, input: { values?: unknown; useExample?: boolean }, talk: EngineerTalk | null,
-  rt: RuntimeConfig | null = runtimeFromEnv(), limits: SpecialistLimits = DEFAULT_LIMITS,
+  rt: RuntimeConfig | null = runtimeFromEnv(), limits: SpecialistLimits = DEFAULT_LIMITS, lang?: string,
 ): Promise<SpecialistStatus[]> {
   const agg = await cases.getCase(caseId); const ov = await cases.getOverview(caseId);
   if (!agg || !ov) throw new SpecialistInputError('Case not found');
+  const lg = lang ?? agg.case.lang; // K-030: a new run answers in the screen language
   if (input.useExample && !isDemoCase(ov)) throw new SpecialistInputError('Example data is only for the prepared example');
   let values: Values;
   try { values = input.useExample ? exampleValues(key, agg.case.lang) : normalizeValues(key, input.values); } catch (e) { throw new SpecialistInputError((e as Error).message); }
   const source = input.useExample ? 'example' : 'buyer';
   const hash = hashValues(values);
-  const now = await pollSpecialists(cases, caseId, rt);
+  const now = await pollSpecialists(cases, caseId, rt, lg);
   const cur = now.find((x) => x.specialist === key);
   if (cur && (cur.state === 'queued' || cur.state === 'running')) return now;
   const same = jobsOf(agg.events).filter((j) => j.specialist === key && j.inputsHash === hash).pop();
   if (same && cur && cur.state === 'done' && cur.view?.keyResult) return now; // same data, already calculated: nothing to repeat (a run without a result may be asked again, within the job limit)
   if (!rt || !(await underLimits(cases, caseId, limits, key))) return now;
   await cases.appendEvent(caseId, 'specialist.data', { specialist: key, values, source, hash });
-  await request(cases, caseId, rt, agg.case.lang, buildBrief(ov, talk, agg.case.lang), [{ key, hash, data: { values, source } }]);
-  return pollSpecialists(cases, caseId, rt);
+  await request(cases, caseId, rt, lg, buildBrief(ov, talk, lg), [{ key, hash, data: { values, source } }]);
+  return pollSpecialists(cases, caseId, rt, lg);
 }
 
 const str = (x: unknown, n = 600): string => (typeof x === 'string' ? x.slice(0, n) : typeof x === 'number' ? String(x) : '');
@@ -192,9 +193,10 @@ export function toView(res: Record<string, unknown>, limit?: { label: string; va
 }
 
 /** Current state of the specialists of a case; fetches finished results from the runtime and stores them once. */
-export async function pollSpecialists(cases: CaseRepository, caseId: string, rt: RuntimeConfig | null = runtimeFromEnv()): Promise<SpecialistStatus[]> {
+export async function pollSpecialists(cases: CaseRepository, caseId: string, rt: RuntimeConfig | null = runtimeFromEnv(), lang?: string): Promise<SpecialistStatus[]> {
   const agg = await cases.getCase(caseId);
   if (!agg) return [];
+  const lg = lang ?? agg.case.lang; // K-030: field names and limits in the screen language
   const ev: CaseEvent[] = agg.events;
   const all = jobsOf(ev);
   if (!all.length) return [];
@@ -204,9 +206,9 @@ export async function pollSpecialists(cases: CaseRepository, caseId: string, rt:
   for (const k of ORDER) {
     const j = [...all].reverse().find((x) => x.specialist === k);
     if (!j) continue;
-    const base = { specialist: k, fields: fieldsFor(k, agg.case.lang), example: demo, dataSource: latestData(ev, k)?.source };
+    const base = { specialist: k, fields: fieldsFor(k, lg), example: demo, dataSource: latestData(ev, k)?.source };
     const found = [...ev].reverse().find((e) => e.eventType === 'specialist.finding' && pl(e).jobKey === j.jobKey);
-    if (found) { const p = pl(found) as { reason: string; result: Record<string, unknown> }; out.push({ ...base, state: 'done', reason: p.reason, summary: str(p.result.summary), view: toView(p.result, limitFor(k, latestData(ev, k)?.values, agg.case.lang)) }); continue; }
+    if (found) { const p = pl(found) as { reason: string; result: Record<string, unknown> }; out.push({ ...base, state: 'done', reason: p.reason, summary: str(p.result.summary), view: toView(p.result, limitFor(k, latestData(ev, k)?.values, lg)) }); continue; }
     if (ev.some((e) => e.eventType === 'specialist.failed' && pl(e).jobKey === j.jobKey)) { out.push({ ...base, state: 'failed' }); continue; }
     let state: JobState = 'queued'; let why = '';
     const old = Date.now() - j.at > 20 * 60_000;
@@ -218,7 +220,7 @@ export async function pollSpecialists(cases: CaseRepository, caseId: string, rt:
         const reason = str(res.why_called, 300); delete res.why_called;
         if (reason && typeof res.summary === 'string') {
           await cases.appendEvent(caseId, 'specialist.finding', { specialist: k, jobKey: j.jobKey, inputsHash: j.inputsHash, reason, result: res, run: { runner: 'kiro-runtime', agent: str(r.json.agent, 80), at: new Date().toISOString() } });
-          out.push({ ...base, state: 'done', reason, summary: res.summary, view: toView(res, limitFor(k, latestData(ev, k)?.values, agg.case.lang)) }); continue;
+          out.push({ ...base, state: 'done', reason, summary: res.summary, view: toView(res, limitFor(k, latestData(ev, k)?.values, lg)) }); continue;
         }
         state = 'failed'; why = 'incomplete answer';
       } else if (r.status === 200 && (r.json.state === 'queued' || r.json.state === 'running')) state = r.json.state as JobState;

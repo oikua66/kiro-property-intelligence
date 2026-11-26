@@ -186,6 +186,7 @@ export function createCaseHandler(deps: CaseHandlerDeps) {
       if (method === 'POST' && action === 'specialists') {
         const id = await authorize({ caseId: uuid(url.searchParams.get('id'), 'id') });
         const repo = deps.repo();
+        const spLang = parseDisplayLang(url.searchParams.get('lang')) ?? undefined; // K-030: the screen language
         const agg = await repo.getCase(id);
         const ov = agg ? await repo.getOverview(id) : null;
         if (!agg || !ov) return send(res, 404, { error: 'Case not found' });
@@ -193,16 +194,16 @@ export function createCaseHandler(deps: CaseHandlerDeps) {
         const talk = ((tk?.payload as { talk?: EngineerTalk } | undefined)?.talk) ?? null;
         const raw = req.headers['content-length'] && req.headers['content-length'] !== '0' ? await readJson(req) : {};
         if (raw.specialist === undefined) {
-          await startSpecialists(repo, id, ov, talk, agg.case.lang);
-          return send(res, 200, { specialists: await pollSpecialists(repo, id) });
+          await startSpecialists(repo, id, ov, talk, spLang ?? agg.case.lang);
+          return send(res, 200, { specialists: await pollSpecialists(repo, id, undefined, spLang) });
         }
         if (raw.specialist !== 'energy' && raw.specialist !== 'moisture' && raw.specialist !== 'electrical') throw new ValidationError('unknown specialist');
-        try { return send(res, 200, { specialists: await submitSpecialistData(repo, id, raw.specialist, { values: raw.values, useExample: raw.use_example === true }, talk) }); }
+        try { return send(res, 200, { specialists: await submitSpecialistData(repo, id, raw.specialist, { values: raw.values, useExample: raw.use_example === true }, talk, undefined, undefined, spLang) }); }
         catch (e) { if (e instanceof SpecialistInputError) throw new ValidationError(e.message); throw e; }
       }
       if (method === 'GET' && action === 'specialists') {
         const id = await authorize({ caseId: uuid(url.searchParams.get('id'), 'id') });
-        return send(res, 200, { specialists: await pollSpecialists(deps.repo(), id) });
+        return send(res, 200, { specialists: await pollSpecialists(deps.repo(), id, undefined, parseDisplayLang(url.searchParams.get('lang')) ?? undefined) });
       }
       if (method === 'GET' && action === 'overview') {
         const id = await authorize({ caseId: uuid(url.searchParams.get('id'), 'id') });

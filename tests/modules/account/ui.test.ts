@@ -142,7 +142,7 @@ test('OTP texts exist in RU, SR, HE (no link wording)', async () => {
   }
 });
 
-test('several portfolios: filter, create, and the new research goes to the chosen portfolio; private and exact-address marks are sent', async () => {
+test('several portfolios: filter, create, and the new research goes to the chosen portfolio; private mark is sent, the exact address is never sent (K-030: automatic minimization)', async () => {
   const p = page({ me: 'in', portfolios: 1 });
   await p.until(() => !!p.d.querySelector('[data-pf=new]'), 'portfolio');
   p.typeIn('[data-pf=name]', 'Work');
@@ -157,14 +157,15 @@ test('several portfolios: filter, create, and the new research goes to the chose
   (p.d.querySelector('[data-m=text-private]') as HTMLInputElement).checked = true;
   (p.d.querySelector('[data-m=add-text]') as HTMLElement).click();
   await p.until(() => /private/.test(p.d.querySelector('[data-m=list]')!.textContent!), 'private tag');
-  const xa = p.d.querySelector('[data-m=exact-address]') as HTMLInputElement; xa.checked = true; xa.dispatchEvent(new p.w.Event('change'));
+  assert.equal(p.d.querySelector('[data-m=exact-address]'), null, 'K-030: no exact-address box');
+  assert.equal(p.d.querySelector('[data-m=terms-version]'), null, 'K-030: no terms id on screen');
   const cf = p.d.querySelector('[data-m=confirm]') as HTMLInputElement; cf.checked = true; cf.dispatchEvent(new p.w.Event('change'));
   (p.d.querySelector('[data-m=run]') as HTMLElement).click();
   await throughFirstScreens(p.d, p.until); // K-021 first screens
   await p.until(() => !!p.d.querySelector('[data-ov=protection]'), 'overview with protection');
   const a = p.calls.find((c) => c.url === '/api/materials?action=analyze')!;
   assert.equal(a.body.portfolio_id, PF_WORK);
-  assert.equal(a.body.exact_address_for_ai, true);
+  assert.equal(a.body.exact_address_for_ai, undefined);
   assert.equal(a.body.materials[0].private, true);
   assert.match(p.d.querySelector('[data-ov=analysis]')!.textContent!, /No material can be sent to the AI safely/);
   assert.equal(p.d.querySelector('[data-src="text-1"]')!.getAttribute('data-ai'), 'not_sent');

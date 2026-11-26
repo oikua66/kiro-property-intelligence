@@ -170,6 +170,10 @@ export function parseListing(html: string, base: URL): { title: string; text: st
   const price = meta(html, 'product:price:amount') || meta(html, 'og:price:amount');
   if (price) add('Price', [price, meta(html, 'product:price:currency') || meta(html, 'og:price:currency') || ''].filter(Boolean).join(' '));
   imgs.push(...metaAll(html, 'og:image'), ...metaAll(html, 'og:image:url'), ...metaAll(html, 'twitter:image'));
+  // K-030: many listing sites state only one og:image and keep the object's photo gallery as links to the full images
+  // (lightbox/fancybox galleries, e.g. scepanovicnekretnine.rs). Links whose target is an image file are taken in page order.
+  const aRe = /<a\b[^>]*\bhref=["']([^"'#]+\.(?:jpe?g|png|webp)(?:\?[^"']*)?)["'][^>]*>/gi; let am;
+  while ((am = aRe.exec(html))) imgs.push(am[1]);
   const body = visibleText(html).slice(0, 12_000);
   const text = [title && `Title: ${title}`, ...facts, desc && `Summary: ${desc}`, body && `Page text:\n${body}`].filter(Boolean).join('\n').slice(0, 19_000);
   const urls = [...new Set(imgs.map((u) => { try { return new URL(decode(u), base).href; } catch { return ''; } }).filter((u) => /^https?:/i.test(u)))];

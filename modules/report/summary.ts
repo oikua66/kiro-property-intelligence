@@ -39,8 +39,9 @@ const num = (v: number, lang: Lg): string => { const r = String(Math.round(v * 1
 const ltr = (lang: Lg, t: string): string => (lang === 'he' ? `\u2068${t}\u2069` : t);
 const uniq = (a: string[]): string[] => { const seen = new Set<string>(); return a.map((x) => x.trim()).filter((x) => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())); };
 
-export function buildSummaryDoc(agg: CaseAggregate, ov: FreeOverview | null, lang: Lg, now = new Date(), questions: SellerQuestionView[] = []): SummaryDoc {
+export function buildSummaryDoc(agg: CaseAggregate, ov: FreeOverview | null, lang: Lg, now = new Date(), questions: SellerQuestionView[] = [], tx: (s: string) => string = (s) => s): SummaryDoc {
   const S = L[lang];
+  const X = (v: string | null | undefined): string => (v ? tx(v) : '');
   const talk: EngineerTalk | null = (() => { const e = [...agg.events].reverse().find((x) => x.eventType === 'analysis.talk'); return (e?.payload as { talk?: EngineerTalk } | undefined)?.talk ?? null; })();
   const draft = latestDraft(agg);
   const card = ov?.ai?.card;
@@ -55,29 +56,29 @@ export function buildSummaryDoc(agg: CaseAggregate, ov: FreeOverview | null, lan
   // 1. property and price
   const rows: Array<[string, string]> = [];
   if (card?.price) rows.push([S.price, ltr(lang, `${card.price.amount.toLocaleString('en-US').replace(/,/g, ' ')} ${card.price.currency ?? ''}`.trim())]);
-  if (card?.location?.length) rows.push([S.where, uniq(card.location.map((x) => x.text)).join('; ')]);
-  for (const f of card?.facts ?? []) rows.push([f.label, f.value]);
-  if (card?.systems?.length) rows.push([S.systems, uniq(card.systems.map((x) => x.text)).join('; ')]);
-  if (card?.included?.length) rows.push([S.included, uniq(card.included.map((x) => x.text)).join('; ')]);
+  if (card?.location?.length) rows.push([S.where, uniq(card.location.map((x) => X(x.text))).join('; ')]);
+  for (const f of card?.facts ?? []) rows.push([X(f.label), X(f.value)]);
+  if (card?.systems?.length) rows.push([S.systems, uniq(card.systems.map((x) => X(x.text))).join('; ')]);
+  if (card?.included?.length) rows.push([S.included, uniq(card.included.map((x) => X(x.text))).join('; ')]);
   blocks.push({ t: 'h', text: S.s1 });
-  blocks.push({ t: 'p', text: card?.title || ov?.identity.title || '' });
+  blocks.push({ t: 'p', text: X(card?.title || ov?.identity.title || '') });
   if (rows.length) blocks.push({ t: 'kv', rows: rows.slice(0, 14) });
 
-  const specs = storedSpecialists(agg.events, agg.case.lang);
+  const specs = storedSpecialists(agg.events, lang);
   const specName: Record<string, string> = { energy: S.spE, moisture: S.spM, electrical: S.spL };
   // 2. overall view
   blocks.push({ t: 'h', text: S.s2 });
-  blocks.push({ t: 'p', text: talk?.summary || draft?.summary || S.none });
-  if (talk?.liked?.length) blocks.push({ t: 'ul', items: talk.liked.slice(0, 3) });
+  blocks.push({ t: 'p', text: X(talk?.summary || draft?.summary) || S.none });
+  if (talk?.liked?.length) blocks.push({ t: 'ul', items: talk.liked.slice(0, 3).map(X) });
   // the calculated results of the specialists belong to the overall view, not only to their own cards
-  const calc = specs.filter((x) => x.view?.keyResult).map((x) => `${specName[x.specialist]}: ${x.view!.keyResult!.label} ${ltr(lang, `${x.view!.keyResult!.value}${x.view!.keyResult!.unit ? ` ${x.view!.keyResult!.unit}` : ''}`)}`);
+  const calc = specs.filter((x) => x.view?.keyResult).map((x) => `${specName[x.specialist]}: ${X(x.view!.keyResult!.label)} ${ltr(lang, `${x.view!.keyResult!.value}${x.view!.keyResult!.unit ? ` ${x.view!.keyResult!.unit}` : ''}`)}`);
   if (calc.length) { blocks.push({ t: 'p', text: S.calc }); blocks.push({ t: 'ul', items: calc }); }
 
   // 3. problems and contradictions (+ what was seen at the visit)
-  const seen = visit.filter((i) => eff(i) === 'attention').map((i) => `${S.seen}: ${i.title}${i.comment?.trim() ? ` — ${i.comment.trim()}` : ''}`);
-  const problems = uniq([...(talk?.doubts ?? []), ...(draft?.contradictions ?? []), ...(draft?.risks ?? [])]).slice(0, 6);
+  const seen = visit.filter((i) => eff(i) === 'attention').map((i) => `${S.seen}: ${X(((i.titleI18n as unknown as Record<string, string> | undefined)?.[lang]) || i.title)}${i.comment?.trim() ? ` — ${X(i.comment.trim())}` : ''}`);
+  const problems = uniq([...(talk?.doubts ?? []), ...(draft?.contradictions ?? []), ...(draft?.risks ?? [])].map(X)).slice(0, 6);
   const photoOnly = visit.filter((i) => eff(i) === 'not_checked' && agg.evidence.some((e) => e.itemId === i.id && e.status !== 'deleted'));
-  if (photoOnly.length) seen.push(`${S.matOnly}: ${photoOnly.slice(0, 6).map((i) => ((i.titleI18n as unknown as Record<string, string> | undefined)?.[lang]) || i.title).join('; ')}`);
+  if (photoOnly.length) seen.push(`${S.matOnly}: ${photoOnly.slice(0, 6).map((i) => ((i.titleI18n as unknown as Record<string, string> | undefined)?.[lang]) || X(i.title)).join('; ')}`);
   blocks.push({ t: 'h', text: S.s3 });
   blocks.push(problems.length || seen.length ? { t: 'ul', items: [...problems, ...seen.slice(0, 5)] } : { t: 'p', text: S.none, muted: true });
 
@@ -88,7 +89,7 @@ export function buildSummaryDoc(agg: CaseAggregate, ov: FreeOverview | null, lan
       const pickL = (m: unknown, fb: string): string => { const o = (m ?? {}) as Record<string, string>; return o[lang] || o.en || fb; };
       const note = (id: string) => freeItems.find((i) => i.id === id)?.comment?.trim() ?? '';
       const lines = [...fr.observations].sort((a, b) => Number(b.concern) - Number(a.concern)).slice(0, 8)
-        .map((o) => `${pickL((ELEMENTS[o.element] ?? { label: {} }).label, o.element)}: ${o.observation}${note(o.itemId) ? ` (${note(o.itemId)})` : ''}${o.concern ? ` — ${S.frSign}` : ''}`);
+        .map((o) => `${pickL((ELEMENTS[o.element] ?? { label: {} }).label, o.element)}: ${X(o.observation)}${note(o.itemId) ? ` (${X(note(o.itemId))})` : ''}${o.concern ? ` — ${S.frSign}` : ''}`);
       blocks.push({ t: 'h', text: S.fr }); blocks.push({ t: 'ul', items: lines });
     }
   }
@@ -99,12 +100,12 @@ export function buildSummaryDoc(agg: CaseAggregate, ov: FreeOverview | null, lan
     blocks.push({ t: 'h', text: S.s4 });
     for (const x of specs) {
       const v = x.view;
-      if (!v?.keyResult) needs.push(...(v?.needs ?? []));
+      if (!v?.keyResult) needs.push(...(v?.needs ?? []).map(X));
       blocks.push({ t: 'spec', spec: {
-        name: specName[x.specialist], reason: x.reason ?? '', needs: v?.keyResult ? [] : (v?.needs ?? []).slice(0, 5),
-        key: v?.keyResult ? { label: v.keyResult.label, value: ltr(lang, `${v.keyResult.value}${v.keyResult.unit ? ` ${v.keyResult.unit}` : ''}`) } : undefined,
-        cmp: v?.comparison ? { label: v.comparison.label, unit: v.comparison.unit, a: v.comparison.before, b: v.comparison.after, limit: v.comparison.limit } : undefined,
-        text: v?.explanation || x.summary || '', rec: v?.recommendation, note: x.dataSource === 'example' ? S.fict : undefined,
+        name: specName[x.specialist], reason: X(x.reason), needs: v?.keyResult ? [] : (v?.needs ?? []).slice(0, 5).map(X),
+        key: v?.keyResult ? { label: X(v.keyResult.label), value: ltr(lang, `${v.keyResult.value}${v.keyResult.unit ? ` ${v.keyResult.unit}` : ''}`) } : undefined,
+        cmp: v?.comparison ? { label: X(v.comparison.label), unit: v.comparison.unit, a: { ...v.comparison.before, label: X(v.comparison.before.label) }, b: { ...v.comparison.after, label: X(v.comparison.after.label) }, limit: v.comparison.limit ? { ...v.comparison.limit, label: X(v.comparison.limit.label) } : undefined } : undefined,
+        text: X(v?.explanation || x.summary || ''), rec: v?.recommendation ? X(v.recommendation) : undefined, note: x.dataSource === 'example' ? S.fict : undefined,
       } });
     }
   }
@@ -120,14 +121,14 @@ export function buildSummaryDoc(agg: CaseAggregate, ov: FreeOverview | null, lan
     for (const q of questions) {
       const st = deriveQuestionState({ text: q.text, itemId: q.itemId, status: q.status, answers: q.answers }, lite, plan, labels);
       if (st.kind === 'open') continue;
-      const qt = (q.translations ?? []).find((x) => !x.answerId && x.targetLang === lang)?.text ?? q.text;
+      const qt = (q.translations ?? []).find((x) => !x.answerId && x.targetLang === lang)?.text ?? X(q.text);
       if (st.kind === 'answered') {
         const a = q.answers[q.answers.length - 1];
-        const at = (q.translations ?? []).find((x) => x.answerId === a.id && x.targetLang === lang)?.text ?? a.text;
+        const at = (q.translations ?? []).find((x) => x.answerId === a.id && x.targetLang === lang)?.text ?? X(a.text);
         lines.push(`${qt} ${S.qSeller}: ${at}`);
       } else if (st.kind === 'no_answer') lines.push(`${qt} ${S.qNone}.`);
       else {
-        const obs = st.observations.slice(0, 2).map((o) => `${o.title}: ${o.status === 'not_checked' ? '' : `${stText(o.status)}${o.comment ? '; ' : ''}`}${o.comment}`).join(' | ');
+        const obs = st.observations.slice(0, 2).map((o) => `${X(o.title)}: ${o.status === 'not_checked' ? '' : `${stText(o.status)}${o.comment ? '; ' : ''}`}${X(o.comment)}`).join(' | ');
         lines.push(`${qt} ${st.kind === 'partial' ? `${S.qPartial} (${st.done}/${st.total})` : S.qBuyer}: ${obs}`);
       }
     }
@@ -135,12 +136,12 @@ export function buildSummaryDoc(agg: CaseAggregate, ov: FreeOverview | null, lan
   }
 
   // 5. unknowns
-  const unknown = uniq([...(talk?.unknown ?? []), ...(draft?.unknowns ?? []), ...needs]).slice(0, 8);
+  const unknown = uniq([...(talk?.unknown ?? []).map(X), ...(draft?.unknowns ?? []).map(X), ...needs]).slice(0, 8);
   blocks.push({ t: 'h', text: S.s5 });
   blocks.push(unknown.length ? { t: 'ul', items: unknown } : { t: 'p', text: S.none, muted: true });
 
   // 7. recommendations (section 6, possible costs, appears only when there is a basis for an estimate: none is stored yet)
-  const recs = uniq([...specs.map((x) => x.view?.recommendation ?? ''), ...(draft?.nextSteps ?? [])]).slice(0, 8);
+  const recs = uniq([...specs.map((x) => X(x.view?.recommendation ?? '')), ...(draft?.nextSteps ?? []).map(X)]).slice(0, 8);
   if (recs.length) { blocks.push({ t: 'h', text: S.s7 }); blocks.push({ t: 'ul', items: recs }); }
 
   const date = now.toISOString().slice(0, 10);
