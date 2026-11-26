@@ -364,9 +364,9 @@ function trText(s){
  var L=st.lang,c=TR.c[L]||(TR.c[L]={}),a=TR.asked[L]||(TR.asked[L]={}),sp=TR.split[L]||(TR.split[L]={});
  var whole=s.trim();if(c[whole]!==undefined)return s.replace(whole,c[whole]);
  function ask(k){if(!a[k]){a[k]=1;TR.q.push([L,k]);if(!TR.timer)TR.timer=setTimeout(trFlush,30);}}
- if(!sp[whole]){if(trNeed(whole)){ask(whole);if(/: | · |; |\n/.test(whole))whole.split(/(: | · |; |\n)/).forEach(function(p){var k=p.trim();if(trNeed(p)&&c[k]===undefined)ask(k);});}return s;} // the whole text and its parts in one round
+ if(!sp[whole]){if(trNeed(whole)){ask(whole);if(/: | · |; |\n/.test(whole))whole.split(/(: | · |; |\n)/).forEach(function(p){var k=p.trim().replace(/^[•\-–]\s*/,'');if(trNeed(k)&&c[k]===undefined)ask(k);});}return s;} // the whole text and its parts in one round
  // a composed text (label + value, list): its parts are translated one by one
- return s.split(/(: | · |; |\n)/).map(function(p){var k=p.trim();if(!trNeed(p))return p;if(c[k]!==undefined)return p.replace(k,c[k]);ask(k);return p;}).join('');
+ return s.split(/(: | · |; |\n)/).map(function(p){var k=p.trim().replace(/^[•\-–]\s*/,'');if(!trNeed(k))return p;if(c[k]!==undefined)return p.replace(k,c[k]);ask(k);return p;}).join('');
 }
 async function trFlush(){
  TR.timer=null;if(TR.busy||!TR.q.length||!st.caseId)return;
@@ -1416,7 +1416,7 @@ async function sendSpec(x,body,box){
 st.spOpen=st.spOpen||{};st.spVals={};st.spMsg={};
 function spSay(x,box,cls,key){st.spMsg[x.specialist]={c:cls,t:t(key)};box.className=cls;box.textContent=t(key);}
 // «Кейс описывает…», «In this case…»: helper words of the agent, not the engineer's voice
-function plainReason(s){s=String(s||'');var R=[[/^\s*(в данном случае|в этом случае|in this case|u ovom slučaju|במקרה הזה)\s*,\s*/i,''],[/^\s*в данном случае речь идёт о\s+/i,'Речь идёт о '],[/^\s*кейс описывает\s+/i,'Объявление описывает '],[/^\s*the case (describes|is about)\s+/i,'The listing $1 '],[/^\s*slučaj opisuje\s+/i,'Oglas opisuje '],[/^\s*המקרה מתאר\s+/,'המודעה מתארת ']];R.forEach(function(r){s=s.replace(r[0],r[1]);});return s.charAt(0).toUpperCase()+s.slice(1);}
+function plainReason(s){s=String(s||'');var R=[[/^\s*(в данном случае|в этом случае|in this case|u ovom slučaju|במקרה הזה)\s*,\s*/i,''],[/^\s*в данном случае речь идёт о\s+/i,'Речь идёт о '],[/^\s*кейс описывает\s+/i,'Объявление описывает '],[/^\s*the case (describes|is about)\s+/i,'The listing $1 '],[/^\s*the case has\s+/i,'This is '],[/^\s*(в кейсе|в случае) (есть|описан[ао]?)\s+/i,'По материалам: '],[/^\s*slučaj opisuje\s+/i,'Oglas opisuje '],[/^\s*המקרה מתאר\s+/,'המודעה מתארת ']];R.forEach(function(r){s=s.replace(r[0],r[1]);});return s.charAt(0).toUpperCase()+s.slice(1);}
 function specForm(x){
  if(!(x.fields||[]).length){if(!st.specLoadAt||Date.now()-st.specLoadAt>20000){st.specLoadAt=Date.now();loadSpecs().then(render);}return el('p',{class:'small muted',text:'…'});}
  var d=el('div',{class:'spform','data-spform':x.specialist});
