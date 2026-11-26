@@ -418,8 +418,10 @@ async function load(){
  persist();
  talkFromData();
  repairStatuses();
- await Promise.all([loadQuestions(),loadOverview()]);
+ await Promise.all([loadQuestions(),loadOverview(),loadSpecs()]);
 }
+// K-032: the full answers of the specialists (form fields, what is missing, checks), not only the short lines kept in the history
+async function loadSpecs(){if(!st.specs||!st.specs.length)return;try{var r=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists&lang='+st.lang,{headers:caseHdr()});if(r.ok){var j=await r.json();if(j&&j.specialists&&j.specialists.length)st.specs=j.specialists;}}catch(e){}}
 // K-021: the newest engineer talk and whether the one clarification was used, from the case history.
 function talkFromData(){var ev=(st.data&&st.data.events)||[],tk=null,cl=false;ev.forEach(function(e){if(e.eventType==='analysis.talk'&&e.payload&&e.payload.talk)tk=e.payload.talk;if(e.eventType==='analysis.clarified')cl=true;});st.talk=tk;st.clarified=cl;var fd={},fl={},rq=null;ev.forEach(function(e){var p=e.payload||{};if(e.eventType==='specialist.finding'&&p.result&&p.specialist)fd[p.specialist]=p;if(e.eventType==='specialist.failed'&&p.specialist)fl[p.specialist]=1;if(e.eventType==='specialist.requested')rq=p;});
  st.specs=((rq&&rq.jobs)||[]).map(function(j){var k=j.specialist;return fd[k]?{specialist:k,state:'done',reason:fd[k].reason,summary:fd[k].result.summary}:{specialist:k,state:fl[k]?'failed':'queued'};});}
@@ -1414,6 +1416,7 @@ st.spOpen=st.spOpen||{};
 // «Кейс описывает…», «In this case…»: helper words of the agent, not the engineer's voice
 function plainReason(s){s=String(s||'').replace(/^\s*(кейс описывает|в данном случае( речь идёт о)?|в этом кейсе|the case (describes|is about)|in this case|this case (describes|is about)|u ovom slučaju|slučaj opisuje|במקרה הזה|המקרה מתאר)[,:]?\s*/i,'');return s.charAt(0).toUpperCase()+s.slice(1);}
 function specForm(x){
+ if(!(x.fields||[]).length){if(!st.specLoadAt||Date.now()-st.specLoadAt>20000){st.specLoadAt=Date.now();loadSpecs().then(render);}return el('p',{class:'small muted',text:'…'});}
  var d=el('div',{class:'spform','data-spform':x.specialist});
  if(x.purpose)d.append(el('p',{class:'small','data-spec-purpose':'1',text:x.purpose}));
  var box=el('div',{role:'status'}),ins={};
