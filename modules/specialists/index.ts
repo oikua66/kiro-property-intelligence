@@ -5,7 +5,7 @@
 import { createHash, createHmac } from 'node:crypto';
 import type { CaseEvent, CaseRepository } from '../inspection-case/types';
 import type { EngineerTalk, FreeOverview } from '../property-intake/types';
-import { describeInputs, exampleValues, fieldsFor, normalizeValues, type SpecialistKey, type Values } from './inputs';
+import { describeInputs, exampleValues, fieldsFor, purposeFor, normalizeValues, type SpecialistKey, type Values } from './inputs';
 
 export type { SpecialistKey } from './inputs';
 export type JobState = 'queued' | 'running' | 'done' | 'failed';
@@ -15,10 +15,11 @@ export interface SpecialistView {
   keyResult?: { label: string; value: string; unit?: string };
   comparison?: { label: string; unit?: string; before: { label: string; value: number }; after: { label: string; value: number }; limit?: { label: string; value: number } };
   explanation?: string; recommendation?: string; calculations: CalcView[]; checkOnSite: string[]; sellerQuestions: string[]; professional?: string;
+  findings: string[]; // K-032: the preliminary engineering view from the facts at hand
 }
 export interface SpecialistStatus {
   specialist: SpecialistKey; state: JobState; reason?: string; summary?: string; view?: SpecialistView;
-  fields: ReturnType<typeof fieldsFor>; example: boolean; dataSource?: 'example' | 'buyer';
+  fields: ReturnType<typeof fieldsFor>; example: boolean; dataSource?: 'example' | 'buyer'; purpose?: string;
 }
 
 const RULES: Record<SpecialistKey, { areas: string[]; words: RegExp }> = {
@@ -189,6 +190,7 @@ export function toView(res: Record<string, unknown>, limit?: { label: string; va
     checkOnSite: arr(res.check_on_site).map((x) => str(x, 300)).filter(Boolean).slice(0, 8),
     sellerQuestions: arr(res.seller_questions).map((x) => str(x, 300)).filter(Boolean).slice(0, 5),
     professional: str(res.professional, 300) || undefined,
+    findings: arr(res.findings).map((x) => str(typeof x === 'string' ? x : (x as Record<string, unknown>)?.text, 300)).filter(Boolean).slice(0, 6),
   };
 }
 
@@ -206,7 +208,7 @@ export async function pollSpecialists(cases: CaseRepository, caseId: string, rt:
   for (const k of ORDER) {
     const j = [...all].reverse().find((x) => x.specialist === k);
     if (!j) continue;
-    const base = { specialist: k, fields: fieldsFor(k, lg), example: demo, dataSource: latestData(ev, k)?.source };
+    const base = { specialist: k, fields: fieldsFor(k, lg), purpose: purposeFor(k, lg), example: demo, dataSource: latestData(ev, k)?.source };
     const found = [...ev].reverse().find((e) => e.eventType === 'specialist.finding' && pl(e).jobKey === j.jobKey);
     if (found) { const p = pl(found) as { reason: string; result: Record<string, unknown> }; out.push({ ...base, state: 'done', reason: p.reason, summary: str(p.result.summary), view: toView(p.result, limitFor(k, latestData(ev, k)?.values, lg)) }); continue; }
     if (ev.some((e) => e.eventType === 'specialist.failed' && pl(e).jobKey === j.jobKey)) { out.push({ ...base, state: 'failed' }); continue; }

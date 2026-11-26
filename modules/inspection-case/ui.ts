@@ -14,6 +14,7 @@ const DEMO_PROFILE = {
 const safeJson = (v: unknown): string => JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 
 const CSS = String.raw`
+[data-card-item] p.small{white-space:pre-line}
 .imp-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}.imp-ph{position:relative}.imp-ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block}.imp-x{position:absolute;top:4px;inset-inline-end:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:28px;padding:0;cursor:pointer}.imp-row{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}.imp-desc{flex:1;min-width:0}.imp-desc summary{cursor:pointer}.imp-desc summary b{display:block}.imp-desc summary span{display:block;font-weight:400}.imp-body{white-space:pre-wrap;max-height:240px;overflow:auto;font-size:13px;margin-top:6px}.imp-src a{word-break:break-all}
 /* Field Notebook v0.1 (approved design, docs/design/claude-v0.1) — tokens mirror tokens/tokens.json */
 @font-face{font-family:'IBM Plex Sans';font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-sans-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -406,7 +407,7 @@ function repairStatuses(){
  });
 }
 function elementKeys(){var seen={},keys=[];items().forEach(function(i){var k=i.element||'general';if(!seen[k]){seen[k]=1;keys.push(k);}});keys.sort(function(a,b){return ((D.elements[a]||{order:99}).order)-((D.elements[b]||{order:99}).order);});return keys;}
-function elLabel(k){var e=D.elements[k];return e?e.label[st.lang]:k;}
+function elLabel(k){var e=D.elements[k];return e?e.label[st.lang]:(k==='general'?t('spGroup'):k);}
 
 async function load(){
  st.data=await api('GET','?id='+encodeURIComponent(st.caseId));
@@ -973,14 +974,15 @@ function viewQuestions(m){
 async function seedQuestions(){
  var qs=(st.overview&&st.overview.ai&&st.overview.ai.sellerQuestions)||[];
  var key='yle.seeded.'+st.caseId;try{if(localStorage.getItem(key))return;}catch(e){}
- if(!qs.length||!st.caseId)return;
+ if(!st.caseId)return;
+ if(!qs.length){try{localStorage.setItem(key,'1');}catch(e){}syncSpecNeeds();return;}
  st.qSeeding=true;
  try{
   var lang=(st.talk&&st.talk.lang)||srv(),made=[];
   for(var i=0;i<Math.min(5,qs.length);i++){var v=await qApi('POST','?case_id='+encodeURIComponent(st.caseId),{text:String(qs[i].text).slice(0,1000),item_id:null,priority:i<3?'high':'normal',lang:lang});made.push(v);}
   st.questions=(st.questions||[]).concat(made);st.qSeededNow=true;try{localStorage.setItem(key,'1');}catch(e){}
  }catch(e){}
- st.qSeeding=false;render();
+ st.qSeeding=false;render();syncSpecNeeds();
 }
 function goHome(){
  // K-020: back to the open welcome page. The guest case (id + its token) stays in this browser: «Continue» resumes it.
@@ -1396,23 +1398,67 @@ async function sendSpec(x,body,box){
  box.className='saved';box.textContent=t('spCalc');
  try{var r=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists&lang='+st.lang,{method:'POST',headers:caseHdr({'content-type':'application/json'}),body:JSON.stringify(body)});
   var j=await r.json().catch(function(){return null;});
-  if(!r.ok||!j||!j.specialists)throw new Error('x');st.specs=j.specialists;specTries=0;render();
- }catch(e){box.className='saved err';box.textContent=t('spErr');}
+  if(r.status===400){box.className='saved err';box.textContent=t('spBadNum');return;}
+  if(!r.ok||!j||!j.specialists)throw new Error('x');st.specs=j.specialists;st.spOpen[x.specialist]=false;specTries=0;render();
+ }catch(e){box.className='saved err';box.textContent=t('spSendErr');}
 }
-function specForm(x,open){
- var d=el('details',{class:'spform','data-spform':x.specialist});if(open)d.setAttribute('open','');
- d.append(el('summary',{text:open?t('spForm'):t('spChange')}));
+// K-032: missing data is a normal engineering situation. The specialist explains what it sees now, what is missing and how
+// to get it; the form opens only when the buyer has the data; the missing checks go to the plan and to the seller questions.
+(function(){var X={
+ ru:{spMsgNeed:'Пока мне не хватает нескольких данных для расчёта. Я добавил необходимые проверки в твой план осмотра. Если у тебя уже есть эти сведения, можешь ввести их сейчас.',spHave:'У меня есть данные для расчёта',spNow:'Что я думаю сейчас',spRisks:'На что обратить внимание',spMissing:'Каких данных не хватает',spHow:'Как это узнать',spAsk:'Спроси у продавца',spWho:'Кто может измерить',spReq:'обязательно',spFillReq:'Заполни поля со звёздочкой — без них честного расчёта не получится.',spBadNum:'Проверь числа: в полях должны быть только цифры (дробь — через точку или запятую).',spSendErr:'Не получилось отправить. Попробуй ещё раз.',spGroup:'Данные для расчётов специалистов',spItemGo:'Ввести данные для расчёта',spItem_moisture:'Замеры для расчёта сырости',spItem_energy:'Данные для расчёта теплопотерь',spItem_electrical:'Данные электрощита для расчёта нагрузки'},
+ sr:{spMsgNeed:'Za sada mi nedostaje nekoliko podataka za proračun. Dodao sam potrebne provere u tvoj plan pregleda. Ako već imaš te podatke, možeš ih uneti sada.',spHave:'Imam podatke za proračun',spNow:'Šta sada mislim',spRisks:'Na šta obratiti pažnju',spMissing:'Koji podaci nedostaju',spHow:'Kako to saznati',spAsk:'Pitaj prodavca',spWho:'Ko može da izmeri',spReq:'obavezno',spFillReq:'Popuni polja sa zvezdicom — bez njih nema poštenog proračuna.',spBadNum:'Proveri brojeve: u poljima treba da budu samo cifre (decimale — tačkom ili zarezom).',spSendErr:'Slanje nije uspelo. Pokušaj ponovo.',spGroup:'Podaci za proračune stručnjaka',spItemGo:'Unesi podatke za proračun',spItem_moisture:'Merenja za proračun vlage',spItem_energy:'Podaci za proračun toplotnih gubitaka',spItem_electrical:'Podaci razvodne table za proračun opterećenja'},
+ en:{spMsgNeed:'I am still missing a few numbers for the calculation. I have added the checks you need to your inspection plan. If you already have this information, you can enter it now.',spHave:'I have data for the calculation',spNow:'What I think for now',spRisks:'What to watch out for',spMissing:'What data is missing',spHow:'How to find out',spAsk:'Ask the seller',spWho:'Who can measure it',spReq:'required',spFillReq:'Fill in the fields with a star — without them there is no honest calculation.',spBadNum:'Check the numbers: the fields take digits only (decimals with a point or a comma).',spSendErr:'Could not send. Please try again.',spGroup:'Data for the specialists’ calculations',spItemGo:'Enter data for the calculation',spItem_moisture:'Measurements for the damp calculation',spItem_energy:'Data for the heat loss calculation',spItem_electrical:'Distribution board data for the load calculation'},
+ he:{spMsgNeed:"עדיין חסרים לי כמה נתונים לחישוב. הוספתי את הבדיקות הנחוצות לתוכנית הבדיקה שלך. אם כבר יש לך את המידע הזה, אפשר להזין אותו עכשיו.",spHave:"יש לי נתונים לחישוב",spNow:"מה אני חושב כרגע",spRisks:"למה לשים לב",spMissing:"אילו נתונים חסרים",spHow:"איך לברר",spAsk:"שאלו את המוכר",spWho:"מי יכול למדוד",spReq:"חובה",spFillReq:"מלאו את השדות עם כוכבית — בלעדיהם אין חישוב הוגן.",spBadNum:"בדקו את המספרים: בשדות רק ספרות (שבר — בנקודה או בפסיק).",spSendErr:"השליחה נכשלה. נסו שוב.",spGroup:"נתונים לחישובי המומחים",spItemGo:"להזין נתונים לחישוב",spItem_moisture:"מדידות לחישוב הרטיבות",spItem_energy:"נתונים לחישוב איבוד החום",spItem_electrical:"נתוני לוח החשמל לחישוב העומס"}
+};for(var l in X)for(var k in X[l])TC[l][k]=X[l][k];})();
+st.spOpen=st.spOpen||{};
+// «Кейс описывает…», «In this case…»: helper words of the agent, not the engineer's voice
+function plainReason(s){s=String(s||'').replace(/^\s*(кейс описывает|в данном случае( речь идёт о)?|в этом кейсе|the case (describes|is about)|in this case|this case (describes|is about)|u ovom slučaju|slučaj opisuje|במקרה הזה|המקרה מתאר)[,:]?\s*/i,'');return s.charAt(0).toUpperCase()+s.slice(1);}
+function specForm(x){
+ var d=el('div',{class:'spform','data-spform':x.specialist});
+ if(x.purpose)d.append(el('p',{class:'small','data-spec-purpose':'1',text:x.purpose}));
  var box=el('div',{role:'status'}),ins={};
  (x.fields||[]).forEach(function(f){
-  var lab=el('label',{class:'small',text:f.label+(f.unit?' ('+f.unit+')':'')});var inp;
-  if(f.type==='select'){inp=el('select',{});(f.options||[]).forEach(function(o){inp.append(el('option',{value:o,text:o}));});if(f.options&&f.options.indexOf('3P')<0)inp.value=f.options[f.options.length-1];}
+  var lab=el('label',{class:'small',text:f.label+(f.unit?' ('+f.unit+')':'')+(f.required?' *':'')});var inp;
+  if(f.type==='select'){inp=el('select',{});inp.append(el('option',{value:'',text:'—'}));(f.options||[]).forEach(function(o){inp.append(el('option',{value:o,text:o}));});}
   else if(f.type==='text')inp=el('textarea',{rows:'2'});
   else{inp=el('input',{type:'text',inputmode:'decimal'});}
+  if(f.required)inp.setAttribute('aria-required','true');
   inp.style.width='100%';ins[f.key]=inp;lab.append(inp);d.append(lab);});
+ d.append(el('p',{class:'small muted',text:'* '+t('spReq')}));
  var acts=el('div',{class:'flow-actions'});
- acts.append(el('button',{class:'primary',type:'button',text:t('spCalcBtn'),onclick:function(){var v={};Object.keys(ins).forEach(function(k){if(String(ins[k].value).trim()!=='')v[k]=ins[k].value;});sendSpec(x,{specialist:x.specialist,values:v},box);}}));
+ acts.append(el('button',{class:'primary',type:'button','data-spec-calc':x.specialist,text:t('spCalcBtn'),onclick:function(){
+  var v={},miss=[],bad=false;(x.fields||[]).forEach(function(f){var val=String(ins[f.key].value).trim();if(val==='')return;if(f.type==='number'&&!isFinite(Number(val.replace(',','.'))))bad=true;v[f.key]=ins[f.key].value;});
+  (x.fields||[]).forEach(function(f){if(f.required&&v[f.key]===undefined)miss.push(f.key);});
+  if(bad){box.className='saved err';box.textContent=t('spBadNum');return;}
+  if(miss.length){box.className='saved err';box.textContent=t('spFillReq');var first=ins[miss[0]];if(first)try{first.focus();}catch(e){}return;}
+  sendSpec(x,{specialist:x.specialist,values:v},box);}}));
  if(x.example)acts.append(el('button',{class:'sec',type:'button','data-spec-example':x.specialist,text:t('spExample'),onclick:function(){sendSpec(x,{specialist:x.specialist,use_example:true},box);}}));
  d.append(acts);d.append(box);return d;
+}
+// the missing checks go to the plan (one item per specialist) and the seller questions (no duplicates), once per case
+var specSyncing=false;
+async function syncSpecNeeds(){
+ if(specSyncing||!st.caseId||!st.sessionId||!st.data)return;
+ var todo=(st.specs||[]).filter(function(x){return x.state==='done'&&x.view&&!x.view.keyResult;});if(!todo.length)return;
+ specSyncing=true;var changed=false;
+ try{
+  for(var i=0;i<todo.length;i++){var x=todo[i],v=x.view,code='sp-'+x.specialist,key='yle.spsync.'+st.caseId+'.'+x.specialist;
+   try{if(localStorage.getItem(key))continue;}catch(e){}
+   if(!st.data.checklist.some(function(c){return c.code===code&&c.sessionId===st.sessionId;})){
+    var g=[].concat(v.needs||[]).concat(v.checkOnSite||[]).slice(0,10).map(function(n){return '• '+n;}).join(String.fromCharCode(10));
+    try{var it=await api('POST','?action=item&session_id='+encodeURIComponent(st.sessionId),{code:code,section:'specialists',title:t('spItem_'+x.specialist),guidance:g.slice(0,2900)});st.data.checklist.push(it);changed=true;}catch(e){}
+   }
+   var seeded=false;try{seeded=!!localStorage.getItem('yle.seeded.'+st.caseId);}catch(e){}
+   if(!seeded)continue; // the analysis questions come first (seedQuestions), then the specialists' ones without duplicates
+   if(st.questions){var norm=function(q){return String(q).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();},have=st.questions.map(function(q){return norm(q.text);});
+    var lang=(st.talk&&st.talk.lang)||(st.data.case&&st.data.case.lang)||srv();
+    for(var j=0;j<Math.min(2,(v.sellerQuestions||[]).length);j++){var q=v.sellerQuestions[j],n=norm(q);
+     if(have.some(function(h){return h===n||h.indexOf(n)>=0||n.indexOf(h)>=0;}))continue;
+     try{var made=await qApi('POST','?case_id='+encodeURIComponent(st.caseId),{text:String(q).slice(0,1000),item_id:null,priority:'normal',lang:lang});st.questions.push(made);have.push(n);changed=true;}catch(e){}}}
+   if(st.questions)try{localStorage.setItem(key,'1');}catch(e){}
+  }
+ }finally{specSyncing=false;}
+ if(changed)render();
 }
 function flat(o,pre){var out=[];Object.keys(o||{}).forEach(function(k){var v=o[k];if(v&&typeof v==='object'&&!Array.isArray(v))out.push(flat(v,k+'.'));else out.push((pre||'')+k+': '+v);});return out.join(String.fromCharCode(10));}
 function specBars(c){
@@ -1431,7 +1477,26 @@ function specCard(x){
  if(x.state==='queued'||x.state==='running'){c.append(el('p',{class:'spwait',text:(x.dataSource?t('spCalc'):t('spWait')+' …')}));return c;}
  if(x.state==='failed'){c.append(el('p',{class:'small muted',text:t('spFailed')}));return c;}
  var v=x.view||{};
- c.append(el('p',{class:'small muted',text:t('spWhy')+': '+x.reason}));
+ if(!v.keyResult){
+  // K-032: no numbers yet — the engineer's view for now, the risks, what is missing and how to get it
+  c.append(el('p',{class:'small muted',text:t('spWhy')+': '+plainReason(trText(x.reason||''))}));
+  c.append(el('div',{class:'say'},[charEl('guide'),el('p',{class:'bubble','data-spec-say':x.specialist,text:t('spMsgNeed')})]));
+  c.append(el('h4',{text:t('spNow')}));c.append(el('p',{'data-spec-now':'1',text:x.summary||v.explanation||''}));
+  if(v.explanation&&x.summary)c.append(el('p',{class:'small',text:v.explanation}));
+  var li=function(title,list,attr){if(!list||!list.length)return;var ul=el('ul',{class:'talk'});list.forEach(function(n){ul.append(el('li',{text:n}));});var b=el('div',{'data-spec-part':attr},[el('h4',{text:title}),ul]);c.append(b);};
+  li(t('spRisks'),v.findings,'risks');
+  li(t('spMissing'),v.needs,'missing');
+  var how=el('details',{class:'spdet','data-spec-part':'how'},[el('summary',{text:t('spHow')})]);
+  if(v.sellerQuestions&&v.sellerQuestions.length){how.append(el('b',{text:t('spAsk')}));var uq=el('ul',{class:'talk'});v.sellerQuestions.forEach(function(n){uq.append(el('li',{text:n}));});how.append(uq);}
+  if(v.checkOnSite&&v.checkOnSite.length){how.append(el('b',{text:t('spCheck')}));var uc=el('ul',{class:'talk'});v.checkOnSite.forEach(function(n){uc.append(el('li',{text:n}));});how.append(uc);}
+  if(v.professional){how.append(el('b',{text:t('spWho')}));how.append(el('p',{class:'small',text:v.professional}));}
+  c.append(how);
+  if(v.recommendation)c.append(el('p',{},[el('b',{text:t('spRec')+': '}),document.createTextNode(trText(v.recommendation))]));
+  if(st.spOpen[x.specialist])c.append(specForm(x));
+  else c.append(el('button',{class:'sec',type:'button','data-spec-have':x.specialist,style:'width:100%;margin-top:8px',text:t('spHave'),onclick:function(){st.spOpen[x.specialist]=true;render();var f=document.querySelector('[data-spform='+x.specialist+']');if(f)try{f.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}}}));
+  return c;
+ }
+ c.append(el('p',{class:'small muted',text:t('spWhy')+': '+plainReason(trText(x.reason||''))}));
  if(v.keyResult)c.append(el('div',{class:'spkey','data-spec-key':'1'},[el('div',{class:'small muted',text:v.keyResult.label}),el('div',{class:'spnum',text:v.keyResult.value+(v.keyResult.unit?' '+v.keyResult.unit:'')})]));
  if(v.comparison)c.append(specBars(v.comparison));
  c.append(el('p',{text:v.explanation||x.summary}));
@@ -1442,7 +1507,7 @@ function specCard(x){
  if(v.calculations&&v.calculations.length){var d2=el('details',{class:'spdet','data-spec-formulas':'1'},[el('summary',{text:t('spFormula')})]);
   v.calculations.forEach(function(k){var b=el('div',{class:'small'},[el('b',{text:k.title}),el('div',{text:k.formula})]);if(k.assumptions&&k.assumptions.length)b.append(el('div',{class:'muted',text:k.assumptions.join('; ')}));b.append(el('pre',{class:'spjson',text:flat(k.result)}));d2.append(b);});c.append(d2);}
  if(v.checkOnSite&&v.checkOnSite.length){var d3=el('details',{class:'spdet'},[el('summary',{text:t('spCheck')})]);var u3=el('ul',{class:'talk'});v.checkOnSite.forEach(function(n){u3.append(el('li',{text:n}));});d3.append(u3);c.append(d3);}
- c.append(specForm(x,!v.keyResult));
+ var ch=el('details',{class:'spform'},[el('summary',{text:t('spChange')})]);ch.append(specForm(x));c.append(ch);
  return c;
 }
 function pollSpecs(){
@@ -1450,7 +1515,7 @@ function pollSpecs(){
  if(!pend||specTimer||specTries>80)return;
  specTimer=setTimeout(async function(){specTimer=null;specTries++;
   try{var r=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists&lang='+st.lang,{headers:caseHdr()});
-   if(r.ok){var j=await r.json();if(j&&j.specialists){st.specs=j.specialists;if(st.view==='talk')render();}}}catch(e){}
+   if(r.ok){var j=await r.json();if(j&&j.specialists){st.specs=j.specialists;syncSpecNeeds();if(st.view==='talk')render();}}}catch(e){}
   if(st.view==='talk')pollSpecs();},5000);
 }
 function viewTalk(m){
@@ -1462,7 +1527,7 @@ function viewTalk(m){
  (st.specs||[]).forEach(function(x){m.append(specCard(x));});
  if(st.specs&&st.specs.length&&st.specs.every(function(x){return x.state==='failed';}))m.append(el('button',{class:'link',type:'button','data-flow':'spec-retry',text:t('spRetry'),onclick:async function(){
   try{var r=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists&lang='+st.lang,{method:'POST',headers:caseHdr()});if(r.ok){var j=await r.json();st.specs=j.specialists||[];specTries=0;}}catch(e){}render();}}));
- pollSpecs();
+ pollSpecs();syncSpecNeeds();
  if((st.specs||[]).some(function(x){return x.state==='done';}))m.append(el('p',{class:'small muted',text:t('spNote')}));
  if(k.clarified)part('cleared',t('tkCleared'),k.cleared);
  part('liked',t('tkLiked'),(k.liked||[]).slice(0,3));
@@ -1741,6 +1806,7 @@ function viewElement(m){
   var card=el('div',{class:'card','data-card-item':it.id});
   if(critCodes()[it.code])card.append(el('span',{class:'tag hi','data-k':'critical',text:t('critical')}));
   card.append(el('span',{class:'tag'+(it.basis==='unknown'?' unknown':''),text:t(it.basis)}),el('span',{class:'tag','data-mat':'1',style:(it.status==='not_checked'&&hasMaterials(it))?'':'display:none',text:t('matMark')}),el('h3',{text:lt(it,'title')}),el('p',{class:'small',text:lt(it,'guidance')}));
+  var spk=/^sp-(moisture|energy|electrical)$/.exec(it.code||'');if(spk){card.append(el('button',{class:'sec',type:'button','data-spec-go':spk[1],text:t('spItemGo'),onclick:function(){st.spOpen[spk[1]]=true;st.view='talk';render();var f=document.querySelector('[data-spform='+spk[1]+']');if(f)try{f.scrollIntoView({block:'start'});}catch(e){}}}));}
   var row=el('fieldset',{class:'st'},[el('legend',{class:'sr',text:lt(it,'title')})]);
   ['ok','attention','not_applicable','not_checked'].forEach(function(s){
    var inp=el('input',{type:'radio',name:'st-'+it.id,value:s,'data-s':s});inp.checked=it.status===s;

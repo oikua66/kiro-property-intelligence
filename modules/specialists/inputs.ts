@@ -46,6 +46,28 @@ export const FIELDS: Record<SpecialistKey, FieldDef[]> = {
   ],
 };
 
+// K-032: what a calculation cannot be made without (the agent still decides; nothing is filled in for the buyer)
+export const REQUIRED: Record<SpecialistKey, string[]> = {
+  moisture: ['air_t', 'rh', 'wall_t'],
+  energy: ['area_m2', 'slab_mm', 'slab_lambda', 'ins_mm', 'ins_lambda', 't_in', 't_out'],
+  electrical: ['phases', 'voltage', 'breaker_a'],
+};
+/** K-032: what the numbers are for and where the buyer gets them (shown above the form). */
+export const PURPOSE: Record<SpecialistKey, L4> = {
+  moisture: ph('Эти три числа нужны, чтобы посчитать точку росы: будет ли на стене оседать влага. Измерь их в одной комнате и в одно время — термогигрометром и инфракрасным термометром (или попроси специалиста с влагомером).',
+    'Ova tri broja su potrebna da se izračuna tačka rose: da li će se na zidu skupljati vlaga. Izmeri ih u istoj prostoriji i u isto vreme — termohigrometrom i infracrvenim termometrom (ili zamoli stručnjaka sa vlagomerom).',
+    'These three numbers are needed to calculate the dew point: whether moisture will settle on the wall. Measure them in the same room at the same time — with a thermo-hygrometer and an infrared thermometer (or ask a specialist with a moisture meter).',
+    'שלושת המספרים האלה נחוצים כדי לחשב את נקודת הטל: האם תצטבר לחות על הקיר. מדדו אותם באותו חדר ובאותו זמן — במדחום-מדלחות ובמדחום אינפרא-אדום (או בקשו ממומחה עם מד לחות).'),
+  energy: ph('Эти данные нужны, чтобы посчитать, сколько тепла уходит через перекрытие и сколько сэкономит утепление. Площадь — из плана, толщины — из проекта или замера, теплопроводность (λ) — из паспорта материала. Температуры — желаемая в доме и расчётная зимняя для твоего города.',
+    'Ovi podaci su potrebni da se izračuna koliko toplote odlazi kroz ploču i koliko bi izolacija uštedela. Površina — iz plana, debljine — iz projekta ili merenja, toplotna provodljivost (λ) — iz deklaracije materijala. Temperature — željena u kući i proračunska zimska za tvoj grad.',
+    'This data is needed to calculate how much heat is lost through the ceiling and how much insulation would save. Area — from the plan, thicknesses — from the design or a measurement, conductivity (λ) — from the material data sheet. Temperatures — the one you want indoors and the design winter one for your town.',
+    'הנתונים האלה נחוצים כדי לחשב כמה חום בורח דרך התקרה וכמה בידוד יחסוך. שטח — מהתוכנית, עוביים — מהתכנון או ממדידה, מוליכות (λ) — מגיליון החומר. טמפרטורות — הרצויה בבית והחורפית לחישוב בעיר שלך.'),
+  electrical: ph('Эти данные нужны, чтобы посчитать нагрузку на каждую фазу и сравнить её с вводным автоматом. Число фаз и номинал автомата (в амперах) написаны в электрощите, мощность приборов (в кВт) — на их табличках.',
+    'Ovi podaci su potrebni da se izračuna opterećenje svake faze i uporedi sa glavnim osiguračem. Broj faza i jačina osigurača (u amperima) piše u razvodnoj tabli, snaga uređaja (u kW) — na njihovim pločicama.',
+    'This data is needed to calculate the load on each phase and compare it with the main breaker. The number of phases and the breaker rating (in amperes) are written in the distribution board, the power of the appliances (in kW) on their rating plates.',
+    'הנתונים האלה נחוצים כדי לחשב את העומס על כל פאזה ולהשוות אותו למפסק הראשי. מספר הפאזות ודירוג המפסק (באמפר) כתובים בלוח החשמל, הספק המכשירים (ב-kW) — על התוויות שלהם.'),
+};
+
 const notes = (ru: string, sr: string, en: string, he: string): L4 => ({ ru, sr, en, he });
 /** Prepared FICTIONAL example data of the demo house (owner decision K-024 6.1-6.3). Offered only for the prepared example. */
 export const EXAMPLE: Record<SpecialistKey, { values: Values; notes: L4 }> = {
@@ -80,9 +102,10 @@ export const SOURCE_LABEL = {
 type Lang = 'ru' | 'sr' | 'en' | 'he';
 const lg = (l: string): Lang => (l === 'sr' || l === 'en' || l === 'he' ? l : 'ru');
 
-export function fieldsFor(key: SpecialistKey, lang: string): Array<{ key: string; type: string; unit?: string; options?: string[]; label: string }> {
-  return FIELDS[key].map((f) => ({ key: f.key, type: f.type, ...(f.unit ? { unit: f.unit } : {}), ...(f.options ? { options: f.options } : {}), label: f.label[lg(lang)] }));
+export function fieldsFor(key: SpecialistKey, lang: string): Array<{ key: string; type: string; unit?: string; options?: string[]; label: string; required?: boolean }> {
+  return FIELDS[key].map((f) => ({ key: f.key, type: f.type, ...(f.unit ? { unit: f.unit } : {}), ...(f.options ? { options: f.options } : {}), label: f.label[lg(lang)], ...(REQUIRED[key].includes(f.key) ? { required: true } : {}) }));
 }
+export function purposeFor(key: SpecialistKey, lang: string): string { return PURPOSE[key][lg(lang)]; }
 
 export function exampleValues(key: SpecialistKey, lang: string): Values {
   return { ...EXAMPLE[key].values, notes: EXAMPLE[key].notes[lg(lang)] };
@@ -100,6 +123,8 @@ export function normalizeValues(key: SpecialistKey, raw: unknown): Values {
     else out[f.key] = String(v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 600);
   }
   if (!Object.keys(out).length) throw new Error('no values');
+  const missing = REQUIRED[key].filter((k) => out[k] === undefined);
+  if (missing.length) throw new Error(`missing: ${missing.join(', ')}`); // K-032: nothing is calculated from half the data
   return out;
 }
 
