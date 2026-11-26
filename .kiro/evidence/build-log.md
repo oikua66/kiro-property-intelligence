@@ -289,3 +289,7 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Base 5b4d2ce; code f8b7df9, a7d5059 (local-only until the owner pushes). Production release kiro-property-intelligence-4xxhixwal (a7d5059), Ready.
 - Evidence class: agent note without export. Run note: `.kiro/evidence/runs/K-030/RUN.md`.
 - Tests: npm test with PGLite, EXIT 0 (offline). Production scenario checked in real Chrome.
+
+## K-031 — preliminary and final reports (2026-11-26)
+- Base 0b1d7b0; code ca07e09 (local-only until the owner pushes). Production release kiro-property-intelligence-79u1ns21x, Ready.
+- Evidence class: agent note without export. npm test with PGLite EXIT 0 (offline). Production: preliminary written, update with unchanged data reused (no AI call), preliminary and final opened on screen (RU, HE), final PDF downloaded (33088 B), report screen in EN/RU/SR Latin/SR Cyrillic/HE.
