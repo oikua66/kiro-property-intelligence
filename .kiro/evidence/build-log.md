@@ -293,3 +293,8 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 ## K-031 — preliminary and final reports (2026-11-26)
 - Base 0b1d7b0; code ca07e09 (local-only until the owner pushes). Production release kiro-property-intelligence-79u1ns21x, Ready.
 - Evidence class: agent note without export. npm test with PGLite EXIT 0 (offline). Production: preliminary written, update with unchanged data reused (no AI call), preliminary and final opened on screen (RU, HE), final PDF downloaded (33088 B), report screen in EN/RU/SR Latin/SR Cyrillic/HE.
+
+## K-032 — specialists with missing data (2026-11-26)
+- Base 6138397; code cd290d4, 80036fa, 3d6518c, 65fc2c3, ec21b71, 8accda5 (local-only until the owner pushes). Production release kiro-property-intelligence-cw6gsum4h, Ready.
+- Cause of «Calculate» without fields: a reopened case built the specialist list from history lines only (no fields, no missing data); now the full answers are loaded.
+- Evidence class: agent note without export. npm test with PGLite EXIT 0 (offline). Production: real listing f46eca28 (moisture, energy: missing-data view, form, required fields; moisture calculated after typed test input 20 °C / 65 % / 14 °C -> dew point 13,2 °C via agent + MCP; plan items sp-moisture, sp-energy; questions 5 -> 5, no duplicates); demo house f6c56173 (moisture 12,5 °C, energy 1005 W, electrical 30,7 A with the prepared example data); EN/RU/SR Latin/SR Cyrillic/HE.
