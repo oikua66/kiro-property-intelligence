@@ -14,7 +14,7 @@ const DEMO_PROFILE = {
 const safeJson = (v: unknown): string => JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 
 const CSS = String.raw`
-.imp-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}.imp-ph{position:relative}.imp-ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block}.imp-x{position:absolute;top:4px;inset-inline-end:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:28px;padding:0;cursor:pointer}.imp-row{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}.imp-desc{flex:1;min-width:0}.imp-body{white-space:pre-wrap;max-height:240px;overflow:auto;font-size:13px;margin-top:6px}.imp-src a{word-break:break-all}
+.imp-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}.imp-ph{position:relative}.imp-ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block}.imp-x{position:absolute;top:4px;inset-inline-end:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:28px;padding:0;cursor:pointer}.imp-row{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}.imp-desc{flex:1;min-width:0}.imp-desc summary{cursor:pointer}.imp-desc summary b{display:block}.imp-desc summary span{display:block;font-weight:400}.imp-body{white-space:pre-wrap;max-height:240px;overflow:auto;font-size:13px;margin-top:6px}.imp-src a{word-break:break-all}
 /* Field Notebook v0.1 (approved design, docs/design/claude-v0.1) — tokens mirror tokens/tokens.json */
 @font-face{font-family:'IBM Plex Sans';font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-sans-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'IBM Plex Sans';font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-sans-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -349,7 +349,7 @@ function t(k){return (TC[st.lang]&&TC[st.lang][k])||(TL[st.lang]&&TL[st.lang][k]
 // K-030: results that already exist are shown in the screen language. Texts of the case (card, talk, analysis, specialists,
 // questions, plan, notes) are translated for display by the server once per language and cached there; nothing is analysed
 // or calculated again. Interface texts are already localized; stored originals never change.
-var TR={c:{},asked:{},busy:false,timer:null},DSET={};
+var TR={c:{},asked:{},split:{},tries:{},q:[],busy:false,timer:null},DSET={};
 function dictSet(){if(DSET[st.lang])return DSET[st.lang];var s={};[TC,TL,TK,TX,TM,TA,TO,TQ,TP,T].forEach(function(d){var o=d&&d[st.lang];if(o)for(var k in o)if(typeof o[k]==='string')s[o[k].trim()]=1;});DSET[st.lang]=s;return s;}
 function baseLang(){return (st.data&&st.data.case&&st.data.case.lang)||st.lang;}
 function looksWrong(s){var lat=(s.match(/[A-Za-z\u00C0-\u017F]{3,}/g)||[]).filter(function(w){return /^[a-z\u00E0-\u017F]/.test(w)&&!/^(eur|usd|rsd|pvc|kwh|led|wifi)$/i.test(w);}),cy=/[\u0400-\u04FF]/.test(s),he=/[\u0590-\u05FF]/.test(s);
@@ -360,20 +360,25 @@ function looksWrong(s){var lat=(s.match(/[A-Za-z\u00C0-\u017F]{3,}/g)||[]).filte
 function trNeed(seg){var k=seg.trim();if(!k||(k.match(/\p{L}/gu)||[]).length<2||!st.caseId)return false;if(dictSet()[k])return false;return st.lang!==baseLang()||looksWrong(k);}
 function trText(s){
  if(typeof s!=='string'||!st.caseId||!st.data||!st.started||st.view==='research'||st.view==='portfolio')return s;
- var c=TR.c[st.lang]||(TR.c[st.lang]={}),a=TR.asked[st.lang]||(TR.asked[st.lang]={}),pend=false;
+ var L=st.lang,c=TR.c[L]||(TR.c[L]={}),a=TR.asked[L]||(TR.asked[L]={}),sp=TR.split[L]||(TR.split[L]={});
  var whole=s.trim();if(c[whole]!==undefined)return s.replace(whole,c[whole]);
- var out=s.split(/(: | · |; |\n)/).map(function(p){var k=p.trim();if(!trNeed(p))return p;if(c[k]!==undefined)return p.replace(k,c[k]);if(!a[k]){a[k]=1;pend=true;(TR.q||(TR.q=[])).push(k);}return p;}).join('');
- if(trNeed(whole)&&c[whole]===undefined&&!a[whole]){a[whole]=1;(TR.q||(TR.q=[])).push(whole);pend=true;}
- if(pend&&!TR.timer)TR.timer=setTimeout(trFlush,30);
- return out;
+ function ask(k){if(!a[k]){a[k]=1;TR.q.push([L,k]);if(!TR.timer)TR.timer=setTimeout(trFlush,30);}}
+ if(!sp[whole]){if(trNeed(whole))ask(whole);return s;} // the whole text first: best translation
+ // a composed text (label + value, list): its parts are translated one by one
+ return s.split(/(: | · |; |\n)/).map(function(p){var k=p.trim();if(!trNeed(p))return p;if(c[k]!==undefined)return p.replace(k,c[k]);ask(k);return p;}).join('');
 }
 async function trFlush(){
- TR.timer=null;if(TR.busy||!TR.q||!TR.q.length||!st.caseId)return;
- var lang=st.lang,q=TR.q.splice(0,300),c=TR.c[lang]||(TR.c[lang]={});TR.busy=true;
- try{var r=await fetch('/api/report?action=translate&id='+encodeURIComponent(st.caseId)+'&lang='+lang,{method:'POST',headers:caseHdr({'content-type':'application/json'}),body:JSON.stringify({texts:q})});
-  var j=r.ok?await r.json():null,ch=false;q.forEach(function(k){var v=j&&j.t?j.t[k]:undefined;c[k]=typeof v==='string'?v:k;if(c[k]!==k)ch=true;});
-  TR.busy=false;if(TR.q.length)trFlush();if(ch&&lang===st.lang)render();
- }catch(e){TR.busy=false;q.forEach(function(k){if(TR.asked[lang])delete TR.asked[lang][k];});}
+ TR.timer=null;if(TR.busy||!TR.q.length||!st.caseId)return;
+ var L=st.lang;TR.q=TR.q.filter(function(e){if(e[0]===L)return true;if(TR.asked[e[0]])delete TR.asked[e[0]][e[1]];return false;});
+ var q=TR.q.splice(0,150).map(function(e){return e[1];}),c=TR.c[L]||(TR.c[L]={}),sp=TR.split[L]||(TR.split[L]={}),a=TR.asked[L]||(TR.asked[L]={});TR.busy=true;var ch=false;
+ try{var r=await fetch('/api/report?action=translate&id='+encodeURIComponent(st.caseId)+'&lang='+L,{method:'POST',headers:caseHdr({'content-type':'application/json'}),body:JSON.stringify({texts:q})});
+  var j=r.ok?await r.json():null,skip={};((j&&j.skip)||[]).forEach(function(k){skip[k]=1;});
+  q.forEach(function(k){var v=j&&j.t?j.t[k]:undefined;
+   if(typeof v==='string'){c[k]=v;if(v!==k)ch=true;}
+   else if(skip[k]){if(/: | · |; |\n/.test(k)&&!sp[k]){sp[k]=1;ch=true;}else c[k]=k;} // not a text of the case: shown as it is
+   else{var n=(TR.tries[L+'|'+k]||0)+1;TR.tries[L+'|'+k]=n;if(n<3)setTimeout(function(){delete a[k];if(L===st.lang)render();},2500);else c[k]=k;}}); // failed: asked again later
+ }catch(e){q.forEach(function(k){delete a[k];});}
+ TR.busy=false;if(TR.q.length)trFlush();if(ch&&L===st.lang)render();
 }
 function el(tag,attrs,kids){var n=document.createElement(tag);for(var k in (attrs||{})){if(k==='class')n.className=attrs[k];else if(k==='text')n.textContent=(attrs.translate==='no'||attrs['data-notr'])?attrs[k]:trText(attrs[k]);else if(k.slice(0,2)==='on')n.addEventListener(k.slice(2),attrs[k]);else n.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){if(c)n.append(c);});return n;}
 function say(kind){var list=D.phrases[kind]||[];if(!list.length)return;st.bubble=list[Math.floor(Math.random()*list.length)];}
@@ -1221,7 +1226,7 @@ function importPanel(){
  (st.mat||[]).forEach(function(x){
   if(x.origin!=='link')return;
   if(x.kind==='url')c.append(el('p',{class:'small imp-src'},[document.createTextNode(t('lkSrc')+': '),el('a',{href:x.url,target:'_blank',rel:'noopener noreferrer',dir:'ltr',translate:'no','data-m':'import-link',text:x.url.length>70?x.url.slice(0,70)+'…':x.url})]));
-  else if(x.kind==='text'){var d=el('details',{class:'imp-desc','data-m':'import-text'},[el('summary',{},[el('b',{text:t('lkDesc')+': '}),el('span',{translate:'no',text:x.title||''})]),el('div',{class:'imp-body',dir:'auto',translate:'no',text:x.text})]);
+  else if(x.kind==='text'){var d=el('details',{class:'imp-desc','data-m':'import-text'},[el('summary',{},[el('b',{text:t('lkDesc')}),el('span',{class:'small muted',translate:'no',text:x.title||''})]),el('div',{class:'imp-body',dir:'auto',translate:'no',text:x.text})]);
    c.append(el('div',{class:'imp-row'},[d,el('button',{class:'link',type:'button','data-m':'import-remove',text:t('lkDel'),onclick:function(){rm(x);}})]));}
  });
  var ph=(st.mat||[]).filter(function(x){return x.origin==='link'&&x.kind==='file';});

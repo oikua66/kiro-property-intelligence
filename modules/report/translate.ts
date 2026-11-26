@@ -59,21 +59,24 @@ async function callOnce(call: TrCall, lang: TrLang, texts: string[]): Promise<st
  * Translations of `texts` into `lang`: from the cache, or translated now (texts that belong to the case only) and cached.
  * Texts that do not belong to the case, or that could not be translated, are not in the result (shown as they are).
  */
-export async function translateCase(store: TrStore, call: TrCall | null, caseId: string, lang: TrLang, texts: string[], extra: unknown[] = []): Promise<Record<string, string>> {
+export async function translateCase(store: TrStore, call: TrCall | null, caseId: string, lang: TrLang, texts: string[], extra: unknown[] = [], info: { skip?: string[] } = {}): Promise<Record<string, string>> {
   const agg = await store.getCase(caseId);
   if (!agg) return {};
   const want = [...new Set(texts.filter((s) => typeof s === 'string').map((s) => s.trim()).filter((s) => s && s.length <= MAX_TEXT && hasWords(s)))].slice(0, MAX_TEXTS);
   const cache = cachedPairs(agg.events, lang);
   const out: Record<string, string> = {};
   const corpus = caseCorpus(agg, extra);
-  const missing: string[] = [];
-  for (const s of want) { const c = cache.get(s); if (c !== undefined) out[s] = c; else if (inCorpus(corpus, s)) missing.push(s); }
+  const missing: string[] = []; info.skip = [];
+  for (const s of want) { const c = cache.get(s); if (c !== undefined) out[s] = c; else if (inCorpus(corpus, s)) missing.push(s); else info.skip.push(s); }
   if (!missing.length || !call) return out;
   // a few batches of bounded size; every finished batch is cached at once
   const batches: string[][] = []; let cur: string[] = [], size = 0;
-  for (const s of missing) { if (cur.length && (size + s.length > 6000 || cur.length >= 80)) { batches.push(cur); cur = []; size = 0; } cur.push(s); size += s.length; }
+  for (const s of missing) { if (cur.length && (size + s.length > 2500 || cur.length >= 30)) { batches.push(cur); cur = []; size = 0; } cur.push(s); size += s.length; }
   if (cur.length) batches.push(cur);
-  const done = await Promise.all(batches.map((b) => callOnce(call, lang, b)));
+  // a batch whose answer does not fit is asked again once in two halves
+  const one = async (b: string[]): Promise<string[] | null> => { const r = await callOnce(call, lang, b); if (r || b.length < 2) return r;
+    const h = Math.ceil(b.length / 2); const [x, y] = await Promise.all([callOnce(call, lang, b.slice(0, h)), callOnce(call, lang, b.slice(h))]); return x && y ? [...x, ...y] : null; };
+  const done = await Promise.all(batches.map(one));
   for (let k = 0; k < batches.length; k++) {
     const r = done[k]; if (!r) continue;
     const pairs = batches[k].map((s, i) => [s, r[i]] as [string, string]);

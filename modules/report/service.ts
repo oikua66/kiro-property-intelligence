@@ -94,8 +94,9 @@ export function createReportHandler(deps: ReportDeps) {
         const body = await readBody(req);
         const texts = Array.isArray(body.texts) ? (body.texts as unknown[]).filter((x): x is string => typeof x === 'string') : [];
         const ai = deps.ai?.() ?? null;
-        const map = await translateCase(deps.cases(), ai ? (a, b, c) => ai.call(a, b, c) : null, id, tl, texts, [await service.questions(id)]);
-        return json(res, 200, { lang: tl, t: map });
+        const info: { skip?: string[] } = {};
+        const map = await translateCase(deps.cases(), ai ? (a, b, c) => ai.call(a, b, c) : null, id, tl, texts, [await service.questions(id), await deps.cases().getOverview(id)], info);
+        return json(res, 200, { lang: tl, t: map, skip: info.skip ?? [] });
       }
       if (method === 'POST') {
         // K-018 function C: one AI call over the stored case data; the draft is kept as a case event and shown in HTML/PDF.
@@ -139,7 +140,7 @@ export function createReportHandler(deps: ReportDeps) {
         const seen: string[] = [];
         buildSummaryDoc(agg, ov, lang, when, qs, (x) => { seen.push(x, ...segments(x)); return x; });
         const ai = deps.ai?.() ?? null;
-        const map = await translateCase(cases, ai ? (a, b, c) => ai.call(a, b, c) : null, id, lang as TrLang, seen, [qs]);
+        const map = await translateCase(cases, ai ? (a, b, c) => ai.call(a, b, c) : null, id, lang as TrLang, seen, [qs, ov]);
         const doc = buildSummaryDoc(agg, ov, lang, when, qs, (x) => { const k = x.trim(); return map[k] !== undefined ? x.replace(k, map[k]) : applyTr(x, map); });
         const short = `report-${id.slice(0, 8)}`;
         if (format === 'pdf') return send(res, 200, 'application/pdf', await renderSummaryPdf(doc), { 'content-disposition': `attachment; filename="${short}.pdf"` });
