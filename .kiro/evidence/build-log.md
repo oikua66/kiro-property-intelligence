@@ -284,3 +284,8 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - MCP server `mcp/engineering-calc` checked over stdio: tools/list 6 tools; u_value, surface_condensation, electrical_load answered.
 - Agents `.kiro/agents/{energy-efficiency,moisture,electrical}-engineer.json`: files and resources present; `kiro-cli agent validate` not run (kiro-cli not logged in on this machine). No agent run yet — none is claimed.
 - Hooks `.kiro/hooks/*.kiro.hook` created; no run observed yet. `scripts/check-translations.mjs` run by hand: complete.
+
+## K-030 — user acceptance defects (2026-11-26)
+- Base 5b4d2ce; code f8b7df9, a7d5059 (local-only until the owner pushes). Production release kiro-property-intelligence-4xxhixwal (a7d5059), Ready.
+- Evidence class: agent note without export. Run note: `.kiro/evidence/runs/K-030/RUN.md`.
+- Tests: npm test with PGLite, EXIT 0 (offline). Production scenario checked in real Chrome.
