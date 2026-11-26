@@ -25,7 +25,7 @@ export interface MaterialsHandlerDeps {
   /** K-033: reading a pasted listing page (tests inject a fake: no network) */
   fetchListing?: (url: string) => Promise<ListingResult>;
   apiToken: () => string | undefined;
-  /** MATERIALS_MODE=fictional_only (jury release): own materials need the "fictional only" confirmation */
+  /** removed by the owner decision K-029 (2026-11-26): real materials are accepted; kept only so old wiring still compiles */
   fictionalOnly?: () => boolean;
   cases: () => CaseRepository;
   materials: () => MaterialStore;
@@ -216,9 +216,6 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
       if (clarification && !caseId) throw new ValidationError('a clarification needs case_id');
       if (clarification && cases0.countEvents && (await cases0.countEvents(caseId!, 'analysis.clarified')) >= 1) return send(res, 409, { error: 'already_clarified' });
       if (!who.admin && (owner || ownMaterials) && !confirmed) return send(res, 400, { error: 'confirmation_required', terms_version: TERMS_VERSION });
-      if (deps.fictionalOnly?.() && !who.admin && !fictional && prepared.some((m) => m.kind !== 'sample' && !m.sourceId.startsWith('sample-'))) {
-        return send(res, 400, { error: 'fictional_confirmation_required' });
-      }
       const storage = deps.storage();
       if (!storage && prepared.some((m) => (m.kind === 'pdf' || m.kind === 'image') && !m.sourceId.startsWith('sample-'))) return send(res, 503, { error: 'storage_unavailable' });
 

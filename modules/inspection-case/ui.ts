@@ -406,7 +406,7 @@ async function runAssess(clarify){
 }
 async function sendClarify(text){
  st.clText=String(text||'');text=st.clText.trim();if(!text){st.flowMsg=t('clEmpty');render();return;}
- if(!st.fxOk){st.flowMsg=t(D.fictionalOnly?'fxNeed':'cfNeed');render();return;}
+ if(!st.fxOk){st.flowMsg=t('cfNeed');render();return;}
  st.busy=true;st.busyKind='ai';st.busyText=t('wtRead');st.flowMsg=null;render();window.scrollTo(0,0);
  var ok=false;
  try{
@@ -1137,7 +1137,7 @@ async function runAnalysis(){
  if(!list.length&&!st.addTo){st.mMsg=t('mEmpty');render();return;}
  // K-020: a guest may research own materials and samples without an account; own materials need the confirmation.
  var ownMat=list.some(function(x){return x.kind!=='sample';});
- if(!st.fxOk&&(signedIn()||ownMat)){st.mMsg=t(D.fictionalOnly?'fxNeed':'cfNeed');render();return;}
+ if(!st.fxOk&&(signedIn()||ownMat)){st.mMsg=t('cfNeed');render();return;}
  st.busy=true;st.busyKind='ai';st.busyText=t('wtRead');st.mMsg=null;render();
  try{
   var hdr={'content-type':'application/json'};if(st.addTo&&st.token&&!signedIn())hdr['x-case-token']=st.token;
@@ -1182,7 +1182,6 @@ async function getListing(v){
 }
 function viewResearch(m){
  m.append(el('h2',{text:st.addTo?t('mAddTo'):t('mTitle')}));
- if(D.fictionalOnly)m.append(el('div',{class:'notice',role:'note','data-m':'fictional-note',text:t('fxNote')}));
  m.append(el('p',{class:'small',text:t('mIntro')}));
  // K-018: a new research goes to the portfolio chosen here (default = the main one).
  if(signedIn()&&!st.addTo&&(st.portfolios||[]).length>1){
@@ -1216,7 +1215,7 @@ function viewResearch(m){
  m.append(el('p',{class:'small',text:t('mExactAddrNote')}));
  // v0.3 rev2 06 §4a (R5): one confirmation for every material; until O6/O7 it also declares the materials fictional (06 §9)
  var fx=el('input',{type:'checkbox','data-m':'confirm',onchange:function(){st.fxOk=fx.checked;}});if(st.fxOk)fx.checked=true;
- m.append(el('label',{class:'small check'},[fx,document.createTextNode(' '+t('cfText')+(D.fictionalOnly?' '+t('fxConfirm')+'.':''))]));
+ m.append(el('label',{class:'small check'},[fx,document.createTextNode(' '+t('cfText'))]));
  m.append(el('p',{class:'small','data-m':'terms-version',translate:'no',dir:'ltr',text:D.termsVersion}));
  m.append(el('button',{class:'primary',type:'button','data-m':'run',text:st.addTo&&!(st.mat||[]).length?t('mRerun'):t('mRun'),onclick:runAnalysis}));
  if(st.mMsg)m.append(el('div',{class:'saved err',role:'alert','data-m':'msg',text:st.mMsg}));
@@ -1409,7 +1408,7 @@ function viewClarify(m){
  m.append(el('div',{class:'bubble',text:t('clNote')}));
  var ta=el('textarea',{dir:'auto','data-flow':'cl-text','aria-label':t('clTitle'),placeholder:t('clPlaceholder'),maxlength:'4000',oninput:function(){st.clText=ta.value;}});ta.value=st.clText||'';
  var fx=el('input',{type:'checkbox','data-m':'confirm',onchange:function(){st.fxOk=fx.checked;}});if(st.fxOk)fx.checked=true;
- m.append(el('div',{class:'card flat'},[ta,el('label',{class:'small check'},[fx,document.createTextNode(' '+t('cfText')+(D.fictionalOnly?' '+t('fxConfirm')+'.':''))])]));
+ m.append(el('div',{class:'card flat'},[ta,el('label',{class:'small check'},[fx,document.createTextNode(' '+t('cfText'))])]));
  m.append(el('button',{class:'primary',type:'button','data-flow':'cl-send',text:t('clSend'),onclick:function(){sendClarify(ta.value);}}));
  if(st.flowMsg)m.append(el('div',{class:'saved err',role:'alert','data-flow':'msg',text:st.flowMsg}));
 }
@@ -1887,8 +1886,9 @@ initAccount();
 })();`;
 
 /** Jury release (v0.3 06 §9): MATERIALS_MODE=fictional_only — only fictional test materials until the privacy gate. */
-export function fictionalOnly(env: NodeJS.ProcessEnv = process.env): boolean {
-  return (env.MATERIALS_MODE ?? '').trim() === 'fictional_only';
+// K-029 (owner decision 2026-11-26): the «fictional materials only» mode is switched off for good; MATERIALS_MODE is ignored.
+export function fictionalOnly(_env: NodeJS.ProcessEnv = process.env): boolean {
+  return false;
 }
 
 /** K-020 (owner decision): the contest version hides sign-in and the account UI. ACCOUNTS_UI=on shows them again. */
@@ -1898,7 +1898,7 @@ export function accountsUi(env: NodeJS.ProcessEnv = process.env): boolean {
 
 export function renderInspectionPage(opts: { fictionalOnly?: boolean; accountsUi?: boolean } = {}): string {
   const boot = safeJson({
-    fictionalOnly: !!opts.fictionalOnly,
+    fictionalOnly: false, // K-029: the jury «fictional only» mode is off for good
     accountsUi: !!opts.accountsUi,
     termsVersion: TERMS_VERSION,
     demo: DEMO_PROFILE,

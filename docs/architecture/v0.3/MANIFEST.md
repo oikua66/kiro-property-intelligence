@@ -1,7 +1,7 @@
 # Architecture v0.3 rev2 — APPROVED (in force)
 
 Status: **APPROVED** — v0.3 rev2, owner decision 2026-11-21 (K-018, decisions R1–R8). The only architecture in force. v0.2 is archived in [../v0.2/](../v0.2/MANIFEST.md).
-Approval records (rev1 with Q1–Q8, rev2 with R1–R8): [APPROVAL.md](APPROVAL.md).
+Approval records (rev1 with Q1–Q8, rev2 with R1–R8, owner decision R9 of 2026-11-26): [APPROVAL.md](APPROVAL.md).
 History: rev1 as it was in force [../v0.3-rev1/](../v0.3-rev1/MANIFEST.md), candidate rev1 [../v0.3-proposed/](../v0.3-proposed/MANIFEST.md), owner original rev0 [../v0.3-proposed/rev0-owner/](../v0.3-proposed/rev0-owner/MANIFEST.md), reviews [K-013](../k013/README.md), [K-014](../k014/README.md).
 
 rev2 = rev1 with point changes, each marked `rev2` in the text; the list is in 08 «Изменения rev2» and APPROVAL R1–R8. Do not edit; changes need an owner decision and a new revision.

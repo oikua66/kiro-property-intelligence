@@ -11,6 +11,6 @@
 - Never describe a feature as working unless it was verified; say where it was verified.
 - Before any external AI call: minimize in proportion to the purpose of the operation; send what the operation needs (photos, scans, technical documents, plans and drawings included); no mandatory universal automatic anonymization; pseudonymized data is still personal data; never claim full anonymization (v0.3 rev2 03, 06 §4, R6).
 - Every material, whatever its source, needs the user's confirmation of lawful provision and processing terms; the fact, date and terms version are stored (v0.3 rev2 06 §4a, R5).
-- No real client documents before O6 and O7 are closed and the privacy gate is in place: isolation, notice, retention, deletion (v0.3 06 §9, E11). Until then only fictional or licensed materials; this is a temporary measure, not a product mode (R8).
+- Real listings, photos and documents of users are accepted (owner decision R9, 2026-11-26): with the one confirmation of 06 §4a, private storage, isolation, server-side access checks and minimization before AI. O6 and O7 stay open legal tasks. The demo house stays fictional; client materials are never used in public demonstrations. No new gates.
 - Report reuse or sale only with recorded rights; the existence of another client's report is not disclosed (v0.3 01 §6).
 - Privacy rules: `.kiro/steering/privacy.md`.
