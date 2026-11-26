@@ -1397,12 +1397,12 @@ function viewCard(m){
 }
 var specTimer=null,specTries=0;
 async function sendSpec(x,body,box){
- box.className='saved';box.textContent=t('spCalc');
+ spSay(x,box,'saved','spCalc');
  try{var r=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists&lang='+st.lang,{method:'POST',headers:caseHdr({'content-type':'application/json'}),body:JSON.stringify(body)});
   var j=await r.json().catch(function(){return null;});
-  if(r.status===400){box.className='saved err';box.textContent=t('spBadNum');return;}
-  if(!r.ok||!j||!j.specialists)throw new Error('x');st.specs=j.specialists;st.spOpen[x.specialist]=false;specTries=0;render();
- }catch(e){box.className='saved err';box.textContent=t('spSendErr');}
+  if(r.status===400){spSay(x,box,'saved err','spBadNum');return;}
+  if(!r.ok||!j||!j.specialists)throw new Error('x');st.specs=j.specialists;st.spOpen[x.specialist]=false;st.spMsg[x.specialist]=null;st.spVals[x.specialist]={};specTries=0;render();
+ }catch(e){spSay(x,box,'saved err','spSendErr');}
 }
 // K-032: missing data is a normal engineering situation. The specialist explains what it sees now, what is missing and how
 // to get it; the form opens only when the buyer has the data; the missing checks go to the plan and to the seller questions.
@@ -1412,28 +1412,31 @@ async function sendSpec(x,body,box){
  en:{spMsgNeed:'I am still missing a few numbers for the calculation. I have added the checks you need to your inspection plan. If you already have this information, you can enter it now.',spHave:'I have data for the calculation',spNow:'What I think for now',spRisks:'What to watch out for',spMissing:'What data is missing',spHow:'How to find out',spAsk:'Ask the seller',spWho:'Who can measure it',spReq:'required',spFillReq:'Fill in the fields with a star — without them there is no honest calculation.',spBadNum:'Check the numbers: the fields take digits only (decimals with a point or a comma).',spSendErr:'Could not send. Please try again.',spGroup:'Data for the specialists’ calculations',spItemGo:'Enter data for the calculation',spItem_moisture:'Measurements for the damp calculation',spItem_energy:'Data for the heat loss calculation',spItem_electrical:'Distribution board data for the load calculation'},
  he:{spMsgNeed:"עדיין חסרים לי כמה נתונים לחישוב. הוספתי את הבדיקות הנחוצות לתוכנית הבדיקה שלך. אם כבר יש לך את המידע הזה, אפשר להזין אותו עכשיו.",spHave:"יש לי נתונים לחישוב",spNow:"מה אני חושב כרגע",spRisks:"למה לשים לב",spMissing:"אילו נתונים חסרים",spHow:"איך לברר",spAsk:"שאלו את המוכר",spWho:"מי יכול למדוד",spReq:"חובה",spFillReq:"מלאו את השדות עם כוכבית — בלעדיהם אין חישוב הוגן.",spBadNum:"בדקו את המספרים: בשדות רק ספרות (שבר — בנקודה או בפסיק).",spSendErr:"השליחה נכשלה. נסו שוב.",spGroup:"נתונים לחישובי המומחים",spItemGo:"להזין נתונים לחישוב",spItem_moisture:"מדידות לחישוב הרטיבות",spItem_energy:"נתונים לחישוב איבוד החום",spItem_electrical:"נתוני לוח החשמל לחישוב העומס"}
 };for(var l in X)for(var k in X[l])TC[l][k]=X[l][k];})();
-st.spOpen=st.spOpen||{};
+st.spOpen=st.spOpen||{};st.spVals={};st.spMsg={};
+function spSay(x,box,cls,key){st.spMsg[x.specialist]={c:cls,t:t(key)};box.className=cls;box.textContent=t(key);}
 // «Кейс описывает…», «In this case…»: helper words of the agent, not the engineer's voice
-function plainReason(s){s=String(s||'').replace(/^\s*(кейс описывает|в данном случае( речь идёт о)?|в этом кейсе|the case (describes|is about)|in this case|this case (describes|is about)|u ovom slučaju|slučaj opisuje|במקרה הזה|המקרה מתאר)[,:]?\s*/i,'');return s.charAt(0).toUpperCase()+s.slice(1);}
+function plainReason(s){s=String(s||'');var R=[[/^\s*(в данном случае|в этом случае|in this case|u ovom slučaju|במקרה הזה)\s*,\s*/i,''],[/^\s*в данном случае речь идёт о\s+/i,'Речь идёт о '],[/^\s*кейс описывает\s+/i,'Объявление описывает '],[/^\s*the case (describes|is about)\s+/i,'The listing $1 '],[/^\s*slučaj opisuje\s+/i,'Oglas opisuje '],[/^\s*המקרה מתאר\s+/,'המודעה מתארת ']];R.forEach(function(r){s=s.replace(r[0],r[1]);});return s.charAt(0).toUpperCase()+s.slice(1);}
 function specForm(x){
  if(!(x.fields||[]).length){if(!st.specLoadAt||Date.now()-st.specLoadAt>20000){st.specLoadAt=Date.now();loadSpecs().then(render);}return el('p',{class:'small muted',text:'…'});}
  var d=el('div',{class:'spform','data-spform':x.specialist});
  if(x.purpose)d.append(el('p',{class:'small','data-spec-purpose':'1',text:x.purpose}));
- var box=el('div',{role:'status'}),ins={};
+ var box=el('div',{role:'status','data-spec-msg':x.specialist}),ins={};var bm=st.spMsg[x.specialist];if(bm){box.className=bm.c;box.textContent=bm.t;}
  (x.fields||[]).forEach(function(f){
   var lab=el('label',{class:'small',text:f.label+(f.unit?' ('+f.unit+')':'')+(f.required?' *':'')});var inp;
   if(f.type==='select'){inp=el('select',{});inp.append(el('option',{value:'',text:'—'}));(f.options||[]).forEach(function(o){inp.append(el('option',{value:o,text:o}));});}
   else if(f.type==='text')inp=el('textarea',{rows:'2'});
   else{inp=el('input',{type:'text',inputmode:'decimal'});}
   if(f.required)inp.setAttribute('aria-required','true');
+  var keep=st.spVals[x.specialist]||(st.spVals[x.specialist]={});if(keep[f.key]!==undefined)inp.value=keep[f.key];
+  inp.addEventListener('input',function(){keep[f.key]=inp.value;});inp.addEventListener('change',function(){keep[f.key]=inp.value;});
   inp.style.width='100%';ins[f.key]=inp;lab.append(inp);d.append(lab);});
  d.append(el('p',{class:'small muted',text:'* '+t('spReq')}));
  var acts=el('div',{class:'flow-actions'});
  acts.append(el('button',{class:'primary',type:'button','data-spec-calc':x.specialist,text:t('spCalcBtn'),onclick:function(){
   var v={},miss=[],bad=false;(x.fields||[]).forEach(function(f){var val=String(ins[f.key].value).trim();if(val==='')return;if(f.type==='number'&&!isFinite(Number(val.replace(',','.'))))bad=true;v[f.key]=ins[f.key].value;});
   (x.fields||[]).forEach(function(f){if(f.required&&v[f.key]===undefined)miss.push(f.key);});
-  if(bad){box.className='saved err';box.textContent=t('spBadNum');return;}
-  if(miss.length){box.className='saved err';box.textContent=t('spFillReq');var first=ins[miss[0]];if(first)try{first.focus();}catch(e){}return;}
+  if(bad){spSay(x,box,'saved err','spBadNum');return;}
+  if(miss.length){spSay(x,box,'saved err','spFillReq');var first=ins[miss[0]];if(first)try{first.focus();}catch(e){}return;}
   sendSpec(x,{specialist:x.specialist,values:v},box);}}));
  if(x.example)acts.append(el('button',{class:'sec',type:'button','data-spec-example':x.specialist,text:t('spExample'),onclick:function(){sendSpec(x,{specialist:x.specialist,use_example:true},box);}}));
  d.append(acts);d.append(box);return d;
@@ -1448,7 +1451,7 @@ async function syncSpecNeeds(){
   for(var i=0;i<todo.length;i++){var x=todo[i],v=x.view,code='sp-'+x.specialist,key='yle.spsync.'+st.caseId+'.'+x.specialist;
    try{if(localStorage.getItem(key))continue;}catch(e){}
    if(!st.data.checklist.some(function(c){return c.code===code&&c.sessionId===st.sessionId;})){
-    var g=[].concat(v.needs||[]).concat(v.checkOnSite||[]).slice(0,10).map(function(n){return '• '+n;}).join(String.fromCharCode(10));
+    var g=[].concat(v.needs||[]).concat(v.checkOnSite||[]).slice(0,10).join(String.fromCharCode(10));
     try{var it=await api('POST','?action=item&session_id='+encodeURIComponent(st.sessionId),{code:code,section:'specialists',title:t('spItem_'+x.specialist),guidance:g.slice(0,2900)});st.data.checklist.push(it);changed=true;}catch(e){}
    }
    var seeded=false;try{seeded=!!localStorage.getItem('yle.seeded.'+st.caseId);}catch(e){}
