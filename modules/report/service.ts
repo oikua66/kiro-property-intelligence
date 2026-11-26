@@ -10,7 +10,8 @@ import { renderReportHtml } from './html';
 import { PDF_LANGS, REPORT_LANGS } from './i18n';
 import { PdfLanguageError, renderReportPdf } from './pdf';
 import type { ReportLang, ReportSnapshot } from './types';
-import { generateAIDraft } from './ai-draft';
+import { draftInput, generateAIDraft } from './ai-draft';
+import { createHash } from 'node:crypto';
 import { sameOrigin } from '../inspection-case/demo';
 import type { OpenAIAnalysisProvider } from '../property-intake/openai';
 import { AIAnalysisUnavailableError } from '../property-intake/types';
@@ -112,9 +113,14 @@ export function createReportHandler(deps: ReportDeps) {
         }
         const agg = await cases.getCase(id);
         if (!agg) return json(res, 404, { error: 'not found' });
+        // K-031: «Update» does not ask the AI again while the data the draft is made of is unchanged
+        const ov0 = await cases.getOverview(id);
+        const inputsHash = createHash('sha256').update(JSON.stringify(draftInput(agg, ov0))).digest('hex');
+        const last = [...agg.events].reverse().find((e) => e.eventType === 'report.ai_draft');
+        if (last && (last.payload as { inputsHash?: unknown }).inputsHash === inputsHash && (last.payload as { draft?: unknown }).draft) return json(res, 200, { draft: (last.payload as { draft: unknown }).draft, unchanged: true });
         try {
-          const draft = await generateAIDraft(ai, agg, await cases.getOverview(id), ['en', 'ru', 'sr', 'he'].includes(lang) ? lang : 'en', deps.now?.() ?? new Date());
-          await cases.appendEvent(id, 'report.ai_draft', { draft });
+          const draft = await generateAIDraft(ai, agg, ov0, ['en', 'ru', 'sr', 'he'].includes(lang) ? lang : 'en', deps.now?.() ?? new Date());
+          await cases.appendEvent(id, 'report.ai_draft', { draft, inputsHash });
           return json(res, 201, { draft });
         } catch (e) {
           if (e instanceof AIAnalysisUnavailableError) { console.error(`report ai draft failed: ${e.message}`); return json(res, 502, { error: 'ai_failed' }); }
@@ -138,10 +144,12 @@ export function createReportHandler(deps: ReportDeps) {
         // K-030: every text of the case in the report language. Pass 1 collects the case texts, one cached translation step,
         // pass 2 builds the document with them. Static report texts are already localized; numbers and results stay.
         const seen: string[] = [];
-        buildSummaryDoc(agg, ov, lang, when, qs, (x) => { seen.push(x, ...segments(x)); return x; });
+        const k = url.searchParams.get('kind'); const stage = k === 'prelim' || k === 'final' ? k : undefined; // K-031
+        if (stage === 'prelim' && format === 'pdf') return json(res, 400, { error: 'the preliminary report is read on screen only' });
+        buildSummaryDoc(agg, ov, lang, when, qs, (x) => { seen.push(x, ...segments(x)); return x; }, stage);
         const ai = deps.ai?.() ?? null;
         const map = await translateCase(cases, ai ? (a, b, c) => ai.call(a, b, c) : null, id, lang as TrLang, seen, [qs, ov]);
-        const doc = buildSummaryDoc(agg, ov, lang, when, qs, (x) => { const k = x.trim(); return map[k] !== undefined ? x.replace(k, map[k]) : applyTr(x, map); });
+        const doc = buildSummaryDoc(agg, ov, lang, when, qs, (x) => { const k = x.trim(); return map[k] !== undefined ? x.replace(k, map[k]) : applyTr(x, map); }, stage);
         const short = `report-${id.slice(0, 8)}`;
         if (format === 'pdf') return send(res, 200, 'application/pdf', await renderSummaryPdf(doc), { 'content-disposition': `attachment; filename="${short}.pdf"` });
         return send(res, 200, 'text/html; charset=utf-8', renderSummaryHtml(doc), {

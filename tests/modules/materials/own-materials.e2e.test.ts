@@ -120,6 +120,14 @@ test('own materials end to end: OTP sign-in → own portfolio → text + PDF + p
     assert.equal(draft.status, 201, draft.text.slice(0, 200));
     assert.match(draft.json.draft.summary, /Preliminary summary/);
     assert.ok(draft.json.draft.nextSteps.some((x: string) => /Recheck/.test(x)), 'the inspection results reach the draft');
+    // K-031: «Update» with unchanged data reuses the stored draft; the preliminary report is on screen only
+    const again = await a.call('POST', `/api/report?action=ai_draft&id=${caseId}&lang=en`);
+    assert.equal(again.status, 200); assert.equal(again.json.unchanged, true);
+    assert.equal((await a.call('GET', `/api/report?id=${caseId}&format=pdf&kind=prelim`)).status, 400);
+    const pre = await a.call('GET', `/api/report?id=${caseId}&format=html&kind=prelim`);
+    assert.match(pre.text, /Preliminary assessment of the property/); assert.doesNotMatch(pre.text, /Damp stain in the basement corner/);
+    const fin = await a.call('GET', `/api/report?id=${caseId}&format=html&kind=final`);
+    assert.match(fin.text, /Property inspection report/); assert.match(fin.text, /Damp stain in the basement corner/);
     const html2 = await a.call('GET', `/api/report?id=${caseId}&format=html&full=1`); // the long protocol carries the draft section
     assert.match(html2.text, /id="ai-draft"/); assert.match(html2.text, /Preliminary summary/);
     const pdf2 = await fetch(`${w.base()}/api/report?id=${caseId}&format=pdf`, { headers: { cookie: a.cookie! } });

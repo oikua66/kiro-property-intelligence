@@ -39,17 +39,18 @@ const num = (v: number, lang: Lg): string => { const r = String(Math.round(v * 1
 const ltr = (lang: Lg, t: string): string => (lang === 'he' ? `\u2068${t}\u2069` : t);
 const uniq = (a: string[]): string[] => { const seen = new Set<string>(); return a.map((x) => x.trim()).filter((x) => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())); };
 
-export function buildSummaryDoc(agg: CaseAggregate, ov: FreeOverview | null, lang: Lg, now = new Date(), questions: SellerQuestionView[] = [], tx: (s: string) => string = (s) => s): SummaryDoc {
+export function buildSummaryDoc(agg: CaseAggregate, ov: FreeOverview | null, lang: Lg, now = new Date(), questions: SellerQuestionView[] = [], tx: (s: string) => string = (s) => s, stage?: 'prelim' | 'final'): SummaryDoc {
   const S = L[lang];
   const X = (v: string | null | undefined): string => (v ? tx(v) : '');
   const talk: EngineerTalk | null = (() => { const e = [...agg.events].reverse().find((x) => x.eventType === 'analysis.talk'); return (e?.payload as { talk?: EngineerTalk } | undefined)?.talk ?? null; })();
   const draft = latestDraft(agg);
   const card = ov?.ai?.card;
   const sessionId = agg.sessions.length ? agg.sessions[agg.sessions.length - 1].id : null;
-  const visit = agg.checklist.filter((i) => i.sessionId === sessionId && i.section !== 'free'); // free-inspection photos have their own section below
+  // K-031: the preliminary report is made from the materials and the analysis only; the final one adds the inspection results
+  const visit = stage === 'prelim' ? [] : agg.checklist.filter((i) => i.sessionId === sessionId && i.section !== 'free'); // free-inspection photos have their own section below
   const manualBack = (id: string) => agg.events.some((e) => e.eventType === 'checklist.item_updated' && e.payload.item_id === id && e.payload.to_status === 'not_checked' && !!e.payload.from_status && e.payload.from_status !== 'not_checked');
   const eff = (i: { id: string; status: string; comment?: string | null }): string => (i.status === 'not_checked' && (i.comment ?? '').trim() && !manualBack(i.id) ? 'attention' : i.status);
-  const freeItems = agg.checklist.filter((i) => i.sessionId === sessionId && i.section === 'free');
+  const freeItems = stage === 'prelim' ? [] : agg.checklist.filter((i) => i.sessionId === sessionId && i.section === 'free');
   const inspected = visit.some((i) => i.status !== 'not_checked');
   const blocks: Block[] = [];
 
@@ -84,7 +85,7 @@ export function buildSummaryDoc(agg: CaseAggregate, ov: FreeOverview | null, lan
 
   // 3a. free inspection: what the photos show, put into engineering sections (possible signs, not measurements)
   {
-    const fr = latestFreeReview(agg.events);
+    const fr = stage === 'prelim' ? null : latestFreeReview(agg.events);
     if (fr?.observations.length) {
       const pickL = (m: unknown, fb: string): string => { const o = (m ?? {}) as Record<string, string>; return o[lang] || o.en || fb; };
       const note = (id: string) => freeItems.find((i) => i.id === id)?.comment?.trim() ?? '';
@@ -145,7 +146,7 @@ export function buildSummaryDoc(agg: CaseAggregate, ov: FreeOverview | null, lan
   if (recs.length) { blocks.push({ t: 'h', text: S.s7 }); blocks.push({ t: 'ul', items: recs }); }
 
   const date = now.toISOString().slice(0, 10);
-  return { lang, dir: lang === 'he' ? 'rtl' : 'ltr', title: inspected ? S.report : S.prelim, subtitle: `${S.date}: ${date}`, blocks, disclaimer: S.disc, footer: S.foot };
+  return { lang, dir: lang === 'he' ? 'rtl' : 'ltr', title: stage === 'prelim' ? S.prelim : stage === 'final' || inspected ? S.report : S.prelim, subtitle: `${S.date}: ${date}`, blocks, disclaimer: S.disc, footer: S.foot };
 }
 
 // ---------------------------------------------------------------- HTML

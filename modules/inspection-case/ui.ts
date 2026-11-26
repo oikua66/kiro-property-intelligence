@@ -575,27 +575,37 @@ async function loadQuestions(){
  try{st.questions=await qApi('GET','?case_id='+encodeURIComponent(st.caseId));st.qFail=false;}
  catch(e){st.questions=null;st.qFail=true;} // the inspection itself keeps working without questions
 }
+// K-031: two reports. The preliminary one (materials + analysis) is read on screen only; the final one (results of the
+// inspection) opens on screen and downloads as PDF. Both come from the existing report generator, in the screen language.
+(function(){var X={
+ ru:{rpPreTitle:'Предварительный отчёт',rpPreNote:'По материалам и анализу, до осмотра.',rpPreMake:'Составить предварительный отчёт',rpPreUpd:'Обновить предварительный отчёт',rpPreOpen:'Открыть предварительный отчёт',rpPreBusy:'Составляю предварительный отчёт… Это может занять до двух минут.',rpPreDone:'Предварительный отчёт готов.',rpPreSame:'Данные не изменились — отчёт уже актуален.',rpPreFail:'Не получилось составить отчёт. Попробуй ещё раз.',rpPreOff:'Сейчас отчёт составить нельзя. Попробуй позже.',rpFinTitle:'Итоговый отчёт по осмотру',rpFinNote:'По результатам твоего осмотра: что проверено, что замечено, что осталось.',rpFinOpen:'Открыть итоговый отчёт',rpOpening:'Открываю отчёт…',rpOpenFail:'Не получилось открыть отчёт. Попробуй ещё раз.',rpPdfDone:'PDF скачан.'},
+ sr:{rpPreTitle:'Preliminarni izveštaj',rpPreNote:'Na osnovu materijala i analize, pre pregleda.',rpPreMake:'Sastavi preliminarni izveštaj',rpPreUpd:'Osveži preliminarni izveštaj',rpPreOpen:'Otvori preliminarni izveštaj',rpPreBusy:'Sastavljam preliminarni izveštaj… Može trajati do dva minuta.',rpPreDone:'Preliminarni izveštaj je spreman.',rpPreSame:'Podaci se nisu promenili — izveštaj je već ažuran.',rpPreFail:'Izveštaj nije uspeo. Pokušaj ponovo.',rpPreOff:'Izveštaj sada ne može da se sastavi. Pokušaj kasnije.',rpFinTitle:'Završni izveštaj o pregledu',rpFinNote:'Po rezultatima tvog pregleda: šta je provereno, šta je uočeno, šta je ostalo.',rpFinOpen:'Otvori završni izveštaj',rpOpening:'Otvaram izveštaj…',rpOpenFail:'Izveštaj nije moguće otvoriti. Pokušaj ponovo.',rpPdfDone:'PDF je preuzet.'},
+ en:{rpPreTitle:'Preliminary report',rpPreNote:'From the materials and the analysis, before the inspection.',rpPreMake:'Write the preliminary report',rpPreUpd:'Update the preliminary report',rpPreOpen:'Open the preliminary report',rpPreBusy:'Writing the preliminary report… This can take up to two minutes.',rpPreDone:'The preliminary report is ready.',rpPreSame:'Nothing has changed — the report is up to date.',rpPreFail:'Could not write the report. Please try again.',rpPreOff:'The report cannot be written right now. Please try later.',rpFinTitle:'Final inspection report',rpFinNote:'From your inspection: what was checked, what was seen, what is left.',rpFinOpen:'Open the final report',rpOpening:'Opening the report…',rpOpenFail:'Could not open the report. Please try again.',rpPdfDone:'PDF downloaded.'},
+ he:{rpPreTitle:"דוח מקדים",rpPreNote:"לפי החומרים והניתוח, לפני הבדיקה.",rpPreMake:"לכתוב דוח מקדים",rpPreUpd:"לעדכן את הדוח המקדים",rpPreOpen:"לפתוח את הדוח המקדים",rpPreBusy:"כותב את הדוח המקדים… זה יכול לקחת עד שתי דקות.",rpPreDone:"הדוח המקדים מוכן.",rpPreSame:"שום דבר לא השתנה — הדוח עדכני.",rpPreFail:"לא הצלחתי לכתוב את הדוח. נסו שוב.",rpPreOff:"אי אפשר לכתוב את הדוח כרגע. נסו מאוחר יותר.",rpFinTitle:"דוח סופי של הבדיקה",rpFinNote:"לפי תוצאות הבדיקה שלך: מה נבדק, מה נראה, מה נשאר.",rpFinOpen:"לפתוח את הדוח הסופי",rpOpening:"פותח את הדוח…",rpOpenFail:"לא הצלחתי לפתוח את הדוח. נסו שוב.",rpPdfDone:"ה־PDF הורד."}
+};for(var l in X)for(var k in X[l])TC[l][k]=X[l][k];})();
+function hasDraft(){return !!st.aiDraft||((st.data&&st.data.events)||[]).some(function(e){return e.eventType==='report.ai_draft';});}
 async function aiDraft(){
- st.busy=true;st.busyText=t('rpAiBusy');st.aiMsg=null;render();
+ st.busy=true;st.busyText=t('rpPreBusy');st.aiMsg=null;render();
  try{
   var r=await fetch('/api/report?action=ai_draft&id='+encodeURIComponent(st.caseId)+'&lang='+st.lang,{method:'POST',headers:{'x-case-token':st.token||''}});
   var j=null;try{j=await r.json();}catch(e){}
-  if(r.status===201&&j&&j.draft){st.aiDraft=j.draft;st.aiMsg={key:'rpAiDone',err:false};}
-  else st.aiMsg={key:r.status===503?'rpAiOff':'rpAiFail',err:true};
- }catch(e){st.aiMsg={key:'rpAiFail',err:true};}
+  if((r.status===201||r.status===200)&&j&&j.draft){st.aiDraft=j.draft;st.aiMsg={key:j.unchanged?'rpPreSame':'rpPreDone',err:false};}
+  else st.aiMsg={key:r.status===503?'rpPreOff':'rpPreFail',err:true};
+ }catch(e){st.aiMsg={key:'rpPreFail',err:true};}
  st.busy=false;st.busyText=null;render();
 }
-async function getReport(format){
- st.rpMsg={key:'rpMaking',err:false};render();
+// kind: 'prelim' | 'final'; format: 'html' (on screen) | 'pdf' (final only)
+async function getReport(format,kind){
+ var win=format==='html'?window.open('','_blank'):null;
+ st.rpMsg={key:'rpOpening',err:false,kind:kind};render();
  try{
-  var r=await fetch('/api/report?id='+encodeURIComponent(st.caseId)+'&format='+format+'&lang='+st.lang,{headers:{'x-case-token':st.token||''}});
+  var r=await fetch('/api/report?id='+encodeURIComponent(st.caseId)+'&format='+format+'&kind='+kind+'&lang='+st.lang,{headers:caseHdr()});
   if(!r.ok)throw new Error('HTTP '+r.status);
   var u=URL.createObjectURL(await r.blob());
-  if(format==='pdf'){var a=document.createElement('a');a.href=u;a.download='inspection-protocol.pdf';document.body.append(a);a.click();a.remove();}
-  else window.open(u,'_blank','noopener');
-  setTimeout(function(){URL.revokeObjectURL(u);},60000);
-  st.rpMsg={key:'rpDone',err:false};
- }catch(e){st.rpMsg={key:'rpFail',err:true};}
+  if(format==='pdf'){var a=document.createElement('a');a.href=u;a.download='final-report.pdf';document.body.append(a);a.click();a.remove();st.rpMsg={key:'rpPdfDone',err:false,kind:kind};}
+  else{if(win)win.location.href=u;else window.location.href=u;st.rpMsg=null;}
+  setTimeout(function(){URL.revokeObjectURL(u);},120000);
+ }catch(e){if(win)try{win.close();}catch(x){}st.rpMsg={key:'rpOpenFail',err:true,kind:kind};}
  render();
 }
 async function loadOverview(){
@@ -1708,10 +1718,10 @@ function viewElements(m){
   if(st.filter==='critical'&&!co)return;if(st.filter==='open'&&d===its.length)return;if(st.filter==='done'&&d<its.length)return;
   m.append(el('button',{class:'el',type:'button','data-el':k,onclick:function(){st.element=k;st.view='element';render();window.scrollTo(0,0);}},[el('span',{class:'dot'+(warn?' warn':(d===its.length?' done':(its.some(function(i){return !isDone(i)&&hasMaterials(i);})?' mat':'')))}),co?critMark():null,el('b',{text:elLabel(k)}),el('span',{class:'cnt',text:d+'/'+its.length}),el('span',{class:'chev','aria-hidden':'true',text:'›'})]));
  });
- var rp=el('div',{class:'card','data-report':'1'},[el('h3',{text:t('rpTitle')}),el('p',{class:'small',text:t('rpNote')})]);
- rp.append(el('button',{class:'primary',type:'button','data-report':'html',text:t('rpOpen'),onclick:function(){getReport('html');}}),
-  el('button',{class:'sec',type:'button','data-report':'pdf',style:'margin-top:8px;width:100%',text:t('rpPdf'),onclick:function(){getReport('pdf');}}));
- if(st.rpMsg)rp.append(el('div',{class:'saved'+(st.rpMsg.err?' err':''),role:st.rpMsg.err?'alert':'status',text:t(st.rpMsg.key)}));
+ var rp=el('div',{class:'card','data-report':'1'},[el('h3',{text:t('rpFinTitle')}),el('p',{class:'small',text:t('rpFinNote')})]);
+ rp.append(el('button',{class:'primary',type:'button','data-report':'html',text:t('rpFinOpen'),onclick:function(){getReport('html','final');}}),
+  el('button',{class:'sec',type:'button','data-report':'pdf',style:'margin-top:8px;width:100%',text:t('rpPdf'),onclick:function(){getReport('pdf','final');}}));
+ if(st.rpMsg&&st.rpMsg.kind==='final')rp.append(el('div',{class:'saved'+(st.rpMsg.err?' err':''),role:st.rpMsg.err?'alert':'status',text:t(st.rpMsg.key)}));
  m.append(rp);
  m.append(el('footer',{text:t('disc')}));
 }
@@ -1861,16 +1871,22 @@ function sayWrap(m){
 }
 function viewReport(m){
  m.append(el('div',{class:'bubble',text:t('rpSay')}));
- // K-018 function C: AI preliminary report, saved with the case and included in HTML/PDF
- var ac=el('div',{class:'card','data-report':'ai'},[el('button',{class:'primary',type:'button','data-report':'ai-draft',text:t('rpAi'),onclick:aiDraft})]);
- if(st.aiMsg)ac.append(el('div',{class:'saved'+(st.aiMsg.err?' err':''),role:'status','data-report':'ai-msg',text:t(st.aiMsg.key)}));
- if(st.aiDraft)ac.append(el('p',{class:'small','data-report':'ai-summary',dir:'auto',text:st.aiDraft.summary}));
- m.append(ac);
- var rp=el('div',{class:'card','data-report':'1'},[el('h3',{text:t('rpTitle')}),el('p',{class:'small',text:t('rpNote')})]);
- rp.append(el('button',{class:'primary',type:'button','data-report':'html',text:t('rpOpen'),onclick:function(){getReport('html');}}),
-  el('button',{class:'sec',type:'button','data-report':'pdf',style:'margin-top:8px;width:100%',text:t('rpPdf'),onclick:function(){getReport('pdf');}}));
- if(st.rpMsg)rp.append(el('div',{class:'saved'+(st.rpMsg.err?' err':''),role:'status',text:t(st.rpMsg.key)}));
- m.append(rp);
+ var msg=function(kind){return st.rpMsg&&st.rpMsg.kind===kind?el('div',{class:'saved'+(st.rpMsg.err?' err':''),role:'status','data-report':kind+'-msg',text:t(st.rpMsg.key)}):null;};
+ // preliminary: written once from the analysis, read on screen; updated only when asked (and only when the data changed)
+ var pc=el('div',{class:'card','data-report':'prelim'},[el('h3',{text:t('rpPreTitle')}),el('p',{class:'small',text:t('rpPreNote')})]);
+ if(hasDraft()){
+  pc.append(el('button',{class:'primary',type:'button','data-report':'prelim-open',text:t('rpPreOpen'),onclick:function(){getReport('html','prelim');}}));
+  pc.append(el('button',{class:'sec',type:'button','data-report':'ai-draft',style:'margin-top:8px;width:100%',text:t('rpPreUpd'),onclick:aiDraft}));
+ }else pc.append(el('button',{class:'primary',type:'button','data-report':'ai-draft',text:t('rpPreMake'),onclick:aiDraft}));
+ if(st.aiMsg)pc.append(el('div',{class:'saved'+(st.aiMsg.err?' err':''),role:'status','data-report':'ai-msg',text:t(st.aiMsg.key)}));
+ var m1=msg('prelim');if(m1)pc.append(m1);
+ m.append(pc);
+ // final: the results of the inspection, on screen and as PDF
+ var fc=el('div',{class:'card','data-report':'final'},[el('h3',{text:t('rpFinTitle')}),el('p',{class:'small',text:t('rpFinNote')})]);
+ fc.append(el('button',{class:'primary',type:'button','data-report':'final-open',text:t('rpFinOpen'),onclick:function(){getReport('html','final');}}),
+  el('button',{class:'sec',type:'button','data-report':'pdf',style:'margin-top:8px;width:100%',text:t('rpPdf'),onclick:function(){getReport('pdf','final');}}));
+ var m2=msg('final');if(m2)fc.append(m2);
+ m.append(fc);
  m.append(el('p',{class:'small',text:t('disc')}));
 }
 // Serbian UI in Cyrillic: transliterated at render (content stays Latin). Brands, acronyms, e-mails, links and blocks in

@@ -50,7 +50,7 @@ test('page: Hebrew switch, RTL direction, Hebrew font and RTL rules of the desig
   assert.match(html, /letter-spacing:0;text-transform:none/, 'no letter-spacing / uppercase in Hebrew');
   assert.match(html, /type:'email',dir:'ltr'/);
   assert.match(html, /type:'url',dir:'ltr'/);
-  assert.match(html, /&format='\+format\+'&lang='\+st\.lang/, 'report in the UI language');
+  assert.match(html, /&format='\+format\+'&kind='\+kind\+'&lang='\+st\.lang/, 'report in the UI language');
   assert.doesNotMatch(html, /margin:0 4px 6px 0|margin:6px 8px 0 0/, 'logical margins');
 });
 
