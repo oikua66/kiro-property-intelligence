@@ -138,7 +138,12 @@ test('§6 «Поедем смотреть»: the engineer\'s line and the existi
   (p.d.querySelector('[data-flow=analyze]') as HTMLElement).click();
   await p.until(() => !!p.d.querySelector('[data-flow=go]'), 'talk');
   (p.d.querySelector('[data-flow=go]') as HTMLElement).click();
+  // K-028: a page before the visit: the engineer's line, the phone link, «with me» or a free inspection
+  await p.until(() => !!p.d.querySelector('[data-prep=with-me]'), 'before the visit');
+  assert.match(p.app(), /Открой эту ссылку на телефоне/); assert.ok(p.d.querySelector('[data-prep=free]'));
+  (p.d.querySelector('[data-prep=with-me]') as HTMLElement).click();
   await p.until(() => !!p.d.querySelector('[data-nav=questions]'), 'inspection');
+  assert.ok(p.d.querySelector('[data-nav=free]'), 'the free inspection stays reachable from the list');
   assert.match(p.app(), /Ну, поехали! А пока ты едешь, я вопросики для продавца набросаю\./);
   assert.ok(p.d.querySelector('nav.tabs'), 'the existing inspection with its tabs');
   (p.d.querySelector('[data-home=logo]') as HTMLElement).click();

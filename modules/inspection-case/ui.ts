@@ -156,7 +156,7 @@ ul.c-docs{margin:0;padding:0;list-style:none}ul.c-docs li{display:flex;justify-c
 .lb-x,.lb-prev,.lb-next{position:absolute;min-width:var(--touch);min-height:var(--touch);border:0;border-radius:999px;background:rgba(255,255,255,.15);color:#fff;font-size:26px;cursor:pointer}
 .lb-x{top:12px;inset-inline-end:12px}.lb-prev{left:8px;top:50%}.lb-next{right:8px;top:50%}
 .q-more{margin:6px 0}.q-more summary{cursor:pointer;color:var(--muted)}
-.card.flat{box-shadow:none}.q-more{display:inline-block}.q-more summary{cursor:pointer;padding:6px 12px;border:var(--border);border-radius:10px;list-style:none}.q-more[open]{display:block;width:100%}.spkey{margin:6px 0}.spnum{font-family:var(--hand);font-size:34px;color:var(--blue);line-height:1}.spbar{display:grid;grid-template-columns:34% 1fr auto;gap:6px;align-items:center;margin:3px 0}.spbarbg{background:var(--surface-2,#eee);border-radius:6px;height:12px}.spbarfg{height:12px;border-radius:6px;background:#c2491a}.spbarfg.after{background:#2f7d4f}.spbarfg.lim{background:#2b2f36}.spover{color:#c2491a;font-weight:700}.spdet,.spform{margin:6px 0}.spdet summary,.spform summary{cursor:pointer;color:var(--blue)}.spjson{white-space:pre-wrap;font-size:12px;margin:4px 0}.spform label{display:block;margin:6px 0}.muted{color:var(--muted)}.tag.mini{font-size:10px;margin-inline-start:6px;vertical-align:middle}
+.card.flat{box-shadow:none}.qr{width:200px;height:200px;display:block;margin:8px auto;background:#fff;border:var(--border)}.handoff{text-align:center}.handoff input{margin:6px 0}.obs{margin:6px 0}.q-more{display:inline-block}.q-more summary{cursor:pointer;padding:6px 12px;border:var(--border);border-radius:10px;list-style:none}.q-more[open]{display:block;width:100%}.spkey{margin:6px 0}.spnum{font-family:var(--hand);font-size:34px;color:var(--blue);line-height:1}.spbar{display:grid;grid-template-columns:34% 1fr auto;gap:6px;align-items:center;margin:3px 0}.spbarbg{background:var(--surface-2,#eee);border-radius:6px;height:12px}.spbarfg{height:12px;border-radius:6px;background:#c2491a}.spbarfg.after{background:#2f7d4f}.spbarfg.lim{background:#2b2f36}.spover{color:#c2491a;font-weight:700}.spdet,.spform{margin:6px 0}.spdet summary,.spform summary{cursor:pointer;color:var(--blue)}.spjson{white-space:pre-wrap;font-size:12px;margin:4px 0}.spform label{display:block;margin:6px 0}.muted{color:var(--muted)}.tag.mini{font-size:10px;margin-inline-start:6px;vertical-align:middle}
 .ovrow.price{font:700 22px var(--sans)}img.orig{display:block;max-width:100%;margin-top:8px;border:var(--border);border-radius:var(--r-md)}
 .joke{font-size:19px;margin:4px 0 12px}.back{margin:4px 0 0}ul.talk{margin:6px 0;padding-inline-start:20px}ul.talk li{margin:6px 0;line-height:1.45}
 .flow-actions{display:flex;flex-direction:column;gap:10px;margin-top:8px}.flow-actions .sec{width:100%;min-height:var(--tap)}
@@ -329,6 +329,14 @@ function rtl(){return st.lang==='he';}
 function iso(v){return rtl()?'\u2068'+v+'\u2069':String(v);}
 function arrow(){return rtl()?' \u2190 ':' \u2192 ';}
 function fmtDate(v){try{return new Date(v).toLocaleDateString(LOCALE[st.lang]);}catch(e){return new Date(v).toLocaleDateString();}}
+
+// K-028: before the visit (QR to the phone), «with me» or free inspection.
+(function(){var X={
+ ru:{prTitle:'Перед осмотром',prSay:'Ну что, поехали смотреть? Открой эту ссылку на телефоне — так тебе будет удобнее фотографировать. Всё, что мы уже выяснили, останется с нами.',prQrNote:'Наведи камеру телефона на код или скопируй ссылку.',prCopy:'Скопировать ссылку',prCopied:'Ссылка скопирована',prExpire:'Ссылка действует 15 минут и открывается один раз.',prHere:'Или начни прямо здесь:',prWithMe:'Осмотр со мной',prWithMeNote:'Пойдём по списку, который я подготовил именно для этого дома.',prFree:'Свободный осмотр',prFreeNote:'Ходи по дому и фотографируй, что хочешь. Фото можно подписать.',prLinkFail:'Не получилось сделать ссылку для телефона. Осмотр можно начать здесь.',prExpired:'Ссылка устарела или уже использована. Открой объект заново на компьютере.',prQrAlt:'Код для открытия объекта на телефоне',frSay:'Не хочешь идти по моему списку? Просто ходи по дому и фотографируй всё, что тебе нравится или вызывает сомнения. Можешь добавлять свои комментарии. А я потом изучу фотографии и помогу разобраться.',frTitle:'Свободный осмотр',frItem:'Свободное фото',frNone:'Пока нет фото. Нажми кнопку выше и снимай.',frProg:'Загружаю {n} из {m}…',frComment:'Подпись или комментарий (можно пропустить)',frReview:'Разобрать фото',frReviewing:'Изучаю фотографии…',frDone:'Готово: наблюдения разложены по разделам и попадут в отчёт.',frFail:'Не получилось разобрать фото. Попробуйте ещё раз.',frLimit:'Для этого объекта уже слишком много разборов.',frObsTitle:'Из свободного осмотра',frConcern:'стоит проверить специалисту',frCalled:'Позвал специалиста',frToWithMe:'К осмотру по списку'},
+ sr:{prTitle:'Pre pregleda',prSay:'Pa, idemo da gledamo? Otvori ovaj link na telefonu — tako ćeš lakše slikati. Sve što smo do sada saznali ostaje sa nama.',prQrNote:'Usmeri kameru telefona na kod ili kopiraj link.',prCopy:'Kopiraj link',prCopied:'Link je kopiran',prExpire:'Link važi 15 minuta i može da se otvori samo jednom.',prHere:'Ili počni odmah ovde:',prWithMe:'Pregled sa mnom',prWithMeNote:'Idemo po listi koju sam pripremio baš za ovu kuću.',prFree:'Slobodan pregled',prFreeNote:'Šetaj po kući i slikaj šta želiš. Slike možeš da potpišeš.',prLinkFail:'Nije uspelo pravljenje linka za telefon. Pregled možeš da počneš ovde.',prExpired:'Link je istekao ili je već iskorišćen. Otvori objekat ponovo na računaru.',prQrAlt:'Kod za otvaranje objekta na telefonu',frSay:'Ne želiš da ideš po mojoj listi? Samo šetaj po kući i slikaj sve što ti se sviđa ili ti izaziva sumnju. Možeš da dodaš svoje komentare. A ja ću posle da proučim slike i pomognem da se snađemo.',frTitle:'Slobodan pregled',frItem:'Slobodna slika',frNone:'Još nema slika. Pritisni dugme iznad i slikaj.',frProg:'Šaljem {n} od {m}…',frComment:'Potpis ili komentar (može i bez)',frReview:'Razmotri slike',frReviewing:'Proučavam slike…',frDone:'Gotovo: zapažanja su raspoređena po odeljcima i ući će u izveštaj.',frFail:'Slike nije bilo moguće razmotriti. Pokušajte ponovo.',frLimit:'Za ovaj objekat već ima previše razmatranja.',frObsTitle:'Sa slobodnog pregleda',frConcern:'vredi da proveri stručnjak',frCalled:'Pozvao sam stručnjaka',frToWithMe:'Na pregled po listi'},
+ en:{prTitle:'Before the visit',prSay:'Right, shall we go and see? Open this link on your phone — it is easier to take photos there. Everything we have found out so far stays with us.',prQrNote:'Point your phone camera at the code, or copy the link.',prCopy:'Copy the link',prCopied:'Link copied',prExpire:'The link works for 15 minutes and opens only once.',prHere:'Or start right here:',prWithMe:'Inspect with me',prWithMeNote:'We follow the list I prepared for this very property.',prFree:'Free inspection',prFreeNote:'Walk around and photograph what you like. You can add a note to each photo.',prLinkFail:'I could not make a link for the phone. You can start here.',prExpired:'The link has expired or was already used. Open the property again on the computer.',prQrAlt:'Code to open the property on a phone',frSay:'Do not want to follow my list? Just walk around the house and photograph everything you like or doubt. You can add your own comments. I will study the photos later and help you make sense of them.',frTitle:'Free inspection',frItem:'Free photo',frNone:'No photos yet. Press the button above and shoot.',frProg:'Uploading {n} of {m}…',frComment:'Note or comment (optional)',frReview:'Go through the photos',frReviewing:'Studying the photos…',frDone:'Done: the observations are sorted into sections and will go into the report.',frFail:'I could not go through the photos. Please try again.',frLimit:'Too many reviews for this property already.',frObsTitle:'From the free inspection',frConcern:'worth a professional check',frCalled:'I called in a specialist',frToWithMe:'To the inspection list'},
+ he:{prTitle:"לפני הביקור",prSay:"נו, יוצאים לראות? פתח את הקישור הזה בטלפון — יהיה לך נוח יותר לצלם. כל מה שכבר גילינו נשאר איתנו.",prQrNote:"כוון את מצלמת הטלפון אל הקוד, או העתק את הקישור.",prCopy:"העתקת הקישור",prCopied:"הקישור הועתק",prExpire:"הקישור תקף ל־15 דקות ונפתח פעם אחת בלבד.",prHere:"או התחל ממש כאן:",prWithMe:"סיור איתי",prWithMeNote:"הולכים לפי הרשימה שהכנתי בדיוק לנכס הזה.",prFree:"סיור חופשי",prFreeNote:"טייל בבית וצלם מה שבא לך. אפשר להוסיף הערה לכל תמונה.",prLinkFail:"לא הצלחתי ליצור קישור לטלפון. אפשר להתחיל כאן.",prExpired:"הקישור פג או כבר נוצל. פתח את הנכס שוב במחשב.",prQrAlt:"קוד לפתיחת הנכס בטלפון",frSay:"לא רוצה ללכת לפי הרשימה שלי? פשוט טייל בבית וצלם כל מה שמוצא חן בעיניך או מעורר ספק. אפשר להוסיף הערות משלך. אני אבחן את התמונות אחר כך ואעזור להבין.",frTitle:"סיור חופשי",frItem:"תמונה חופשית",frNone:"עדיין אין תמונות. לחץ על הכפתור למעלה וצלם.",frProg:"מעלה {n} מתוך {m}…",frComment:"הערה או תגובה (לא חובה)",frReview:"לעבור על התמונות",frReviewing:"בוחן את התמונות…",frDone:"מוכן: התצפיות מוינו לפי חלקים וייכנסו לדוח.",frFail:"לא הצלחתי לעבור על התמונות. נסו שוב.",frLimit:"כבר יש יותר מדי בדיקות לנכס הזה.",frObsTitle:"מהסיור החופשי",frConcern:"כדאי שמומחה יבדוק",frCalled:"קראתי למומחה",frToWithMe:"לרשימת הבדיקה"}
+};for(var l in X)for(var k in X[l])TC[l][k]=X[l][k];})();
 function t(k){return (TC[st.lang]&&TC[st.lang][k])||(TL[st.lang]&&TL[st.lang][k])||(TK[st.lang]&&TK[st.lang][k])||(TX[st.lang]&&TX[st.lang][k])||(TM[st.lang]&&TM[st.lang][k])||(TA[st.lang]&&TA[st.lang][k])||(TO[st.lang]&&TO[st.lang][k])||(TQ[st.lang]&&TQ[st.lang][k])||(TP[st.lang]&&TP[st.lang][k])||T[st.lang][k]||k;}
 function el(tag,attrs,kids){var n=document.createElement(tag);for(var k in (attrs||{})){if(k==='class')n.className=attrs[k];else if(k==='text')n.textContent=attrs[k];else if(k.slice(0,2)==='on')n.addEventListener(k.slice(2),attrs[k]);else n.setAttribute(k,attrs[k]);}(kids||[]).forEach(function(c){if(c)n.append(c);});return n;}
 function say(kind){var list=D.phrases[kind]||[];if(!list.length)return;st.bubble=list[Math.floor(Math.random()*list.length)];}
@@ -340,7 +348,10 @@ async function api(method,qs,body,tok){
  return j;
 }
 function lt(item,field){var m=item[field+'I18n']||{};return m[st.lang]||item[field]||'';}
-function items(){return st.data?st.data.checklist.filter(function(i){return i.sessionId===st.sessionId;}):[];}
+function isFree(i){return i.section==='free';}
+function items(){return st.data?st.data.checklist.filter(function(i){return i.sessionId===st.sessionId&&!isFree(i);}):[];}
+function freeItems(){return st.data?st.data.checklist.filter(function(i){return i.sessionId===st.sessionId&&isFree(i);}):[];}
+function freeReview(){var r=null;((st.data&&st.data.events)||[]).forEach(function(e){if(e.eventType==='free.review'&&e.payload)r=e.payload;});return r;}
 function isDone(i){return i.status!=='not_checked';}
 function elementKeys(){var seen={},keys=[];items().forEach(function(i){var k=i.element||'general';if(!seen[k]){seen[k]=1;keys.push(k);}});keys.sort(function(a,b){return ((D.elements[a]||{order:99}).order)-((D.elements[b]||{order:99}).order);});return keys;}
 function elLabel(k){var e=D.elements[k];return e?e.label[st.lang]:k;}
@@ -394,9 +405,116 @@ async function sendClarify(text){
  render();
 }
 function goInspect(){
+ st.handoff=null;st.copied=false;
+ st.view='prep';render();window.scrollTo(0,0);
+ if(st.questions&&!st.questions.length)seedQuestions();
+}
+function startWithMe(){
  st.bubble={ru:TC.ru.goSay,sr:TC.sr.goSay,en:TC.en.goSay,he:TC.he.goSay};
  st.view='elements';render();window.scrollTo(0,0);
- if(st.questions&&!st.questions.length)seedQuestions();
+}
+function ensureHandoff(){
+ if(st.handoff)return;
+ st.handoff={loading:true};
+ fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=handoff',{method:'POST',headers:caseHdr({'content-type':'application/json'})})
+  .then(function(r){return r.json().catch(function(){return null;}).then(function(j){return {r:r,j:j};});})
+  .then(function(x){st.handoff=(x.r.ok&&x.j&&x.j.link)?{link:x.j.link,qr:x.j.qr,min:x.j.expiresInMinutes}:{fail:true};if(st.view==='prep')render();})
+  .catch(function(){st.handoff={fail:true};if(st.view==='prep')render();});
+}
+function qrSvg(rows){
+ var n=rows.length,q=2,NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg');
+ sv.setAttribute('viewBox','0 0 '+(n+2*q)+' '+(n+2*q));sv.setAttribute('class','qr');sv.setAttribute('role','img');sv.setAttribute('aria-label',t('prQrAlt'));sv.setAttribute('shape-rendering','crispEdges');
+ var bg=document.createElementNS(NS,'rect');bg.setAttribute('width',n+2*q);bg.setAttribute('height',n+2*q);bg.setAttribute('fill','#fff');sv.appendChild(bg);
+ var d='';rows.forEach(function(r,y){for(var x=0;x<n;x++)if(r.charAt(x)==='1')d+='M'+(x+q)+' '+(y+q)+'h1v1h-1z';});
+ var pa=document.createElementNS(NS,'path');pa.setAttribute('d',d);pa.setAttribute('fill','#000');sv.appendChild(pa);return sv;
+}
+function viewPrep(m){
+ m.append(el('button',{class:'link back',type:'button','data-flow':'prep-back',text:'‹ '+(st.talk?t('tkBackTalk'):t('tkBack')),onclick:function(){st.view=st.talk?'talk':'card';render();window.scrollTo(0,0);}}));
+ m.append(el('h2',{text:t('prTitle')}));
+ m.append(el('div',{class:'bubble',text:t('prSay')}));
+ if(!canCapture()){ // on a computer: a one-time link and a QR picture; on a phone the visit simply goes on here
+  ensureHandoff();
+  var h=st.handoff||{};
+  if(h.link){
+   var box=el('div',{class:'card flat handoff','data-prep':'qr'},[el('p',{class:'small',text:t('prQrNote')}),qrSvg(h.qr)]);
+   var inp=el('input',{type:'text',readonly:'readonly','data-prep':'link',value:h.link,'aria-label':t('prCopy')});inp.style.width='100%';
+   box.append(inp);
+   var fail=function(){inp.focus();inp.select();};
+   box.append(el('button',{class:'sec','data-prep':'copy',type:'button',text:st.copied?t('prCopied'):t('prCopy'),onclick:function(){try{navigator.clipboard.writeText(h.link).then(function(){st.copied=true;render();},fail);}catch(e){fail();}}}));
+   box.append(el('p',{class:'small muted',text:t('prExpire')}));
+   m.append(box);
+  }else if(h.fail)m.append(el('p',{class:'small muted','data-prep':'fail',text:t('prLinkFail')}));
+  else m.append(el('p',{class:'small muted',text:'…'}));
+  m.append(el('p',{class:'small',text:t('prHere')}));
+ }
+ m.append(el('button',{class:'primary','data-prep':'with-me',type:'button',text:t('prWithMe'),onclick:startWithMe}),el('p',{class:'small muted',text:t('prWithMeNote')}));
+ m.append(el('button',{class:'primary','data-prep':'free',type:'button',style:'margin-top:10px',text:t('prFree'),onclick:function(){st.view='free';render();window.scrollTo(0,0);}}),el('p',{class:'small muted',text:t('prFreeNote')}));
+}
+// ---- free inspection: any photos, any order, notes optional; the AI sorts them into sections
+st.free={busy:false,prog:null,msg:null,done:false,called:[]};
+async function freeAdd(files){
+ if(!files||!files.length||st.free.busy||!st.sessionId)return;
+ st.free.busy=true;st.free.msg=null;st.free.done=false;var ok=0;
+ for(var i=0;i<files.length;i++){
+  st.free.prog=t('frProg').replace('{n}',i+1).replace('{m}',files.length);render();
+  try{
+   var blob=await compress(files[i]);
+   var it=await api('POST','?action=item&session_id='+encodeURIComponent(st.sessionId),{code:'free-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),section:'free',title:t('frItem')+' '+(freeItems().length+1),guidance:''});
+   st.data.checklist.push(it);
+   var r=await fetch('/api/evidence?item_id='+encodeURIComponent(it.id),{method:'POST',headers:{'x-case-token':st.token||'','content-type':'image/jpeg','x-captured-at':new Date().toISOString()},body:blob});
+   var j=null;try{j=await r.json();}catch(e){}
+   if(!r.ok){st.free.msg=photoError(r.status,j&&j.error);continue;}
+   st.data.evidence=(st.data.evidence||[]).concat([j]);blobUrls[j.id]=URL.createObjectURL(blob);ok++;
+  }catch(e){st.free.msg=e&&e.message==='toobig'?t('tooBig'):t('photoFail');}
+ }
+ st.free.busy=false;st.free.prog=null;if(ok)say('photo');render();
+}
+async function freeReviewRun(){
+ if(st.free.busy)return;
+ st.free.busy=true;st.free.msg=null;st.free.done=false;st.free.prog=t('frReviewing');render();
+ try{
+  var r=await fetch('/api/evidence?action=review&case_id='+encodeURIComponent(st.caseId)+'&lang='+encodeURIComponent(st.lang),{method:'POST',headers:caseHdr()});
+  var j=null;try{j=await r.json();}catch(e){}
+  if(r.status===429)st.free.msg=t('frLimit');
+  else if(!r.ok||!j)st.free.msg=t('frFail');
+  else{await load();st.free.done=true;st.free.called=j.specialistsCalled||[];}
+ }catch(e){st.free.msg=t('frFail');}
+ st.free.busy=false;st.free.prog=null;render();
+}
+function freeBtn(key,capture){
+ var inp=el('input',{type:'file',accept:'image/jpeg,image/png,image/webp,image/heic,image/heif','aria-label':t(key),'data-free':key});
+ if(capture)inp.setAttribute('capture','environment');else inp.setAttribute('multiple','multiple');
+ inp.addEventListener('change',function(){var f=Array.prototype.slice.call(inp.files||[]);inp.value='';freeAdd(f);});
+ return el('label',{class:'pbtn'},[document.createTextNode(t(key)),inp]);
+}
+function viewFree(m){
+ m.append(el('button',{class:'link back',type:'button','data-flow':'free-back',text:'‹ '+t('prTitle'),onclick:function(){st.view='prep';render();window.scrollTo(0,0);}}));
+ m.append(el('h2',{text:t('frTitle')}));
+ m.append(el('div',{class:'bubble',text:t('frSay')}));
+ var bar=el('div',{class:'flow-actions','data-free':'add'});
+ if(canCapture())bar.append(freeBtn('photoCam',true));
+ bar.append(freeBtn('photoPick',false));m.append(bar);
+ if(st.free.prog)m.append(el('div',{class:'saved',role:'status','data-free':'progress',text:st.free.prog}));
+ if(st.free.msg)m.append(el('div',{class:'saved err',role:'alert',text:st.free.msg}));
+ var list=freeItems(),rev=freeReview(),obs={};((rev&&rev.observations)||[]).forEach(function(o){obs[o.itemId]=o;});
+ if(!list.length)m.append(el('p',{class:'small muted',text:t('frNone')}));
+ list.forEach(function(it){
+  var card=el('div',{class:'card','data-free-item':it.id});
+  var saved=el('div',{class:'saved','aria-live':'polite'});
+  card.append(el('h3',{text:lt(it,'title')}));
+  card.append(photoBlock(it));
+  var ta=el('textarea',{maxlength:'3000',placeholder:t('frComment'),'aria-label':t('frComment')});ta.value=it.comment||'';
+  var tmr=null,flush=async function(){clearTimeout(tmr);tmr=null;if(ta.value!==(it.comment||''))await save(it,{comment:ta.value},saved);};
+  ta.addEventListener('input',function(){clearTimeout(tmr);tmr=setTimeout(flush,600);});ta.addEventListener('blur',flush);
+  card.append(ta,saved);
+  var o=obs[it.id];
+  if(o)card.append(el('div',{class:'obs','data-free-obs':o.element},[el('span',{class:'tag'+(o.concern?' hi':''),text:elLabel(o.element)}),el('p',{text:o.observation+(o.concern?' — '+t('frConcern'):'')})]));
+  m.append(card);
+ });
+ if(list.length){var rb=el('button',{class:'primary','data-free':'review',type:'button',text:t('frReview'),onclick:freeReviewRun});if(st.free.busy)rb.setAttribute('disabled','disabled');m.append(rb);}
+ if(st.free.done){m.append(el('div',{class:'saved',role:'status','data-free':'done',text:t('frDone')}));
+  (st.free.called||[]).forEach(function(k){m.append(el('p',{class:'small','data-free':'called',text:t('frCalled')+': '+t({energy:'spE',moisture:'spM',electrical:'spL'}[k]||'spM')}));});}
+ m.append(el('button',{class:'link',type:'button','data-flow':'free-to-list',text:t('frToWithMe'),onclick:startWithMe}));
 }
 async function loadQuestions(){
  try{st.questions=await qApi('GET','?case_id='+encodeURIComponent(st.caseId));st.qFail=false;}
@@ -1324,6 +1442,7 @@ function viewElements(m){
  if(st.overview&&D.accountsUi)m.append(el('button',{class:'el',type:'button','data-nav':'overview',onclick:function(){st.view='overview';render();window.scrollTo(0,0);}},[el('span',{class:'dot done'}),el('b',{text:t('ovTitle')}),el('span',{class:'cnt',text:String((st.overview.focusAreas||[]).length)})]));
  var qn=st.questions?st.questions.length:0,qo=openCount();
  m.append(el('button',{class:'el',type:'button','data-nav':'questions',onclick:function(){st.view='questions';st.qMsg=null;render();window.scrollTo(0,0);}},[el('span',{class:'dot'+(qn&&!qo?' done':'')}),el('b',{text:t('questions')}),el('span',{class:'cnt',text:qn?(qo?qo+' '+t('qOpenWord'):String(qn)):''})]));
+ m.append(el('button',{class:'el',type:'button','data-nav':'free',onclick:function(){st.view='free';render();window.scrollTo(0,0);}},[el('span',{class:'dot'+(freeItems().length?' done':'')}),el('b',{text:t('prFree')}),el('span',{class:'cnt',text:String(freeItems().length)})]));
  var chips=el('div',{class:'chips',role:'group','aria-label':t('filterLabel')},['all','critical','open','done'].map(function(f){return el('button',{type:'button','data-filter':f,'aria-pressed':String(st.filter===f),text:t('f_'+f),onclick:function(){st.filter=f;render();}});}));
  m.append(chips);
  elementKeys().forEach(function(k){
@@ -1344,6 +1463,11 @@ function viewElement(m){
  m.append(toList());
  m.append(el('h2',{text:elLabel(st.element)}));
  m.append(el('div',{class:'bubble',text:bubbleText()}));
+ (function(){var fo=freeReview(),mine=((fo&&fo.observations)||[]).filter(function(o){return o.element===st.element;});
+  if(!mine.length)return;
+  var c=el('div',{class:'card flat','data-free-section':st.element},[el('h3',{text:t('frObsTitle')})]);var ul=el('ul',{class:'talk'});
+  mine.forEach(function(o){var it=freeItems().filter(function(x){return x.id===o.itemId;})[0],note=it&&(it.comment||'').trim();ul.append(el('li',{text:o.observation+(note?' ('+note+')':'')+(o.concern?' — '+t('frConcern'):'')}));});
+  c.append(ul);m.append(c);})();
  items().filter(function(i){return (i.element||'general')===st.element;}).forEach(function(it){
   var fl=st.flash&&st.flash.id===it.id?st.flash:null;
   var saved=el('div',{class:'saved'+(fl&&fl.err?' err':''),'aria-live':'polite',text:fl?fl.text:''});
@@ -1447,6 +1571,7 @@ function poseFor(){
  if(v==='report')return 'done';
  if(v==='element')return 'thinking';
  if(v==='overview'&&st.overview&&((st.overview.ai&&st.overview.ai.risks&&st.overview.ai.risks.length)||(st.overview.contradictions||[]).length))return 'caution';
+ if(v==='prep'||v==='free')return 'guide';
  if(v==='portfolio'||v==='elements'||v==='questions'||v==='research'||v==='account')return 'guide';
  return 'greet';
 }
@@ -1461,7 +1586,7 @@ function tabs(){
  var list=[];
  if(st.overview&&D.accountsUi)list.push(['overview',t('tabOverview')]); // K-021: full analysis stays internal in the demo
  list.push(['elements',t('tabLook')],['questions',t('tabQuestions')],['report',t('tabReport')],['more',D.accountsUi?t('tabMore'):t('lnHome')]); // K-020 demo: no «properties» list, the last tab goes home
- var cur=st.view==='element'?'elements':st.view;
+ var cur=(st.view==='element'||st.view==='free')?'elements':st.view;
  var nav=el('nav',{class:'tabs','aria-label':t('tabSections'),style:'--n:'+list.length});
  list.forEach(function(x){
   var b=el('button',{type:'button','data-tab':x[0],onclick:function(){
@@ -1519,6 +1644,8 @@ function render(){
  else if(st.view==='element'&&st.data)viewElement(m);
  else if(st.view==='overview'&&st.data&&st.overview)viewOverview(m);
  else if(st.view==='questions'&&st.data)viewQuestions(m);
+ else if(st.view==='prep'&&st.data)viewPrep(m);
+ else if(st.view==='free'&&st.data)viewFree(m);
  else if(st.view==='elements'&&st.data)viewElements(m);
  else if(st.view==='report'&&st.data)viewReport(m);
  else if(st.view==='portfolio'&&signedIn())viewPortfolio(m);
@@ -1531,13 +1658,33 @@ function render(){
  var vw=viewerEl();if(vw)root.append(vw);
  if(st.view==='card'&&st.overview&&st.lightbox!=null){var lb=lightboxEl();if(lb)root.append(lb);}
  if(st.splash&&!document.querySelector('.splash'))root.append(splashEl());
- var hasTabs=st.data&&['element','elements','questions','overview','report'].indexOf(st.view)>=0;
+ var hasTabs=st.data&&['element','elements','questions','overview','report','free'].indexOf(st.view)>=0;
  if(hasTabs)root.append(tabs());
  document.body.classList.toggle('has-tabs',!!hasTabs);
  if(st.lang==='sr'&&st.uiScript==='cyr')cyrUi(root);
  if(st.lastView!==null&&st.lastView!==st.view){var h=m.querySelector('h1,h2');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true});}catch(e){}}}
  st.lastView=st.view;
 }
+// K-028: ?h=<code> on the phone: exchange the one-time code for the access of the same case; no new case, no new analysis.
+async function claimHandoff(){
+ var h=null;try{h=new URLSearchParams(location.search).get('h');}catch(e){}
+ if(!h)return;
+ try{history.replaceState(null,'',location.pathname);}catch(e){}
+ st.busy=true;st.busyText='…';
+ var okk=false;
+ try{
+  var r=await fetch('/api/case?action=handoff_claim',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:h})});
+  var j=await r.json();
+  if(!r.ok||!j||!j.caseId)throw new Error('expired');
+  st.caseId=j.caseId;st.token=j.token;st.sessionId=null;if(LANGS.indexOf(j.lang)>=0)st.lang=j.lang;
+  startSession();await load();say('resume');
+  st.view=st.talk?'prep':'card';okk=true;
+ }catch(e){}
+ st.busy=false;
+ if(!okk){try{alert(t('prExpired'));}catch(e){}}
+ render();
+}
+claimHandoff();
 render();
 initAccount();
 })();`;

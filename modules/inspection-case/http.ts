@@ -1,3 +1,5 @@
+import qrcode from 'qrcode-generator';
+import { claimHandoff, issueHandoff, HANDOFF_TTL_MS } from './handoff';
 import { pollSpecialists, startSpecialists, submitSpecialistData, SpecialistInputError } from '../specialists';
 import type { EngineerTalk } from '../property-intake/types';
 import { rlsRequestScope } from '../storage/rls';
@@ -89,6 +91,14 @@ export function createCaseHandler(deps: CaseHandlerDeps) {
         });
         return send(res, 201, { ...created, overview: localizeOverview(result.overview, parseDisplayLang(body.display_lang)), demo: true });
       }
+      // K-028: the phone exchanges a one-time code for the access of the same case (public, same-site, single use).
+      if (early.searchParams.get('action') === 'handoff_claim') {
+        if ((req.method ?? 'GET') !== 'POST') return send(res, 405, { error: 'Method not allowed' });
+        if (!sameOrigin(req)) return send(res, 403, { error: 'Cross-site request refused' });
+        const body = await readJson(req);
+        const got = await claimHandoff(deps.repo(), admin, typeof body.code === 'string' ? body.code : '');
+        return got ? send(res, 200, got) : send(res, 404, { error: 'link_expired' });
+      }
       // K-016: Session -> Account -> Portfolio -> Case. Server token and legacy case tokens keep working (see canAccessCase).
       const auth = deps.auth?.() ?? null;
       const who = await resolvePrincipal(req, admin, auth);
@@ -155,6 +165,20 @@ export function createCaseHandler(deps: CaseHandlerDeps) {
         if (JSON.stringify(result).length > 40000) throw new ValidationError('result is too large');
         await deps.repo().appendEvent(id, 'specialist.finding', { specialist: name, reason, result, run: { runner: 'kiro-cli', agent: String(body.agent ?? '').slice(0, 80), at: new Date().toISOString() } });
         return send(res, 201, { ok: true });
+      }
+      // K-028: a one-time code and a QR picture to open THIS case on the phone. Only the case's own token can ask for it.
+      if (method === 'POST' && action === 'handoff') {
+        const id = await authorize({ caseId: uuid(url.searchParams.get('id'), 'id') });
+        const own = String(req.headers['x-case-token'] ?? '');
+        if (isAdmin || !who.caseToken || !own) return send(res, 403, { error: 'not_available' });
+        const issued = await issueHandoff(deps.repo(), admin, id, own);
+        if (!issued) return send(res, 429, { error: 'too_many_links' });
+        const base = (typeof req.headers.origin === 'string' && req.headers.origin.startsWith('https://') ? req.headers.origin : `https://${String(req.headers['x-forwarded-host'] ?? req.headers.host ?? '')}`).replace(/\/+$/, '');
+        const link = `${base}/?h=${issued.code}`;
+        const qr = qrcode(0, 'M'); qr.addData(link); qr.make();
+        const n = qr.getModuleCount();
+        const rows = Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => (qr.isDark(r, c) ? '1' : '0')).join(''));
+        return send(res, 201, { link, expiresInMinutes: HANDOFF_TTL_MS / 60000, qr: rows });
       }
       // K-023/K-024: POST without a body = «call the specialists again» (failed ones only); with {specialist, values | use_example}
       // = the data for one specialist's calculations. Limits and «no repeat on unchanged data» live in the specialists module.

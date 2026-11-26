@@ -245,3 +245,23 @@ export function storedSpecialists(ev: CaseEvent[], lang: string): SpecialistStat
   }
   return out;
 }
+
+/** K-028: specialists that the free photos point to and that were never asked for this case get the observations as extra facts. */
+export async function requestSpecialistsFor(
+  cases: CaseRepository, caseId: string, keys: SpecialistKey[], extraFacts: string[], lang: string,
+  rt: RuntimeConfig | null = runtimeFromEnv(), limits: SpecialistLimits = DEFAULT_LIMITS,
+): Promise<SpecialistKey[]> {
+  try {
+    if (!rt || !keys.length || !cases.countEvents || !cases.countEventsSince) return [];
+    const agg = await cases.getCase(caseId); const ov = await cases.getOverview(caseId);
+    if (!agg || !ov) return [];
+    const had = new Set(jobsOf(agg.events).map((j) => j.specialist));
+    const fresh = keys.filter((k) => !had.has(k));
+    if (!fresh.length || !(await underLimits(cases, caseId, limits))) return [];
+    const tk = [...agg.events].reverse().find((e) => e.eventType === 'analysis.talk');
+    const talk = ((tk?.payload as { talk?: EngineerTalk } | undefined)?.talk) ?? null;
+    const brief = { ...buildBrief(ov, talk, lang), free_inspection_observations: extraFacts.slice(0, 12) };
+    await request(cases, caseId, rt, lang, brief, fresh.map((key) => ({ key, hash: 'none', data: null })));
+    return fresh;
+  } catch { return []; }
+}

@@ -7,12 +7,16 @@ import {
 } from '../types';
 import { MAX_IMAGE_BYTES, MAX_UPLOAD_BYTES } from './image';
 import type { EvidenceService } from './service';
+import { FreeReviewLimitError } from '../free-review';
+import { AIAnalysisUnavailableError } from '../../property-intake/types';
 
 export interface EvidenceHandlerDeps {
   repo: () => CaseRepository;      // case access control (shared with the case API)
   service: () => EvidenceService;  // may throw StorageUnavailableError when storage is not configured
   apiToken: () => string | undefined;
   maxUploadBytes?: number;
+  /** K-028 free inspection: one AI look at the free photos of a case (null = AI not configured). */
+  review?: (caseId: string, lang: string) => Promise<unknown>;
   /** K-016 sign-in; absent or null = accounts not enabled here. */
   auth?: () => AuthRuntime | null;
 }
@@ -58,6 +62,18 @@ export function createEvidenceHandler(deps: EvidenceHandlerDeps) {
       const url = new URL(req.url ?? '/', 'https://local.invalid');
       const id = url.searchParams.get('id');
       const itemId = url.searchParams.get('item_id');
+      if (req.method === 'POST' && url.searchParams.get('action') === 'review') {
+        const cid = url.searchParams.get('case_id') ?? '';
+        if (!UUID_RE.test(cid)) return json(res, isAdmin ? 400 : 401, { error: isAdmin ? 'case_id must be a UUID' : 'Unauthorized' });
+        if (!deps.review) return json(res, 503, { error: 'ai_not_configured' });
+        if (!(await canAccessCase(who, cid, deps.repo(), auth))) throw new NotFoundError('not found');
+        try { return json(res, 200, (await deps.review(cid, String(url.searchParams.get('lang') ?? 'en'))) ?? { observations: [] }); }
+        catch (e) {
+          if (e instanceof FreeReviewLimitError) { res.setHeader('retry-after', '3600'); return json(res, 429, { error: 'review_limit' }); }
+          if (e instanceof AIAnalysisUnavailableError) { console.error(`free review failed: ${e.message}`); return json(res, 502, { error: 'ai_failed' }); }
+          throw e;
+        }
+      }
       const ref = req.method === 'POST' ? itemId : id;
       if (!ref || !UUID_RE.test(ref)) return json(res, isAdmin ? 400 : 401, { error: isAdmin ? 'id must be a UUID' : 'Unauthorized' });
 

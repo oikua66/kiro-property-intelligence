@@ -3,6 +3,9 @@ import { EvidenceService, NeonEvidenceRepository, createEvidenceHandler, selectE
 import { StorageUnavailableError } from '../modules/inspection-case/types';
 import { createAppPool, NeonPropertyMemoryRepository } from '../modules/storage/neon';
 import { authFromEnv, type AuthRuntime } from '../modules/account';
+import { createAnalysisProvider } from '../modules/property-intake/openai';
+import { reviewFreePhotos } from '../modules/inspection-case/free-review';
+import { requestSpecialistsFor } from '../modules/specialists';
 
 // Secrets (DATABASE_URL, CASE_API_TOKEN, storage credentials) are read on the server only.
 let cached: { cases: NeonCaseRepository; service: EvidenceService; auth: AuthRuntime | null } | undefined;
@@ -27,7 +30,20 @@ function build() {
   return cached;
 }
 
+// K-028 free inspection: one AI look at the free photos, then the specialists the photos point to (once each).
+async function review(caseId: string, lang: string): Promise<unknown> {
+  const b = build();
+  const ai = createAnalysisProvider().provider;
+  if (!ai) return { observations: [], error: 'ai_not_configured' };
+  const r = await reviewFreePhotos({ cases: b.cases, evidence: b.service, ai }, caseId, lang);
+  if (!r) return { observations: [] };
+  const keys = [...new Set(r.observations.filter((o) => o.concern && o.specialist).map((o) => o.specialist!))];
+  const called = await requestSpecialistsFor(b.cases, caseId, keys, r.observations.map((o) => o.observation), lang);
+  return { ...r, specialistsCalled: called };
+}
+
 export default createEvidenceHandler({
+  review,
   apiToken: () => process.env.CASE_API_TOKEN,
   repo: () => build().cases,
   service: () => build().service,

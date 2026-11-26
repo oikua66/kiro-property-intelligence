@@ -17,6 +17,8 @@ export async function throughFirstScreens(d: Document, until: (fn: () => boolean
   (d.querySelector('[data-flow=analyze]') as HTMLElement).click();
   await until(() => !!d.querySelector('[data-flow=go]'), 'engineer talk');
   (d.querySelector('[data-flow=go]') as HTMLElement).click();
+  await until(() => !!d.querySelector('[data-prep=with-me]'), 'before the visit'); // K-028
+  (d.querySelector('[data-prep=with-me]') as HTMLElement).click();
   await until(() => !!d.querySelector('[data-nav=questions]'), 'inspection');
   if (!toOverview) return;
   (d.querySelector('[data-nav=overview]') as HTMLElement).click();
