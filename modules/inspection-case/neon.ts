@@ -289,7 +289,8 @@ export class NeonCaseRepository implements CaseRepository {
       `with old as (select * from public.case_checklist_items where id = $1 for update),
             upd as (
               update public.case_checklist_items i
-                 set status = coalesce($2, i.status), comment = coalesce($3, i.comment)
+                 set status = coalesce($2, case when $4 and i.status = 'not_checked' and i.section <> 'free' then 'attention' else i.status end),
+                     comment = coalesce($3, i.comment)
                 from old where i.id = old.id
               returning i.*, old.status as old_status, old.comment as old_comment),
             ev as (
@@ -299,7 +300,8 @@ export class NeonCaseRepository implements CaseRepository {
                                         'comment_changed', comment is distinct from old_comment)
                 from upd)
        select * from upd`,
-      [itemId, status ?? null, patch.comment ?? null],
+      // K-029: a written note on an item still «not checked» makes it a remark; an explicit status is never overridden
+      [itemId, status ?? null, patch.comment ?? null, status === undefined && typeof patch.comment === 'string' && patch.comment.trim() !== ''],
     );
     if (!rows[0]) throw new NotFoundError('checklist item not found');
     return mapItem(rows[0]);
