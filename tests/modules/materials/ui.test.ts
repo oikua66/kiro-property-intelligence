@@ -32,6 +32,7 @@ async function page(answer: 'ok' | '422' | '415' = 'ok') {
           if (a === 'me') return json({ account: { email: 'anna.test@example.org', lang: 'en', emailVerified: true, createdAt: '2026-11-19T00:00:00Z' }, portfolio: { id: 'pf' } });
           return json({ entries: [] });
         }
+        if (u.startsWith('/api/materials?action=fetch_link')) return json({ outcome: 'blocked' }); // K-033: the site refused
         if (u.startsWith('/api/materials?action=assess')) return json({ talk: after.talk, overview: { ...after.overview, analysis: overview.analysis } }, 201);
         if (u.startsWith('/api/materials')) {
           if (answer === '422') return json({ error: 'not_enough_information', overview: { ...overview, missing: [{ field: 'property_type', question: 'Is this an apartment or a house?' }] }, stored: false }, 422);
@@ -66,8 +67,10 @@ test('add text, a PDF and a sample; remove one; analyse; see the AI result and g
   await p.until(() => /register\.pdf/.test(p.d.querySelector('[data-m=list]')!.textContent!), 'pdf listed');
   p.click('[data-m=sample-apartment]');
   (p.d.querySelector('[data-m=url]') as HTMLInputElement).value = 'https://example.org/ad/1';
-  p.click('[data-m=add-url]');
-  assert.equal(p.d.querySelectorAll('[data-m=list] .ovrow').length, 4);
+  p.click('[data-m=get-link]');
+  await p.until(() => /did not let me/.test(p.d.querySelector('[data-m=link-msg]')?.textContent ?? ''), 'K-033: the engineer answers about the link');
+  assert.match(p.d.querySelector('[data-m=link-msg]')!.textContent!, /did not let me open the listing.*Copy the description/);
+  assert.equal(p.d.querySelectorAll('[data-m=list] .ovrow').length, 4, 'the link is kept as a material');
   (p.d.querySelectorAll('[data-m=remove]')[3] as HTMLElement).click();
   assert.equal(p.d.querySelectorAll('[data-m=list] .ovrow').length, 3);
   assert.match(p.d.getElementById('app')!.textContent!, /hide e-mails, phone numbers/);

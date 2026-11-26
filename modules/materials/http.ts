@@ -17,10 +17,13 @@ import type { OpenAIAnalysisProvider } from '../property-intake/openai';
 import type { CaseEvent } from '../inspection-case/types';
 import type { MaterialStore } from './neon';
 import { TERMS_VERSION } from './terms';
+import { fetchListing, linkRateOk, type ListingResult } from './fetch-listing';
 import { startSpecialists } from '../specialists';
 import { analyze, prepareMaterials, protectSources, sourcesFromOverview, withAnalysis, type AIGate, type PreparedMaterial } from './pipeline';
 
 export interface MaterialsHandlerDeps {
+  /** K-033: reading a pasted listing page (tests inject a fake: no network) */
+  fetchListing?: (url: string) => Promise<ListingResult>;
   apiToken: () => string | undefined;
   /** MATERIALS_MODE=fictional_only (jury release): own materials need the "fictional only" confirmation */
   fictionalOnly?: () => boolean;
@@ -157,6 +160,18 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
       const caseId = url.searchParams.get('case_id');
       const method = req.method ?? 'GET';
       const policy = (deps.guest ?? (() => guestPolicy()))();
+      // K-033: read a listing page the buyer pasted (same site only, rate-limited); the result becomes ordinary materials on the
+      // buyer's screen and goes through the normal confirmation and analysis. Nothing is stored here.
+      if (method === 'POST' && url.searchParams.get('action') === 'fetch_link') {
+        if (!sameOrigin(req) || !req.headers.origin) return send(res, 403, { error: 'Cross-site request refused' });
+        if (!linkRateOk(clientKey(clientAddress(req), admin))) { res.setHeader('retry-after', '3600'); return send(res, 429, { error: 'link_limit' }); }
+        const b = await readJson(req);
+        const link = typeof b.url === 'string' ? b.url.trim().slice(0, 1000) : '';
+        if (!link) throw new ValidationError('url is required');
+        const r = await (deps.fetchListing ?? fetchListing)(link);
+        console.error(`link fetch: ${r.outcome}${r.finalUrl ? ' ' + new URL(r.finalUrl).host : ''} images=${r.images?.length ?? 0}`);
+        return send(res, 200, r);
+      }
       let who = await resolvePrincipal(req, admin, auth);
       // K-020 open access: a new research without any sign-in, from this site only, is a guest research.
       const guest = !who && policy.enabled && method === 'POST' && caseId === null && url.searchParams.get('action') === 'analyze' && sameOrigin(req) && !!req.headers.origin;

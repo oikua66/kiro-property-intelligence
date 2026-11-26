@@ -42,7 +42,8 @@ test('AC-E1/E2/E3: one research screen, no type choice, examples secondary, link
     const ex = d.querySelector('details[data-m=samples]') as HTMLDetailsElement;
     assert.ok(ex && !ex.open, `${lang}: examples collapsed in one section`);
     assert.ok(ex.contains(d.querySelector('[data-m=sample-house]')) && ex.contains(d.querySelector('[data-m=sample-apartment]')));
-    assert.ok(d.querySelector('[data-m=url-note]')!.textContent!.length > 20, `${lang}: link note`);
+    assert.ok(d.querySelector('[data-m=link-card] .muted')!.textContent!.length > 20, `${lang}: link note`);
+    assert.equal(d.querySelector('main .card'), d.querySelector('[data-m=link-card]'), `${lang}: K-033 the link is the first way in`);
     const text = d.getElementById('app')!.textContent!;
     assert.doesNotMatch(text, /Open the demo house|Open the demo apartment|Открыть демо|פתיחת בית לדוגמה/, `${lang}: no demo start`);
   }

@@ -1153,6 +1153,33 @@ async function runAnalysis(){
  }catch(e){st.mMsg=t('mFail');}
  st.busy=false;st.busyKind=null;st.busyText=null;render();window.scrollTo(0,0);
 }
+
+// K-033: a pasted listing link is the main way in: the page is read in a permitted way and becomes ordinary materials.
+(function(){var X={
+ ru:{lkTitle:'Вставь ссылку на объявление',lkNote:'Я сам открою объявление и возьму описание, цену, характеристики и фото — если сайт это разрешает.',lkGet:'Получить материалы объявления',lkBusy:'Открываю объявление…',lkOk:'Готово: взял текст объявления и фото: {n}. Проверь список ниже.',lkOkNoPhoto:'Готово: взял текст объявления. Фото с сайта получить не удалось — загрузи их сам.',lkBlocked:'Сайт не дал мне открыть объявление. Скопируй описание в поле ниже и загрузи фото — разберёмся вместе.',lkRobots:'Этот сайт просит роботов не читать такие страницы. Скопируй описание в поле ниже и загрузи фото сам.',lkNotFound:'Объявление по этой ссылке не найдено. Проверь ссылку или скопируй описание вручную.',lkUnsafe:'Эту ссылку я открыть не могу. Нужна обычная ссылка https:// на страницу объявления.',lkFail:'Не получилось открыть объявление. Скопируй описание в поле ниже и загрузи фото.',lkLimit:'Слишком много ссылок за час. Скопируй описание вручную или попробуй позже.',lkPage:'Страница объявления',lkPhoto:'Фото из объявления',lkOr:'Или добавь материалы сам:'},
+ sr:{lkTitle:'Nalepi link oglasa',lkNote:'Sam ću otvoriti oglas i uzeti opis, cenu, karakteristike i slike — ako sajt to dozvoljava.',lkGet:'Preuzmi materijale oglasa',lkBusy:'Otvaram oglas…',lkOk:'Gotovo: uzeo sam tekst oglasa i slike: {n}. Proveri listu ispod.',lkOkNoPhoto:'Gotovo: uzeo sam tekst oglasa. Slike sa sajta nisam mogao da preuzmem — dodaj ih sam.',lkBlocked:'Sajt mi nije dozvolio da otvorim oglas. Kopiraj opis u polje ispod i dodaj slike — razmotrićemo zajedno.',lkRobots:'Ovaj sajt traži od robota da ne čitaju takve stranice. Kopiraj opis u polje ispod i sam dodaj slike.',lkNotFound:'Oglas na ovom linku nije pronađen. Proveri link ili ručno kopiraj opis.',lkUnsafe:'Ovaj link ne mogu da otvorim. Potreban je običan https:// link na stranicu oglasa.',lkFail:'Nije uspelo otvaranje oglasa. Kopiraj opis u polje ispod i dodaj slike.',lkLimit:'Previše linkova za sat vremena. Kopiraj opis ručno ili pokušaj kasnije.',lkPage:'Stranica oglasa',lkPhoto:'Slika iz oglasa',lkOr:'Ili sam dodaj materijale:'},
+ en:{lkTitle:'Paste the link to the listing',lkNote:'I will open the listing myself and take the description, price, features and photos — if the site allows it.',lkGet:'Get the listing materials',lkBusy:'Opening the listing…',lkOk:'Done: I took the listing text and {n} photos. Check the list below.',lkOkNoPhoto:'Done: I took the listing text. I could not get the photos from the site — please upload them.',lkBlocked:'The site did not let me open the listing. Copy the description into the field below and upload the photos — we will go through it together.',lkRobots:'This site asks robots not to read such pages. Copy the description into the field below and upload the photos yourself.',lkNotFound:'No listing found at this link. Check the link or copy the description by hand.',lkUnsafe:'I cannot open this link. I need an ordinary https:// link to the listing page.',lkFail:'I could not open the listing. Copy the description into the field below and upload the photos.',lkLimit:'Too many links this hour. Copy the description by hand or try later.',lkPage:'Listing page',lkPhoto:'Photo from the listing',lkOr:'Or add the materials yourself:'},
+ he:{lkTitle:"הדבק קישור למודעה",lkNote:"אפתח את המודעה בעצמי ואקח את התיאור, המחיר, המאפיינים והתמונות — אם האתר מאפשר זאת.",lkGet:"לקבל את חומרי המודעה",lkBusy:"פותח את המודעה…",lkOk:"מוכן: לקחתי את טקסט המודעה ו־{n} תמונות. בדוק את הרשימה למטה.",lkOkNoPhoto:"מוכן: לקחתי את טקסט המודעה. לא הצלחתי לקבל את התמונות מהאתר — העלה אותן בעצמך.",lkBlocked:"האתר לא איפשר לי לפתוח את המודעה. העתק את התיאור לשדה למטה והעלה את התמונות — נעבור על זה יחד.",lkRobots:"האתר הזה מבקש מרובוטים לא לקרוא דפים כאלה. העתק את התיאור לשדה למטה והעלה את התמונות בעצמך.",lkNotFound:"לא נמצאה מודעה בקישור הזה. בדוק את הקישור או העתק את התיאור ידנית.",lkUnsafe:"אני לא יכול לפתוח את הקישור הזה. צריך קישור https:// רגיל לדף המודעה.",lkFail:"לא הצלחתי לפתוח את המודעה. העתק את התיאור לשדה למטה והעלה את התמונות.",lkLimit:"יותר מדי קישורים בשעה. העתק את התיאור ידנית או נסה מאוחר יותר.",lkPage:"דף המודעה",lkPhoto:"תמונה מהמודעה",lkOr:"או הוסף את החומרים בעצמך:"}
+};for(var l in X)for(var k in X[l])TC[l][k]=X[l][k];})();
+st.link={busy:false,msg:null,ok:false};
+async function getListing(v){
+ v=String(v||'').trim();if(!v||st.link.busy)return;
+ st.link={busy:true,msg:t('lkBusy'),ok:false};render();
+ var key={blocked:'lkBlocked',robots:'lkRobots',not_found:'lkNotFound',unsafe:'lkUnsafe',empty:'lkBlocked',failed:'lkFail'};
+ try{
+  var r=await fetch('/api/materials?action=fetch_link',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:v})});
+  var j=null;try{j=await r.json();}catch(e){}
+  if(r.status===429){st.link={busy:false,msg:t('lkLimit'),ok:false};render();return;}
+  if(!r.ok||!j){st.link={busy:false,msg:t('lkFail'),ok:false};render();return;}
+  if(j.outcome!=='ok'){st.link={busy:false,msg:t(key[j.outcome]||'lkFail'),ok:false};if(!(st.mat||[]).some(function(x){return x.kind==='url'&&x.url===v;}))addMat({kind:'url',url:v,label:v.slice(0,60)});else render();return;}
+  var host='';try{host=new URL(j.finalUrl||v).host;}catch(e){}
+  var room=Math.max(0,10-(st.mat||[]).length-2),imgs=(j.images||[]).slice(0,room);
+  var add=[{kind:'url',url:v,label:v.slice(0,60)},{kind:'text',role:'listing',label:(t('lkPage')+': '+(j.title||host)).slice(0,120),text:String(j.text||'').slice(0,20000)}];
+  imgs.forEach(function(im,i){add.push({kind:'file',role:'listing',name:t('lkPhoto')+' '+(i+1)+(im.mime==='image/png'?'.png':im.mime==='image/webp'?'.webp':'.jpg'),content_base64:im.base64,size:Math.round(im.base64.length*0.75)});});
+  st.mat=(st.mat||[]).filter(function(x){return !(x.kind==='url'&&x.url===v);}).concat(add);
+  st.link={busy:false,msg:imgs.length?t('lkOk').replace('{n}',imgs.length):t('lkOkNoPhoto'),ok:true};render();
+ }catch(e){st.link={busy:false,msg:t('lkFail'),ok:false};render();}
+}
 function viewResearch(m){
  m.append(el('h2',{text:st.addTo?t('mAddTo'):t('mTitle')}));
  if(D.fictionalOnly)m.append(el('div',{class:'notice',role:'note','data-m':'fictional-note',text:t('fxNote')}));
@@ -1162,13 +1189,18 @@ function viewResearch(m){
   var pp=selectEl(t('pfPortfolio'),(st.portfolios||[]).map(function(p){return [p.id,pfName(p)];}),st.pfSel||((st.portfolios||[]).filter(function(p){return p.isDefault;})[0]||{}).id||'',function(v){st.pfSel=v;});
   pp.setAttribute('data-m','portfolio');m.append(el('label',{class:'small',text:t('pfPortfolio')}));m.append(pp);
  }
+ var lu=el('input',{type:'url',dir:'ltr','data-m':'url','aria-label':t('lkTitle'),placeholder:'https://',onkeydown:function(e){if(e.key==='Enter'){e.preventDefault();getListing(lu.value);}}});
+ var lcard=el('div',{class:'card','data-m':'link-card'},[el('h3',{text:t('lkTitle')}),lu,el('p',{class:'small muted',text:t('lkNote')})]);
+ var lb=el('button',{class:'primary',type:'button','data-m':'get-link',text:t('lkGet'),onclick:function(){getListing(lu.value);}});if(st.link.busy)lb.setAttribute('disabled','disabled');
+ lcard.append(lb);
+ if(st.link.msg)lcard.append(el('div',{class:'saved'+(st.link.ok||st.link.busy?'':' err'),role:st.link.ok||st.link.busy?'status':'alert','data-m':'link-msg',text:st.link.msg}));
+ m.append(lcard);
+ m.append(el('p',{class:'small',text:t('lkOr')}));
  function privBox(key){var cb=el('input',{type:'checkbox','data-m':key});return {box:cb,row:el('label',{class:'small check'},[cb,document.createTextNode(' '+t('mPrivate'))])};}
  var ta=el('textarea',{dir:'auto','data-m':'text','aria-label':t('mText'),placeholder:t('mText'),maxlength:'20000'}),rs=roleSelect(),tp=privBox('text-private');
  m.append(el('div',{class:'card'},[ta,rs,tp.row,el('button',{class:'primary',type:'button','data-m':'add-text',text:t('mAddText'),onclick:function(){var v=ta.value.trim();if(v)addMat({kind:'text',role:rs.value,label:v.slice(0,40),text:v,private:tp.box.checked});}})]));
  var fs=roleSelect(),fp=privBox('file-private'),fi=el('input',{type:'file','data-m':'file',accept:'application/pdf,image/jpeg,image/png,image/webp','aria-label':t('mFile'),onchange:function(){if(fi.files&&fi.files[0])readFile(fi.files[0],fs.value,fp.box.checked);}});
  m.append(el('div',{class:'card'},[el('p',{class:'small',text:t('mFile')}),fi,fs,fp.row,el('p',{class:'small','data-m':'image-note',text:t('mImgNote')})]));
- var ui=el('input',{type:'url',dir:'ltr','data-m':'url','aria-label':t('mUrl'),placeholder:'https://'});
- m.append(el('div',{class:'card'},[ui,el('p',{class:'small','data-m':'url-note',text:t('mUrlNote')}),el('button',{class:'link',type:'button','data-m':'add-url',text:t('mAddUrl'),onclick:function(){var v=ui.value.trim();if(v)addMat({kind:'url',url:v,label:v.slice(0,60)});}})]));
  var lc=el('div',{class:'card','data-m':'list'},[el('h3',{text:t('mList')})]);
  if(!(st.mat||[]).length)lc.append(el('p',{class:'small',text:t('mNone')}));
  (st.mat||[]).forEach(function(x,i){
