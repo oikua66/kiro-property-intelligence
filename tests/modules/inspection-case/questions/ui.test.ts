@@ -50,6 +50,7 @@ async function start() {
           return new Response(JSON.stringify({ error: 'not found' }), { status: 404 });
         };
         win.localStorage.setItem('yle.v1', storage ?? JSON.stringify({ lang: 'ru', caseId: w.caseId, token: TOKEN, sessionId }));
+        { const st0 = JSON.parse(storage ?? '{}'); if (st0.perCase) win.localStorage.setItem('yle.lang.' + w.caseId, st0.perCase); } // K-031: the language chosen for this property
       },
     });
     const d = dom.window.document;
@@ -161,8 +162,8 @@ test('questions survive a reload, show in the language of a new visit, and are H
     assert.match(p2.d.querySelector('.ans')!.textContent!, /Сто тысяч/);
     assert.equal(p2.d.querySelector('.claim')!.textContent, 'Со слов продавца, не проверено');
     p2.win.close();
-    // K-020: the language is chosen per visit (no switch inside one); a new visit in another language shows the same questions.
-    const inLang = (lang: string) => JSON.stringify({ ...JSON.parse(saved), lang });
+    // K-031: a property keeps the language chosen for it (yle.lang.<case>); the same questions are shown in that language.
+    const inLang = (lang: string) => JSON.stringify({ ...JSON.parse(saved), lang, perCase: lang });
     const p3 = await w.open(inLang('sr'));
     await goQuestions(p3);
     assert.match(p3.d.querySelector('.notice')!.textContent!, /reči prodavca/);

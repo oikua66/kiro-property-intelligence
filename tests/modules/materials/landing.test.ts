@@ -15,13 +15,13 @@ const OVERVIEW = {
 const AGG = { case: { id: CASE, propertyId: 'p', status: 'open', lang: 'ru', profile: { type: 'apartment', area_m2: 64 }, version: 1 }, propertyRecord: null,
   sessions: [{ id: SESSION, caseId: CASE, status: 'active', lang: 'ru', startedAt: '', endedAt: null }], checklist: [], evidence: [], events: [] };
 
-function open(opts: { lang?: string; acct?: 'out' | 'off'; stored?: Record<string, unknown>; analyze?: number } = {}) {
+function open(opts: { fresh?: boolean; lang?: string; acct?: 'out' | 'off'; stored?: Record<string, unknown>; analyze?: number } = {}) {
   const calls: Array<{ line: string; body: any; headers: Headers }> = [];
   const dom = new JSDOM(renderInspectionPage(), {
     url: 'http://page.local/', runScripts: 'dangerously', pretendToBeVisual: true,
     beforeParse(w: any) {
       w.alert = () => undefined; w.scrollTo = () => undefined;
-      w.localStorage.setItem('yle.v1', JSON.stringify({ lang: opts.lang ?? 'ru', ...(opts.stored ?? {}) })); w.localStorage.setItem('yle.splash', '1');
+      if (!opts.fresh) w.localStorage.setItem('yle.v1', JSON.stringify({ lang: opts.lang ?? 'ru', ...(opts.stored ?? {}) })); w.localStorage.setItem('yle.splash', '1');
       w.fetch = async (u: string, o: RequestInit = {}) => {
         calls.push({ line: `${o.method ?? 'GET'} ${u}`, body: o.body ? JSON.parse(String(o.body)) : null, headers: new Headers(o.headers as any) });
         const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json' } });
@@ -58,7 +58,7 @@ test('A1/A2: the site opens on the welcome page — greeting, what/who/how/resul
   }
 });
 
-test('A3: five working languages on the start page; the choice re-renders; Serbian Cyrillic is its own option', async () => {
+test('A3 / K-031: five languages in the header switch; the choice re-renders; Serbian Cyrillic is its own option', async () => {
   const p = open({ lang: 'en' });
   await p.until(() => !!p.d.querySelector('[data-ln=langs]'), 'langs');
   const names = [...p.d.querySelectorAll('[data-ln-lang]')].map((b) => b.textContent);
@@ -69,7 +69,8 @@ test('A3: five working languages on the start page; the choice re-renders; Serbi
   await p.until(() => /Мали инжењер/.test(p.d.querySelector('[data-ln=hello]')!.textContent!), 'serbian cyrillic');
   assert.equal(p.d.querySelector('[data-ln-lang=sr-cyr]')!.getAttribute('aria-checked'), 'true');
   assert.match(p.d.querySelector('[data-ln-lang=sr-lat]')!.textContent!, /^Srpski — latinica$/, 'labels stay in their own script');
-  assert.equal(p.d.querySelectorAll('header [data-lang], header [data-script]').length, 0, 'no switch in the header');
+  assert.ok(p.d.querySelector('header [data-ln=langs]'), 'K-031: the switch lives in the header');
+  assert.match(p.w.localStorage.getItem('yle.v1'), /"lang":"sr"/, 'the choice is remembered');
 });
 
 test('A4: «Try a ready example» runs the normal intake with the sample and the real AI, as a guest, no e-mail; the case token is kept', async () => {
@@ -83,7 +84,7 @@ test('A4: «Try a ready example» runs the normal intake with the sample and the
   assert.equal(c.headers.get('x-case-token'), null);
   assert.match(p.w.localStorage.getItem('yle.v1'), /guest-case-token/, 'the guest keeps the case token of this case only');
   assert.equal(p.w.sessionStorage.getItem('yle.session'), 'ru', 'the visit language is fixed');
-  assert.equal(p.d.querySelectorAll('[data-ln-lang],[data-lang]').length, 0, 'no language switch inside the visit');
+  assert.equal(p.d.querySelectorAll('header [data-ln-lang]').length, 5, 'K-031: the header switch stays during the visit');
   const later = p.calls.filter((x) => x.line.startsWith('GET /api/case'));
   assert.ok(later.length && later.every((x) => x.headers.get('x-case-token') === 'guest-case-token'), 'later calls carry the case token');
 });
@@ -115,4 +116,13 @@ test('A4: a saved guest case can be continued from the welcome page', async () =
   (p.d.querySelector('[data-start=resume]') as HTMLElement).click();
   await p.until(() => p.calls.some((x) => x.line.startsWith('GET /api/case?id=' + CASE)), 'case loaded');
   assert.equal(p.calls.find((x) => x.line.startsWith('GET /api/case?id=' + CASE))!.headers.get('x-case-token'), 'guest-case-token');
+});
+
+test('K-031: the first visit is in English with no language step; the start actions are there at once', async () => {
+  const p = open({ fresh: true });
+  await p.until(() => !!p.d.querySelector('[data-start=demo]'), 'landing');
+  assert.equal(p.d.documentElement.lang, 'en');
+  assert.match(p.d.querySelector('[data-start=demo]')!.textContent!, /Try a ready example/);
+  assert.equal(p.d.querySelectorAll('[data-ln=lang-card]').length, 0, 'no language card to pass first');
+  assert.equal(p.d.querySelector('header [data-ln=langs] .langbtn')!.textContent, 'EN');
 });

@@ -171,7 +171,8 @@ export function createCaseHandler(deps: CaseHandlerDeps) {
         const id = await authorize({ caseId: uuid(url.searchParams.get('id'), 'id') });
         const own = String(req.headers['x-case-token'] ?? '');
         if (isAdmin || !who.caseToken || !own) return send(res, 403, { error: 'not_available' });
-        const issued = await issueHandoff(deps.repo(), admin, id, own);
+        const hb = await readJson(req).catch(() => ({} as Record<string, unknown>));
+        const issued = await issueHandoff(deps.repo(), admin, id, own, typeof hb.lang === 'string' ? hb.lang : undefined);
         if (!issued) return send(res, 429, { error: 'too_many_links' });
         const base = (typeof req.headers.origin === 'string' && req.headers.origin.startsWith('https://') ? req.headers.origin : `https://${String(req.headers['x-forwarded-host'] ?? req.headers.host ?? '')}`).replace(/\/+$/, '');
         const link = `${base}/?h=${issued.code}`;

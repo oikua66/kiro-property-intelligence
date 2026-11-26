@@ -156,7 +156,7 @@ ul.c-docs{margin:0;padding:0;list-style:none}ul.c-docs li{display:flex;justify-c
 .lb-x,.lb-prev,.lb-next{position:absolute;min-width:var(--touch);min-height:var(--touch);border:0;border-radius:999px;background:rgba(255,255,255,.15);color:#fff;font-size:26px;cursor:pointer}
 .lb-x{top:12px;inset-inline-end:12px}.lb-prev{left:8px;top:50%}.lb-next{right:8px;top:50%}
 .q-more{margin:6px 0}.q-more summary{cursor:pointer;color:var(--muted)}
-.card.flat{box-shadow:none}.dot.mat{background:linear-gradient(90deg,var(--blue) 50%,transparent 50%);border:2px solid var(--blue)}.qr{width:200px;height:200px;display:block;margin:8px auto;background:#fff;border:var(--border)}.handoff{text-align:center}.handoff input{margin:6px 0}.obs{margin:6px 0}.q-more{display:inline-block}.q-more summary{cursor:pointer;padding:6px 12px;border:var(--border);border-radius:10px;list-style:none}.q-more[open]{display:block;width:100%}.spkey{margin:6px 0}.spnum{font-family:var(--hand);font-size:34px;color:var(--blue);line-height:1}.spbar{display:grid;grid-template-columns:34% 1fr auto;gap:6px;align-items:center;margin:3px 0}.spbarbg{background:var(--surface-2,#eee);border-radius:6px;height:12px}.spbarfg{height:12px;border-radius:6px;background:#c2491a}.spbarfg.after{background:#2f7d4f}.spbarfg.lim{background:#2b2f36}.spover{color:#c2491a;font-weight:700}.spdet,.spform{margin:6px 0}.spdet summary,.spform summary{cursor:pointer;color:var(--blue)}.spjson{white-space:pre-wrap;font-size:12px;margin:4px 0}.spform label{display:block;margin:6px 0}.muted{color:var(--muted)}.tag.mini{font-size:10px;margin-inline-start:6px;vertical-align:middle}
+.card.flat{box-shadow:none}.langsw{position:relative;margin-inline-start:auto}.langsw .langbtn{cursor:pointer;padding:6px 10px;border:var(--border);border-radius:10px;font-weight:600;background:var(--surface)}.langsw .ln-langs{display:none}.langsw.open .ln-langs{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:30;background:var(--surface);border:var(--border);border-radius:12px;padding:8px;display:grid;gap:6px;min-width:200px;box-shadow:0 6px 20px rgba(0,0,0,.15)}.dot.mat{background:linear-gradient(90deg,var(--blue) 50%,transparent 50%);border:2px solid var(--blue)}.qr{width:200px;height:200px;display:block;margin:8px auto;background:#fff;border:var(--border)}.handoff{text-align:center}.handoff input{margin:6px 0}.obs{margin:6px 0}.q-more{display:inline-block}.q-more summary{cursor:pointer;padding:6px 12px;border:var(--border);border-radius:10px;list-style:none}.q-more[open]{display:block;width:100%}.spkey{margin:6px 0}.spnum{font-family:var(--hand);font-size:34px;color:var(--blue);line-height:1}.spbar{display:grid;grid-template-columns:34% 1fr auto;gap:6px;align-items:center;margin:3px 0}.spbarbg{background:var(--surface-2,#eee);border-radius:6px;height:12px}.spbarfg{height:12px;border-radius:6px;background:#c2491a}.spbarfg.after{background:#2f7d4f}.spbarfg.lim{background:#2b2f36}.spover{color:#c2491a;font-weight:700}.spdet,.spform{margin:6px 0}.spdet summary,.spform summary{cursor:pointer;color:var(--blue)}.spjson{white-space:pre-wrap;font-size:12px;margin:4px 0}.spform label{display:block;margin:6px 0}.muted{color:var(--muted)}.tag.mini{font-size:10px;margin-inline-start:6px;vertical-align:middle}
 .ovrow.price{font:700 22px var(--sans)}img.orig{display:block;max-width:100%;margin-top:8px;border:var(--border);border-radius:var(--r-md)}
 .joke{font-size:19px;margin:4px 0 12px}.back{margin:4px 0 0}ul.talk{margin:6px 0;padding-inline-start:20px}ul.talk li{margin:6px 0;line-height:1.45}
 .flow-actions{display:flex;flex-direction:column;gap:10px;margin-top:8px}.flow-actions .sec{width:100%;min-height:var(--tap)}
@@ -309,6 +309,10 @@ var TC={
 // K-020: the working language is chosen once per visit (browser session) on the landing page; no switch inside it.
 var SESSION_KEY='yle.session';
 st.started=false;try{st.started=!!sessionStorage.getItem(SESSION_KEY);}catch(e){}
+var LANG_OPTS=[['ru',null,'Русский','ru','RU'],['sr','lat','Srpski — latinica','sr-Latn','SR'],['sr','cyr','Српски — ћирилица','sr-Cyrl','СР'],['en',null,'English','en','EN'],['he',null,'עברית','he','HE']];
+function langCode(){return st.lang+(st.lang==='sr'?'-'+st.uiScript:'');}
+function applyLangCode(c){var p=String(c||'').split('-');if(['ru','sr','en','he'].indexOf(p[0])<0)return false;st.lang=p[0];if(p[0]==='sr')st.uiScript=p[1]==='cyr'?'cyr':'lat';return true;}
+function setLang(l,script){st.lang=l;if(script)st.uiScript=script;st.bubble=null;persist();try{if(st.caseId)localStorage.setItem('yle.lang.'+st.caseId,langCode());if(st.started)sessionStorage.setItem(SESSION_KEY,langCode());}catch(e){}render();}
 function startSession(){try{sessionStorage.setItem(SESSION_KEY,st.lang+(st.lang==='sr'?'-'+st.uiScript:''));}catch(e){}st.started=true;persist();}
 function endSession(){try{sessionStorage.removeItem(SESSION_KEY);}catch(e){}st.started=false;}
 if(LANGS.indexOf(st.lang)<0)st.lang='ru';
@@ -316,8 +320,8 @@ if(LANGS.indexOf(st.lang)<0)st.lang='ru';
 // the page then says so (langNotReady) and stores nothing in another language.
 function srv(){return st.lang;}
 function notReady(e){return !!e&&(e.message==='language_not_ready'||e.error==='language_not_ready');}
-function suggestLang(){var list=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'']);for(var i=0;i<list.length;i++){var c=String(list[i]||'').toLowerCase().split('-')[0];if(c==='iw')c='he';if(c==='sh'||c==='hr'||c==='bs')c='sr';if(LANGS.indexOf(c)>=0)return c;}return null;}
-(function(){var had=false;try{had=!!JSON.parse(localStorage.getItem(KEY)||'{}').lang;}catch(e){}if(!had){var g=suggestLang();if(g)st.lang=g;}})();
+// K-031 (owner decision): English on the first visit; the choice is remembered (yle.v1) and can be changed in the header at any time.
+(function(){var had=false;try{had=!!JSON.parse(localStorage.getItem(KEY)||'{}').lang;}catch(e){}if(!had)st.lang='en';})();
 async function saveAccountLang(){if(!signedIn())return;try{var r=await acctApi('PATCH','profile',{lang:st.lang});if(r.ok&&r.body&&r.body.account)st.acct=r.body;else if(r.body&&r.body.error==='language_not_ready'){st.acctMsg=t('langNotReady');render();}}catch(e){}}
 st.saveState=null;st.filter='all';
 try{st.splash=!localStorage.getItem('yle.splash');}catch(e){st.splash=false;}
@@ -371,6 +375,7 @@ async function load(){
  var sess=st.data.sessions.filter(function(s){return s.status==='active';});
  st.sessionId=sess.length?sess[sess.length-1].id:null;
  if(!st.sessionId){var ns=await api('POST','?id='+st.caseId+'&action=session',{lang:srv()});st.sessionId=ns.id;await api('POST','?action=seed&session_id='+st.sessionId);st.data=await api('GET','?id='+encodeURIComponent(st.caseId));}
+ if(st.langCase!==st.caseId){st.langCase=st.caseId;var pl=null;try{pl=localStorage.getItem('yle.lang.'+st.caseId);}catch(e){}if(!applyLangCode(pl)&&st.data.case&&st.data.case.lang)applyLangCode(st.data.case.lang);try{localStorage.setItem('yle.lang.'+st.caseId,langCode());}catch(e){}}
  persist();
  talkFromData();
  repairStatuses();
@@ -427,7 +432,7 @@ function startWithMe(){
 function ensureHandoff(){
  if(st.handoff)return;
  st.handoff={loading:true};
- fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=handoff',{method:'POST',headers:caseHdr({'content-type':'application/json'})})
+ fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=handoff',{method:'POST',headers:caseHdr({'content-type':'application/json'}),body:JSON.stringify({lang:langCode()})})
   .then(function(r){return r.json().catch(function(){return null;}).then(function(j){return {r:r,j:j};});})
   .then(function(x){st.handoff=(x.r.ok&&x.j&&x.j.link)?{link:x.j.link,qr:x.j.qr,min:x.j.expiresInMinutes}:{fail:true};if(st.view==='prep')render();})
   .catch(function(){st.handoff={fail:true};if(st.view==='prep')render();});
@@ -936,9 +941,16 @@ function goHome(){
 function header(){
  var logo=charEl('greet','Little Engineer');logo.setAttribute('class','char logo');
  var ss=el('span',{class:'savestate'+(st.saveState==='fail'||navigator.onLine===false?' err':''),role:'status','aria-live':'polite',text:saveText()});
- // K-020 (owner decision): the language is chosen on the landing page for the whole visit; no switch in the header.
+ // K-031 (owner decision): a switch for all five languages in the header, on every screen.
  var home=el('a',{href:'/',class:'home','data-home':'logo',title:t('lnHome'),onclick:function(ev){ev.preventDefault();goHome();}},[logo,el('span',{class:'title'},[el('span',{class:'brand',translate:'no',text:t('app')}),el('small',{text:t('sub')})])]);
  var kids=[home,ss];
+ var cur=LANG_OPTS.filter(function(o){return st.lang===o[0]&&(!o[1]||st.uiScript===o[1]);})[0]||LANG_OPTS[3];
+ var sw=el('div',{class:'langsw'+(st.langOpen?' open':''),'data-ln':'langs',role:'radiogroup','aria-label':t('lnLang2')},[el('button',{type:'button',class:'langbtn','aria-expanded':String(!!st.langOpen),'aria-label':t('lnLang2'),translate:'no',text:cur[4],onclick:function(){st.langOpen=!st.langOpen;render();}})]);
+ sw.append(el('div',{class:'ln-langs'},LANG_OPTS.map(function(o){
+  var on=o===cur;
+  return el('button',{type:'button',role:'radio','data-ln-lang':o[0]+(o[1]?'-'+o[1]:''),lang:o[3],translate:'no',dir:o[0]==='he'?'rtl':'ltr','aria-checked':String(on),'aria-pressed':String(on),class:'ln-lang'+(on?' on':''),text:o[2],
+   onclick:function(){st.langOpen=false;setLang(o[0],o[1]);var b=document.querySelector('[data-ln-lang="'+o[0]+(o[1]?'-'+o[1]:'')+'"]');if(b)try{b.focus();}catch(e){}}});})));
+ kids.push(sw);
  if(st.started)kids.push(el('button',{type:'button',class:'link homelink','data-home':'link',text:t('lnHome'),onclick:goHome}));
  return el('header',{},kids);
 }
@@ -1190,12 +1202,6 @@ function viewLanding(m){
  // K-020 stage A: open welcome page — greeting, what/who/how/result, working language, two actions, sign-in kept.
  m.append(el('div',{class:'bubble','data-ln':'hello',text:t('lnHello')}));
  m.append(el('h1',{class:'ln-title',translate:'no',text:t('app')}));
- var opts=[['ru',null,'Русский','ru'],['sr','lat','Srpski — latinica','sr-Latn'],['sr','cyr','Српски — ћирилица','sr-Cyrl'],['en',null,'English','en'],['he',null,'עברית','he']];
- var pick=el('div',{class:'ln-langs',role:'radiogroup','aria-label':t('lnLang'),'data-ln':'langs'},opts.map(function(o){
-  var on=st.lang===o[0]&&(!o[1]||st.uiScript===o[1]);
-  return el('button',{type:'button',role:'radio','data-ln-lang':o[0]+(o[1]?'-'+o[1]:''),lang:o[3],translate:'no',dir:o[0]==='he'?'rtl':'ltr','aria-checked':String(on),'aria-pressed':String(on),class:'ln-lang'+(on?' on':''),text:o[2],
-   onclick:function(){st.lang=o[0];if(o[1])st.uiScript=o[1];st.bubble=null;persist();render();var b=document.querySelector('[data-ln-lang="'+o[0]+(o[1]?'-'+o[1]:'')+'"]');if(b)try{b.focus();}catch(e){}}});}));
- m.append(el('div',{class:'card','data-ln':'lang-card'},[el('h2',{text:t('lnLang2')}),pick]));
  var acts=el('div',{class:'card ln-actions','data-ln':'actions'},[
   el('button',{class:'primary',type:'button','data-start':'demo',text:t('lnDemo'),onclick:startDemo}),el('p',{class:'small',text:t('lnDemoNote')}),
   el('button',{class:'sec',type:'button','data-start':'own',text:t('lnOwn'),onclick:function(){startSession();st.addTo=null;st.mat=[];st.mMsg=null;st.view='research';render();window.scrollTo(0,0);}}),el('p',{class:'small',text:t('lnOwnNote')})]);
@@ -1791,7 +1797,7 @@ async function claimHandoff(){
   var r=await fetch('/api/case?action=handoff_claim',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:h})});
   var j=await r.json();
   if(!r.ok||!j||!j.caseId)throw new Error('expired');
-  st.caseId=j.caseId;st.token=j.token;st.sessionId=null;if(LANGS.indexOf(j.lang)>=0)st.lang=j.lang;
+  st.caseId=j.caseId;st.token=j.token;st.sessionId=null;if(applyLangCode(j.lang)){st.langCase=j.caseId;try{localStorage.setItem('yle.lang.'+j.caseId,langCode());}catch(e){}}
   startSession();await load();say('resume');
   st.view=st.talk?'prep':'card';okk=true;
  }catch(e){}

@@ -171,7 +171,7 @@ test('several portfolios: filter, create, and the new research goes to the chose
   assert.match(p.d.querySelector('[data-src="text-1"]')!.textContent!, /private, not sent to the AI/);
 });
 
-test('K-020: Serbian script is part of the language chosen on the landing; no language or script switch inside the visit', async () => {
+test('K-020/K-031: Serbian script is part of the language choice; the header switch stays on every screen', async () => {
   const p = page({ me: 'in', lang: 'sr', landing: true });
   await p.until(() => !!p.d.querySelector('[data-ln=langs]') && !!p.d.querySelector('[data-start=account]'), 'landing with the account entry');
   const g = p.d.querySelector('[data-ln=langs]')!;
@@ -184,7 +184,7 @@ test('K-020: Serbian script is part of the language chosen on the landing; no la
   (p.d.querySelector('[data-start=account]') as HTMLElement).click();
   await p.until(() => /Моје некретнине/.test(p.d.querySelector('main')!.textContent!), 'cyrillic portfolio');
   assert.match(p.d.getElementById("app")!.textContent!, /anna\.test@example\.org/, 'e-mail is not transliterated');
-  assert.equal(p.d.querySelectorAll('[data-script],[data-lang],[data-ln-lang]').length, 0, 'no language or script switch inside the visit');
+  assert.equal(p.d.querySelectorAll('header [data-ln-lang]').length, 5, 'K-031: the header switch stays inside the visit');
   assert.equal(p.w.sessionStorage.getItem('yle.session'), 'sr-cyr');
   assert.ok(p.calls.some((c) => c.url === '/api/account?action=profile' && c.method === 'PATCH' && c.body.lang === 'sr'), 'the visit language is saved to the account');
   for (const l of ['ru', 'en', 'he']) {

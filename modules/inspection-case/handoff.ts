@@ -27,11 +27,11 @@ export function openToken(secret: string, sealed: string): string | null {
 }
 
 /** Issue a code for a case the caller can already access with its own token. */
-export async function issueHandoff(repo: CaseRepository, secret: string, caseId: string, caseToken: string): Promise<{ code: string } | null> {
+export async function issueHandoff(repo: CaseRepository, secret: string, caseId: string, caseToken: string, lang?: string): Promise<{ code: string } | null> {
   if (!repo.countEvents) return null;
   if ((await repo.countEvents(caseId, 'handoff.issued')) >= HANDOFF_PER_CASE) return null;
   const part = randomBytes(16).toString('base64url');
-  await repo.appendEvent(caseId, 'handoff.issued', { hash: h(part), sealed: sealToken(secret, caseToken), exp: Date.now() + HANDOFF_TTL_MS });
+  await repo.appendEvent(caseId, 'handoff.issued', { hash: h(part), sealed: sealToken(secret, caseToken), exp: Date.now() + HANDOFF_TTL_MS, ...(lang && /^(ru|en|he|sr-(lat|cyr))$/.test(lang) ? { lang } : {}) });
   return { code: `${caseId}.${part}` };
 }
 
@@ -52,5 +52,5 @@ export async function claimHandoff(repo: CaseRepository, secret: string, code: s
   const uses = (again?.events ?? []).filter((e) => e.eventType === 'handoff.used' && e.payload.hash === hash);
   if (uses.length !== 1) return null;
   const token = openToken(secret, String(issued.payload.sealed));
-  return token ? { caseId, token, lang: agg.case.lang } : null;
+  return token ? { caseId, token, lang: typeof issued.payload.lang === 'string' ? issued.payload.lang : agg.case.lang } : null;
 }
