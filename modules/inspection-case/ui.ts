@@ -364,7 +364,7 @@ function trText(s){
  var L=st.lang,c=TR.c[L]||(TR.c[L]={}),a=TR.asked[L]||(TR.asked[L]={}),sp=TR.split[L]||(TR.split[L]={});
  var whole=s.trim();if(c[whole]!==undefined)return s.replace(whole,c[whole]);
  function ask(k){if(!a[k]){a[k]=1;TR.q.push([L,k]);if(!TR.timer)TR.timer=setTimeout(trFlush,30);}}
- if(!sp[whole]){if(trNeed(whole))ask(whole);return s;} // the whole text first: best translation
+ if(!sp[whole]){if(trNeed(whole)){ask(whole);if(/: | · |; |\n/.test(whole))whole.split(/(: | · |; |\n)/).forEach(function(p){var k=p.trim();if(trNeed(p)&&c[k]===undefined)ask(k);});}return s;} // the whole text and its parts in one round
  // a composed text (label + value, list): its parts are translated one by one
  return s.split(/(: | · |; |\n)/).map(function(p){var k=p.trim();if(!trNeed(p))return p;if(c[k]!==undefined)return p.replace(k,c[k]);ask(k);return p;}).join('');
 }
@@ -373,7 +373,8 @@ async function trFlush(){
  var L=st.lang;TR.q=TR.q.filter(function(e){if(e[0]===L)return true;if(TR.asked[e[0]])delete TR.asked[e[0]][e[1]];return false;});
  var q=TR.q.splice(0,150).map(function(e){return e[1];}),c=TR.c[L]||(TR.c[L]={}),sp=TR.split[L]||(TR.split[L]={}),a=TR.asked[L]||(TR.asked[L]={});TR.busy=true;var ch=false;
  try{var r=await fetch('/api/report?action=translate&id='+encodeURIComponent(st.caseId)+'&lang='+L,{method:'POST',headers:caseHdr({'content-type':'application/json'}),body:JSON.stringify({texts:q})});
-  var j=r.ok?await r.json():null,skip={};((j&&j.skip)||[]).forEach(function(k){skip[k]=1;});
+  if(!r.ok){q.forEach(function(k){c[k]=k;});TR.busy=false;return;} // refused (no access, not configured): shown as it is, not asked again
+  var j=await r.json(),skip={};((j&&j.skip)||[]).forEach(function(k){skip[k]=1;});
   q.forEach(function(k){var v=j&&j.t?j.t[k]:undefined;
    if(typeof v==='string'){c[k]=v;if(v!==k)ch=true;}
    else if(skip[k]){if(/: | · |; |\n/.test(k)&&!sp[k]){sp[k]=1;ch=true;}else c[k]=k;} // not a text of the case: shown as it is
