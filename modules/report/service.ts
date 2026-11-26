@@ -32,6 +32,13 @@ export interface ReportDeps {
 export class ReportService {
   constructor(private readonly deps: Omit<ReportDeps, 'apiToken' | 'auth'>) {}
 
+  /** The seller questions of a case (empty when the question store is not available). */
+  async questions(caseId: string): Promise<Awaited<ReturnType<QuestionRepository['list']>>> {
+    const qrepo = this.deps.questions();
+    if (!qrepo) return [];
+    try { return await qrepo.list(caseId); } catch { return []; }
+  }
+
   async snapshot(caseId: string, lang: ReportLang = 'en'): Promise<ReportSnapshot> {
     const cases = this.deps.cases();
     const aggregate = await cases.getCase(caseId);
@@ -113,7 +120,7 @@ export function createReportHandler(deps: ReportDeps) {
         const cases = deps.cases();
         const agg = await cases.getCase(id);
         if (!agg) return json(res, 404, { error: 'not found' });
-        const doc = buildSummaryDoc(agg, await cases.getOverview(id), lang, deps.now?.() ?? new Date());
+        const doc = buildSummaryDoc(agg, await cases.getOverview(id), lang, deps.now?.() ?? new Date(), await service.questions(id));
         const short = `report-${id.slice(0, 8)}`;
         if (format === 'pdf') return send(res, 200, 'application/pdf', await renderSummaryPdf(doc), { 'content-disposition': `attachment; filename="${short}.pdf"` });
         return send(res, 200, 'text/html; charset=utf-8', renderSummaryHtml(doc), {

@@ -120,11 +120,11 @@ const assessSystem = (lang: string, clarify: boolean) => [
   'it rests on (source_id + exact substring of that source), or an empty citations list. Seller questions are ready to read to the seller,',
   'most important first; risks and directions use normal engineering terms.',
   clarify ? 'The data includes "previous_talk" and a new material from the user (a talk with the agent or seller). In "cleared" say in 1-3 short items what became clearer and what is still open.' : 'Leave "cleared" empty.',
-  `Elements for risks and directions: ${ELEMENTS.join(', ')}.`,
+  `Elements for risks, questions and directions: ${ELEMENTS.join(', ')}.`,
   'Answer with ONE JSON object only:',
   '{"talk":{"summary":"...","liked":["..."],"issues":["..."],"cleared":["..."]},',
   ' "risks":[{"title":"...","why":"...","element":"...","citations":[{"source_id":"...","quote":"..."}]}],',
-  ' "seller_questions":[{"text":"...","why":"...","citations":[...]}],',
+  ' "seller_questions":[{"text":"...","why":"...","element":"...","citations":[...]}],',
   ' "directions":[{"title":"...","why":"...","element":"...","citations":[...]}]}',
   'talk = what the engineer SAYS to the buyer, short and lively, like a friend who knows buildings: "you" (informal), plain words, no jargon,',
   'no source names, no ids, no quotes from the sources (say it in your own words; never copy Serbian or English words into another language).',
@@ -356,7 +356,7 @@ export function validateAIOutput(raw: unknown, sources: IntakeSourceInput[]): { 
   };
   const items = (k: string, key: 'title' | 'text') => list(k).slice(0, MAX_ITEMS)
     .map((x) => finding((x && typeof x === 'object' ? x : {}) as Record<string, unknown>, key)).filter((f): f is AIFinding => !!f);
-  const questions: AIQuestion[] = items('seller_questions', 'text').map((f) => ({ text: f.title, why: f.why, status: f.status, citations: f.citations }));
+  const questions: AIQuestion[] = items('seller_questions', 'text').map((f) => ({ text: f.title, why: f.why, status: f.status, citations: f.citations, element: f.element }));
   // K-021 object card: stated items only, each kept only with a quote found in its source.
   const co = (o.card && typeof o.card === 'object' ? o.card : {}) as Record<string, unknown>;
   const stated = (v: unknown, withSystem = false): CardItem[] => (Array.isArray(v) ? v : []).slice(0, MAX_ITEMS).flatMap((x) => {

@@ -61,7 +61,7 @@ async function start() {
     await until(() => d.querySelectorAll('.el').length > 0, 'elements');
     return { dom, d, win, until, btn, type, storage: () => win.localStorage.getItem('yle.v1') as string };
   };
-  return { ...w, repo, server, open, control, sessionId, item2 };
+  return { ...w, repo, server, open, control, sessionId, item2, aggregate };
 }
 const goQuestions = async (p: Awaited<ReturnType<Awaited<ReturnType<typeof start>>['open']>>) => {
   (p.d.querySelector('[data-nav=questions]') as HTMLElement).click();
@@ -224,5 +224,29 @@ test('errors: questions API down does not break the inspection; stale edit refre
     assert.equal(p.d.querySelector('.qtext')!.textContent, 'Изменено кем-то ещё', 'list refreshed from the server');
     assert.equal((await w.repo.list(w.caseId))[0].answers.length, 0, 'stale answer was not stored');
     p.win.close();
+  } finally { w.server.close(); }
+});
+
+// K-027: the page derives the state of a question from the visit (same rules as modules/inspection-case/question-state.ts).
+test('page: a question linked to an inspection item follows it: open -> partial (note only) -> checked by the buyer; a seller answer stays separate', async () => {
+  const w = await start();
+  try {
+    await w.repo.create(w.caseId, { text: 'Когда меняли кровлю?', itemId: w.itemId, priority: 'normal', lang: 'ru' });
+    const tag = (p: Awaited<ReturnType<typeof w.open>>) => p.d.querySelector('.card [data-qstate]');
+    const look = async (status: string, comment: string) => {
+      const row = w.aggregate.checklist.find((c: { id: string }) => c.id === w.itemId) as { status: string; comment: string };
+      row.status = status; row.comment = comment;
+      const p = await w.open();
+      await goQuestions(p);
+      await p.until(() => !!tag(p), 'question card');
+      const out = { kind: tag(p)!.getAttribute('data-qstate'), text: tag(p)!.textContent ?? '', obs: p.d.querySelector('[data-q=observations]')?.textContent ?? '' };
+      p.win.close();
+      return out;
+    };
+    assert.equal((await look('not_checked', '')).kind, 'open');
+    const note = await look('not_checked', 'черепица новая');
+    assert.equal(note.kind, 'partial', 'a note alone is not a complete answer'); assert.match(note.obs, /черепица новая/);
+    const seen = await look('attention', 'смещение плитки у конька');
+    assert.equal(seen.kind, 'observed'); assert.match(seen.text, /Проверено вами при осмотре/); assert.match(seen.obs, /смещение плитки у конька/); assert.match(seen.obs, /не ответ продавца/);
   } finally { w.server.close(); }
 });

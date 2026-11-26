@@ -100,7 +100,7 @@ export interface FocusArea {
  * was found in the cited source; `unconfirmed` = the AI gave no valid quote.
  */
 export interface AIFinding { title: string; why: string; element: string | null; status: 'inferred' | 'unconfirmed'; citations: Citation[] }
-export interface AIQuestion { text: string; why: string; status: 'inferred' | 'unconfirmed'; citations: Citation[] }
+export interface AIQuestion { text: string; why: string; status: 'inferred' | 'unconfirmed'; citations: Citation[]; /** part of the building the question is about (K-027) */ element?: string | null }
 /** K-021 object card: what the materials state, each item with a quote found in its source. */
 export interface CardItem { text: string; citations: Citation[]; system?: string }
 export interface CardPrice { amount: number; currency: string | null; citations: Citation[] }
