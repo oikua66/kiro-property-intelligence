@@ -975,7 +975,7 @@ async function seedQuestions(){
  var qs=(st.overview&&st.overview.ai&&st.overview.ai.sellerQuestions)||[];
  var key='yle.seeded.'+st.caseId;try{if(localStorage.getItem(key))return;}catch(e){}
  if(!st.caseId)return;
- if(!qs.length){try{localStorage.setItem(key,'1');}catch(e){}syncSpecNeeds();return;}
+ if(!qs.length||(st.questions||[]).length){try{localStorage.setItem(key,'1');}catch(e){}syncSpecNeeds();return;} // the case already has its questions (another device): nothing twice
  st.qSeeding=true;
  try{
   var lang=(st.talk&&st.talk.lang)||srv(),made=[];
