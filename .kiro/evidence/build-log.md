@@ -303,3 +303,8 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Code 70ab311 (local-only until the owner pushes). Production release kiro-property-intelligence-8x2aofgys, Ready.
 - Owner-approved SVGs copied unchanged to public/characters (sha256 equal to the uploads). Shown in every specialist card header.
 - Targeted tests (property-intake ui, hebrew-rtl, first-screens) PASS; test:docs EXIT 0. Production visual check: demo house, 3 specialists while working and with data needed; phone 64 px, desktop 84 px, HE RTL (image on the right).
+
+## K-034 — demo inspection fill (2026-11-27)
+- Code 02cb6d1, 82dbe7e (local-only until the owner pushes). Production release kiro-property-intelligence-gex6dfk8e, Ready.
+- Existing fill (K-030, 42cee68) reused unchanged; button renamed and made the main action under the progress; result text follows the screen language.
+- Production, new demo objects: button under the progress; user entry kept (site-drainage ok + own note); 27 items, 8 photos, 5 seller answers filled; progress 1/28 -> 28/28; specialists 12,5 °C / 1005 W / 30,7 A; final report has the notes and results; label and result in RU/EN/SR Latin/SR Cyrillic/HE; real listing: no button.
