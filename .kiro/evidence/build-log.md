@@ -313,3 +313,7 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Cause: POST /api/materials?action=analyze answered 429 guest_limit (5 new guest cases per address per hour, DEFAULT_GUEST_LIMITS); the page then stayed on the empty own-materials form with the message at the bottom. The limit was used up by the K-030..K-034 Production checks from the same network as the owner.
 - Fix 7a42063 (local-only until the owner pushes), release kiro-property-intelligence-g0nlxccmm, Ready: a refused demo start keeps the home page with the reason; signed-in users start the demo directly. Limits unchanged.
 - Production, incognito, real clicks from the home page: own -> empty form; demo -> demo house card -> analysis -> inspection with «Fill in the demo inspection» -> 28 items, 8 photos, 5 answers. Before the window freed, the refused start reproduced the defect (429).
+
+## K-036 — guest per-address limit off for Kiroween (2026-11-27)
+- Owner decision. Code 1c2e603 (local-only until the owner pushes); release kiro-property-intelligence-2q1zbahsn, Ready. DEFAULT_GUEST_LIMITS.perClient = no limit; global 60/h, AI and per-case limits and all protections unchanged; GUEST_CASES_PER_CLIENT_PER_HOUR can set a limit again.
+- Production, incognito, real clicks from the home page: own -> empty form; six demo starts in a row from one address -> analyze 201 and the demo card each time (earlier the 6th was refused with 429).
