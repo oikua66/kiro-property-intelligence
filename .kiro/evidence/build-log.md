@@ -317,3 +317,10 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 ## K-036 — guest per-address limit off for Kiroween (2026-11-27)
 - Owner decision. Code 1c2e603 (local-only until the owner pushes); release kiro-property-intelligence-2q1zbahsn, Ready. DEFAULT_GUEST_LIMITS.perClient = no limit; global 60/h, AI and per-case limits and all protections unchanged; GUEST_CASES_PER_CLIENT_PER_HOUR can set a limit again.
 - Production, incognito, real clicks from the home page: own -> empty form; six demo starts in a row from one address -> analyze 201 and the demo card each time (earlier the 6th was refused with 429).
+
+## K-037 — final report and photo analysis (2026-11-27)
+- Code c9c342d, 7dc35c0, 4806654 (local-only until the owner pushes); release kiro-property-intelligence-hafjxmx1a, Ready.
+- Brand header with the Little Engineer, inspection summary tiles, specialist characters next to their conclusions (approved SVGs embedded unchanged, drawn as vectors in the PDF), compact gallery from stored photos (materials + inspection, JPEG/PNG, bounded), action plan in three groups from existing conclusions only, stale preliminary wording marked, empty sections left out, fact status (documents / listing-seller), demo note kept.
+- Free photo review prompt: engineering view, buyer note leads, seen / possible / check kept apart.
+- Professions only: wrong personal names («Моисей» and forms) replaced where stored generated texts are shown (screen, translations, report) without re-running agents; prompts tell the models; «Инженер по энергоэффективности». Original materials untouched.
+- npm test with PGLite EXIT 0 (offline). Production: new demo house 517258ea, fill, 3 specialists (12,5 °C, ~1005 W, 18,4 A), final PDF RU 5 pages / HE 4 pages / EN, all RU pages and HE pages viewed as images.
