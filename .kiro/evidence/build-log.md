@@ -308,3 +308,8 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Code 02cb6d1, 82dbe7e (local-only until the owner pushes). Production release kiro-property-intelligence-gex6dfk8e, Ready.
 - Existing fill (K-030, 42cee68) reused unchanged; button renamed and made the main action under the progress; result text follows the screen language.
 - Production, new demo objects: button under the progress; user entry kept (site-drainage ok + own note); 27 items, 8 photos, 5 seller answers filled; progress 1/28 -> 28/28; specialists 12,5 °C / 1005 W / 30,7 A; final report has the notes and results; label and result in RU/EN/SR Latin/SR Cyrillic/HE; real listing: no button.
+
+## K-035 — demo entry (2026-11-27)
+- Cause: POST /api/materials?action=analyze answered 429 guest_limit (5 new guest cases per address per hour, DEFAULT_GUEST_LIMITS); the page then stayed on the empty own-materials form with the message at the bottom. The limit was used up by the K-030..K-034 Production checks from the same network as the owner.
+- Fix 7a42063 (local-only until the owner pushes), release kiro-property-intelligence-g0nlxccmm, Ready: a refused demo start keeps the home page with the reason; signed-in users start the demo directly. Limits unchanged.
+- Production, incognito, real clicks from the home page: own -> empty form; demo -> demo house card -> analysis -> inspection with «Fill in the demo inspection» -> 28 items, 8 photos, 5 answers. Before the window freed, the refused start reproduced the defect (429).
