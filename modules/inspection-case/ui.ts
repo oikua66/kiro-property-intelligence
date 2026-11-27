@@ -1329,8 +1329,11 @@ function viewLanding(m){
 async function startDemo(){
  startSession();st.addTo=null;st.mMsg=null;
  st.mat=[{kind:'sample',sample:'demo',label:t('lnDemo')}]; // K-022: the demo house
- if(signedIn()){st.view='research';render();window.scrollTo(0,0);return;} // an account confirms the terms on the research screen
+ // K-035: the prepared materials need no confirmation (K-030), so a signed-in user starts the demo the same way.
+ // If the demo cannot start (e.g. the guest limit), the user stays on the home page with the reason, never on the
+ // empty form for own materials.
  st.view='research';await runAnalysis();
+ if(st.view==='research'){var msg=st.mMsg;st.mat=[];endSession();st.view='start';st.mMsg=msg;render();window.scrollTo(0,0);}
 }
 function cardPhotos(){return (st.mats||[]).filter(function(x){return x.kind==='image'&&x.status==='stored';});}
 async function loadPhotoUrls(){

@@ -108,6 +108,9 @@ test('A4.3: a guest over the limit gets a clear message; nothing is stored', asy
   (p.d.querySelector('[data-start=demo]') as HTMLElement).click();
   await p.until(() => /Too many new inspections/.test(p.d.getElementById('app')!.textContent!), 'limit message');
   assert.doesNotMatch(p.w.localStorage.getItem('yle.v1'), /"token":"[^"]/);
+  // K-035: the reason is shown on the home page, next to the two buttons; never the empty form for own materials
+  assert.ok(p.d.querySelector('[data-start=demo]') && p.d.querySelector('[data-start=own]'), 'still on the home page');
+  assert.equal(p.d.querySelector('[data-m=link-card]'), null, 'no own-materials form');
 });
 
 test('A4: a saved guest case can be continued from the welcome page', async () => {
