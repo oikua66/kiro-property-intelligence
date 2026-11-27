@@ -1,4 +1,5 @@
 import qrcode from 'qrcode-generator';
+import { demoEnabled } from '../demo/config';
 import { claimHandoff, issueHandoff, HANDOFF_TTL_MS } from './handoff';
 import { pollSpecialists, startSpecialists, submitSpecialistData, SpecialistInputError } from '../specialists';
 import type { EngineerTalk } from '../property-intake/types';
@@ -76,6 +77,7 @@ export function createCaseHandler(deps: CaseHandlerDeps) {
       if (!admin) return send(res, 503, { error: 'API is not configured' });
       const early = new URL(req.url ?? '/', 'https://local.invalid');
       if (early.searchParams.get('action') === 'demo') {
+        if (!demoEnabled()) return send(res, 403, { error: 'demo_off' }); // K-038
         // K-012b: public, token-free creation of a FICTIONAL demo case. Only the prepared fixtures are accepted.
         if ((req.method ?? 'GET') !== 'POST') return send(res, 405, { error: 'Method not allowed' });
         const policy = (deps.demo ?? (() => demoPolicy()))();

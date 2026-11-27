@@ -1,6 +1,8 @@
 import { ELEMENTS, ENGINEER_PHRASES } from './checklist-rules';
 import { SERBIAN_SCRIPT_JS } from './translation/serbian-script';
 import { TERMS_VERSION } from '../materials/terms';
+import { demoEnabled } from '../demo/config';
+import { DEMO_JS } from '../demo/ui';
 
 // Mobile-first guided inspection page. Presentation only: all data lives in Neon behind /api/case.
 // The page contains no secrets. The server token is typed by the user and kept in memory only;
@@ -823,13 +825,7 @@ async function doTranslate(q,aid,target){
 function buyerLang(){return st.lang==='sr'||st.lang==='en'||st.lang==='he'?st.lang:'ru';}
 function sellerLang(){return st.sellerLang||'sr';}
 function setSellerLang(v){st.sellerLang=v;st.autoTr={};try{localStorage.setItem('yle.sl.'+st.caseId,v);}catch(e){}}
-function isDemoCase(){return !!(st.overview&&st.overview.sources&&st.overview.sources.some(function(x){return /^sample-demo/.test(x.sourceId||x.id||'');}));}
-var DEMO_ANS={moisture:'Vlaga se javlja posle jakih kiša. Spoljna hidroizolacija podruma dugo nije obnavljana. Prinudne ventilacije podruma nema.',electric:'Napajanje je trofazno, glavni osigurač je 25 A po fazi. Instalacija je delimično zamenjena 2008. godine. Uzemljenje i FID sklopku niko nije proveravao.',heat:'Tavan je izolovan mineralnom vunom, oko 5 cm. Gasa potrošimo oko 2400 m3 godišnje. Prozori su PVC u prizemlju, a stari drveni na spratu.',other:'Kuća je 150 m2 sa dogradnjom na spratu; izvod iz katastra je stariji od dogradnje.'};
-function demoAnswer(q){var x=(q.text||'').toLowerCase()+' '+((q.translations||[]).map(function(y){return y.text;}).join(' ')).toLowerCase();
- if(/vlag|сыр|влаж|подвал|podrum|damp|basement|кров|krov|крыш|tavan|протеч|רטיב|מרתף/.test(x))return DEMO_ANS.moisture;
- if(/struj|электр|щит|elektr|panel|wiring|fuse|חשמל|осигур|проводк/.test(x))return DEMO_ANS.electric;
- if(/grej|отоплен|утепл|izolac|kotao|котёл|котел|gas|газ|heat|insulat|prozor|окн|window|חימום/.test(x))return DEMO_ANS.heat;
- return DEMO_ANS.other;}
+function isDemoCase(){return !!(D.demoMode&&st.overview&&st.overview.sources&&st.overview.sources.some(function(x){return /^sample-demo/.test(x.sourceId||x.id||'');}));}
 async function autoTr(q,aid,target){
  var key=q.id+':'+(aid||'q')+':'+target;st.autoTr=st.autoTr||{};if(st.autoTr[key])return;st.autoTr[key]=1;
  try{qReplace(await qApi('POST','?id='+q.id+'&action=translate',{to:target,answer_id:aid}));}catch(e){st.autoTrFail=true;}
@@ -1305,7 +1301,7 @@ function viewResearch(m){
   (st.draft.missing||[]).forEach(function(x){dc.append(el('div',{class:'ovrow',text:x.question}));});
   m.append(dc);
  }
- if(!st.addTo){var ex=el('details',{class:'card','data-m':'samples'},[el('summary',{text:t('mSamplesTitle')}),el('p',{class:'small',text:t('mSamplesNote')}),
+ if(!st.addTo&&D.demoMode){var ex=el('details',{class:'card','data-m':'samples'},[el('summary',{text:t('mSamplesTitle')}),el('p',{class:'small',text:t('mSamplesNote')}),
   el('button',{class:'link',type:'button','data-m':'sample-apartment',text:t('mSampleApt'),onclick:function(){addMat({kind:'sample',sample:'apartment',label:t('mSampleApt')});}}),
   el('button',{class:'link',type:'button','data-m':'sample-house',text:t('mSampleHouse'),onclick:function(){addMat({kind:'sample',sample:'house',label:t('mSampleHouse')});}})]);
   if((st.mat||[]).some(function(x){return x.kind==='sample';}))ex.setAttribute('open','');m.append(ex);}
@@ -1316,7 +1312,7 @@ function viewLanding(m){
  m.append(el('div',{class:'bubble','data-ln':'hello',text:t('lnHello')}));
  m.append(el('h1',{class:'ln-title',translate:'no',text:t('app')}));
  var acts=el('div',{class:'card ln-actions','data-ln':'actions'},[
-  el('button',{class:'primary',type:'button','data-start':'demo',text:t('lnDemo'),onclick:startDemo}),el('p',{class:'small',text:t('lnDemoNote')}),
+  D.demoMode?el('button',{class:'primary',type:'button','data-start':'demo',text:t('lnDemo'),onclick:startDemo}):null,D.demoMode?el('p',{class:'small',text:t('lnDemoNote')}):null,
   el('button',{class:'sec',type:'button','data-start':'own',text:t('lnOwn'),onclick:function(){startSession();st.addTo=null;st.mat=[];st.mMsg=null;st.view='research';render();window.scrollTo(0,0);}}),el('p',{class:'small',text:t('lnOwnNote')})]);
  if(!signedIn()&&st.caseId&&st.token)acts.append(el('button',{class:'link',type:'button','data-start':'resume',text:t('lnResume'),onclick:async function(){startSession();st.busy=true;render();try{await load();say('resume');st.view=st.talk||!(st.overview&&st.overview.identity)?'elements':'card';}catch(e){st.caseId=null;st.token=null;persist();st.view='start';}st.busy=false;render();}}));
  if(signedIn())acts.append(el('button',{class:'link',type:'button','data-start':'account',text:t('lnAccount'),onclick:function(){startSession();saveAccountLang();st.view='portfolio';loadPortfolio().then(render);}}));
@@ -1539,6 +1535,7 @@ function viewTalk(m){
  m.append(el('button',{class:'link back',type:'button','data-flow':'back-card',text:'‹ '+t('tkBack'),onclick:function(){st.view='card';st.flowMsg=null;render();window.scrollTo(0,0);}}));
  m.append(el('h2',{text:t('tkTitle')}));
  m.append(el('div',{class:'bubble','data-talk':'summary',text:k.summary}));
+ var dc=demoChoiceEl();if(dc)m.append(dc); // K-038: the one choice of the demo data, right after the first analysis
  function part(key,title,list){if(!list||!list.length)return;var c=el('div',{class:'card flat','data-talk':key},[el('h3',{text:title})]);var ul=el('ul',{class:'talk'});list.forEach(function(x){ul.append(el('li',{text:x}));});c.append(ul);m.append(c);}
  (st.specs||[]).forEach(function(x){m.append(specCard(x));});
  if(st.specs&&st.specs.length&&st.specs.every(function(x){return x.state==='failed';}))m.append(el('button',{class:'link',type:'button','data-flow':'spec-retry',text:t('spRetry'),onclick:async function(){
@@ -1637,108 +1634,14 @@ function analysisCard(o){
  return c;
 }
 
-// K-030: one button fills the inspection of the prepared FICTIONAL demo house. Only empty items are filled; the buyer's own
-// entries are never overwritten. Photos are the demo house's own photos, attached to the matching items. Seller answers come
-// from the prepared answers. The specialists get the example data and calculate for real (the server never repeats a done
-// calculation). Shown only for the prepared example (isDemoCase()).
-var DEMO_FILL=[
- ['site-drainage','attention',{ru:'После дождя у северной стены стоит лужа, отмостка с трещинами.',sr:'Posle kiše uz severni zid stoji bara, trotoar oko kuće je ispucao.',en:'After rain a puddle stands by the north wall; the paving around the house is cracked.',he:'אחרי גשם עומדת שלולית ליד הקיר הצפוני; המדרכה סביב הבית סדוקה.'}],
- ['site-plot','attention',{ru:'Куска забора справа нет, межевые знаки не нашли.',sr:'Deo ograde desno nedostaje, međne oznake nismo našli.',en:'A piece of the fence on the right is missing; no boundary markers found.',he:'חסר קטע גדר מימין; לא נמצאו סימוני גבול.'}],
- ['found-cracks','ok',{ru:'Видимых трещин в цоколе нет.',sr:'Vidljivih pukotina na sokli nema.',en:'No visible cracks in the plinth.',he:'אין סדקים נראים בבסיס הקיר.'}],
- ['found-damp','attention',{ru:'Белый налёт и сырые пятна внизу стен подвала.',sr:'Beli nalet i vlažne mrlje pri dnu zidova podruma.',en:'White deposits and damp patches at the bottom of the basement walls.',he:'משקעים לבנים וכתמי רטיבות בתחתית קירות המרתף.'},'sample-demo-photo-4'],
- ['walls-facade','attention',{ru:'Штукатурка отслаивается у входа и под окнами.',sr:'Malter se ljušti kod ulaza i ispod prozora.',en:'Plaster is peeling by the entrance and under the windows.',he:'הטיח מתקלף ליד הכניסה ומתחת לחלונות.'},'sample-demo-photo-2'],
- ['roof-cover','ok',{ru:'С земли черепица лежит ровно.',sr:'Sa zemlje crep izgleda ravno.',en:'From the ground the roof tiles look even.',he:'מהקרקע הרעפים נראים ישרים.'},'sample-demo-photo-1'],
- ['roof-drain','attention',{ru:'Водосточная труба на углу оторвана снизу.',sr:'Oluk na uglu je odvaljen pri dnu.',en:'The downpipe at the corner is detached at the bottom.',he:'מרזב הניקוז בפינה מנותק בחלקו התחתון.'}],
- ['attic','attention',{ru:'Утеплитель тонкий, около 5 см; на досках тёмные пятна от протечек.',sr:'Izolacija je tanka, oko 5 cm; na daskama tamne mrlje od curenja.',en:'The insulation is thin, about 5 cm; dark leak stains on the boards.',he:'הבידוד דק, כ־5 ס״מ; כתמים כהים מנזילות על הקרשים.'},'sample-demo-photo-3'],
- ['house-basement','attention',{ru:'Затхлый запах, на лестнице в подвал сырое пятно и открытые провода.',sr:'Ustajao miris, na stepeništu za podrum vlažna mrlja i goli kablovi.',en:'Musty smell; a damp patch and exposed wires on the basement stairs.',he:'ריח עבש; כתם רטיבות וחוטים חשופים במדרגות למרתף.'},'sample-demo-photo-5'],
- ['walls-cracks','ok',{ru:'Трещин в стенах не видно.',sr:'Pukotine u zidovima se ne vide.',en:'No cracks seen in the walls.',he:'לא נראים סדקים בקירות.'}],
- ['win-doors','attention',{ru:'Внизу пластиковые окна в порядке; наверху старые деревянные, дует.',sr:'Dole su PVC prozori u redu; gore stari drveni, duva.',en:'Plastic windows downstairs are fine; the old wooden ones upstairs are draughty.',he:'החלונות מפלסטיק למטה תקינים; חלונות העץ הישנים למעלה מכניסים רוח.'},'sample-demo-photo-8'],
- ['stairs','ok',{ru:'Лестница крепкая, ступени не шатаются.',sr:'Stepenice su čvrste, stepenici se ne klimaju.',en:'The staircase is solid; the steps do not wobble.',he:'המדרגות יציבות; השלבים לא מתנדנדים.'}],
- ['slab','ok',{ru:'Прогибов перекрытия не заметно.',sr:'Ugibanja međuspratne konstrukcije se ne vide.',en:'No sagging of the floor slab noticed.',he:'לא נראית שקיעה של התקרה בין הקומות.'}],
- ['interior-moisture','attention',{ru:'В углу спальни наверху тёмное пятно на потолке.',sr:'U uglu spavaće sobe gore tamna mrlja na plafonu.',en:'A dark patch on the ceiling in the corner of the upstairs bedroom.',he:'כתם כהה בתקרה בפינת חדר השינה למעלה.'}],
- ['rooms-walk','ok',{ru:'Обошли все комнаты, ремонт свежий.',sr:'Obišli smo sve sobe, renoviranje je novo.',en:'Walked through all rooms; the decoration is recent.',he:'עברנו בכל החדרים; השיפוץ חדש.'}],
- ['heat-source','ok',{ru:'Газовый котёл Vaillant, бойлер рядом; со слов продавца котлу около 10 лет.',sr:'Gasni kotao Vaillant, bojler pored; po rečima prodavca kotao ima oko 10 godina.',en:'Vaillant gas boiler with a hot water cylinder; the seller says the boiler is about 10 years old.',he:'דוד גז Vaillant עם מיכל מים חמים; לפי המוכר הדוד בן כ־10 שנים.'},'sample-demo-photo-6'],
- ['heat-distribution','ok',{ru:'Радиаторы тёплые, подтёков нет.',sr:'Radijatori su topli, curenja nema.',en:'Radiators are warm; no leaks.',he:'הרדיאטורים חמים; אין נזילות.'}],
- ['heat-flue','not_applicable',{ru:'Дымоход котла посмотреть не удалось, нужен доступ на чердак к трубе.',sr:'Dimnjak kotla nije bilo moguće pogledati, potreban je pristup cevi na tavanu.',en:'Could not see the boiler flue; access to the pipe in the attic is needed.',he:'לא ניתן היה לראות את ארובת הדוד; צריך גישה לצינור בעליית הגג.'}],
- ['water-supply','ok',{ru:'Городской водопровод, напор хороший.',sr:'Gradski vodovod, pritisak je dobar.',en:'Mains water; good pressure.',he:'מים מהרשת העירונית; לחץ טוב.'}],
- ['water-leaks','ok',{ru:'Под раковинами сухо.',sr:'Ispod sudopera je suvo.',en:'Dry under the sinks.',he:'יבש מתחת לכיורים.'}],
- ['sewage-type','ok',{ru:'Септик на участке.',sr:'Septička jama na placu.',en:'A septic tank on the plot.',he:'בור ספיגה במגרש.'}],
- ['sewage-septic','attention',{ru:'Септик в 6 м от дома, когда чистили — продавец не помнит.',sr:'Septička jama je 6 m od kuće, prodavac se ne seća kada je čišćena.',en:'The septic tank is 6 m from the house; the seller does not remember when it was emptied.',he:'בור הספיגה במרחק 6 מ׳ מהבית; המוכר לא זוכר מתי רוקן.'}],
- ['sewage-use','ok',{ru:'Сливы уходят быстро, запаха нет.',sr:'Odvodi brzo odvode, mirisa nema.',en:'Drains empty quickly; no smell.',he:'הניקוזים מתרוקנים מהר; אין ריח.'}],
- ['elec-panel','attention',{ru:'Старый щит, автоматы без подписей, УЗО не видно.',sr:'Stara tabla, osigurači bez oznaka, FID sklopka se ne vidi.',en:'An old panel; breakers not labelled; no RCD visible.',he:'לוח ישן; המפסקים לא מסומנים; לא נראה מפסק פחת.'},'sample-demo-photo-7'],
- ['elec-sockets','ok',{ru:'Розетки целые, следов перегрева нет.',sr:'Utičnice su cele, tragova pregrevanja nema.',en:'Sockets intact; no signs of overheating.',he:'השקעים שלמים; אין סימני התחממות.'}],
- ['docs-area','attention',{ru:'В выписке 132 м², в объявлении 150 м²; пристройка около 18 м² не внесена.',sr:'U izvodu 132 m², u oglasu 150 m²; dogradnja od oko 18 m² nije upisana.',en:'The extract says 132 m², the listing 150 m²; an addition of about 18 m² is not registered.',he:'בנסח 132 מ״ר, במודעה 150 מ״ר; תוספת של כ־18 מ״ר לא רשומה.'}],
- ['docs-permits','attention',{ru:'Разрешения на пристройку продавец не показал.',sr:'Prodavac nije pokazao dozvolu za dogradnju.',en:'The seller did not show a permit for the addition.',he:'המוכר לא הציג היתר לתוספת.'}],
- ['docs-year','ok',{ru:'Год постройки 1989 совпадает с выпиской.',sr:'Godina izgradnje 1989 odgovara izvodu.',en:'Year built 1989 matches the extract.',he:'שנת הבנייה 1989 תואמת לנסח.'}]
-];
-var FILL_T={
- ru:{fillBtn:'Заполнить демонстрационный осмотр',fillNote:'Вымышленные данные примера, не настоящий осмотр.',fillSkip:'Уже заполненные вами пункты останутся как есть: {n}. Продолжить?',fillRun:'Заполняю осмотр примера…',fillPhotos:'Прикрепляю фото…',fillAns:'Записываю ответы продавца…',fillSpec:'Передаю данные специалистам, они считают…',fillDone:'Готово: заполнено пунктов {n}, фото {p}, ответов продавца {a}. Специалисты считают. Можно открыть отчёт.',fillToReport:'Открыть отчёт',fillTag:'(вымышленные данные примера)'},
- sr:{fillBtn:'Popuni demonstracioni pregled',fillNote:'Izmišljeni podaci primera, nije pravi pregled.',fillSkip:'Stavke koje ste već popunili ostaju kako jesu: {n}. Nastaviti?',fillRun:'Popunjavam pregled primera…',fillPhotos:'Prilažem slike…',fillAns:'Upisujem odgovore prodavca…',fillSpec:'Šaljem podatke stručnjacima, računaju…',fillDone:'Gotovo: popunjeno stavki {n}, slika {p}, odgovora prodavca {a}. Stručnjaci računaju. Možete da otvorite izveštaj.',fillToReport:'Otvori izveštaj',fillTag:'(izmišljeni podaci primera)'},
- en:{fillBtn:'Fill in the demo inspection',fillNote:'Fictional example data, not a real inspection.',fillSkip:'Items you have already filled stay as they are: {n}. Continue?',fillRun:'Filling in the example inspection…',fillPhotos:'Attaching photos…',fillAns:'Recording the seller’s answers…',fillSpec:'Passing the data to the specialists; they are calculating…',fillDone:'Done: {n} items, {p} photos and {a} seller answers filled in. The specialists are calculating. You can open the report.',fillToReport:'Open the report',fillTag:'(fictional example data)'},
- he:{fillBtn:"למלא את בדיקת ההדגמה",fillNote:"נתוני דוגמה בדויים, לא בדיקה אמיתית.",fillSkip:"פריטים שכבר מילאת יישארו כמו שהם: {n}. להמשיך?",fillRun:"ממלא את בדיקת הדוגמה…",fillPhotos:"מצרף תמונות…",fillAns:"רושם את תשובות המוכר…",fillSpec:"מעביר נתונים למומחים; הם מחשבים…",fillDone:"מוכן: מולאו {n} פריטים, {p} תמונות ו־{a} תשובות מוכר. המומחים מחשבים. אפשר לפתוח את הדוח.",fillToReport:"לפתוח את הדוח",fillTag:"(נתוני דוגמה בדויים)"}
-};
-for(var fl in FILL_T)for(var fk in FILL_T[fl])TC[fl][fk]=FILL_T[fl][fk];
-st.fill={busy:false,msg:null,done:null};
-async function fillDemo(){
- if(st.fill.busy)return;
- var all=items(),byCode={};all.forEach(function(i){byCode[i.code]=i;});
- var touched=all.filter(function(i){return i.status!=='not_checked'||(i.comment||'').trim();}).length;
- if(touched&&!confirm(t('fillSkip').replace('{n}',touched)))return;
- st.fill={busy:true,msg:t('fillRun'),done:null};render();
- var n=0,ph=0,an=0,tag=' '+t('fillTag');
- // 1. statuses and notes, empty items only
- for(var k=0;k<DEMO_FILL.length;k++){
-  var row=DEMO_FILL[k],it=byCode[row[0]];
-  if(!it||it.status!=='not_checked'||(it.comment||'').trim())continue;
-  try{var u=await api('PATCH','?action=item&item_id='+it.id,{status:row[1],comment:(row[2][st.lang]||row[2].en)+tag});it.status=u.status;it.comment=u.comment;n++;}catch(e){}
- }
- // 2. the demo house's own photos on the matching items (an item that already has a photo gets none)
- st.fill.msg=t('fillPhotos');render();
- try{await loadMats();}catch(e){}
- for(var j=0;j<DEMO_FILL.length;j++){
-  var r2=DEMO_FILL[j],it2=byCode[r2[0]];
-  if(!r2[3]||!it2||hasMaterials(it2))continue;
-  var mat=(st.mats||[]).filter(function(x){return x.sourceId===r2[3];})[0];if(!mat)continue;
-  try{
-   var g=await fetch('/api/materials?case_id='+encodeURIComponent(st.caseId)+'&action=original&material_id='+encodeURIComponent(mat.id),{headers:caseHdr()});if(!g.ok)continue;
-   var blob=await g.blob();
-   var up=await fetch('/api/evidence?item_id='+encodeURIComponent(it2.id),{method:'POST',headers:{'x-case-token':st.token||'','content-type':'image/jpeg','x-captured-at':new Date().toISOString()},body:blob});
-   var ej=null;try{ej=await up.json();}catch(e){}
-   if(up.ok&&ej){st.data.evidence=(st.data.evidence||[]).concat([ej]);blobUrls[ej.id]=URL.createObjectURL(blob);ph++;}
-  }catch(e){}
- }
- // 3. the prepared seller answers for questions that have none
- st.fill.msg=t('fillAns');render();
- try{if(!st.questions)await loadQuestions();if(st.questions&&!st.questions.length)await seedQuestions();}catch(e){}
- var qs=(st.questions||[]).slice();
- for(var q=0;q<qs.length;q++){
-  var qq=qs[q];if((qq.answers&&qq.answers.length)||qq.status==='no_answer')continue;
-  try{var v=await qApi('POST','?id='+qq.id+'&action=answer',{text:demoAnswer(qq),lang:'sr',source:'typed',expected_version:qq.version});qReplace(v);an++;}catch(e){}
- }
- try{autoTranslateAll();}catch(e){}
- // 4. the specialists: the example data; a calculation already done on the same data is not repeated (server)
- st.fill.msg=t('fillSpec');render();
- try{
-  var sr=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists&lang='+st.lang,{headers:caseHdr()});var sj=sr.ok?await sr.json():null;
-  var known=(sj&&sj.specialists)||[];
-  if(!known.length){var s0=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists&lang='+st.lang,{method:'POST',headers:caseHdr()});var s0j=s0.ok?await s0.json():null;known=(s0j&&s0j.specialists)||[];}
-  for(var x=0;x<known.length;x++){
-   var sp=known[x];if(sp.view&&sp.view.keyResult)continue;
-   await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists&lang='+st.lang,{method:'POST',headers:caseHdr({'content-type':'application/json'}),body:JSON.stringify({specialist:sp.specialist,use_example:true})});
-  }
- }catch(e){}
- try{await load();}catch(e){}
- st.fill={busy:false,msg:null,done:{n:n,p:ph,a:an}};render(); // counts only: the text follows the screen language
-}
-function fillBox(){
- if(!isDemoCase())return null;
- var b=el('div',{class:'card flat','data-fill':'box'});
- if(st.fill.busy){b.append(el('div',{class:'saved',role:'status','data-fill':'busy',text:st.fill.msg||'…'}));return b;}
- if(st.fill.done){b.append(el('div',{class:'saved',role:'status','data-fill':'done',text:t('fillDone').replace('{n}',st.fill.done.n).replace('{p}',st.fill.done.p).replace('{a}',st.fill.done.a)}),el('button',{class:'primary',type:'button','data-fill':'report',text:t('fillToReport'),onclick:function(){st.view='report';render();window.scrollTo(0,0);}}));return b;}
- b.append(el('button',{class:'primary',type:'button','data-fill':'run',text:t('fillBtn'),onclick:fillDemo}),el('p',{class:'small muted',text:t('fillNote')})); // K-034: the main action of the demo inspection, right under the progress
- return b;
-}
-
+// K-038: the demo mode is an add-on (modules/demo/ui.ts), inserted below only when DEMO_MODE_ENABLED is on. These stubs keep
+// the product working without it: no demo buttons, no prepared data, no automatic filling.
+function demoAnswer(){return '';}
+function fillBox(){return null;}
+function demoChoiceEl(){return null;}
+function demoStep(){}
+function demoData(){return false;}
+/*@@DEMO_JS@@*/
 // K-032: two devices, one property. When the tab comes back (or every 15 s while it is visible), the page reads the property
 // again and shows what the other device saved: photos, notes, statuses, answers. It never replaces what is being typed or
 // uploaded here: while a field has focus, a photo is waiting or a save is running, the refresh waits for the next turn.
@@ -2020,6 +1923,7 @@ function render(){
  if(st.lang==='sr'&&st.uiScript==='cyr')cyrUi(root);
  if(st.lastView!==null&&st.lastView!==st.view){var h=m.querySelector('h1,h2');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true});}catch(e){}}}
  st.lastView=st.view;
+ demoStep(st.view); // K-038: the demo add-on gives each step its prepared data (no-op without it)
 }
 // K-028: ?h=<code> on the phone: exchange the one-time code for the access of the same case; no new case, no new analysis.
 async function claimHandoff(){
@@ -2056,8 +1960,10 @@ export function accountsUi(env: NodeJS.ProcessEnv = process.env): boolean {
   return (env.ACCOUNTS_UI ?? '').trim().toLowerCase() === 'on';
 }
 
-export function renderInspectionPage(opts: { fictionalOnly?: boolean; accountsUi?: boolean } = {}): string {
+export function renderInspectionPage(opts: { fictionalOnly?: boolean; accountsUi?: boolean; demoMode?: boolean } = {}): string {
+  const demoMode = opts.demoMode ?? demoEnabled(); // K-038: one server switch
   const boot = safeJson({
+    demoMode,
     fictionalOnly: false, // K-029: the jury «fictional only» mode is off for good
     accountsUi: !!opts.accountsUi,
     termsVersion: TERMS_VERSION,
@@ -2069,6 +1975,6 @@ export function renderInspectionPage(opts: { fictionalOnly?: boolean; accountsUi
     '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
     '<meta name="robots" content="noindex"><title>Your Little Engineer</title><style>' + CSS + '</style></head><body>' +
-    '<div id="app"></div><script type="application/json" id="boot">' + boot + '</script><script>' + SERBIAN_SCRIPT_JS + UI_JS + '</script></body></html>'
+    '<div id="app"></div><script type="application/json" id="boot">' + boot + '</script><script>' + SERBIAN_SCRIPT_JS + UI_JS.replace('/*@@DEMO_JS@@*/', () => (demoMode ? DEMO_JS : '')) + '</script></body></html>'
   );
 }

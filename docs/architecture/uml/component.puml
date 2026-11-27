@@ -43,6 +43,7 @@ package "Domain modules (TypeScript, no Kiro runtime)" {
   component "Property Intake\nmodules/property-intake\nIntakeService, PropertyTypeClassifier,\nminimizeForAI (mask), PDF text layer (no OCR)" as Intake <<implemented>>
   component "Materials\nmodules/materials\nprepare -> protect by class (mask-v0.2, ai_allowed) -> analyse -> case/portfolio,\nprotected copy in storage, AI budget gate" as Materials <<migration_pending>>
   component "Specialists\nmodules/specialists\nselect, signed call to Kiro Runtime (separate service), poll, store findings as case events" as Specialists <<migration_pending>>
+  component "Demo add-on (K-038)\nmodules/demo\nDEMO_MODE_ENABLED switch, prepared demo data,\nstep-by-step filling via the normal APIs" as Demo <<implemented>>
   component "Accounts and portfolios\nmodules/account\nNeonAuthOtpProvider, NeonAccountRepository,\nresolvePrincipal, canAccessCase, targetPortfolio" as Account <<migration_pending>>
   interface "AuthProvider" as IAuth
   component "Report\nmodules/report\nReportService, snapshot, HTML, PDF" as Report <<implemented>>
@@ -142,4 +143,5 @@ legend right
   partial = works without a provider; provider part needs config.
   planned / roadmap = no code yet. Dashed arrows = intended links.
 endlegend
+UI ..> Demo : inserted only when on
 @enduml

@@ -6,6 +6,7 @@ import { createHash, createHmac } from 'node:crypto';
 import type { CaseEvent, CaseRepository } from '../inspection-case/types';
 import type { EngineerTalk, FreeOverview } from '../property-intake/types';
 import { professionalNamesDeep } from './names';
+import { demoEnabled } from '../demo/config';
 import { describeInputs, exampleValues, fieldsFor, purposeFor, normalizeValues, type SpecialistKey, type Values } from './inputs';
 
 export type { SpecialistKey } from './inputs';
@@ -93,7 +94,7 @@ const jobsOf = (ev: CaseEvent[]): JobRef[] => {
   return out;
 };
 const pl = (e: CaseEvent): Record<string, unknown> => e.payload as Record<string, unknown>;
-const latestData = (ev: CaseEvent[], k: SpecialistKey): { values: Values; source: 'example' | 'buyer'; hash: string } | null => {
+export const latestData = (ev: CaseEvent[], k: SpecialistKey): { values: Values; source: 'example' | 'buyer'; hash: string } | null => {
   const e = [...ev].reverse().find((x) => x.eventType === 'specialist.data' && pl(x).specialist === k);
   return e ? { values: pl(e).values as Values, source: pl(e).source as 'example' | 'buyer', hash: String(pl(e).hash) } : null;
 };
@@ -153,7 +154,7 @@ export async function submitSpecialistData(
   const agg = await cases.getCase(caseId); const ov = await cases.getOverview(caseId);
   if (!agg || !ov) throw new SpecialistInputError('Case not found');
   const lg = lang ?? agg.case.lang; // K-030: a new run answers in the screen language
-  if (input.useExample && !isDemoCase(ov)) throw new SpecialistInputError('Example data is only for the prepared example');
+  if (input.useExample && (!demoEnabled() || !isDemoCase(ov))) throw new SpecialistInputError('Example data is only for the prepared example');
   let values: Values;
   try { values = input.useExample ? exampleValues(key, agg.case.lang) : normalizeValues(key, input.values); } catch (e) { throw new SpecialistInputError((e as Error).message); }
   const source = input.useExample ? 'example' : 'buyer';
@@ -207,7 +208,7 @@ async function pollSpecialistsRaw(cases: CaseRepository, caseId: string, rt: Run
   const all = jobsOf(ev);
   if (!all.length) return [];
   const ov = await cases.getOverview(caseId);
-  const demo = isDemoCase(ov);
+  const demo = demoEnabled() && isDemoCase(ov); // K-038
   const out: SpecialistStatus[] = [];
   for (const k of ORDER) {
     const j = [...all].reverse().find((x) => x.specialist === k);

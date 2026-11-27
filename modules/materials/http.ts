@@ -17,6 +17,7 @@ import type { OpenAIAnalysisProvider } from '../property-intake/openai';
 import type { CaseEvent } from '../inspection-case/types';
 import type { MaterialStore } from './neon';
 import { TERMS_VERSION } from './terms';
+import { demoEnabled } from '../demo/config';
 import { fetchListing, linkRateOk, type ListingResult } from './fetch-listing';
 import { startSpecialists } from '../specialists';
 import { analyze, prepareMaterials, protectSources, sourcesFromOverview, withAnalysis, type AIGate, type PreparedMaterial } from './pipeline';
@@ -202,6 +203,8 @@ export function createMaterialsHandler(deps: MaterialsHandlerDeps) {
       const body = await readJson(req);
       const lang = parseLang(body.lang);
       const shown = parseDisplayLang(body.display_lang); // K-018: display copy only
+      // K-038: prepared samples (the demo house and the examples) exist only while the demo mode is on
+      if (!demoEnabled() && Array.isArray(body.materials) && (body.materials as Array<Record<string, unknown> | null>).some((m) => !!m && m.kind === 'sample')) return send(res, 403, { error: 'demo_off' });
       const prepared = prepareMaterials(body.materials ?? []);
       // v0.3 rev2 06 §4a (R5): one confirmation for every material, whatever its source: the user may provide it and
       // accepts the processing terms (version recorded). Until O6/O7 are closed (06 §9) the same confirmation also
