@@ -1969,7 +1969,10 @@ function cyrUi(root){
 // First run only: character + one sentence + Skip intro (focused); auto-dismiss after 1.6 s; static under reduced motion.
 function endSplash(){if(!st.splash)return;st.splash=false;try{localStorage.setItem('yle.splash','1');}catch(e){}var o=document.querySelector('.splash');if(o)o.remove();}
 function splashEl(){var o=el('div',{class:'splash',role:'dialog','aria-modal':'true','aria-label':t('app')},[charEl('greet',t('app')),el('p',{class:'splash-t',translate:'no',text:t('app')}),el('p',{class:'hand',text:t('splashSay')})]);
- var b=el('button',{class:'sec',type:'button','data-splash':'skip',text:t('skipIntro'),onclick:endSplash});o.append(b);setTimeout(function(){try{b.focus();}catch(e){}},0);setTimeout(endSplash,1600);return o;}
+ var b=el('button',{class:'sec',type:'button','data-splash':'skip',text:t('skipIntro'),onclick:endSplash});o.append(b);setTimeout(function(){try{b.focus();}catch(e){}},0);
+ // K-042: 5 seconds, counted from the moment the character and the text are on screen (two frames after insertion); once
+ if(!st.splashTimer)st.splashTimer=1,requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(endSplash,5000);});});
+ return o;}
 // K-039: where the buyer is (6 steps) and the browser's Back / Forward between the steps; nothing is lost on the way
 var STEP_OF={card:1,talk:2,clarify:2,prep:3,elements:4,element:4,questions:4,free:4,specs:5,report:6};
 function stepBar(){var n=STEP_OF[st.view];if(!n)return null;

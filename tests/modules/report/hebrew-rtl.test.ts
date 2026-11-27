@@ -142,6 +142,6 @@ test('page: Field Notebook HANDOFF items fixed in the K-018 rework', () => {
   assert.match(html, /'data-ln':'langs',role:'radiogroup','aria-label':t\('lnLang2'\)/, 'K-031: header language group');
   assert.doesNotMatch(html, /'data-lang':l/, 'no language switch in the header');
   assert.match(html, /h\.setAttribute\('tabindex','-1'\)/, 'focus moves to the heading on route change');
-  assert.match(html, /setTimeout\(endSplash,1600\)/, 'first-run splash, auto-dismiss ≤ 1.6 s');
+  assert.match(html, /setTimeout\(endSplash,5000\)/, 'K-042: first-run splash, 5 s after it is shown');
   assert.match(html, /'data-splash':'skip'/, 'Skip intro');
 });
