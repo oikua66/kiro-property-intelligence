@@ -16,6 +16,7 @@ const DEMO_PROFILE = {
 const safeJson = (v: unknown): string => JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 
 const CSS = String.raw`
+.steps{display:flex;flex-wrap:wrap;gap:4px 10px;list-style:none;margin:0 0 10px;padding:0;font-size:12px;color:var(--muted,#5a5f68)}.steps li.on{color:var(--ink,#2b2f36);font-weight:700;text-decoration:underline}.steps li.done{color:var(--blue,#2f5f93)}
 .sphead{display:flex;gap:12px;align-items:center;margin:0 0 6px}.sphead h3{margin:0}.spchar{flex:0 0 auto;width:64px;height:72px;object-fit:contain}@media(min-width:1024px){.spchar{width:84px;height:95px}}
 [data-card-item] p.small{white-space:pre-line}
 .imp-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}.imp-ph{position:relative}.imp-ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block}.imp-x{position:absolute;top:4px;inset-inline-end:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:28px;padding:0;cursor:pointer}.imp-row{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}.imp-desc{flex:1;min-width:0}.imp-desc summary{cursor:pointer}.imp-desc summary b{display:block}.imp-desc summary span{display:block;font-weight:400}.imp-body{white-space:pre-wrap;max-height:240px;overflow:auto;font-size:13px;margin-top:6px}.imp-src a{word-break:break-all}
@@ -496,6 +497,7 @@ function viewPrep(m){
  m.append(el('button',{class:'link back',type:'button','data-flow':'prep-back',text:'‹ '+(st.talk?t('tkBackTalk'):t('tkBack')),onclick:function(){st.view=st.talk?'talk':'card';render();window.scrollTo(0,0);}}));
  m.append(el('h2',{text:t('prTitle')}));
  m.append(el('div',{class:'bubble',text:t('prSay')}));
+ m.append(prelimCard()); // K-039: step 3 = preliminary report and preparation
  if(!canCapture()){ // on a computer: a one-time link and a QR picture; on a phone the visit simply goes on here
   ensureHandoff();
   var h=st.handoff||{};
@@ -1489,6 +1491,8 @@ function specCard(x){
  if(x.state==='queued'||x.state==='running'){c.append(el('p',{class:'spwait',text:(x.dataSource?t('spCalc'):t('spWait')+' …')}));return c;}
  if(x.state==='failed'){c.append(el('p',{class:'small muted',text:t('spFailed')}));return c;}
  var v=x.view||{};
+ // K-039: with the demo data chosen, a specialist without a result is waiting for them: no empty form, no repeated question
+ if(!v.keyResult&&demoData()){c.append(el('p',{class:'small muted',text:t('spWhy')+': '+plainReason(trText(x.reason||''))}));c.append(el('div',{class:'saved',role:'status','data-spec-wait':x.specialist,text:t('spCalc')}));return c;}
  if(!v.keyResult){
   // K-032: no numbers yet — the engineer's view for now, the risks, what is missing and how to get it
   c.append(el('p',{class:'small muted',text:t('spWhy')+': '+plainReason(trText(x.reason||''))}));
@@ -1527,8 +1531,26 @@ function pollSpecs(){
  if(!pend||specTimer||specTries>80)return;
  specTimer=setTimeout(async function(){specTimer=null;specTries++;
   try{var r=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists&lang='+st.lang,{headers:caseHdr()});
-   if(r.ok){var j=await r.json();if(j&&j.specialists){st.specs=j.specialists;syncSpecNeeds();if(st.view==='talk')render();}}}catch(e){}
-  if(st.view==='talk')pollSpecs();},5000);
+   if(r.ok){var j=await r.json();if(j&&j.specialists){st.specs=j.specialists;syncSpecNeeds();if(st.view==='talk'||st.view==='specs')render();}}}catch(e){}
+  if(st.view==='talk'||st.view==='specs')pollSpecs();},5000);
+}
+(function(){var X={
+ ru:{stTitle:'Этапы',stS1:'Карточка',stS2:'Анализ',stS3:'Подготовка',stS4:'Осмотр',stS5:'Специалисты',stS6:'Итоговый отчёт',stCollect:'Что соберём для специалистов',stCollectNote:'Эти проверки уже в плане осмотра и в вопросах продавцу. Считать специалисты будут после осмотра.'},
+ sr:{stTitle:'Koraci',stS1:'Kartica',stS2:'Analiza',stS3:'Priprema',stS4:'Pregled',stS5:'Stručnjaci',stS6:'Završni izveštaj',stCollect:'Šta skupljamo za stručnjake',stCollectNote:'Ove provere su već u planu pregleda i u pitanjima prodavcu. Stručnjaci računaju posle pregleda.'},
+ en:{stTitle:'Steps',stS1:'Card',stS2:'Analysis',stS3:'Preparation',stS4:'Inspection',stS5:'Specialists',stS6:'Final report',stCollect:'What we will collect for the specialists',stCollectNote:'These checks are already in the inspection plan and the seller questions. The specialists calculate after the visit.'},
+ he:{stTitle:"שלבים",stS1:"כרטיס",stS2:"ניתוח",stS3:"הכנה",stS4:"בדיקה",stS5:"מומחים",stS6:"דוח סופי",stCollect:"מה נאסוף למומחים",stCollectNote:"הבדיקות האלה כבר בתוכנית הבדיקה ובשאלות למוכר. המומחים יחשבו אחרי הביקור."}
+};for(var l in X)for(var k in X[l])TC[l][k]=X[l][k];})();
+// K-039 step 5: the specialists' conclusions and calculations, after the data of the visit are collected
+function viewSpecs(m){
+ m.append(el('button',{class:'link back',type:'button','data-flow':'back-insp',text:'‹ '+t('stS4'),onclick:function(){go('elements');}}));
+ m.append(el('h2',{text:t('stS5')}));
+ if(!(st.specs||[]).length){if(!st.specLoadAt||Date.now()-st.specLoadAt>20000){st.specLoadAt=Date.now();loadSpecs().then(render);}m.append(el('p',{class:'small muted',text:t('spWait')+' …'}));}
+ (st.specs||[]).forEach(function(x){m.append(specCard(x));});
+ if(st.specs&&st.specs.length&&st.specs.every(function(x){return x.state==='failed';}))m.append(el('button',{class:'link',type:'button','data-flow':'spec-retry',text:t('spRetry'),onclick:async function(){
+  try{var r=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists&lang='+st.lang,{method:'POST',headers:caseHdr()});if(r.ok){var j=await r.json();st.specs=j.specialists||[];specTries=0;}}catch(e){}render();}}));
+ pollSpecs();
+ if((st.specs||[]).some(function(x){return x.state==='done';}))m.append(el('p',{class:'small muted',text:t('spNote')}));
+ m.append(el('button',{class:'primary',type:'button','data-flow':'to-report',text:t('stS6')+' ›',onclick:function(){go('report');}}));
 }
 function viewTalk(m){
  var k=st.talk;
@@ -1537,11 +1559,12 @@ function viewTalk(m){
  m.append(el('div',{class:'bubble','data-talk':'summary',text:k.summary}));
  var dc=demoChoiceEl();if(dc)m.append(dc); // K-038: the one choice of the demo data, right after the first analysis
  function part(key,title,list){if(!list||!list.length)return;var c=el('div',{class:'card flat','data-talk':key},[el('h3',{text:title})]);var ul=el('ul',{class:'talk'});list.forEach(function(x){ul.append(el('li',{text:x}));});c.append(ul);m.append(c);}
- (st.specs||[]).forEach(function(x){m.append(specCard(x));});
- if(st.specs&&st.specs.length&&st.specs.every(function(x){return x.state==='failed';}))m.append(el('button',{class:'link',type:'button','data-flow':'spec-retry',text:t('spRetry'),onclick:async function(){
-  try{var r=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists&lang='+st.lang,{method:'POST',headers:caseHdr()});if(r.ok){var j=await r.json();st.specs=j.specialists||[];specTries=0;}}catch(e){}render();}}));
+ // K-039: before the visit only what the specialists will need; their conclusions and calculations come after the visit
  pollSpecs();syncSpecNeeds();
- if((st.specs||[]).some(function(x){return x.state==='done';}))m.append(el('p',{class:'small muted',text:t('spNote')}));
+ if((st.specs||[]).length){var nc=el('div',{class:'card flat','data-talk':'collect'},[el('h3',{text:t('stCollect')})]);var nl=el('ul',{class:'talk'});
+  (st.specs||[]).forEach(function(x){var nm=t({energy:'spE',moisture:'spM',electrical:'spL'}[x.specialist]);var nd=(x.view&&x.view.needs||[]).slice(0,3);
+   nl.append(el('li',{},[el('b',{text:nm+': '}),document.createTextNode(nd.length?nd.map(function(n){return profNames(trText(n));}).join('; '):(x.state==='done'?'—':t('spWait')+' …'))]));});
+  nc.append(nl);nc.append(el('p',{class:'small muted',text:t('stCollectNote')}));m.append(nc);}
  if(k.clarified)part('cleared',t('tkCleared'),k.cleared);
  part('liked',t('tkLiked'),(k.liked||[]).slice(0,3));
  part('doubts',t('tkIssues'),((k.doubts&&k.doubts.length?k.doubts:k.unknown)||[]).slice(0,5));
@@ -1689,6 +1712,7 @@ function viewElements(m){
  m.append(el('div',{class:'bubble',text:bubbleText()}));
  m.append(progress());
  var fb=fillBox();if(fb)m.append(fb);
+ m.append(el('button',{class:'primary',type:'button','data-flow':'to-specs',text:t('stS5')+' ›',onclick:function(){go('specs');}}));
  if(st.talk)m.append(el('button',{class:'link back',type:'button','data-flow':'back-talk-insp',text:'‹ '+t('tkBackTalk'),onclick:function(){st.view='talk';render();window.scrollTo(0,0);}}));
  if(st.overview&&D.accountsUi)m.append(el('button',{class:'el',type:'button','data-nav':'overview',onclick:function(){st.view='overview';render();window.scrollTo(0,0);}},[el('span',{class:'dot done'}),el('b',{text:t('ovTitle')}),el('span',{class:'cnt',text:String((st.overview.focusAreas||[]).length)})]));
  var qn=st.questions?st.questions.length:0,qo=openCount();
@@ -1857,15 +1881,8 @@ function sayWrap(m){
 function viewReport(m){
  m.append(el('div',{class:'bubble',text:t('rpSay')}));
  var msg=function(kind){return st.rpMsg&&st.rpMsg.kind===kind?el('div',{class:'saved'+(st.rpMsg.err?' err':''),role:'status','data-report':kind+'-msg',text:t(st.rpMsg.key)}):null;};
- // preliminary: written once from the analysis, read on screen; updated only when asked (and only when the data changed)
- var pc=el('div',{class:'card','data-report':'prelim'},[el('h3',{text:t('rpPreTitle')}),el('p',{class:'small',text:t('rpPreNote')})]);
- if(hasDraft()){
-  pc.append(el('button',{class:'primary',type:'button','data-report':'prelim-open',text:t('rpPreOpen'),onclick:function(){getReport('html','prelim');}}));
-  pc.append(el('button',{class:'sec',type:'button','data-report':'ai-draft',style:'margin-top:8px;width:100%',text:t('rpPreUpd'),onclick:aiDraft}));
- }else pc.append(el('button',{class:'primary',type:'button','data-report':'ai-draft',text:t('rpPreMake'),onclick:aiDraft}));
- if(st.aiMsg)pc.append(el('div',{class:'saved'+(st.aiMsg.err?' err':''),role:'status','data-report':'ai-msg',text:t(st.aiMsg.key)}));
- var m1=msg('prelim');if(m1)pc.append(m1);
- m.append(pc);
+ m.append(el('button',{class:'link back',type:'button','data-flow':'back-specs',text:'‹ '+t('stS5'),onclick:function(){go('specs');}}));
+ m.append(prelimCard());
  // final: the results of the inspection, on screen and as PDF
  var fc=el('div',{class:'card','data-report':'final'},[el('h3',{text:t('rpFinTitle')}),el('p',{class:'small',text:t('rpFinNote')})]);
  fc.append(el('button',{class:'primary',type:'button','data-report':'final-open',text:t('rpFinOpen'),onclick:function(){getReport('html','final');}}),
@@ -1873,6 +1890,18 @@ function viewReport(m){
  var m2=msg('final');if(m2)fc.append(m2);
  m.append(fc);
  m.append(el('p',{class:'small',text:t('disc')}));
+}
+// the preliminary report: written once from the analysis, read on screen; updated only when asked (and only when the data changed)
+function prelimCard(){
+ var msg=function(kind){return st.rpMsg&&st.rpMsg.kind===kind?el('div',{class:'saved'+(st.rpMsg.err?' err':''),role:'status','data-report':kind+'-msg',text:t(st.rpMsg.key)}):null;};
+ var pc=el('div',{class:'card','data-report':'prelim'},[el('h3',{text:t('rpPreTitle')}),el('p',{class:'small',text:t('rpPreNote')})]);
+ if(hasDraft()){
+  pc.append(el('button',{class:'primary',type:'button','data-report':'prelim-open',text:t('rpPreOpen'),onclick:function(){getReport('html','prelim');}}));
+  pc.append(el('button',{class:'sec',type:'button','data-report':'ai-draft',style:'margin-top:8px;width:100%',text:t('rpPreUpd'),onclick:aiDraft}));
+ }else pc.append(el('button',{class:'primary',type:'button','data-report':'ai-draft',text:t('rpPreMake'),onclick:aiDraft}));
+ if(st.aiMsg)pc.append(el('div',{class:'saved'+(st.aiMsg.err?' err':''),role:'status','data-report':'ai-msg',text:t(st.aiMsg.key)}));
+ var m1=msg('prelim');if(m1)pc.append(m1);
+ return pc;
 }
 // Serbian UI in Cyrillic: transliterated at render (content stays Latin). Brands, acronyms, e-mails, links and blocks in
 // another language (lang attribute) are left as they are.
@@ -1888,12 +1917,24 @@ function cyrUi(root){
 function endSplash(){if(!st.splash)return;st.splash=false;try{localStorage.setItem('yle.splash','1');}catch(e){}var o=document.querySelector('.splash');if(o)o.remove();}
 function splashEl(){var o=el('div',{class:'splash',role:'dialog','aria-modal':'true','aria-label':t('app')},[charEl('greet',t('app')),el('p',{class:'splash-t',translate:'no',text:t('app')}),el('p',{class:'hand',text:t('splashSay')})]);
  var b=el('button',{class:'sec',type:'button','data-splash':'skip',text:t('skipIntro'),onclick:endSplash});o.append(b);setTimeout(function(){try{b.focus();}catch(e){}},0);setTimeout(endSplash,1600);return o;}
+// K-039: where the buyer is (6 steps) and the browser's Back / Forward between the steps; nothing is lost on the way
+var STEP_OF={card:1,talk:2,clarify:2,prep:3,elements:4,element:4,questions:4,free:4,specs:5,report:6};
+function stepBar(){var n=STEP_OF[st.view];if(!n)return null;
+ var o=el('ol',{class:'steps','data-step':String(n),'aria-label':t('stTitle')});
+ for(var i=1;i<=6;i++)o.append(el('li',{class:i===n?'on':(i<n?'done':''),'aria-current':i===n?'step':'false',text:i+'. '+t('stS'+i)}));
+ return o;}
+function go(v){st.view=v;st.flowMsg=null;render();window.scrollTo(0,0);}
+var navLast=null;
+function navSync(){if(!st.started||!st.data||!STEP_OF[st.view])return;var cur=st.view+(st.view==='element'?':'+st.element:'');if(navLast===cur)return;
+ try{if(navLast===null)history.replaceState({yle:cur},'');else history.pushState({yle:cur},'');}catch(e){}navLast=cur;}
+window.addEventListener('popstate',function(e){var v=e.state&&e.state.yle;if(!v||!st.data)return;var p=String(v).split(':');st.view=p[0];if(p[1])st.element=p[1];navLast=v;st.flowMsg=null;render();window.scrollTo(0,0);});
 function render(){
  var root=document.getElementById('app');root.textContent='';
  document.documentElement.lang=st.lang;document.documentElement.dir=rtl()?'rtl':'ltr';
  if(st.view==='show'&&st.data){root.append(showScreen());return;}
  root.append(header());
  var m=el('main',{});
+ if(st.started&&st.data&&!st.busy){var sb=stepBar();if(sb)m.append(sb);}
  if(st.busy&&st.busyKind==='ai')m.append(waitEl());
  else if(st.busy){m.append(el('div',{class:'say'},[charEl('thinking'),el('p',{class:'bubble',role:'status','data-m':'busy',text:st.busyText||'…'})]));}
  else if(!st.started)viewLanding(m); // K-020: open welcome page first, every new visit
@@ -1907,6 +1948,7 @@ function render(){
  else if(st.view==='free'&&st.data)viewFree(m);
  else if(st.view==='elements'&&st.data)viewElements(m);
  else if(st.view==='report'&&st.data)viewReport(m);
+ else if(st.view==='specs'&&st.data)viewSpecs(m);
  else if(st.view==='portfolio'&&signedIn())viewPortfolio(m);
  else if(st.view==='research')viewResearch(m);
  else if(st.view==='account'&&signedIn())viewAccount(m);
@@ -1923,6 +1965,7 @@ function render(){
  if(st.lang==='sr'&&st.uiScript==='cyr')cyrUi(root);
  if(st.lastView!==null&&st.lastView!==st.view){var h=m.querySelector('h1,h2');if(h){h.setAttribute('tabindex','-1');try{h.focus({preventScroll:true});}catch(e){}}}
  st.lastView=st.view;
+ navSync();
  demoStep(st.view); // K-038: the demo add-on gives each step its prepared data (no-op without it)
 }
 // K-028: ?h=<code> on the phone: exchange the one-time code for the access of the same case; no new case, no new analysis.

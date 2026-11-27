@@ -135,7 +135,7 @@ async function demoPhoto(mat,item){
 function demoStep(view){
  if(!demoData()||!st.caseId||!st.data||st.busy)return;
  var jobs=[];
- if(['talk','prep','elements','element','questions','free','report'].indexOf(view)>=0)jobs.push('spec');
+ if(view==='specs'||view==='report')jobs.push('spec'); // K-039: the calculations come after the data of the visit
  if(view==='questions')jobs.push('answers');
  if(view==='elements'||view==='element')jobs.push('items','answers');
  if(view==='free')jobs.push('free');
