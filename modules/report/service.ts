@@ -12,6 +12,9 @@ import { PdfLanguageError, renderReportPdf } from './pdf';
 import type { ReportLang, ReportSnapshot } from './types';
 import { draftInput, generateAIDraft } from './ai-draft';
 import { createHash } from 'node:crypto';
+import { latestFreeReview } from '../inspection-case/free-review';
+import { isDemoCase } from '../specialists';
+import type { PhotoIn } from './summary';
 import { sameOrigin } from '../inspection-case/demo';
 import type { OpenAIAnalysisProvider } from '../property-intake/openai';
 import { AIAnalysisUnavailableError } from '../property-intake/types';
@@ -28,6 +31,40 @@ export interface ReportDeps {
   auth?: () => AuthRuntime | null;
   /** K-018 function C: the OpenAI provider for the AI report draft; null = AI not configured here. */
   ai?: () => OpenAIAnalysisProvider | null;
+  /** K-037: the stored photos of the case materials (listing / seller), for the gallery of the final report; null = none. */
+  materialPhotos?: () => ((caseId: string) => Promise<Array<{ sourceId: string; bytes: Buffer; mime: string }>>) | null;
+}
+
+/** K-037: a compact gallery of stored photos: a few from the materials, the inspection photos with their notes. Only JPEG/PNG
+ *  (what the PDF can embed), no duplicates, bounded size; nothing is generated. */
+async function galleryPhotos(deps: ReportDeps, agg: Awaited<ReturnType<CaseRepository['getCase']>>, ov: Awaited<ReturnType<CaseRepository['getOverview']>>, lang: string): Promise<PhotoIn[]> {
+  if (!agg) return [];
+  const out: PhotoIn[] = []; const seen = new Set<string>(); let total = 0;
+  const ok = (b: Buffer, mime: string) => { if (!/^image\/(jpeg|png)$/.test(mime) || b.length > 1_500_000 || total + b.length > 4_000_000) return false;
+    const h = createHash('sha256').update(b).digest('hex'); if (seen.has(h)) return false; seen.add(h); total += b.length; return true; };
+  const captions = new Map(((ov?.ai?.card as { photos?: Array<{ sourceId: string; text: string }> } | undefined)?.photos ?? []).map((x) => [x.sourceId, x.text]));
+  const fr = latestFreeReview(agg.events);
+  const sessionId = agg.sessions.length ? agg.sessions[agg.sessions.length - 1].id : null;
+  const items = agg.checklist.filter((i) => i.sessionId === sessionId);
+  const read = deps.readPhoto();
+  if (read) {
+    const ev = agg.evidence.filter((e) => e.status === 'stored' && items.some((i) => i.id === e.itemId));
+    const rank = (itemId: string | null) => { const i = items.find((x) => x.id === itemId); if (!i) return 9; return (i.status === 'attention' ? 0 : 1) + ((i.comment ?? '').trim() ? 0 : 1); };
+    for (const e of ev.sort((a, b) => rank(a.itemId) - rank(b.itemId))) {
+      if (out.length >= 6) break;
+      try { const r = await read(e.id); if (!ok(r.bytes, r.contentType)) continue;
+        const i = items.find((x) => x.id === e.itemId); if (!i) continue;
+        const obs = fr?.observations.find((o) => o.itemId === i.id)?.observation;
+        out.push({ bytes: r.bytes, mime: r.contentType, caption: ((i.titleI18n as unknown as Record<string, string> | undefined)?.[lang]) || i.title, note: (i.comment ?? '').trim() || obs || undefined, from: 'visit' });
+      } catch { /* a photo that cannot be read is left out */ }
+    }
+  }
+  const mats = deps.materialPhotos?.() ?? null;
+  if (mats) {
+    try { for (const m of await mats(agg.case.id)) { if (out.length >= 9) break; if (!ok(m.bytes, m.mime)) continue; out.push({ bytes: m.bytes, mime: m.mime, caption: captions.get(m.sourceId) ?? '', from: 'materials' }); } }
+    catch { /* materials unavailable: inspection photos only */ }
+  }
+  return out.filter((x) => x.caption || x.note);
 }
 
 /** Inspection Case -> Report Snapshot. Read-only: it never changes observations, evidence or questions. */
@@ -146,10 +183,11 @@ export function createReportHandler(deps: ReportDeps) {
         const seen: string[] = [];
         const k = url.searchParams.get('kind'); const stage = k === 'prelim' || k === 'final' ? k : undefined; // K-031
         if (stage === 'prelim' && format === 'pdf') return json(res, 400, { error: 'the preliminary report is read on screen only' });
-        buildSummaryDoc(agg, ov, lang, when, qs, (x) => { seen.push(x, ...segments(x)); return x; }, stage);
+        const extra = { demo: isDemoCase(ov), photos: stage === 'final' ? await galleryPhotos(deps, agg, ov, lang) : [] };
+        buildSummaryDoc(agg, ov, lang, when, qs, (x) => { seen.push(x, ...segments(x)); return x; }, stage, extra);
         const ai = deps.ai?.() ?? null;
         const map = await translateCase(cases, ai ? (a, b, c) => ai.call(a, b, c) : null, id, lang as TrLang, seen, [qs, ov]);
-        const doc = buildSummaryDoc(agg, ov, lang, when, qs, (x) => { const k = x.trim(); return map[k] !== undefined ? x.replace(k, map[k]) : applyTr(x, map); }, stage);
+        const doc = buildSummaryDoc(agg, ov, lang, when, qs, (x) => { const k = x.trim(); return map[k] !== undefined ? x.replace(k, map[k]) : applyTr(x, map); }, stage, extra);
         const short = `report-${id.slice(0, 8)}`;
         if (format === 'pdf') return send(res, 200, 'application/pdf', await renderSummaryPdf(doc), { 'content-disposition': `attachment; filename="${short}.pdf"` });
         return send(res, 200, 'text/html; charset=utf-8', renderSummaryHtml(doc), {

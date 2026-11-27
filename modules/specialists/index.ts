@@ -5,6 +5,7 @@
 import { createHash, createHmac } from 'node:crypto';
 import type { CaseEvent, CaseRepository } from '../inspection-case/types';
 import type { EngineerTalk, FreeOverview } from '../property-intake/types';
+import { professionalNamesDeep } from './names';
 import { describeInputs, exampleValues, fieldsFor, purposeFor, normalizeValues, type SpecialistKey, type Values } from './inputs';
 
 export type { SpecialistKey } from './inputs';
@@ -196,6 +197,9 @@ export function toView(res: Record<string, unknown>, limit?: { label: string; va
 
 /** Current state of the specialists of a case; fetches finished results from the runtime and stores them once. */
 export async function pollSpecialists(cases: CaseRepository, caseId: string, rt: RuntimeConfig | null = runtimeFromEnv(), lang?: string): Promise<SpecialistStatus[]> {
+  return professionalNamesDeep(await pollSpecialistsRaw(cases, caseId, rt, lang)); // K-037: professions, never personal names
+}
+async function pollSpecialistsRaw(cases: CaseRepository, caseId: string, rt: RuntimeConfig | null, lang?: string): Promise<SpecialistStatus[]> {
   const agg = await cases.getCase(caseId);
   if (!agg) return [];
   const lg = lang ?? agg.case.lang; // K-030: field names and limits in the screen language
@@ -236,7 +240,8 @@ export async function pollSpecialists(cases: CaseRepository, caseId: string, rt:
 }
 
 /** Finished specialist conclusions of a case, read from the stored events only (no network). Used by the report. */
-export function storedSpecialists(ev: CaseEvent[], lang: string): SpecialistStatus[] {
+export function storedSpecialists(ev: CaseEvent[], lang: string): SpecialistStatus[] { return professionalNamesDeep(storedSpecialistsRaw(ev, lang)); }
+function storedSpecialistsRaw(ev: CaseEvent[], lang: string): SpecialistStatus[] {
   const all = jobsOf(ev);
   const out: SpecialistStatus[] = [];
   for (const k of ORDER) {
