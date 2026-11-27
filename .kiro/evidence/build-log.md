@@ -324,3 +324,9 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Free photo review prompt: engineering view, buyer note leads, seen / possible / check kept apart.
 - Professions only: wrong personal names («Моисей» and forms) replaced where stored generated texts are shown (screen, translations, report) without re-running agents; prompts tell the models; «Инженер по энергоэффективности». Original materials untouched.
 - npm test with PGLite EXIT 0 (offline). Production: new demo house 517258ea, fill, 3 specialists (12,5 °C, ~1005 W, 18,4 A), final PDF RU 5 pages / HE 4 pages / EN, all RU pages and HE pages viewed as images.
+
+## K-038 — full demo mode (2026-11-27)
+- Code 561238b, 8f9b487, 5467925, af4c9cb, 9ff4da2 (local-only until the owner pushes); release kiro-property-intelligence-fa9wndii1, Ready.
+- Isolated add-on modules/demo (config.ts switch DEMO_MODE_ENABLED: on when true or not set; false = off; ui.ts inserted into the page only when on). Server refuses prepared samples, the K-012b demo path and example specialist data when off. Production: switch not set = on (no environment change).
+- Production, real clicks (incognito): demo house -> analysis -> offer -> «Use the demo data» -> specialists with assumed data via Kiro agents + MCP (12.5 °C, about 1005 W, 30.7 A) -> free inspection 2 photos + engineering review -> inspection 28 items, 8 photos -> 11/11 answers -> preliminary report (demo note, input data with units) -> final PDF EN/RU/HE (input data, photos incl. free inspection, charts, summary, plan). «Inspect it myself»: no data given, 0 of 30 marked, 0 of 6 answered. Real listing f46eca28: 0 demo elements on 4 screens. Switch off: automated tests (page without demo code/buttons/samples; server 403 demo_off; own materials 201).
+- npm test with PGLite EXIT 0 (offline).
