@@ -1722,13 +1722,13 @@ async function fillDemo(){
   }
  }catch(e){}
  try{await load();}catch(e){}
- st.fill={busy:false,msg:null,done:t('fillDone').replace('{n}',n).replace('{p}',ph).replace('{a}',an)};render();
+ st.fill={busy:false,msg:null,done:{n:n,p:ph,a:an}};render(); // counts only: the text follows the screen language
 }
 function fillBox(){
  if(!isDemoCase())return null;
  var b=el('div',{class:'card flat','data-fill':'box'});
  if(st.fill.busy){b.append(el('div',{class:'saved',role:'status','data-fill':'busy',text:st.fill.msg||'…'}));return b;}
- if(st.fill.done){b.append(el('div',{class:'saved',role:'status','data-fill':'done',text:st.fill.done}),el('button',{class:'primary',type:'button','data-fill':'report',text:t('fillToReport'),onclick:function(){st.view='report';render();window.scrollTo(0,0);}}));return b;}
+ if(st.fill.done){b.append(el('div',{class:'saved',role:'status','data-fill':'done',text:t('fillDone').replace('{n}',st.fill.done.n).replace('{p}',st.fill.done.p).replace('{a}',st.fill.done.a)}),el('button',{class:'primary',type:'button','data-fill':'report',text:t('fillToReport'),onclick:function(){st.view='report';render();window.scrollTo(0,0);}}));return b;}
  b.append(el('button',{class:'primary',type:'button','data-fill':'run',text:t('fillBtn'),onclick:fillDemo}),el('p',{class:'small muted',text:t('fillNote')})); // K-034: the main action of the demo inspection, right under the progress
  return b;
 }
