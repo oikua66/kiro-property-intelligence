@@ -349,3 +349,7 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Code 2dceea8 (local-only until the owner pushes); release kiro-property-intelligence-136rthis4, Ready. npm test EXIT 0 (offline).
 - Home = product presentation from the expanded MASTER K-040 package; logo and «Home» open it; Continue keeps the case (it no longer drops the case on a load error); English on the first visit (browser in Russian); «Demo house» in 5 languages; one greeting.
 - Production, incognito: phone and desktop buttons above the fold, 5 steps, specialist team, logo/Home/reload -> presentation with Continue -> inspection; footer and info pages 10/10.
+
+## K-042 — intro timing (2026-11-27)
+- Code aecce94 (local-only until the owner pushes); release kiro-property-intelligence-osf822ecb, Ready. npm test EXIT 0.
+- Production, clean incognito, measured inside the page: on screen (painted) -> removed 5.00 s (twice); Skip shown and focused at once, closes it in 0.25 s; not shown again after Home or reload; English.
