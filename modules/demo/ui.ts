@@ -78,6 +78,8 @@ var DEMO_JOBS={
  spec:async function(){
   var sr=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists&lang='+st.lang,{headers:caseHdr()});var sj=sr.ok?await sr.json():null;var known=(sj&&sj.specialists)||[];
   if(!known.length)return; // the specialists are called by the analysis first
+  // a specialist still busy with the first analysis gets its data when it is done: the job is asked again later
+  if(known.some(function(sp){return (sp.state==='queued'||sp.state==='running')&&!sp.dataSource;}))setTimeout(function(){delete st.demoRun[st.caseId+':spec'];demoStep(st.view);},15000);
   var sent=0;for(var x=0;x<known.length;x++){var sp=known[x];if((sp.view&&sp.view.keyResult)||sp.dataSource||sp.state==='queued'||sp.state==='running')continue;
    st.fill={busy:true,msg:t('dmSpec'),done:null};render();
    var r=await fetch('/api/case?id='+encodeURIComponent(st.caseId)+'&action=specialists&lang='+st.lang,{method:'POST',headers:caseHdr({'content-type':'application/json'}),body:JSON.stringify({specialist:sp.specialist,use_example:true})});
