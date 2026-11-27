@@ -14,6 +14,7 @@ const DEMO_PROFILE = {
 const safeJson = (v: unknown): string => JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 
 const CSS = String.raw`
+.sphead{display:flex;gap:12px;align-items:center;margin:0 0 6px}.sphead h3{margin:0}.spchar{flex:0 0 auto;width:64px;height:72px;object-fit:contain}@media(min-width:1024px){.spchar{width:84px;height:95px}}
 [data-card-item] p.small{white-space:pre-line}
 .imp-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}.imp-ph{position:relative}.imp-ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block}.imp-x{position:absolute;top:4px;inset-inline-end:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:28px;padding:0;cursor:pointer}.imp-row{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}.imp-desc{flex:1;min-width:0}.imp-desc summary{cursor:pointer}.imp-desc summary b{display:block}.imp-desc summary span{display:block;font-weight:400}.imp-body{white-space:pre-wrap;max-height:240px;overflow:auto;font-size:13px;margin-top:6px}.imp-src a{word-break:break-all}
 /* Field Notebook v0.1 (approved design, docs/design/claude-v0.1) — tokens mirror tokens/tokens.json */
@@ -1480,7 +1481,9 @@ function specCard(x){
  var nm=t({energy:'spE',moisture:'spM',electrical:'spL'}[x.specialist]);
  var c=el('div',{class:'card flat','data-specialist':x.specialist,'data-state':x.state});
  var stKey=x.state==='failed'?'spStFail':((x.state==='queued'||x.state==='running')?'spStRun':((x.view&&x.view.keyResult)?'spStDone':'spStNeed'));
- c.append(el('h3',{},[document.createTextNode(nm+' '),el('span',{class:'tag'+(stKey==='spStDone'?'':' unknown'),'data-spec-state':stKey,text:t(stKey)})]));
+ // owner-approved specialist characters (public/characters, used unchanged); the main Little Engineer stays as it is
+ c.append(el('div',{class:'sphead'},[el('img',{class:'spchar',src:'/characters/little-engineer-'+x.specialist+'.svg',alt:'','aria-hidden':'true',width:'200',height:'226','data-spec-char':x.specialist}),
+  el('h3',{},[document.createTextNode(nm+' '),el('span',{class:'tag'+(stKey==='spStDone'?'':' unknown'),'data-spec-state':stKey,text:t(stKey)})])]));
  if(x.state==='queued'||x.state==='running'){c.append(el('p',{class:'spwait',text:(x.dataSource?t('spCalc'):t('spWait')+' …')}));return c;}
  if(x.state==='failed'){c.append(el('p',{class:'small muted',text:t('spFailed')}));return c;}
  var v=x.view||{};
