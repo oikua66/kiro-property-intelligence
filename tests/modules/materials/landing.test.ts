@@ -47,8 +47,10 @@ test('A1/A2: the site opens on the welcome page — greeting, what/who/how/resul
     const p = open({ lang });
     await p.until(() => !!p.d.querySelector('[data-ln=actions]'), lang);
     assert.match(p.d.querySelector('[data-ln=hello]')!.textContent!, hello[lang], lang + ': greeting');
-    assert.equal(p.d.querySelectorAll('[data-ln=about] h3').length, 1, lang + ': one question headline (owner text 2026-11-24)');
-    assert.ok(p.d.querySelector('[data-ln=about] .ln-motto')!.textContent!.length > 20, lang + ': motto');
+    assert.ok(p.d.querySelector('[data-ln=lead] b')!.textContent!.length > 15, lang + ': K-040 headline of the approved content, above the buttons');
+    assert.ok(p.d.querySelectorAll('[data-ln=about] li').length >= 3, lang + ': K-040 the three points');
+    assert.ok(p.d.querySelector('[data-pub=footer] [data-foot=terms]') && p.d.querySelector('[data-pub=footer] [data-foot=business]'), lang + ': K-040 footer links');
+    assert.ok(p.d.querySelector('[data-ln=motto]')!.textContent!.length > 20, lang + ': motto');
     assert.equal(p.d.querySelectorAll('input[type=email],[data-acct=signin]').length, 0, lang + ': no e-mail before getting to know the program');
     assert.ok(p.d.querySelector('main .say svg'), lang + ': the character next to the greeting');
     assert.match(p.d.querySelector('main .say svg')!.outerHTML, /M74 160Q50 150 46 124/, lang + ': greet pose (waving arm of design/character/little-engineer-greet.svg)');

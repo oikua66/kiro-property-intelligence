@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import inspect from '../../../api/inspect';
+import { PUBLIC_CONTENT } from '../../../modules/public/content-data';
 import { selectEvidenceStorage, S3EvidenceStorage } from '../../../modules/inspection-case/evidence';
 
 // K-012a: root "/" on Vercel is a rewrite to the existing /api/inspect page; the page talks to /api/* only.
@@ -40,8 +41,10 @@ test('root page smoke: real UI, relative API calls only, no secrets, strict CSP'
     const html = await r.text();
     assert.match(html, /<title>Your Little Engineer<\/title>/);
     for (const api of ['/api/case', '/api/evidence', '/api/questions', '/api/report']) assert.ok(html.includes(`'${api}`) || html.includes(`"${api}`), `page calls ${api}`);
-    assert.doesNotMatch(html, /https?:\/\/(?!www\.w3\.org)[a-z0-9.-]+\.[a-z]{2,}/i, 'no absolute external URLs in the page');
-    assert.doesNotMatch(html, /S3_|BLOB_|DATABASE_URL|CASE_API_TOKEN|OPENAI|postgres(ql)?:\/\/|ovh\.net/i);
+    // K-040: the only absolute URLs are the approved provider reference links of the Privacy page (plain links, never fetched)
+    const own = PUBLIC_CONTENT.providers.reduce((h, x) => h.split(x.url).join(''), html);
+    assert.doesNotMatch(own, /https?:\/\/(?!www\.w3\.org)[a-z0-9.-]+\.[a-z]{2,}/i, 'no other absolute external URLs in the page');
+    assert.doesNotMatch(html, /S3_|BLOB_|DATABASE_URL|CASE_API_TOKEN|OPENAI_|postgres(ql)?:\/\/|ovh\.net/i, 'no secret names (the provider name «OpenAI» in the Privacy text is fine)');
     const post = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/`, { method: 'POST' });
     assert.equal(post.status, 405);
   } finally { server.close(); }

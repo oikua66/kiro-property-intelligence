@@ -43,6 +43,7 @@ package "Domain modules (TypeScript, no Kiro runtime)" {
   component "Property Intake\nmodules/property-intake\nIntakeService, PropertyTypeClassifier,\nminimizeForAI (mask), PDF text layer (no OCR)" as Intake <<implemented>>
   component "Materials\nmodules/materials\nprepare -> protect by class (mask-v0.2, ai_allowed) -> analyse -> case/portfolio,\nprotected copy in storage, AI budget gate" as Materials <<migration_pending>>
   component "Specialists\nmodules/specialists\nselect, signed call to Kiro Runtime (separate service), poll, store findings as case events" as Specialists <<migration_pending>>
+  component "Public content (K-040)\nmodules/public\napproved texts: start page, footer,\nTerms and Privacy (EN drafts), Business Model & Roadmap" as Public <<implemented>>
   component "Demo add-on (K-038)\nmodules/demo\nDEMO_MODE_ENABLED switch, prepared demo data,\nstep-by-step filling via the normal APIs" as Demo <<implemented>>
   component "Accounts and portfolios\nmodules/account\nNeonAuthOtpProvider, NeonAccountRepository,\nresolvePrincipal, canAccessCase, targetPortfolio" as Account <<migration_pending>>
   interface "AuthProvider" as IAuth
@@ -144,4 +145,5 @@ legend right
   planned / roadmap = no code yet. Dashed arrows = intended links.
 endlegend
 UI ..> Demo : inserted only when on
+UI ..> Public : texts of the public pages
 @enduml

@@ -335,3 +335,8 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Code 1d9f506 (local-only until the owner pushes); release kiro-property-intelligence-pr2rzszyo, Ready. npm test with PGLite EXIT 0.
 - Six steps with a step bar: card, analysis (what the specialists need), preparation (preliminary report), inspection (questions, free and planned), specialists (conclusions and calculations), final report. Browser Back/Forward between steps. Demo: calculations at step 5, waiting status instead of empty forms.
 - Production, one full run, incognito, real clicks: demo house 4074b468; Back/Forward ok; prelim on preparation; free review; 28 items, 8 photos, 9/9 answers; step 5: 0 empty forms, 3 waiting, then 12.5 °C / about 1005 W / 30.7 A with 3 charts; final PDF 200 and «PDF downloaded».
+
+## K-040 — public pages (2026-11-27)
+- Approved MASTER content (docs/content/YLE-K040-public-content.md) placed unchanged via scripts/make-public-content.mjs -> modules/public/content-data.ts. Start page (headline above both buttons, visible without scrolling on phone and desktop), footer on every screen, Terms and Privacy in English only (drafts; O6/O7 open), Business Model & Roadmap in EN/RU/SR Latin/SR Cyrillic/HE. Competition labels only with DEMO_MODE_ENABLED on.
+- Local check only (127.0.0.1, no AI, no database): 5 languages x phone/desktop, buttons above the fold, RTL, footer links, Back button and browser Back return to the screen before. npm test EXIT 0 (offline).
+- NOT published: waits for the owner approval of the legal texts.

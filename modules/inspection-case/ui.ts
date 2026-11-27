@@ -3,6 +3,7 @@ import { SERBIAN_SCRIPT_JS } from './translation/serbian-script';
 import { TERMS_VERSION } from '../materials/terms';
 import { demoEnabled } from '../demo/config';
 import { DEMO_JS } from '../demo/ui';
+import { PUBLIC_CONTENT } from '../public/content-data';
 
 // Mobile-first guided inspection page. Presentation only: all data lives in Neon behind /api/case.
 // The page contains no secrets. The server token is typed by the user and kept in memory only;
@@ -16,6 +17,7 @@ const DEMO_PROFILE = {
 const safeJson = (v: unknown): string => JSON.stringify(v).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 
 const CSS = String.raw`
+.pub-lead{font-size:18px;margin:2px 0 10px}.pub-text h3{margin:16px 0 4px;font-size:16px}.pub-text p,.pub-text li{line-height:1.5}.pub-page{max-width:720px}.pub-id{border:2px solid var(--ink,#2b2f36);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px}.pub-foot{margin:28px 0 8px;padding-top:10px;border-top:2px solid var(--ink,#2b2f36);font-size:12px;color:var(--muted,#5a5f68)}.pub-foot p{margin:3px 0}.pub-links{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;margin:4px 0}.pub-links .link,.pub-links a{font-size:12px;line-height:1.4;padding:2px 0;margin:0;font-weight:600}.pub-comp{border-inline-start:3px solid var(--blue,#2f5f93);padding-inline-start:8px}
 .steps{display:flex;flex-wrap:wrap;gap:4px 10px;list-style:none;margin:0 0 10px;padding:0;font-size:12px;color:var(--muted,#5a5f68)}.steps li.on{color:var(--ink,#2b2f36);font-weight:700;text-decoration:underline}.steps li.done{color:var(--blue,#2f5f93)}
 .sphead{display:flex;gap:12px;align-items:center;margin:0 0 6px}.sphead h3{margin:0}.spchar{flex:0 0 auto;width:64px;height:72px;object-fit:contain}@media(min-width:1024px){.spchar{width:84px;height:95px}}
 [data-card-item] p.small{white-space:pre-line}
@@ -1310,9 +1312,11 @@ function viewResearch(m){
  if(signedIn()||st.addTo)m.append(el('button',{class:'link',type:'button',text:t('pfBack'),onclick:function(){st.view=st.addTo&&st.data?'overview':'portfolio';st.addTo=null;if(st.view==='portfolio')loadPortfolio().then(render);else render();}}));
 }
 function viewLanding(m){
- // K-020 stage A: open welcome page — greeting, what/who/how/result, working language, two actions, sign-in kept.
- m.append(el('div',{class:'bubble','data-ln':'hello',text:t('lnHello')}));
+ // K-040: the approved public content (MASTER package): headline above the two entry buttons (both visible at once on a
+ // phone), then the introduction, the competition note (demo mode only) and the small print. The greeting character stays.
+ var H=pub().home;
  m.append(el('h1',{class:'ln-title',translate:'no',text:t('app')}));
+ m.append(pubMark(el('p',{class:'pub-lead','data-ln':'lead'},richText(H.lead[0].text))));
  var acts=el('div',{class:'card ln-actions','data-ln':'actions'},[
   D.demoMode?el('button',{class:'primary',type:'button','data-start':'demo',text:t('lnDemo'),onclick:startDemo}):null,D.demoMode?el('p',{class:'small',text:t('lnDemoNote')}):null,
   el('button',{class:'sec',type:'button','data-start':'own',text:t('lnOwn'),onclick:function(){startSession();st.addTo=null;st.mat=[];st.mMsg=null;st.view='research';render();window.scrollTo(0,0);}}),el('p',{class:'small',text:t('lnOwnNote')})]);
@@ -1321,10 +1325,45 @@ function viewLanding(m){
  else if(st.acct==='out')acts.append(el('button',{class:'link',type:'button','data-start':'signin',text:t('lnSignIn'),onclick:function(){startSession();st.view='signin';st.otp=null;st.acctMsg=null;render();}}));
  if(st.mMsg)acts.append(el('div',{class:'saved err',role:'alert','data-m':'msg',text:st.mMsg}));
  m.append(acts);
- m.append(el('section',{class:'ln-about','data-ln':'about'},[
-  el('h3',{text:t('lnQ')}),el('p',{text:t('lnHi')}),el('p',{text:t('lnP1')}),el('p',{text:t('lnP2')}),el('p',{text:t('lnP3')}),
-  el('p',{class:'hand ln-motto',text:t('lnMotto')})]));
- m.append(el('p',{class:'small','data-ln':'disc',text:t('lnDisc')}));
+ m.append(el('div',{class:'bubble','data-ln':'hello',text:t('lnHello')}));
+ var ab=el('section',{class:'ln-about pub-text','data-ln':'about'});pubMark(ab);pubBlocks(ab,H.lead.slice(1));m.append(ab);m.append(el('p',{class:'hand ln-motto','data-ln':'motto',text:t('lnMotto')}));
+ if(D.demoMode&&H.competition)m.append(pubMark(el('p',{class:'small pub-comp','data-ln':'competition',text:H.competition})));
+ m.append(pubMark(el('p',{class:'small','data-ln':'disc',text:H.small.charAt(0).toUpperCase()+H.small.slice(1)})));
+}
+// ---- K-040 public pages: start page texts, footer, Terms and Privacy (English only), Business Model & Roadmap ----
+function pubKey(){return st.lang==='sr'?(st.uiScript==='cyr'?'srCyr':'srLat'):(D.pub.locales[st.lang]?st.lang:'en');}
+function pub(){return D.pub.locales[pubKey()];}
+function pubMark(e){if(pubKey()==='srCyr')e.setAttribute('lang','sr-Cyrl');return e;}
+// **bold** and https:// links of the approved texts; everything else stays plain text
+function richText(s){var out=[];String(s).split(/(\*\*[^*]+\*\*|https:\/\/\S+)/).forEach(function(p){if(!p)return;
+ if(/^\*\*.+\*\*$/.test(p))out.push(el('b',{text:p.slice(2,-2)}));else if(/^https:\/\//.test(p))out.push(el('a',{href:p,target:'_blank',rel:'noopener noreferrer',dir:'ltr',translate:'no',text:p}));else out.push(document.createTextNode(p));});return out;}
+function pubBlocks(c,blocks){var ul=null;blocks.forEach(function(b){
+ if(b.t!=='li')ul=null;
+ if(b.t==='h')c.append(el('h3',{text:b.text}));
+ else if(b.t==='p')c.append(el('p',{},richText(b.text)));
+ else if(b.t==='li'){if(!ul){ul=el('ul',{});c.append(ul);}ul.append(el('li',{},richText(b.text)));}
+ else if(b.t==='identity'){var d=el('div',{class:'pub-id','data-pub':'identity',translate:'no',lang:'sr-Latn',dir:'ltr'});D.pub.identity.forEach(function(l){d.append(/@/.test(l)&&!/ /.test(l)?el('a',{href:'mailto:'+l,text:l}):el('div',{text:l}));});c.append(d);}
+ else if(b.t==='providers'){var pl=el('ul',{'data-pub':'providers',dir:'ltr'});D.pub.providers.forEach(function(x){pl.append(el('li',{},[document.createTextNode(x.name+' — '),el('a',{href:x.url,target:'_blank',rel:'noopener noreferrer',translate:'no',text:x.url})]));});c.append(pl);}
+});}
+function openInfo(kind){if(st.view!=='info')st.infoPrev=st.view;st.view='info';st.info=kind;try{history.pushState({yleInfo:kind},'');}catch(e){}render();window.scrollTo(0,0);}
+function closeInfo(){st.view=st.infoPrev||'start';render();window.scrollTo(0,0);}
+(function(){var X={ru:{pubBack:'Назад'},sr:{pubBack:'Nazad'},en:{pubBack:'Back'},he:{pubBack:'חזרה'}};for(var l in X)for(var k in X[l])TC[l][k]=X[l][k];})();
+function viewInfo(m){
+ // Terms and Privacy exist in English only (owner decision); the Business Model & Roadmap page in every language
+ var legal=st.info==='terms'||st.info==='privacy',doc=legal?D.pub.locales.en[st.info]:pub().business;
+ m.append(el('button',{class:'link back',type:'button','data-pub':'back',text:'‹ '+t('pubBack'),onclick:function(){try{if(history.state&&history.state.yleInfo){history.back();return;}}catch(e){}closeInfo();}}));
+ var a=legal?{class:'pub-page pub-text','data-pub':st.info,lang:'en',dir:'ltr'}:{class:'pub-page pub-text','data-pub':'business'};
+ if(!legal&&pubKey()==='srCyr')a.lang='sr-Cyrl';
+ var c=el('article',a,[el('h2',{text:doc.title})]);pubBlocks(c,doc.blocks);m.append(c);
+}
+function pubFooter(){
+ var F=pub().footer,kinds=['terms','privacy','business'];
+ var nav=el('nav',{class:'pub-links','aria-label':F.links.slice(0,3).join(', ')});
+ F.links.forEach(function(label,i){nav.append(i<3?el('button',{class:'link',type:'button','data-foot':kinds[i],text:label,onclick:function(){openInfo(kinds[i]);}}):el('a',{href:'mailto:'+F.email,'data-foot':'contact',text:label}));});
+ var f=el('footer',{class:'pub-foot','data-pub':'footer'},[el('p',{text:F.credits}),el('p',{},[el('a',{href:'mailto:'+F.email,dir:'ltr',translate:'no',text:F.email})]),nav,el('p',{text:F.copyright})]);
+ if(D.demoMode&&F.competition)f.append(el('p',{'data-pub':'competition',text:F.competition}));
+pubMark(f);
+ return f;
 }
 // «Try a ready example»: the normal intake with the prepared fictional sample set and the real AI (Q1; K-020 A4).
 async function startDemo(){
@@ -1927,7 +1966,7 @@ function go(v){st.view=v;st.flowMsg=null;render();window.scrollTo(0,0);}
 var navLast=null;
 function navSync(){if(!st.started||!st.data||!STEP_OF[st.view])return;var cur=st.view+(st.view==='element'?':'+st.element:'');if(navLast===cur)return;
  try{if(navLast===null)history.replaceState({yle:cur},'');else history.pushState({yle:cur},'');}catch(e){}navLast=cur;}
-window.addEventListener('popstate',function(e){var v=e.state&&e.state.yle;if(!v||!st.data)return;var p=String(v).split(':');st.view=p[0];if(p[1])st.element=p[1];navLast=v;st.flowMsg=null;render();window.scrollTo(0,0);});
+window.addEventListener('popstate',function(e){if(st.view==='info'){closeInfo();return;}var v=e.state&&e.state.yle;if(!v||!st.data)return;var p=String(v).split(':');st.view=p[0];if(p[1])st.element=p[1];navLast=v;st.flowMsg=null;render();window.scrollTo(0,0);});
 function render(){
  var root=document.getElementById('app');root.textContent='';
  document.documentElement.lang=st.lang;document.documentElement.dir=rtl()?'rtl':'ltr';
@@ -1937,6 +1976,7 @@ function render(){
  if(st.started&&st.data&&!st.busy){var sb=stepBar();if(sb)m.append(sb);}
  if(st.busy&&st.busyKind==='ai')m.append(waitEl());
  else if(st.busy){m.append(el('div',{class:'say'},[charEl('thinking'),el('p',{class:'bubble',role:'status','data-m':'busy',text:st.busyText||'…'})]));}
+ else if(st.view==='info')viewInfo(m); // K-040: public pages, from any screen
  else if(!st.started)viewLanding(m); // K-020: open welcome page first, every new visit
  else if(st.view==='card'&&st.data&&st.overview&&st.overview.identity)viewCard(m);
  else if(st.view==='talk'&&st.data&&st.talk)viewTalk(m);
@@ -1955,6 +1995,7 @@ function render(){
  else if(st.view==='signin'&&st.acct==='out')viewSignIn(m);
  else viewStart(m);
  sayWrap(m);
+ if(!st.busy)m.append(pubFooter()); // K-040
  root.append(m);
  var vw=viewerEl();if(vw)root.append(vw);
  if(st.view==='card'&&st.overview&&st.lightbox!=null){var lb=lightboxEl();if(lb)root.append(lb);}
@@ -2007,6 +2048,7 @@ export function renderInspectionPage(opts: { fictionalOnly?: boolean; accountsUi
   const demoMode = opts.demoMode ?? demoEnabled(); // K-038: one server switch
   const boot = safeJson({
     demoMode,
+    pub: PUBLIC_CONTENT, // K-040: approved public content
     fictionalOnly: false, // K-029: the jury «fictional only» mode is off for good
     accountsUi: !!opts.accountsUi,
     termsVersion: TERMS_VERSION,
