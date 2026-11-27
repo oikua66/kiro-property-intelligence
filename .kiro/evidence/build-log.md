@@ -340,3 +340,7 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Approved MASTER content (docs/content/YLE-K040-public-content.md) placed unchanged via scripts/make-public-content.mjs -> modules/public/content-data.ts. Start page (headline above both buttons, visible without scrolling on phone and desktop), footer on every screen, Terms and Privacy in English only (drafts; O6/O7 open), Business Model & Roadmap in EN/RU/SR Latin/SR Cyrillic/HE. Competition labels only with DEMO_MODE_ENABLED on.
 - Local check only (127.0.0.1, no AI, no database): 5 languages x phone/desktop, buttons above the fold, RTL, footer links, Back button and browser Back return to the screen before. npm test EXIT 0 (offline).
 - NOT published: waits for the owner approval of the legal texts.
+
+## K-040 — published (2026-11-27)
+- Owner approved the texts (Terms and Privacy published as Draft; O6/O7 open). Release kiro-property-intelligence-8uqzoustm (dde68b0), Ready.
+- Production, incognito: 5 languages x phone/desktop: buttons above the fold, RTL for HE, footer links, Terms/Privacy in English from every language, Business page per language, Back button and browser Back return; 7 provider links present.
