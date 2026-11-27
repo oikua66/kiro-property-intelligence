@@ -58,7 +58,7 @@ async function start() {
     const until = async (fn: () => boolean, label: string, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn()) return; await sleep(30); } throw new Error('timeout: ' + label); };
     const btn = (text: string, scope: ParentNode = d) => [...scope.querySelectorAll('button')].find((b) => b.textContent === text) as HTMLElement | undefined;
     const type = (el: Element, value: string) => { (el as HTMLInputElement).value = value; el.dispatchEvent(new win.Event('input')); };
-    (d.querySelector('[data-start=resume] button') as HTMLElement).click(); // resume card (any language)
+    (d.querySelector('button[data-start=resume]') as HTMLElement).click(); // resume card (any language)
     await until(() => d.querySelectorAll('.el').length > 0, 'elements');
     return { dom, d, win, until, btn, type, storage: () => win.localStorage.getItem('yle.v1') as string };
   };

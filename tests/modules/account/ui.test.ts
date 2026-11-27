@@ -181,7 +181,7 @@ test('K-020/K-031: Serbian script is part of the language choice; the header swi
   assert.match(g.textContent!, /Srpski — latinica/); assert.match(g.textContent!, /Српски — ћирилица/, 'option labels stay in their own script');
   (p.d.querySelector('[data-ln-lang=sr-cyr]') as HTMLElement).click();
   await p.until(() => p.d.querySelector('[data-ln-lang=sr-cyr]')!.getAttribute('aria-checked') === 'true', 'cyrillic chosen');
-  assert.match(p.d.querySelector('[data-ln=hello]')!.textContent!, /Мали инжењер/, 'greeting in Cyrillic');
+  assert.match(p.d.querySelector('[data-ln=hello]')!.textContent!, /Сазнајте шта купујете/, 'K-041: greeting in Cyrillic (approved text)');
   (p.d.querySelector('[data-start=account]') as HTMLElement).click();
   await p.until(() => /Моје некретнине/.test(p.d.querySelector('main')!.textContent!), 'cyrillic portfolio');
   assert.match(p.d.getElementById("app")!.textContent!, /anna\.test@example\.org/, 'e-mail is not transliterated');
@@ -217,6 +217,8 @@ test('sign-in not available here (503): the one research screen, no demo buttons
   await p.until(() => p.calls.some((c) => c.url.startsWith('/api/account')), 'probe');
   await sleep(30);
   assert.equal(p.d.querySelectorAll('[data-demo]').length, 0, 'no demo buttons');
+  // K-041: the start view is the presentation page; «Check my own property» opens the one research screen
+  (p.d.querySelector('[data-start=own]') as HTMLElement).click();
   assert.ok(p.d.querySelector('[data-m=run]'), 'research screen');
   assert.equal(p.d.querySelector('[data-acct=signin]'), null);
 });

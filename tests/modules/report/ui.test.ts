@@ -32,7 +32,7 @@ test('K-031: the final report opens on screen and downloads as PDF; failures sho
   });
   const d = dom.window.document;
   const until = async (fn: () => boolean) => { const t = Date.now(); while (Date.now() - t < 4000) { if (fn()) return; await sleep(20); } throw new Error('timeout calls=' + JSON.stringify(calls) + ' opened=' + opened + ' msg=' + (d.querySelector('[data-report="1"]')?.textContent ?? 'none')); };
-  [...d.querySelectorAll('button')].find((b) => b.textContent === 'Resume inspection')!.click();
+  (d.querySelector('button[data-start=resume]') as HTMLElement).click(); // K-041: «Continue» on the home page
   await until(() => !!d.querySelector('[data-report=html]'));
   (d.querySelector('[data-report=html]') as HTMLElement).click();
   await until(() => opened !== null);

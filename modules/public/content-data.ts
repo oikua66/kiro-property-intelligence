@@ -42,36 +42,72 @@ export const PUBLIC_CONTENT = {
    "home": {
     "lead": [
      {
-      "t": "p",
-      "text": "**Buy a property with an engineer by your side.**"
+      "t": "sub",
+      "text": "Buy a property with an engineer by your side."
+     },
+     {
+      "t": "sub",
+      "text": "Understand what you are buying before you commit."
      },
      {
       "t": "p",
-      "text": "Meet Your Little Engineer — your personal AI-powered engineering assistant when choosing a house or apartment."
+      "text": "Buying a house or apartment is one of life's biggest decisions. A listing shows attractive rooms, a price and a description, but rarely tells you what is happening with the roof, foundation, moisture, insulation, heating, wiring or documents. Many buyers do not know what to look for at a viewing or when a specialist is really needed."
      },
      {
       "t": "p",
-      "text": "Send me a property listing, photos or documents. I'll help you understand what you're buying, spot potential risks, prepare questions for the seller and guide you through an inspection. My specialist team can perform engineering calculations when the necessary data is available."
+      "text": "Your Little Engineer is your personal AI-powered engineering assistant. It helps you turn a listing, a visit and your observations into a structured preliminary assessment, even if you have no technical background."
      },
      {
-      "t": "p",
-      "text": "At the end, you'll receive a clear report with findings and recommended next steps."
+      "t": "sub",
+      "text": "How it works"
+     },
+     {
+      "t": "oli",
+      "text": "**Show me the property.** Paste a listing link or add descriptions, photographs and documents. I organise the available information and identify what is known and what still needs verification."
+     },
+     {
+      "t": "oli",
+      "text": "**Prepare for the viewing.** I explain potential concerns, prepare a property-specific inspection plan and suggest questions to ask the seller, including in the seller's language."
+     },
+     {
+      "t": "oli",
+      "text": "**Explore the property.** Follow the guided inspection on your phone or walk around freely, take photographs, add comments and record answers. Pay attention to the things that could affect comfort, safety and future repair costs."
+     },
+     {
+      "t": "oli",
+      "text": "**Bring in my specialist team.** Moisture, energy efficiency and electrical specialists help interpret the findings and perform engineering calculations when sufficient input data is available. If information is missing, I explain what needs to be measured or verified."
+     },
+     {
+      "t": "oli",
+      "text": "**Make an informed decision.** Review the preliminary assessment and, after the inspection, open the final report with findings, photos, specialist results and a practical action plan. Download the final report as a PDF."
+     },
+     {
+      "t": "sub",
+      "text": "Why use Your Little Engineer?"
      },
      {
       "t": "li",
-      "text": "Understand the property before your visit."
+      "text": "Know what to ask before calling the seller or visiting the property."
      },
      {
       "t": "li",
-      "text": "Know what to ask and what to check."
+      "text": "See beyond the attractive listing photos and identify issues that deserve attention."
      },
      {
       "t": "li",
-      "text": "Avoid unnecessary preliminary expert trips and focus professional inspections where they matter."
+      "text": "Organise findings and questions in one place and share a structured report with a professional."
+     },
+     {
+      "t": "li",
+      "text": "Avoid unnecessary preliminary expert trips; focus specialist visits on properties and issues that genuinely require them."
+     },
+     {
+      "t": "p",
+      "text": "For first-time buyers, families, investors, people buying abroad and property professionals. You do not have to be an engineer to start."
      }
     ],
-    "competition": "Competition edition: free to use during Kiroween. A prepared fictional example lets you explore the complete workflow without entering all the data yourself.",
-    "small": "Preliminary engineering assistance, not a substitute for an on-site professional inspection or legal advice."
+    "competition": "**Explore the complete demonstration for free.** The Kiroween edition includes a fictional property and a prepared set of measurements, inspection photos and seller answers. Choose to use the demo data once, or enter your own observations. Demonstration data is identified in the reports.",
+    "small": "Your Little Engineer helps you prepare and make sense of the information. It does not replace a qualified on-site inspection, certified engineering assessment or legal advice."
    },
    "footer": {
     "credits": "Concept by Koretskiy Consulting · Developed by Just2Digi",
@@ -212,8 +248,8 @@ export const PUBLIC_CONTENT = {
     "title": "Business Model & Roadmap",
     "blocks": [
      {
-      "t": "p",
-      "text": "**Affordable preliminary engineering expertise for property buyers.**"
+      "t": "sub",
+      "text": "Affordable preliminary engineering expertise for property buyers."
      },
      {
       "t": "p",
@@ -254,178 +290,91 @@ export const PUBLIC_CONTENT = {
    "home": {
     "lead": [
      {
-      "t": "p",
-      "text": "**Покупай недвижимость с инженером рядом.**"
+      "t": "sub",
+      "text": "Покупай недвижимость с инженером рядом."
+     },
+     {
+      "t": "sub",
+      "text": "Разберись, что ты покупаешь, прежде чем принимать решение."
      },
      {
       "t": "p",
-      "text": "Маленький инженер — твой персональный AI-помощник при выборе дома или квартиры."
+      "text": "Покупка дома или квартиры — одно из самых важных решений в жизни. В объявлении красивые фотографии, цена и описание, но за ними могут скрываться вопросы к фундаменту, крыше, сырости, утеплению, отоплению, электрике и документам. Не каждый покупатель знает, на что смотреть при первом осмотре и когда действительно стоит вызвать специалиста."
      },
      {
       "t": "p",
-      "text": "Пришли ссылку на объявление, фотографии или документы. Я помогу разобраться в объекте, заметить возможные риски, подготовить вопросы продавцу и провести осмотр. Моя команда специалистов выполнит инженерные расчёты, если есть необходимые данные."
+      "text": "Маленький инженер — твой персональный AI-помощник по технической оценке недвижимости. Он помогает превратить объявление, посещение объекта и твои наблюдения в понятную предварительную оценку, даже если у тебя нет инженерного образования."
      },
      {
-      "t": "p",
-      "text": "В конце ты получишь понятный отчёт с выводами и планом дальнейших действий."
+      "t": "sub",
+      "text": "Как это работает"
+     },
+     {
+      "t": "oli",
+      "text": "**Покажи мне объект.** Вставь ссылку на объявление или добавь описание, фотографии и документы. Я соберу доступные сведения, выделю известные факты и то, что ещё предстоит проверить."
+     },
+     {
+      "t": "oli",
+      "text": "**Подготовься к встрече с продавцом.** Я объясню возможные риски, составлю план осмотра именно этого объекта и подготовлю вопросы продавцу, в том числе на его языке."
+     },
+     {
+      "t": "oli",
+      "text": "**Осмотри недвижимость.** Следуй моему плану на телефоне или просто ходи по дому, фотографируй, записывай замечания и ответы. Обрати внимание на то, что может повлиять на комфорт, безопасность и будущие расходы на ремонт."
+     },
+     {
+      "t": "oli",
+      "text": "**Подключи моих специалистов.** Инженеры по сырости, энергоэффективности и электрике помогут разобраться с результатами осмотра и выполнят расчёты, когда исходных данных достаточно. Если информации мало, объяснят, что необходимо уточнить или измерить."
+     },
+     {
+      "t": "oli",
+      "text": "**Прими взвешенное решение.** Изучи предварительную оценку, а после осмотра открой итоговый отчёт с фотографиями, замечаниями, выводами специалистов и планом мероприятий. Итоговый отчёт можно скачать в PDF."
+     },
+     {
+      "t": "sub",
+      "text": "Зачем тебе Маленький инженер?"
      },
      {
       "t": "li",
-      "text": "Разберись в объекте до визита."
+      "text": "Заранее пойми, о чём спросить продавца и что обязательно посмотреть на месте."
      },
      {
       "t": "li",
-      "text": "Узнай, что спросить и что проверить."
+      "text": "Не ограничивайся красивыми фотографиями: выяви вопросы, которые требуют внимания."
      },
      {
       "t": "li",
-      "text": "Избегай лишних предварительных выездов экспертов и привлекай специалистов там, где это действительно необходимо."
+      "text": "Собери материалы, наблюдения и вопросы в одном месте, чтобы при необходимости показать их настоящему специалисту."
+     },
+     {
+      "t": "li",
+      "text": "Избегай лишних предварительных выездов экспертов и привлекай их там, где это действительно нужно."
+     },
+     {
+      "t": "p",
+      "text": "Для тех, кто впервые покупает жильё, для семей, инвесторов, покупателей недвижимости за границей и профессионалов рынка. Инженерное образование не требуется."
      }
     ],
-    "competition": "Конкурсная версия бесплатна на период Kiroween. Подготовленный вымышленный пример позволяет познакомиться со всем процессом без ручного ввода всех данных.",
-    "small": "предварительная инженерная помощь не заменяет очное профессиональное обследование или юридическую консультацию."
+    "competition": "**Попробуй весь процесс бесплатно.** В конкурсной версии Kiroween мы подготовили вымышленный объект, измерения, фотографии осмотра и ответы продавца. Можно одним нажатием использовать демонстрационные данные или заполнить всё самостоятельно. В отчётах будет указано, какие данные были демонстрационными.",
+    "small": "Маленький инженер помогает подготовиться и разобраться в информации. Он не заменяет очное профессиональное обследование, сертифицированное инженерное заключение или юридическую консультацию."
    },
    "footer": {
     "credits": "Концепция — Koretskiy Consulting · Разработка — Just2Digi",
     "email": "consulting@koretskiy.com",
     "links": [
-     "Условия использования",
-     "Политика конфиденциальности",
+     "Условия использования (EN)",
+     "Политика конфиденциальности (EN)",
      "Бизнес-модель и развитие",
      "Контакты"
     ],
     "copyright": "© 2026 Koretskiy Consulting.",
     "competition": "Конкурсная версия Kiroween 2026 · Создано с Kiro"
    },
-   "terms": {
-    "title": "Условия использования",
-    "blocks": [
-     {
-      "t": "p",
-      "text": "**Your Little Engineer** — проект от 27 ноября 2026 г."
-     },
-     {
-      "t": "h",
-      "text": "О сервисе"
-     },
-     {
-      "t": "p",
-      "text": "Сервис помогает покупателям изучать материалы, выявлять возможные инженерные риски, готовить осмотр и получать предварительные рекомендации. Оператор указан ниже. Конкурсная версия бесплатна; будущие платные услуги будут регулироваться отдельными условиями."
-     },
-     {
-      "t": "h",
-      "text": "Ограничения"
-     },
-     {
-      "t": "p",
-      "text": "Оценки AI имеют информационный характер, могут быть неполными или ошибочными и не являются сертифицированным обследованием, оценкой стоимости, инженерным сертификатом или юридическим заключением. Важные выводы проверяйте с квалифицированными специалистами до покупки или ремонта. Не выполняйте опасные работы только на основании рекомендаций приложения."
-     },
-     {
-      "t": "h",
-      "text": "Материалы и использование"
-     },
-     {
-      "t": "p",
-      "text": "Предоставляйте публичные объявления и материалы, которые вправе использовать. Не загружайте незаконно полученные сведения, ненужные чувствительные персональные данные или конфиденциальные материалы без разрешения. Соблюдайте ограничения доступа сайтов и права третьих лиц. Не пытайтесь получить доступ к чужим объектам в сервисе."
-     },
-     {
-      "t": "h",
-      "text": "Демонстрация"
-     },
-     {
-      "t": "p",
-      "text": "Подготовленный пример и его измерения вымышлены. Расчёты на этих данных демонстрируют возможности сервиса, а не реальные измерения."
-     },
-     {
-      "t": "h",
-      "text": "Доступность и ответственность"
-     },
-     {
-      "t": "p",
-      "text": "Конкурсный сервис экспериментальный и может изменяться или временно не работать. Брендинг и персонажи защищаются применимыми правами; опубликованный код регулирует его лицензия. Права на сторонние материалы сохраняются. В пределах, разрешённых законом, оператор не отвечает за потери вследствие использования непроверенных AI-рекомендаций. Неотчуждаемые законные права сохраняются."
-     },
-     {
-      "t": "h",
-      "text": "Оператор и контакты"
-     },
-     {
-      "t": "identity"
-     }
-    ]
-   },
-   "privacy": {
-    "title": "Политика конфиденциальности",
-    "blocks": [
-     {
-      "t": "p",
-      "text": "**Your Little Engineer** — проект от 27 ноября 2026 г."
-     },
-     {
-      "t": "h",
-      "text": "Оператор"
-     },
-     {
-      "t": "identity"
-     },
-     {
-      "t": "h",
-      "text": "Данные и цели"
-     },
-     {
-      "t": "p",
-      "text": "Обрабатываются необходимые для оценки сведения: ссылки и описания объявлений, фотографии, документы, заметки и измерения осмотра, вопросы и ответы, отчёты, технические сведения о сессиях и безопасности, а при наличии аккаунта — данные аккаунта. Цели: оценка объекта, сопровождение осмотра, предоставление результата, безопасность и обработка обращений."
-     },
-     {
-      "t": "h",
-      "text": "Правовые основания"
-     },
-     {
-      "t": "p",
-      "text": "Основания по каждой цели определяются согласно сербскому законодательству и иным применимым требованиям. Предлагаемые основания, подлежащие подтверждению: предоставление запрошенной услуги, обоснованные законные интересы в обеспечении безопасности и работы сервиса, исполнение юридических обязанностей."
-     },
-     {
-      "t": "h",
-      "text": "Поставщики"
-     },
-     {
-      "t": "p",
-      "text": "OpenAI — анализ и перевод; Kiro/AWS — специалисты; Vercel — хостинг; Neon — база и авторизация; OVHcloud — файлы; Contabo — серверная среда. Необходимые данные могут передаваться этим сервисам и обрабатываться за пределами Сербии. Kiro указывает на хранение содержимого бесплатных и индивидуальных аккаунтов в США и возможность использования для улучшения сервиса в зависимости от настроек. Фактические настройки аккаунтов, договоры и гарантии трансграничной передачи необходимо подтвердить до утверждения политики."
-     },
-     {
-      "t": "h",
-      "text": "Минимизация и хранение"
-     },
-     {
-      "t": "p",
-      "text": "Используются приватное хранилище и разграничение доступа по объектам. Избыточные идентифицирующие сведения минимизируются там, где это поддерживается процессом. Не загружайте чувствительные или конфиденциальные материалы без необходимости и полномочий. Хранение ограничивается целями оценки, обоснованными операционными потребностями и применимыми правовыми обязанностями. Фактические сроки и порядок удаления подлежат подтверждению. Закрытие браузера не означает удаления объекта."
-     },
-     {
-      "t": "h",
-      "text": "Права"
-     },
-     {
-      "t": "p",
-      "text": "В соответствии с применимым законодательством можно запросить доступ, исправление, удаление, ограничение, переносимость данных или возразить против обработки, а также обратиться в компетентный орган. Запросы: consulting@koretskiy.com. Обращения рассматриваются согласно закону. Самостоятельное удаление через интерфейс в текущей версии не предусмотрено."
-     },
-     {
-      "t": "h",
-      "text": "Демо"
-     },
-     {
-      "t": "p",
-      "text": "Подготовленный пример вымышленный. Дополнительные материалы пользователя в любой сессии обрабатываются по тем же правилам."
-     },
-     {
-      "t": "providers"
-     }
-    ]
-   },
    "business": {
     "title": "Бизнес-модель и развитие",
     "blocks": [
      {
-      "t": "p",
-      "text": "**Доступная предварительная инженерная экспертиза для покупателей.**"
+      "t": "sub",
+      "text": "Доступная предварительная инженерная экспертиза для покупателей."
      },
      {
       "t": "p",
@@ -466,178 +415,91 @@ export const PUBLIC_CONTENT = {
    "home": {
     "lead": [
      {
-      "t": "p",
-      "text": "**Kupuj nekretninu uz inženjera na svojoj strani.**"
+      "t": "sub",
+      "text": "Kupujte nekretninu uz inženjera."
+     },
+     {
+      "t": "sub",
+      "text": "Saznajte šta kupujete pre nego što donesete odluku."
      },
      {
       "t": "p",
-      "text": "Your Little Engineer je tvoj lični AI pomoćnik pri izboru kuće ili stana."
+      "text": "Kupovina kuće ili stana jedna je od najvažnijih životnih odluka. Oglas prikazuje lepe fotografije, cenu i opis, ali retko daje dovoljno informacija o krovu, temelju, vlazi, izolaciji, grejanju, električnim instalacijama i dokumentaciji. Mnogi kupci ne znaju šta treba da pogledaju ni kada je zaista potreban stručnjak."
      },
      {
       "t": "p",
-      "text": "Pošalji mi oglas, fotografije ili dokumente. Pomoći ću ti da razumeš nekretninu, uočiš moguće rizike, pripremiš pitanja za prodavca i obaviš pregled. Moj tim stručnjaka može da izvrši inženjerske proračune kada su dostupni potrebni podaci."
+      "text": "Your Little Engineer je vaš lični inženjerski asistent zasnovan na veštačkoj inteligenciji. Pomaže da oglas, obilazak i vaša zapažanja pretvorite u preglednu preliminarnu procenu, čak i bez tehničkog znanja."
      },
      {
-      "t": "p",
-      "text": "Na kraju dobijaš jasan izveštaj sa nalazima i preporučenim narednim koracima."
+      "t": "sub",
+      "text": "Kako funkcioniše"
+     },
+     {
+      "t": "oli",
+      "text": "**Pokažite mi nekretninu.** Unesite link oglasa ili dodajte opis, fotografije i dokumentaciju. Prikupiću dostupne informacije i izdvojiti šta je poznato, a šta još treba proveriti."
+     },
+     {
+      "t": "oli",
+      "text": "**Pripremite se za razgovor s prodavcem.** Objasniću moguće rizike, pripremiti plan obilaska za konkretnu nekretninu i pitanja za prodavca, uključujući pitanja na njegovom jeziku."
+     },
+     {
+      "t": "oli",
+      "text": "**Obiđite nekretninu.** Pratite plan na telefonu ili slobodno razgledajte, fotografišite, beležite zapažanja i odgovore. Obratite pažnju na ono što može uticati na udobnost, bezbednost i buduće troškove popravki."
+     },
+     {
+      "t": "oli",
+      "text": "**Uključite moj tim stručnjaka.** Inženjeri za vlagu, energetsku efikasnost i električne instalacije pomažu u tumačenju nalaza i obavljaju proračune kada ima dovoljno podataka. Ako podaci nedostaju, objasniće šta treba proveriti ili izmeriti."
+     },
+     {
+      "t": "oli",
+      "text": "**Donesite informisanu odluku.** Pročitajte preliminarnu procenu, a nakon obilaska otvorite završni izveštaj sa fotografijama, zapažanjima, nalazima stručnjaka i planom aktivnosti. Završni izveštaj možete preuzeti kao PDF."
+     },
+     {
+      "t": "sub",
+      "text": "Zašto koristiti Your Little Engineer?"
      },
      {
       "t": "li",
-      "text": "Upoznaj nekretninu pre posete."
+      "text": "Unapred saznajte šta treba pitati prodavca i proveriti na licu mesta."
      },
      {
       "t": "li",
-      "text": "Saznaj šta da pitaš i proveriš."
+      "text": "Pogledajte dalje od lepih fotografija i izdvojte pitanja koja zahtevaju pažnju."
      },
      {
       "t": "li",
-      "text": "Izbegni nepotrebne preliminarne izlaske stručnjaka na teren."
+      "text": "Prikupite materijale, zapažanja i pitanja na jednom mestu i pokažite ih stručnjaku kada je potrebno."
+     },
+     {
+      "t": "li",
+      "text": "Izbegnite nepotrebne preliminarne dolaske stručnjaka i angažujte ih tamo gde su zaista potrebni."
+     },
+     {
+      "t": "p",
+      "text": "Za kupce prvog doma, porodice, investitore, kupce nekretnina u inostranstvu i profesionalce. Inženjersko obrazovanje nije potrebno."
      }
     ],
-    "competition": "Takmičarska verzija je besplatna tokom takmičenja Kiroween. Pripremljeni izmišljeni primer omogućava ti da isprobaš ceo postupak bez ručnog unošenja svih podataka.",
-    "small": "Preliminarna inženjerska pomoć ne zamenjuje stručni pregled na licu mesta niti pravni savet."
+    "competition": "**Isprobajte ceo postupak besplatno.** Takmičarska verzija Kiroween uključuje izmišljenu nekretninu, pripremljena merenja, fotografije sa obilaska i odgovore prodavca. Jednim izborom možete koristiti demonstracione podatke ili sami uneti svoja zapažanja. Demonstracioni podaci označeni su u izveštajima.",
+    "small": "Your Little Engineer pomaže u pripremi i razumevanju informacija. Ne zamenjuje stručni pregled na licu mesta, sertifikovanu inženjersku procenu ili pravni savet."
    },
    "footer": {
     "credits": "Koncept — Koretskiy Consulting · Razvoj — Just2Digi",
     "email": "consulting@koretskiy.com",
     "links": [
-     "Uslovi korišćenja",
-     "Politika privatnosti",
+     "Uslovi korišćenja (EN)",
+     "Politika privatnosti (EN)",
      "Poslovni model i razvoj",
      "Kontakt"
     ],
     "copyright": "© 2026 Koretskiy Consulting.",
     "competition": "Kiroween 2026 · Izrađeno uz Kiro"
    },
-   "terms": {
-    "title": "Uslovi korišćenja",
-    "blocks": [
-     {
-      "t": "p",
-      "text": "**Your Little Engineer** — nacrt, 27. novembar 2026."
-     },
-     {
-      "t": "h",
-      "text": "O usluzi"
-     },
-     {
-      "t": "p",
-      "text": "Usluga pomaže kupcima da razmotre materijale o nekretnini, prepoznaju moguće tehničke rizike, pripreme pregled i dobiju preliminarne preporuke. Operator je naveden ispod. Takmičarska verzija je besplatna; buduće plaćene usluge imaće posebne uslove."
-     },
-     {
-      "t": "h",
-      "text": "Ograničenja"
-     },
-     {
-      "t": "p",
-      "text": "AI procene su informativne i mogu biti nepotpune ili netačne. One nisu sertifikovani stručni pregled, procena tržišne vrednosti, inženjerski sertifikat niti pravno mišljenje. Važne nalaze proveri sa kvalifikovanim stručnjacima pre kupovine ili renoviranja. Ne obavljaj opasne radove samo na osnovu preporuka aplikacije."
-     },
-     {
-      "t": "h",
-      "text": "Materijali i korišćenje"
-     },
-     {
-      "t": "p",
-      "text": "Koristi javne oglase i materijale koje imaš pravo da dostaviš. Ne dostavljaj nezakonito pribavljene materijale, nepotrebne osetljive lične podatke ili poverljive informacije bez ovlašćenja. Poštuj ograničenja pristupa sajtovima i prava trećih lica. Ne pokušavaj da pristupiš tuđim predmetima."
-     },
-     {
-      "t": "h",
-      "text": "Demonstracija"
-     },
-     {
-      "t": "p",
-      "text": "Pripremljeni primer i njegova merenja su izmišljeni. Proračuni na tim podacima prikazuju mogućnosti usluge, a ne stvarna merenja."
-     },
-     {
-      "t": "h",
-      "text": "Dostupnost i odgovornost"
-     },
-     {
-      "t": "p",
-      "text": "Takmičarska usluga je eksperimentalna i može biti promenjena ili privremeno nedostupna. Brend i originalni likovi zaštićeni su primenljivim pravima; objavljeni izvorni kod podleže svojoj licenci. Prava trećih lica na materijale ostaju na snazi. U meri dozvoljenoj zakonom, operator ne odgovara za gubitke nastale oslanjanjem na neproverene AI preporuke. Zakonska prava koja se ne mogu isključiti ostaju na snazi."
-     },
-     {
-      "t": "h",
-      "text": "Operator i kontakt"
-     },
-     {
-      "t": "identity"
-     }
-    ]
-   },
-   "privacy": {
-    "title": "Politika privatnosti",
-    "blocks": [
-     {
-      "t": "p",
-      "text": "**Your Little Engineer** — nacrt, 27. novembar 2026."
-     },
-     {
-      "t": "h",
-      "text": "Rukovalac i kontakt"
-     },
-     {
-      "t": "identity"
-     },
-     {
-      "t": "h",
-      "text": "Podaci i svrhe"
-     },
-     {
-      "t": "p",
-      "text": "Obrađujemo podatke potrebne za traženu procenu: linkove i opise oglasa, fotografije, dokumente, beleške i merenja, pitanja i odgovore, izveštaje, podatke o sesiji i bezbednosti i, kada postoji nalog, podatke naloga. Svrhe su procena nekretnine, podrška pregledu, dostavljanje rezultata, bezbednost i odgovaranje na zahteve."
-     },
-     {
-      "t": "h",
-      "text": "Pravni osnov"
-     },
-     {
-      "t": "p",
-      "text": "Pravni osnov za svaku svrhu određuje se prema propisima Srbije i drugim primenljivim propisima. Predloženi osnovi za potvrdu uključuju pružanje tražene usluge, opravdane legitimne interese za bezbednost i rad usluge i ispunjavanje zakonskih obaveza."
-     },
-     {
-      "t": "h",
-      "text": "Tehnološki pružaoci usluga"
-     },
-     {
-      "t": "p",
-      "text": "OpenAI pruža analizu i prevod; Kiro/AWS podržava specijalizovane agente; Vercel pruža hosting; Neon bazu i autentifikaciju; OVHcloud skladištenje fajlova; Contabo serversku infrastrukturu. Potrebni podaci mogu biti prosleđeni ovim uslugama i obrađivani van Srbije. Kiro navodi čuvanje sadržaja besplatnih i individualnih naloga u SAD i moguću upotrebu za unapređenje usluge zavisno od podešavanja. Stvarna podešavanja, ugovori i zaštitne mere međunarodnog prenosa moraju se potvrditi pre usvajanja politike."
-     },
-     {
-      "t": "h",
-      "text": "Minimizacija i čuvanje"
-     },
-     {
-      "t": "p",
-      "text": "Koriste se privatno skladištenje i kontrole pristupa po predmetu. Nepotrebni identifikacioni podaci se minimizuju gde proces to omogućava. Ne dostavljaj nepotrebne ili neovlašćene osetljive i poverljive informacije. Čuvanje je ograničeno svrhama procene, opravdanim operativnim potrebama i zakonskim obavezama. Stvarni rokovi i postupak brisanja treba da se potvrde. Zatvaranje pregledača ne znači brisanje predmeta."
-     },
-     {
-      "t": "h",
-      "text": "Prava"
-     },
-     {
-      "t": "p",
-      "text": "U skladu sa zakonom, možeš tražiti pristup, ispravku, brisanje, ograničenje, prenosivost podataka ili uložiti prigovor, kao i podneti pritužbu nadležnom organu. Zahtevi: consulting@koretskiy.com. Zahtevi se razmatraju prema primenljivim propisima. Trenutna verzija ne omogućava samostalno brisanje kroz interfejs."
-     },
-     {
-      "t": "h",
-      "text": "Demonstracija"
-     },
-     {
-      "t": "p",
-      "text": "Pripremljeni primer je izmišljen. Dodatni materijali korisnika u bilo kojoj sesiji podležu istim pravilima."
-     },
-     {
-      "t": "providers"
-     }
-    ]
-   },
    "business": {
     "title": "Poslovni model i razvoj",
     "blocks": [
      {
-      "t": "p",
-      "text": "**Pristupačna preliminarna inženjerska ekspertiza za kupce nekretnina.**"
+      "t": "sub",
+      "text": "Pristupačna preliminarna inženjerska ekspertiza za kupce nekretnina."
      },
      {
       "t": "p",
@@ -678,178 +540,91 @@ export const PUBLIC_CONTENT = {
    "home": {
     "lead": [
      {
-      "t": "p",
-      "text": "**Купуј некретнину уз инжењера на својој страни.**"
+      "t": "sub",
+      "text": "Купујте некретнину уз инжењера."
+     },
+     {
+      "t": "sub",
+      "text": "Сазнајте шта купујете пре него што донесете одлуку."
      },
      {
       "t": "p",
-      "text": "Your Little Engineer је твој лични AI помоћник при избору куће или стана."
+      "text": "Куповина куће или стана једна је од најважнијих животних одлука. Оглас приказује лепе фотографије, цену и опис, али ретко даје довољно информација о крову, темељу, влази, изолацији, грејању, електричним инсталацијама и документацији. Многи купци не знају шта треба да погледају ни када је заиста потребан стручњак."
      },
      {
       "t": "p",
-      "text": "Пошаљи ми оглас, фотографије или документе. Помоћи ћу ти да разумеш некретнину, уочиш могуће ризике, припремиш питања за продавца и обавиш преглед. Мој тим стручњака може да изврши инжењерске прорачуне када су доступни потребни подаци."
+      "text": "Your Little Engineer је ваш лични инжењерски асистент заснован на вештачкој интелигенцији. Помаже да оглас, обилазак и ваша запажања претворите у прегледну прелиминарну процену, чак и без техничког знања."
      },
      {
-      "t": "p",
-      "text": "На крају добијаш јасан извештај са налазима и препорученим наредним корацима."
+      "t": "sub",
+      "text": "Како функционише"
+     },
+     {
+      "t": "oli",
+      "text": "**Покажите ми некретнину.** Унесите линк огласа или додајте опис, фотографије и документацију. Прикупићу доступне информације и издвојити шта је познато, а шта још треба проверити."
+     },
+     {
+      "t": "oli",
+      "text": "**Припремите се за разговор с продавцем.** Објаснићу могуће ризике, припремити план обиласка за конкретну некретнину и питања за продавца, укључујући питања на његовом језику."
+     },
+     {
+      "t": "oli",
+      "text": "**Обиђите некретнину.** Пратите план на телефону или слободно разгледајте, фотографишите, бележите запажања и одговоре. Обратите пажњу на оно што може утицати на удобност, безбедност и будуће трошкове поправки."
+     },
+     {
+      "t": "oli",
+      "text": "**Укључите мој тим стручњака.** Инжењери за влагу, енергетску ефикасност и електричне инсталације помажу у тумачењу налаза и обављају прорачуне када има довољно података. Ако подаци недостају, објасниће шта треба проверити или измерити."
+     },
+     {
+      "t": "oli",
+      "text": "**Донесите информисану одлуку.** Прочитајте прелиминарну процену, а након обиласка отворите завршни извештај са фотографијама, запажањима, налазима стручњака и планом активности. Завршни извештај можете преузети као PDF."
+     },
+     {
+      "t": "sub",
+      "text": "Зашто користити Your Little Engineer?"
      },
      {
       "t": "li",
-      "text": "Упознај некретнину пре посете."
+      "text": "Унапред сазнајте шта треба питати продавца и проверити на лицу места."
      },
      {
       "t": "li",
-      "text": "Сазнај шта да питаш и провериш."
+      "text": "Погледајте даље од лепих фотографија и издвојте питања која захтевају пажњу."
      },
      {
       "t": "li",
-      "text": "Избегни непотребне прелиминарне изласке стручњака на терен."
+      "text": "Прикупите материјале, запажања и питања на једном месту и покажите их стручњаку када је потребно."
+     },
+     {
+      "t": "li",
+      "text": "Избегните непотребне прелиминарне доласке стручњака и ангажујте их тамо где су заиста потребни."
+     },
+     {
+      "t": "p",
+      "text": "За купце првог дома, породице, инвеститоре, купце некретнина у иностранству и професионалце. Инжењерско образовање није потребно."
      }
     ],
-    "competition": "Такмичарска верзија је бесплатна током такмичења Kiroween. Припремљени измишљени пример омогућава ти да испробаш цео поступак без ручног уношења свих података.",
-    "small": "Прелиминарна инжењерска помоћ не замењује стручни преглед на лицу места нити правни савет."
+    "competition": "**Испробајте цео поступак бесплатно.** Такмичарска верзија Kiroween укључује измишљену некретнину, припремљена мерења, фотографије са обиласка и одговоре продавца. Једним избором можете користити демонстрационе податке или сами унети своја запажања. Демонстрациони подаци означени су у извештајима.",
+    "small": "Your Little Engineer помаже у припреми и разумевању информација. Не замењује стручни преглед на лицу места, сертификовану инжењерску процену или правни савет."
    },
    "footer": {
     "credits": "Концепт — Koretskiy Consulting · Развој — Just2Digi",
     "email": "consulting@koretskiy.com",
     "links": [
-     "Услови коришћења",
-     "Политика приватности",
+     "Услови коришћења (EN)",
+     "Политика приватности (EN)",
      "Пословни модел и развој",
      "Контакт"
     ],
     "copyright": "© 2026 Koretskiy Consulting.",
     "competition": "Kiroween 2026 · Израђено уз Kiro"
    },
-   "terms": {
-    "title": "Услови коришћења",
-    "blocks": [
-     {
-      "t": "p",
-      "text": "**Your Little Engineer** — нацрт, 27. новембар 2026."
-     },
-     {
-      "t": "h",
-      "text": "О услузи"
-     },
-     {
-      "t": "p",
-      "text": "Услуга помаже купцима да размотре материјале о некретнини, препознају могуће техничке ризике, припреме преглед и добију прелиминарне препоруке. Оператор је наведен испод. Такмичарска верзија је бесплатна; будуће плаћене услуге имаће посебне услове."
-     },
-     {
-      "t": "h",
-      "text": "Ограничења"
-     },
-     {
-      "t": "p",
-      "text": "AI процене су информативне и могу бити непотпуне или нетачне. Оне нису сертификовани стручни преглед, процена тржишне вредности, инжењерски сертификат нити правно мишљење. Важне налазе провери са квалификованим стручњацима пре куповине или реновирања. Не обављај опасне радове само на основу препорука апликације."
-     },
-     {
-      "t": "h",
-      "text": "Материјали и коришћење"
-     },
-     {
-      "t": "p",
-      "text": "Користи јавне огласе и материјале које имаш право да доставиш. Не достављај незаконито прибављене материјале, непотребне осетљиве личне податке или поверљиве информације без овлашћења. Поштуј ограничења приступа сајтовима и права трећих лица. Не покушавај да приступиш туђим предметима."
-     },
-     {
-      "t": "h",
-      "text": "Демонстрација"
-     },
-     {
-      "t": "p",
-      "text": "Припремљени пример и његова мерења су измишљени. Прорачуни на тим подацима приказују могућности услуге, а не стварна мерења."
-     },
-     {
-      "t": "h",
-      "text": "Доступност и одговорност"
-     },
-     {
-      "t": "p",
-      "text": "Такмичарска услуга је експериментална и може бити промењена или привремено недоступна. Бренд и оригинални ликови заштићени су применљивим правима; објављени изворни код подлеже својој лиценци. Права трећих лица на материјале остају на снази. У мери дозвољеној законом, оператор не одговара за губитке настале ослањањем на непроверене AI препоруке. Законска права која се не могу искључити остају на снази."
-     },
-     {
-      "t": "h",
-      "text": "Оператор и контакт"
-     },
-     {
-      "t": "identity"
-     }
-    ]
-   },
-   "privacy": {
-    "title": "Политика приватности",
-    "blocks": [
-     {
-      "t": "p",
-      "text": "**Your Little Engineer** — нацрт, 27. новембар 2026."
-     },
-     {
-      "t": "h",
-      "text": "Руковалац и контакт"
-     },
-     {
-      "t": "identity"
-     },
-     {
-      "t": "h",
-      "text": "Подаци и сврхе"
-     },
-     {
-      "t": "p",
-      "text": "Обрађујемо податке потребне за тражену процену: линкове и описе огласа, фотографије, документе, белешке и мерења, питања и одговоре, извештаје, податке о сесији и безбедности и, када постоји налог, податке налога. Сврхе су процена некретнине, подршка прегледу, достављање резултата, безбедност и одговарање на захтеве."
-     },
-     {
-      "t": "h",
-      "text": "Правни основ"
-     },
-     {
-      "t": "p",
-      "text": "Правни основ за сваку сврху одређује се према прописима Србије и другим применљивим прописима. Предложени основи за потврду укључују пружање тражене услуге, оправдане легитимне интересе за безбедност и рад услуге и испуњавање законских обавеза."
-     },
-     {
-      "t": "h",
-      "text": "Технолошки пружаоци услуга"
-     },
-     {
-      "t": "p",
-      "text": "OpenAI пружа анализу и превод; Kiro/AWS подржава специјализоване агенте; Vercel пружа хостинг; Neon базу и аутентификацију; OVHcloud складиштење фајлова; Contabo серверску инфраструктуру. Потребни подаци могу бити прослеђени овим услугама и обрађивани ван Србије. Kiro наводи чување садржаја бесплатних и индивидуалних налога у САД и могућу употребу за унапређење услуге зависно од подешавања. Стварна подешавања, уговори и заштитне мере међународног преноса морају се потврдити пре усвајања политике."
-     },
-     {
-      "t": "h",
-      "text": "Минимизација и чување"
-     },
-     {
-      "t": "p",
-      "text": "Користе се приватно складиштење и контроле приступа по предмету. Непотребни идентификациони подаци се минимизују где процес то омогућава. Не достављај непотребне или неовлашћене осетљиве и поверљиве информације. Чување је ограничено сврхама процене, оправданим оперативним потребама и законским обавезама. Стварни рокови и поступак брисања треба да се потврде. Затварање прегледача не значи брисање предмета."
-     },
-     {
-      "t": "h",
-      "text": "Права"
-     },
-     {
-      "t": "p",
-      "text": "У складу са законом, можеш тражити приступ, исправку, брисање, ограничење, преносивост података или уложити приговор, као и поднети притужбу надлежном органу. Захтеви: consulting@koretskiy.com. Захтеви се разматрају према применљивим прописима. Тренутна верзија не омогућава самостално брисање кроз интерфејс."
-     },
-     {
-      "t": "h",
-      "text": "Демонстрација"
-     },
-     {
-      "t": "p",
-      "text": "Припремљени пример је измишљен. Додатни материјали корисника у било којој сесији подлежу истим правилима."
-     },
-     {
-      "t": "providers"
-     }
-    ]
-   },
    "business": {
     "title": "Пословни модел и развој",
     "blocks": [
      {
-      "t": "p",
-      "text": "**Приступачна прелиминарна инжењерска експертиза за купце некретнина.**"
+      "t": "sub",
+      "text": "Приступачна прелиминарна инжењерска експертиза за купце некретнина."
      },
      {
       "t": "p",
@@ -890,178 +665,91 @@ export const PUBLIC_CONTENT = {
    "home": {
     "lead": [
      {
-      "t": "p",
-      "text": "**קונים נכס עם מהנדס לצידכם.**"
+      "t": "sub",
+      "text": "קונים נכס עם מהנדס לצידכם."
+     },
+     {
+      "t": "sub",
+      "text": "הבינו מה אתם קונים לפני קבלת ההחלטה."
      },
      {
       "t": "p",
-      "text": "Your Little Engineer הוא העוזר ההנדסי האישי שלכם, המבוסס על בינה מלאכותית, לבחירת בית או דירה."
+      "text": "רכישת בית או דירה היא אחת ההחלטות החשובות בחיים. מודעה מציגה תמונות יפות, מחיר ותיאור, אך לעיתים רחוקות מספקת מידע מספיק על הגג, היסודות, רטיבות, בידוד, חימום, חשמל ומסמכים. לא תמיד ברור לקונים מה לבדוק בביקור ומתי באמת צריך להזמין מומחה."
      },
      {
       "t": "p",
-      "text": "שלחו לי מודעה, תמונות או מסמכים. אעזור לכם להבין את הנכס, לזהות סיכונים אפשריים, להכין שאלות למוכר ולערוך בדיקה. צוות המומחים שלי יכול לבצע חישובים הנדסיים כאשר הנתונים הדרושים זמינים."
+      "text": "Your Little Engineer הוא העוזר ההנדסי האישי שלכם, המבוסס על בינה מלאכותית. הוא עוזר להפוך את המודעה, הביקור בנכס והתצפיות שלכם להערכה ראשונית מסודרת, גם ללא רקע טכני."
      },
      {
-      "t": "p",
-      "text": "בסיום תקבלו דוח ברור הכולל ממצאים והמלצות להמשך."
+      "t": "sub",
+      "text": "איך זה עובד"
+     },
+     {
+      "t": "oli",
+      "text": "**הראו לי את הנכס.** הדביקו קישור למודעה או הוסיפו תיאור, תמונות ומסמכים. אארגן את המידע הקיים ואבדיל בין מה שידוע לבין מה שעדיין דורש בדיקה."
+     },
+     {
+      "t": "oli",
+      "text": "**התכוננו לפגישה עם המוכר.** אסביר על סיכונים אפשריים, אכין תוכנית בדיקה המותאמת לנכס ואציע שאלות למוכר, גם בשפתו."
+     },
+     {
+      "t": "oli",
+      "text": "**בדקו את הנכס.** עקבו אחר התוכנית בטלפון או הסתובבו בחופשיות, צלמו, הוסיפו הערות ורשמו תשובות. שימו לב לדברים שעשויים להשפיע על הנוחות, הבטיחות ועלויות תיקון עתידיות."
+     },
+     {
+      "t": "oli",
+      "text": "**היעזרו בצוות המומחים שלי.** מומחי רטיבות, יעילות אנרגטית וחשמל יסייעו להבין את הממצאים ויבצעו חישובים כאשר יש מספיק נתוני קלט. אם חסר מידע, הם יסבירו מה צריך לבדוק או למדוד."
+     },
+     {
+      "t": "oli",
+      "text": "**קבלו החלטה מושכלת.** עיינו בהערכה הראשונית ולאחר הבדיקה פתחו את הדוח הסופי הכולל תמונות, הערות, מסקנות מומחים ותוכנית פעולות. ניתן להוריד את הדוח הסופי כקובץ PDF."
+     },
+     {
+      "t": "sub",
+      "text": "למה להשתמש ב־Your Little Engineer?"
      },
      {
       "t": "li",
-      "text": "הכירו את הנכס לפני הביקור."
+      "text": "דעו מראש מה לשאול את המוכר ומה לבדוק בנכס."
      },
      {
       "t": "li",
-      "text": "דעו מה לשאול ומה לבדוק."
+      "text": "הסתכלו מעבר לתמונות היפות של המודעה וזהו נושאים הדורשים תשומת לב."
      },
      {
       "t": "li",
-      "text": "הימנעו מביקורים מקדימים מיותרים של מומחים."
+      "text": "רכזו את החומרים, התצפיות והשאלות במקום אחד והציגו אותם לאיש מקצוע בעת הצורך."
+     },
+     {
+      "t": "li",
+      "text": "הימנעו מביקורים מקדימים מיותרים של מומחים והזמינו אותם במקרים שבהם הם באמת נחוצים."
+     },
+     {
+      "t": "p",
+      "text": "לקוני דירה ראשונה, משפחות, משקיעים, רוכשי נכסים בחו״ל ואנשי מקצוע. אין צורך בהכשרה הנדסית."
      }
     ],
-    "competition": "מהדורת התחרות זמינה ללא תשלום במהלך Kiroween. הדוגמה הבדיונית המוכנה מאפשרת להתנסות בכל התהליך ללא הזנה ידנית של כל הנתונים.",
-    "small": "סיוע הנדסי ראשוני אינו תחליף לבדיקה מקצועית באתר או לייעוץ משפטי."
+    "competition": "**התנסו בכל התהליך בחינם.** גרסת התחרות Kiroween כוללת נכס בדיוני, מדידות מוכנות, תמונות מהבדיקה ותשובות המוכר. אפשר לבחור פעם אחת להשתמש בנתוני ההדגמה או להזין תצפיות משלכם. נתוני ההדגמה מסומנים בדוחות.",
+    "small": "Your Little Engineer מסייע בהכנה ובהבנת המידע. הוא אינו מחליף בדיקה מקצועית בנכס, הערכה הנדסית מוסמכת או ייעוץ משפטי."
    },
    "footer": {
     "credits": "רעיון — Koretskiy Consulting · פיתוח — Just2Digi",
     "email": "consulting@koretskiy.com",
     "links": [
-     "תנאי שימוש",
-     "מדיניות פרטיות",
+     "תנאי שימוש (EN)",
+     "מדיניות פרטיות (EN)",
      "מודל עסקי ותוכנית פיתוח",
      "יצירת קשר"
     ],
     "copyright": "© 2026 Koretskiy Consulting.",
     "competition": "מהדורת Kiroween 2026 · נוצר באמצעות Kiro"
    },
-   "terms": {
-    "title": "תנאי שימוש",
-    "blocks": [
-     {
-      "t": "p",
-      "text": "**Your Little Engineer** — טיוטה, 27 בנובמבר 2026"
-     },
-     {
-      "t": "h",
-      "text": "השירות"
-     },
-     {
-      "t": "p",
-      "text": "השירות מסייע לרוכשים פוטנציאליים לעיין בחומרי הנכס, לזהות סיכונים הנדסיים אפשריים, להתכונן לבדיקה ולקבל המלצות ראשוניות. פרטי המפעיל מפורטים להלן. מהדורת התחרות חינמית; שירותים מסחריים עתידיים יהיו כפופים לתנאים נפרדים."
-     },
-     {
-      "t": "h",
-      "text": "מגבלות"
-     },
-     {
-      "t": "p",
-      "text": "הערכות הבינה המלאכותית נועדו למידע בלבד ועלולות להיות חלקיות או שגויות. הן אינן בדיקה מקצועית מוסמכת, הערכת שווי, אישור הנדסי או חוות דעת משפטית. יש לאמת ממצאים חשובים עם אנשי מקצוע מוסמכים לפני רכישה או שיפוץ. אין לבצע עבודות מסוכנות על סמך המלצות היישום בלבד."
-     },
-     {
-      "t": "h",
-      "text": "חומרים ושימוש"
-     },
-     {
-      "t": "p",
-      "text": "השתמשו במודעות ציבוריות ובחומרים שאתם רשאים למסור. אין למסור חומרים שהושגו שלא כדין, מידע אישי רגיש שאינו נחוץ או מידע חסוי ללא הרשאה. יש לכבד מגבלות גישה לאתרים וזכויות צדדים שלישיים. אין לנסות לגשת לתיקי משתמשים אחרים."
-     },
-     {
-      "t": "h",
-      "text": "הדגמה"
-     },
-     {
-      "t": "p",
-      "text": "הדוגמה המוכנה והמדידות שלה בדיוניות. חישובים המבוססים עליהן מדגימים את יכולות השירות ואינם מדידות של נכס אמיתי."
-     },
-     {
-      "t": "h",
-      "text": "זמינות, זכויות ואחריות"
-     },
-     {
-      "t": "p",
-      "text": "השירות במסגרת התחרות הוא ניסיוני ועשוי להשתנות או להיות בלתי זמין זמנית. המותג והדמויות המקוריות מוגנים בזכויות החלות עליהם; קוד מקור שפורסם כפוף לרישיון שלו. זכויות צדדים שלישיים נשמרות. במידה שהחוק מתיר זאת, המפעיל אינו אחראי להפסדים עקב הסתמכות על המלצות בינה מלאכותית שלא אומתו. אין בתנאים כדי לגרוע מזכויות שלא ניתן לוותר עליהן לפי חוק."
-     },
-     {
-      "t": "h",
-      "text": "מפעיל ויצירת קשר"
-     },
-     {
-      "t": "identity"
-     }
-    ]
-   },
-   "privacy": {
-    "title": "מדיניות פרטיות",
-    "blocks": [
-     {
-      "t": "p",
-      "text": "**Your Little Engineer** — טיוטה, 27 בנובמבר 2026"
-     },
-     {
-      "t": "h",
-      "text": "בעל השליטה במידע ויצירת קשר"
-     },
-     {
-      "t": "identity"
-     },
-     {
-      "t": "h",
-      "text": "מידע ומטרות"
-     },
-     {
-      "t": "p",
-      "text": "אנו מעבדים מידע הדרוש להערכת הנכס המבוקשת: קישורים ותיאורי מודעות, תמונות, מסמכים, הערות ומדידות, שאלות ותשובות, דוחות, נתוני הפעלה ואבטחה ופרטי חשבון אם קיים. מטרות העיבוד הן הערכת הנכס, סיוע בבדיקה, מסירת תוצאות, אבטחה וטיפול בפניות."
-     },
-     {
-      "t": "h",
-      "text": "בסיס משפטי"
-     },
-     {
-      "t": "p",
-      "text": "הבסיס המשפטי לכל מטרת עיבוד ייקבע בהתאם לדין הסרבי ולדינים חלים אחרים. בסיסים מוצעים שיש לאמת כוללים מתן השירות המבוקש, אינטרסים לגיטימיים באבטחה ובהפעלת השירות ועמידה בחובות חוקיות."
-     },
-     {
-      "t": "h",
-      "text": "ספקי טכנולוגיה"
-     },
-     {
-      "t": "p",
-      "text": "OpenAI מסייעת בניתוח ובתרגום; Kiro/AWS מפעילה סוכנים מקצועיים; Vercel מספקת אירוח; Neon מספקת מסד נתונים והזדהות; OVHcloud מספקת אחסון קבצים; Contabo מספקת תשתית שרתים. מידע רלוונטי עשוי להיות מועבר לשירותים אלה ולעבור עיבוד מחוץ לסרביה. לפי תיעוד Kiro, תוכן של חשבונות חינמיים ופרטיים נשמר בארצות הברית ועשוי לשמש לשיפור השירות בהתאם להגדרות. יש לאמת את הגדרות החשבונות בפועל, ההסכמים ואמצעי ההגנה על העברות בינלאומיות לפני אישור המדיניות."
-     },
-     {
-      "t": "h",
-      "text": "צמצום מידע ושמירה"
-     },
-     {
-      "t": "p",
-      "text": "השירות משתמש באחסון פרטי ובהרשאות גישה לפי תיק. מידע מזהה שאינו נחוץ מצומצם במקומות שבהם התהליך מאפשר זאת. אין להעלות מידע רגיש או חסוי שאינו נחוץ או ללא הרשאה. שמירת המידע מוגבלת למטרות ההערכה, לצרכים תפעוליים מוצדקים ולחובות החוקיות החלות. יש לאמת את תקופות השמירה ואת נוהל המחיקה בפועל. סגירת הדפדפן אינה מוחקת את התיק."
-     },
-     {
-      "t": "h",
-      "text": "זכויות"
-     },
-     {
-      "t": "p",
-      "text": "בכפוף לדין החל, ניתן לבקש גישה, תיקון, מחיקה, הגבלת עיבוד, ניידות מידע או להתנגד לעיבוד, וכן להגיש תלונה לרשות המוסמכת. לפניות: consulting@koretskiy.com. הפניות מטופלות בהתאם לדין החל. בגרסה הנוכחית אין אפשרות למחיקה עצמאית דרך הממשק."
-     },
-     {
-      "t": "h",
-      "text": "הדגמה"
-     },
-     {
-      "t": "p",
-      "text": "הדוגמה המוכנה כוללת מידע בדיוני. חומרים נוספים שהמשתמש מספק בכל הפעלה כפופים לאותם כללי עיבוד."
-     },
-     {
-      "t": "providers"
-     }
-    ]
-   },
    "business": {
     "title": "מודל עסקי ותוכנית פיתוח",
     "blocks": [
      {
-      "t": "p",
-      "text": "**מומחיות הנדסית ראשונית נגישה לרוכשי נכסים.**"
+      "t": "sub",
+      "text": "מומחיות הנדסית ראשונית נגישה לרוכשי נכסים."
      },
      {
       "t": "p",

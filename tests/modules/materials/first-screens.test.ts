@@ -54,6 +54,8 @@ function open(opts: { assess?: number; clarify?: number; stored?: Record<string,
   const d = dom.window.document, w = dom.window as any;
   const until = async (fn: () => boolean, label: string) => { const t = Date.now(); while (Date.now() - t < 4000) { if (fn()) return; await sleep(15); } throw new Error('timeout ' + label + ': ' + d.getElementById('app')!.textContent!.slice(0, 300)); };
   const app = () => d.getElementById('app')!.textContent!;
+  // K-041: the start view is the presentation page; a started visit goes on with «Check my own property»
+  if (opts.started !== false) { const tick = () => { const b = d.querySelector('[data-start=own]') as HTMLElement | null; if (b && !d.querySelector('[data-m=run]')) b.click(); else if (!b) setTimeout(tick, 20); }; setTimeout(tick, 20); }
   return { d, w, calls, until, app };
 }
 async function toCard(p: ReturnType<typeof open>) {

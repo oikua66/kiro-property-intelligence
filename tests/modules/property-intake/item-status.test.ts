@@ -78,7 +78,7 @@ test('page: type a note -> the status tile switches -> leave the section and ret
       });
       const d = dom.window.document, win = dom.window as any;
       const until = async (fn: () => boolean, label: string) => { for (let i = 0; i < 250; i++) { if (fn()) return; await sleep(30); } throw new Error('timeout: ' + label + ' :: ' + (d.body.textContent ?? '').slice(0, 300)); };
-      (d.querySelector('[data-start=resume] button') as HTMLElement).click();
+      (d.querySelector('button[data-start=resume]') as HTMLElement).click();
       await until(() => d.querySelectorAll('[data-el]').length > 0, 'sections');
       return { dom, d, win, until };
     };

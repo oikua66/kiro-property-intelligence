@@ -50,6 +50,9 @@ async function page(kind: 'apartment' | 'house', lang = 'ru') {
   const d = dom.window.document, w = dom.window as any;
   const until = async (fn: () => boolean, label: string) => { const t = Date.now(); while (Date.now() - t < 5000) { if (fn()) return; await sleep(20); } throw new Error('timeout ' + label); };
   // K-018 rework 3: one research screen; a prepared example is one secondary option, no house/apartment choice
+  // K-041: the start view is the presentation page; «Check my own property» opens the research screen
+  await until(() => !!d.querySelector('[data-start=own]') || !!d.querySelector('[data-m=run]'), 'home');
+  if (!d.querySelector('[data-m=run]')) (d.querySelector('[data-start=own]') as HTMLElement).click();
   await until(() => !!d.querySelector('[data-m=run]'), 'research screen');
   (d.querySelector(`[data-m=sample-${kind}]`) as HTMLElement).click();
   (d.querySelector('[data-m=run]') as HTMLElement).click();

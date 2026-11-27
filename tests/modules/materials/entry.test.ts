@@ -28,7 +28,10 @@ function open(acct: 'off' | 'out', lang = 'en', started = true) {
       };
     },
   });
-  return { d: dom.window.document, calls };
+  const d = dom.window.document;
+  // K-041: the start view is the presentation page; a started visit goes on with «Check my own property»
+  if (started) { const tick = () => { const b = d.querySelector('[data-start=own]') as HTMLElement | null; if (b && !d.querySelector('[data-m=run]')) b.click(); else if (!b) setTimeout(tick, 20); }; setTimeout(tick, 20); }
+  return { d, calls };
 }
 const until = async (fn: () => boolean) => { const t = Date.now(); while (Date.now() - t < 4000) { if (fn()) return; await sleep(20); } throw new Error('timeout'); };
 
@@ -101,14 +104,17 @@ test('K-020: the logo and «Home» go back to the welcome page; the guest case s
     },
   });
   const d = dom.window.document, w = dom.window as any;
+  await until(() => !!d.querySelector('[data-start=own]'));
+  (d.querySelector('[data-start=own]') as HTMLElement).click(); // K-041: from the presentation page into the research screen
   await until(() => !!d.querySelector('[data-m=run]'));
   assert.equal(w.location.pathname + w.location.search + w.location.hash, '/', 'old sign-in address replaced by the home page');
   const logo = d.querySelector('header a[data-home=logo]') as HTMLAnchorElement;
   assert.ok(logo && logo.getAttribute('href') === '/' && logo.contains(d.querySelector('header .brand')), 'the logo is a link home');
   assert.ok(d.querySelector('header [data-home=link]'), 'a visible «Home» link');
   logo.click();
-  await until(() => !!d.querySelector('[data-ln=langs]'));
+  await until(() => !!d.querySelector('[data-ln=lead]'));
   assert.ok(d.querySelector('[data-start=resume]'), 'the guest case can be continued');
+  assert.equal(d.querySelector('[data-m=link-card]'), null, 'K-041: the presentation page, not the research screen');
   assert.match(w.localStorage.getItem('yle.v1'), /guest-case-token/, 'the guest case is kept');
   assert.equal(d.querySelector('header [data-home=link]'), null, 'already home');
   assert.match(renderInspectionPage(), /\['more',D\.accountsUi\?t\('tabMore'\):t\('lnHome'\)\]/, 'demo: the last tab is «Home», not a list of properties');

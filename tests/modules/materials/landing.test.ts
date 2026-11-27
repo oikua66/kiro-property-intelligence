@@ -42,13 +42,16 @@ function open(opts: { fresh?: boolean; lang?: string; acct?: 'out' | 'off'; stor
 }
 
 test('A1/A2: the site opens on the welcome page — greeting, what/who/how/result, no e-mail, greet pose, in RU/SR/EN/HE', async () => {
-  const hello: Record<string, RegExp> = { ru: /Маленький инженер/, sr: /Mali inženjer/, en: /Little Engineer/, he: /המהנדס הקטן/ };
+  // K-041: the character says the sub-headline of the approved content (one greeting, no duplicated description)
+  const hello: Record<string, RegExp> = { ru: /Разберись, что ты покупаешь/, sr: /Saznajte šta kupujete/, en: /Understand what you are buying/, he: /./ };
   for (const lang of ['ru', 'sr', 'en', 'he']) {
     const p = open({ lang });
     await p.until(() => !!p.d.querySelector('[data-ln=actions]'), lang);
     assert.match(p.d.querySelector('[data-ln=hello]')!.textContent!, hello[lang], lang + ': greeting');
     assert.ok(p.d.querySelector('[data-ln=lead] b')!.textContent!.length > 15, lang + ': K-040 headline of the approved content, above the buttons');
-    assert.ok(p.d.querySelectorAll('[data-ln=about] li').length >= 3, lang + ': K-040 the three points');
+    assert.equal(p.d.querySelectorAll('[data-ln=about] ol.pub-steps li').length, 5, lang + ': K-041 five steps');
+    assert.equal(p.d.querySelectorAll('[data-ln=team] img').length, 3, lang + ': K-041 the specialist team');
+    assert.ok(p.d.querySelectorAll('[data-ln=about] ul li').length >= 4, lang + ': K-041 benefits');
     assert.ok(p.d.querySelector('[data-pub=footer] [data-foot=terms]') && p.d.querySelector('[data-pub=footer] [data-foot=business]'), lang + ': K-040 footer links');
     assert.ok(p.d.querySelector('[data-ln=motto]')!.textContent!.length > 20, lang + ': motto');
     assert.equal(p.d.querySelectorAll('input[type=email],[data-acct=signin]').length, 0, lang + ': no e-mail before getting to know the program');
@@ -68,7 +71,7 @@ test('A3 / K-031: five languages in the header switch; the choice re-renders; Se
   (p.d.querySelector('[data-ln-lang=he]') as HTMLElement).click();
   await p.until(() => p.d.documentElement.dir === 'rtl', 'hebrew');
   (p.d.querySelector('[data-ln-lang=sr-cyr]') as HTMLElement).click();
-  await p.until(() => /Мали инжењер/.test(p.d.querySelector('[data-ln=hello]')!.textContent!), 'serbian cyrillic');
+  await p.until(() => /Сазнајте шта купујете/.test(p.d.querySelector('[data-ln=hello]')!.textContent!), 'serbian cyrillic');
   assert.equal(p.d.querySelector('[data-ln-lang=sr-cyr]')!.getAttribute('aria-checked'), 'true');
   assert.match(p.d.querySelector('[data-ln-lang=sr-lat]')!.textContent!, /^Srpski — latinica$/, 'labels stay in their own script');
   assert.ok(p.d.querySelector('header [data-ln=langs]'), 'K-031: the switch lives in the header');

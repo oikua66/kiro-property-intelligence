@@ -32,7 +32,7 @@ test('both entry buttons come right after the headline; the competition labels e
   for (const on of [true, false]) {
     const dom = open('en', on); const d = dom.window.document; await sleep(150);
     const order = [...d.querySelectorAll('main > *')].map((e) => e.getAttribute('data-ln') || e.tagName);
-    assert.deepEqual(order.slice(0, 3), ['H1', 'lead', 'actions']);
+    assert.deepEqual(order.slice(0, 4), ['H1', 'lead', 'DIV', 'actions'], 'K-041: headline, the character with the sub-headline, the buttons');
     assert.equal(!!d.querySelector('[data-ln=competition]'), on); assert.equal(!!d.querySelector('[data-pub=competition]'), on);
     assert.equal(/Kiroween/.test(d.getElementById('app')!.textContent!), on);
     dom.window.close();
