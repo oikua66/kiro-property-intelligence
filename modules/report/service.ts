@@ -55,7 +55,8 @@ async function galleryPhotos(deps: ReportDeps, agg: Awaited<ReturnType<CaseRepos
       try { const r = await read(e.id); if (!ok(r.bytes, r.contentType)) continue;
         const i = items.find((x) => x.id === e.itemId); if (!i) continue;
         const obs = fr?.observations.find((o) => o.itemId === i.id)?.observation;
-        out.push({ bytes: r.bytes, mime: r.contentType, caption: ((i.titleI18n as unknown as Record<string, string> | undefined)?.[lang]) || i.title, note: obs && i.section === 'free' ? obs : (i.comment ?? '').trim() || obs || undefined, from: 'visit' });
+        const FREE: Record<string, string> = { ru: 'Фото свободного осмотра', sr: 'Fotografija slobodnog pregleda', en: 'Free inspection photo', he: 'תמונה מהסיור החופשי' };
+        out.push({ bytes: r.bytes, mime: r.contentType, caption: i.section === 'free' ? `${FREE[lang] ?? FREE.en} ${out.filter((x) => x.from === 'visit').length + 1}` : ((i.titleI18n as unknown as Record<string, string> | undefined)?.[lang]) || i.title, note: obs && i.section === 'free' ? obs : (i.comment ?? '').trim() || obs || undefined, from: 'visit' });
       } catch { /* a photo that cannot be read is left out */ }
     }
   }
