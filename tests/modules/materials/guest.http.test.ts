@@ -117,3 +117,10 @@ test('guest policy: env can only lower the defaults', () => {
   assert.equal(guestPolicy({ GUEST_ACCESS: 'off' }).enabled, false);
   assert.equal(guestPolicy({}).enabled, true);
 });
+
+test('K-036: no per-address limit of new guest inspections during Kiroween; the other limits stay; an env value can set one again', () => {
+  const p = guestPolicy({} as NodeJS.ProcessEnv);
+  assert.equal(p.limits.perClient, Number.POSITIVE_INFINITY);
+  assert.equal(p.limits.global, 60); assert.equal(p.limits.aiPerHour, 120);
+  assert.equal(guestPolicy({ GUEST_CASES_PER_CLIENT_PER_HOUR: '5' } as NodeJS.ProcessEnv).limits.perClient, 5);
+});

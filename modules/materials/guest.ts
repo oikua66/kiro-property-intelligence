@@ -18,7 +18,9 @@ export interface GuestLimits {
 }
 export interface GuestPolicy { enabled: boolean; limits: GuestLimits }
 
-export const DEFAULT_GUEST_LIMITS: GuestLimits = { perClient: 5, global: 60, windowMs: 60 * 60 * 1000, aiPerHour: 120, analysesPerCase: 6, draftsPerCase: 5 };
+// K-036 (owner decision for the Kiroween period): no limit of new guest inspections per address. The other limits stay;
+// GUEST_CASES_PER_CLIENT_PER_HOUR can set one again later (limits and commercial terms after the contest: separate decision).
+export const DEFAULT_GUEST_LIMITS: GuestLimits = { perClient: Number.POSITIVE_INFINITY, global: 60, windowMs: 60 * 60 * 1000, aiPerHour: 120, analysesPerCase: 6, draftsPerCase: 5 };
 
 export function guestPolicy(env: NodeJS.ProcessEnv = process.env): GuestPolicy {
   const lower = (v: string | undefined, max: number) => { const n = Number(v); return v !== undefined && v !== '' && Number.isInteger(n) && n >= 0 && n < max ? n : max; };
