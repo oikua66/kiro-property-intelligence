@@ -344,3 +344,8 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 ## K-040 — published (2026-11-27)
 - Owner approved the texts (Terms and Privacy published as Draft; O6/O7 open). Release kiro-property-intelligence-8uqzoustm (dde68b0), Ready.
 - Production, incognito: 5 languages x phone/desktop: buttons above the fold, RTL for HE, footer links, Terms/Privacy in English from every language, Business page per language, Back button and browser Back return; 7 provider links present.
+
+## K-041 — home page (2026-11-27)
+- Code 2dceea8 (local-only until the owner pushes); release kiro-property-intelligence-136rthis4, Ready. npm test EXIT 0 (offline).
+- Home = product presentation from the expanded MASTER K-040 package; logo and «Home» open it; Continue keeps the case (it no longer drops the case on a load error); English on the first visit (browser in Russian); «Demo house» in 5 languages; one greeting.
+- Production, incognito: phone and desktop buttons above the fold, 5 steps, specialist team, logo/Home/reload -> presentation with Continue -> inspection; footer and info pages 10/10.
