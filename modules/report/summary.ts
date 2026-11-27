@@ -104,7 +104,7 @@ export function buildSummaryDoc(agg: CaseAggregate, ov: FreeOverview | null, lan
   if (overall) blocks.push(final && inspected && talk?.summary ? { t: 'p', text: `${SX.preView}: ${overall}`, muted: true } : { t: 'p', text: overall });
   if (talk?.liked?.length) blocks.push({ t: 'ul', items: talk.liked.slice(0, 3).map(X) });
   // the calculated results of the specialists belong to the overall view, not only to their own cards
-  const calc = specs.filter((x) => x.view?.keyResult).map((x) => `${specName[x.specialist]}: ${X(x.view!.keyResult!.label)} ${ltr(lang, `${x.view!.keyResult!.value}${x.view!.keyResult!.unit ? ` ${x.view!.keyResult!.unit}` : ''}`)}`);
+  const calc = specs.filter((x) => x.view?.keyResult).map((x) => `${specName[x.specialist]}: ${X(x.view!.keyResult!.label)} ${ltr(lang, `${X(x.view!.keyResult!.value)}${x.view!.keyResult!.unit ? ` ${x.view!.keyResult!.unit}` : ''}`)}`);
   if (calc.length) { blocks.push({ t: 'p', text: S.calc }); blocks.push({ t: 'ul', items: calc }); }
 
   // 3. problems and contradictions (+ what was seen at the visit)
@@ -137,7 +137,7 @@ export function buildSummaryDoc(agg: CaseAggregate, ov: FreeOverview | null, lan
         // K-038: the input data of the calculation with units and where they come from (demo data or the buyer's own)
         ...(() => { const ld = latestData(agg.events, x.specialist); return ld && v?.keyResult ? { inputsTitle: SX.inp, inputs: describeInputs(x.specialist, ld.values, lang, ld.source).filter((i) => i.unit || typeof i.value === 'number').map((i) => `${X(i.label)}: ${typeof i.value === 'number' ? (lang === 'ru' || lang === 'sr' ? String(i.value).replace('.', ',') : String(i.value)) : X(String(i.value))}${i.unit ? ` ${i.unit}` : ''}`).concat([`(${X(describeInputs(x.specialist, ld.values, lang, ld.source)[0]?.source ?? '')})`]) } : {}; })(),
         img: x.specialist as SpecBlock['img'], name: specName[x.specialist], reason: X(x.reason), needs: v?.keyResult ? [] : (v?.needs ?? []).slice(0, 5).map(X),
-        key: v?.keyResult ? { label: X(v.keyResult.label), value: ltr(lang, `${v.keyResult.value}${v.keyResult.unit ? ` ${v.keyResult.unit}` : ''}`) } : undefined,
+        key: v?.keyResult ? { label: X(v.keyResult.label), value: ltr(lang, `${X(v.keyResult.value)}${v.keyResult.unit ? ` ${v.keyResult.unit}` : ''}`) } : undefined,
         cmp: v?.comparison ? { label: X(v.comparison.label), unit: v.comparison.unit, a: { ...v.comparison.before, label: X(v.comparison.before.label) }, b: { ...v.comparison.after, label: X(v.comparison.after.label) }, limit: v.comparison.limit ? { ...v.comparison.limit, label: X(v.comparison.limit.label) } : undefined } : undefined,
         text: X(v?.explanation || x.summary || ''), rec: v?.recommendation ? X(v.recommendation) : undefined, note: x.dataSource === 'example' ? S.fict : undefined,
       } });
@@ -186,7 +186,7 @@ export function buildSummaryDoc(agg: CaseAggregate, ov: FreeOverview | null, lan
     for (const x of specs) {
       const v = x.view; const who = specName[x.specialist];
       if (!v?.keyResult) { g1.push({ problem: `${specName[x.specialist]}: ${X(v?.needs?.[0] ?? x.reason ?? '')}`, action: SX.actData, who }); continue; }
-      const what = `${specName[x.specialist]}: ${X(v.keyResult.label)} ${v.keyResult.value}${v.keyResult.unit ? ` ${v.keyResult.unit}` : ''}`;
+      const what = `${specName[x.specialist]}: ${X(v.keyResult.label)} ${X(v.keyResult.value)}${v.keyResult.unit ? ` ${v.keyResult.unit}` : ''}`;
       if (v.recommendation) (BEFORE.test(v.recommendation) ? g1 : g2).push({ problem: what, action: X(v.recommendation), who });
       if (v.comparison) g3.push({ problem: `${specName[x.specialist]}: ${X(v.comparison.label)}`, action: `${X(v.comparison.before.label)} ${num(v.comparison.before.value, lang)}${v.comparison.unit ? ` ${v.comparison.unit}` : ''} → ${X(v.comparison.after.label)} ${num(v.comparison.after.value, lang)}${v.comparison.unit ? ` ${v.comparison.unit}` : ''}`, who: specName[x.specialist] });
     }

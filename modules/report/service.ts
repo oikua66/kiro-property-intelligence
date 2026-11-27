@@ -49,13 +49,13 @@ async function galleryPhotos(deps: ReportDeps, agg: Awaited<ReturnType<CaseRepos
   const read = deps.readPhoto();
   if (read) {
     const ev = agg.evidence.filter((e) => e.status === 'stored' && items.some((i) => i.id === e.itemId));
-    const rank = (itemId: string | null) => { const i = items.find((x) => x.id === itemId); if (!i) return 9; return (i.status === 'attention' ? 0 : 1) + ((i.comment ?? '').trim() ? 0 : 1); };
+    const rank = (itemId: string | null) => { const i = items.find((x) => x.id === itemId); if (!i) return 9; if (i.section === 'free' && fr?.observations.some((o) => o.itemId === i.id)) return -1; /* the engineering photo review first */ return (i.status === 'attention' ? 0 : 1) + ((i.comment ?? '').trim() ? 0 : 1); };
     for (const e of ev.sort((a, b) => rank(a.itemId) - rank(b.itemId))) {
       if (out.length >= 6) break;
       try { const r = await read(e.id); if (!ok(r.bytes, r.contentType)) continue;
         const i = items.find((x) => x.id === e.itemId); if (!i) continue;
         const obs = fr?.observations.find((o) => o.itemId === i.id)?.observation;
-        out.push({ bytes: r.bytes, mime: r.contentType, caption: ((i.titleI18n as unknown as Record<string, string> | undefined)?.[lang]) || i.title, note: (i.comment ?? '').trim() || obs || undefined, from: 'visit' });
+        out.push({ bytes: r.bytes, mime: r.contentType, caption: ((i.titleI18n as unknown as Record<string, string> | undefined)?.[lang]) || i.title, note: obs && i.section === 'free' ? obs : (i.comment ?? '').trim() || obs || undefined, from: 'visit' });
       } catch { /* a photo that cannot be read is left out */ }
     }
   }
