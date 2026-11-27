@@ -181,11 +181,11 @@ export function buildSummaryDoc(agg: CaseAggregate, ov: FreeOverview | null, lan
     const fr2 = stage === 'final' ? latestFreeReview(agg.events) : null;
     for (const o of (fr2?.observations ?? []).filter((o) => o.concern).slice(0, 4)) g1.push({ problem: X(o.observation), action: SX.actPro, who: o.specialist ? specName[o.specialist] : roleOf(o.element) });
     for (const x of specs) {
-      const v = x.view; const who = v?.professional ? X(v.professional) : specName[x.specialist];
+      const v = x.view; const who = specName[x.specialist];
       if (!v?.keyResult) { g1.push({ problem: `${specName[x.specialist]}: ${X(v?.needs?.[0] ?? x.reason ?? '')}`, action: SX.actData, who }); continue; }
       const what = `${specName[x.specialist]}: ${X(v.keyResult.label)} ${v.keyResult.value}${v.keyResult.unit ? ` ${v.keyResult.unit}` : ''}`;
       if (v.recommendation) (BEFORE.test(v.recommendation) ? g1 : g2).push({ problem: what, action: X(v.recommendation), who });
-      if (v.comparison) g3.push({ problem: `${specName[x.specialist]}: ${X(v.comparison.label)}`, action: `${X(v.comparison.before.label)} ${num(v.comparison.before.value, lang)} → ${X(v.comparison.after.label)} ${num(v.comparison.after.value, lang)}${v.comparison.unit ? ` ${v.comparison.unit}` : ''}`, who: specName[x.specialist] });
+      if (v.comparison) g3.push({ problem: `${specName[x.specialist]}: ${X(v.comparison.label)}`, action: `${X(v.comparison.before.label)} ${num(v.comparison.before.value, lang)}${v.comparison.unit ? ` ${v.comparison.unit}` : ''} → ${X(v.comparison.after.label)} ${num(v.comparison.after.value, lang)}${v.comparison.unit ? ` ${v.comparison.unit}` : ''}`, who: specName[x.specialist] });
     }
     for (const n of (draft?.nextSteps ?? []).slice(0, 3)) g1.push({ problem: X(n), action: SX.actCheck, who: roleOf(null) });
     const groups = [{ title: SX.g1, rows: g1.slice(0, 14) }, { title: SX.g2, rows: g2 }, { title: SX.g3, rows: g3 }].filter((g) => g.rows.length);
@@ -298,7 +298,7 @@ export function renderSummaryPdf(d: SummaryDoc): Promise<Buffer> {
     doc.y = Math.max(doc.y, y0 + ah) + 3; doc.save().lineWidth(2).moveTo(X, doc.y).lineTo(X + W, doc.y).stroke(C.ink).restore(); gap(10); doc.x = X; }
   T(d.title, X, W, 'B', 19, C.ink); T(d.subtitle, X, W, 'R', 9, C.muted); gap(2);
   for (const [bi, b] of d.blocks.entries()) {
-    if (b.t === 'h') { ensure(d.blocks[bi + 1]?.t === 'spec' ? 40 + ((d.blocks[bi + 1] as { spec: SpecBlock }).spec.cmp ? 150 : 90) : d.blocks[bi + 1]?.t === 'gallery' ? 150 : 50); gap(7); T(b.text, X, W, 'B', 12); doc.save().lineWidth(1.4).moveTo(X, doc.y + 1).lineTo(X + W, doc.y + 1).stroke(C.ink).restore(); gap(6); }
+    if (b.t === 'h') { ensure(d.blocks[bi + 1]?.t === 'spec' ? 40 + ((d.blocks[bi + 1] as { spec: SpecBlock }).spec.cmp ? 120 : 80) : d.blocks[bi + 1]?.t === 'gallery' ? 140 : 50); gap(7); T(b.text, X, W, 'B', 12); doc.save().lineWidth(1.4).moveTo(X, doc.y + 1).lineTo(X + W, doc.y + 1).stroke(C.ink).restore(); gap(6); }
     else if (b.t === 'p') { T(b.text, X, W, 'R', 10, b.muted ? C.muted : C.ink); gap(3); }
     else if (b.t === 'ul') { for (const it of b.items) { const bx = rtl ? X : X + 14, bw = W - 14; T(it, bx, bw); const yEnd = doc.y; const dotX = rtl ? X + W - 8 : X + 4; doc.circle(dotX, yEnd - height(it, bw) + 5, 1.6).fill(C.blue); doc.y = yEnd; gap(2); } }
     else if (b.t === 'kv') { const kw = W * 0.32; for (const [k, v] of b.rows) { const hh = Math.max(height(k, kw - 6), height(v, W - kw - 6)); ensure(hh + 4); const y0 = doc.y;
@@ -313,11 +313,11 @@ export function renderSummaryPdf(d: SummaryDoc): Promise<Buffer> {
       doc.x = X; doc.y = y0 + 54;
     }
     else if (b.t === 'gallery') {
-      const per = 3, gw = 8, cw = (W - gw * (per - 1)) / per, ih = cw * 0.68;
+      const per = 4, gw = 8, cw = (W - gw * (per - 1)) / per, ih = cw * 0.72;
       for (let r = 0; r < b.photos.length; r += per) {
         const row = b.photos.slice(r, r + per);
-        const capH = Math.max(...row.map((ph) => { doc.font('R').fontSize(8); return height(ph.caption + (ph.note ? `\n${ph.note}` : ''), cw) + 10; }));
-        ensure(ih + Math.min(capH, 70) + 8); const y0 = doc.y; let yMax = y0;
+        const capH = Math.max(...row.map((ph) => { doc.font('R').fontSize(7.5); return height(ph.caption + (ph.note ? `\n${ph.note}` : ''), cw) + 12; }));
+        ensure(ih + Math.min(capH, 90) + 8); const y0 = doc.y; let yMax = y0;
         row.forEach((ph, k) => { const cx = rtl ? X + W - (k + 1) * cw - k * gw : X + k * (cw + gw);
           try { doc.image(ph.bytes, cx, y0, { fit: [cw, ih], align: 'center', valign: 'center' }); } catch { doc.save().rect(cx, y0, cw, ih).fill('#e9e4d8').restore(); }
           doc.y = y0 + ih + 3; T(ph.caption, cx, cw, 'B', 8); if (ph.note) T(ph.note, cx, cw, 'R', 7.5, C.muted); T(ph.from === 'visit' ? b.labels.visit : b.labels.materials, cx, cw, 'R', 7, C.muted);
@@ -332,8 +332,8 @@ export function renderSummaryPdf(d: SummaryDoc): Promise<Buffer> {
       for (const g of b.groups) {
         ensure(34); const yg = doc.y; doc.save().rect(X, yg, W, 15).fill('#f3e6d8').restore(); doc.y = yg + 3; T(`${b.head[0]}: ${g.title}`, X + pad, W - pad * 2, 'B', 9); doc.x = X; doc.y = yg + 17;
         for (const r of g.rows) {
-          doc.font('R').fontSize(8.5); const cells = [r.problem, r.action, r.who];
-          const hh = Math.max(...cells.map((c, k) => height(c, ws[k] - pad * 2))) + 6; ensure(hh); const y0 = doc.y;
+          const cells = [r.problem, r.action, r.who];
+          const hh = Math.max(...cells.map((c, k) => { doc.font(k === 0 ? 'B' : 'R').fontSize(8.5); return height(c, ws[k] - pad * 2); })) + 8; ensure(hh); const y0 = doc.y;
           cells.forEach((c, k) => { doc.y = y0 + 3; T(c, colX(k) + pad, ws[k] - pad * 2, k === 0 ? 'B' : 'R', 8.5, k === 2 ? C.muted : C.ink); });
           doc.save().lineWidth(0.6).moveTo(X, y0 + hh).lineTo(X + W, y0 + hh).stroke(C.rule).restore(); doc.x = X; doc.y = y0 + hh + 1;
         }
@@ -341,7 +341,7 @@ export function renderSummaryPdf(d: SummaryDoc): Promise<Buffer> {
       }
     }
     else {
-      const s = b.spec; ensure(s.cmp ? 150 : 90); gap(4); // the head of a specialist card stays with its first lines
+      const s = b.spec; ensure(s.cmp ? 120 : 80); gap(4); // the head of a specialist card stays with its first lines
       const top = doc.y; doc.save().rect(X, top, W, 3).fill(C.blue).restore(); gap(6);
       if (s.img) { const y0 = doc.y; drawArt(doc, s.img, rtl ? X + W - 6 - 34 : X + 6, y0, 34, 38); doc.y = y0 + 10; T(s.name, rtl ? X + 6 : X + 48, W - 54, 'B', 12); doc.y = Math.max(doc.y, y0 + 38) + 2; doc.x = X; }
       else T(s.name, X + 6, W - 12, 'B', 12); if (s.reason) T(`${S.why}: ${s.reason}`, X + 6, W - 12, 'R', 9, C.muted); gap(3);
@@ -357,7 +357,8 @@ export function renderSummaryPdf(d: SummaryDoc): Promise<Buffer> {
           doc.save().rect(rtl ? bx + bw - w : bx, y0 + 2, w, 9).fill(col).restore();
           const lab = rtl ? X + 6 + 62 + bw + 6 : X + 6; const labW = rtl ? W - 12 - 62 - bw - 6 : (W - 12) * 0.38 - 6;
           doc.font('R').fontSize(8.5).fillColor(C.ink);
-          if (rtl) drawLine(v.label, lab, y0, labW); else doc.text(stripControls(v.label), lab, y0, { width: labW, lineBreak: false, ellipsis: true });
+          let lb = v.label; while (lb.length > 4 && doc.widthOfString(stripControls(lb)) > labW) lb = lb.slice(0, -2).trimEnd() + '…';
+          if (rtl) drawLine(lb, lab, y0, labW); else doc.text(stripControls(lb), lab, y0, { lineBreak: false });
           const isOver = !!lim && v !== lim && v.value > lim.value;
           const numX = rtl ? X + 6 : bx + bw + 6; doc.font('B').fillColor(isOver ? C.bad : C.ink).text(`${isOver ? '! ' : ''}${num(v.value, d.lang)}${s.cmp.unit ? ` ${s.cmp.unit}` : ''}`, numX, y0, { lineBreak: false });
           doc.x = X; doc.y = y0 + 13;
@@ -371,8 +372,8 @@ export function renderSummaryPdf(d: SummaryDoc): Promise<Buffer> {
       gap(4);
     }
   }
-  gap(10); ensure(46);
-  const y0 = doc.y; const h = height(d.disclaimer, W - 20) + 14; doc.save().roundedRect(X, y0, W, h, 6).fill(C.blueT).restore(); doc.y = y0 + 7; T(d.disclaimer, X + 10, W - 20, 'R', 9.5);
+  gap(8); doc.font('R').fontSize(9.5); const h = height(d.disclaimer, W - 20) + 14; ensure(h + 4);
+  const y0 = doc.y; doc.save().roundedRect(X, y0, W, h, 6).fill(C.blueT).restore(); doc.y = y0 + 7; T(d.disclaimer, X + 10, W - 20, 'R', 9.5);
   doc.y = y0 + h + 6;
   const range = doc.bufferedPageRange();
   for (let i = range.start; i < range.start + range.count; i++) { doc.switchToPage(i); doc.page.margins.bottom = 0; doc.font('R').fontSize(8).fillColor(C.muted).text(stripControls(`${d.footer} · ${i + 1}/${range.count}`), X, doc.page.height - 32, { width: W, align: rtl ? 'right' : 'left', lineBreak: false }); }
