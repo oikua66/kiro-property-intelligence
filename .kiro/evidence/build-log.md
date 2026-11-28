@@ -353,3 +353,9 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 ## K-042 — intro timing (2026-11-27)
 - Code aecce94 (local-only until the owner pushes); release kiro-property-intelligence-osf822ecb, Ready. npm test EXIT 0.
 - Production, clean incognito, measured inside the page: on screen (painted) -> removed 5.00 s (twice); Skip shown and focused at once, closes it in 0.25 s; not shown again after Home or reload; English.
+
+## K-043 — final documentation, competition freeze, commercial handover (2026-11-28)
+- Base `b15fba6` (= origin/main). Commit: the commit that adds this section (local-only until the owner pushes; SHA in the owner report). Documentation only; no code, UI, Production, infrastructure or AI run.
+- New: `docs/README.md` (index), `docs/handover/{HANDOVER, TECHNICAL_REFERENCE, METHODOLOGY, KIRO_USAGE, COMMERCIAL_RUNTIME_MIGRATION, COMPETITION_RELEASE, COMMERCIAL_FORK_PLAN, MATERIALS_ARCHIVE, REPO_PUBLIC_READINESS, THIRD_PARTY_LICENCES}.md`, run note `.kiro/evidence/runs/K-043/RUN.md`. Updated: `README.md` (URL property.just2digi.app, links), `docs/architecture/uml/README.md` (note), `fixtures/intake/demo-photos/LICENSES.md` (p4 author).
+- Checks: `env -i PATH HOME npm test` offline EXIT 0 (332 tests: 314 pass, 0 fail, 18 skipped). Audit of 291 commits: no real secret. Production `dpl_DLcMNbPqDy5TXn4J7BYjJHWyJQnD` Ready, https://property.just2digi.app 200.
+- Open for the owner: licence, public visibility, commit e-mail, evidence images, `docs/design/`, Runtime approval, tag `kiroween-2026-final`.

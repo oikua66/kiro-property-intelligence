@@ -55,3 +55,8 @@ Do not paste diagrams into public online renderers without owner approval: they 
 | 11 | — | tables `visual_observations`, `renovation_estimates`, `captured_documents`, `expert_review_packages`, `inspection_reports` exist without code | schema only |
 | 12 | Case statuses `reported`, `closed` | allowed by schema, never set | planned |
 | 13 | `docs/architecture.md` (P0 plan, M0–M12) | describes the earlier P0 flow, not the current product | outdated, kept for history |
+
+## K-043 note (2026-11-28)
+Some rows of the differences table above are older than the code at `b15fba6` (for example rows on the AI provider, Hebrew
+and OVH S3). The current list of differences between code and documents is
+[`docs/handover/TECHNICAL_REFERENCE.md` §13.5](../../handover/TECHNICAL_REFERENCE.md). The table above is kept as history.

@@ -1,8 +1,9 @@
-# Kiro Property Intelligence Platform
+# Your Little Engineer (repository: kiro-property-intelligence)
 
-> **Documentation entry point:** [docs/architecture/README.md](docs/architecture/README.md).
+> **Documentation index:** [docs/README.md](docs/README.md) · **Handover:** [docs/handover/HANDOVER.md](docs/handover/HANDOVER.md) ·
+> **Architecture entry point:** [docs/architecture/README.md](docs/architecture/README.md).
 > Architecture in force: **v0.3 rev2** (APPROVED 2026-11-21; rev1 of 2026-11-19 is history), [docs/architecture/v0.3/](docs/architecture/v0.3/MANIFEST.md). v0.2 is archived.
-> The text below is the original P0 plan from 2026-11-03 and does not describe the current product; it will be rewritten before submission.
+> The sections from "Core principles" down are the original P0 plan of 2026-11-03, kept as history; they do not describe the current product.
 
 Hackathon project for Kiroween 2026. Working category: **Frankenstein**.
 
@@ -11,10 +12,12 @@ Hackathon project for Kiroween 2026. Working category: **Frankenstein**.
 A friend who knows buildings, for people who buy a flat or a house. The buyer opens the site (no sign-up, five languages: Russian,
 Serbian Latin and Cyrillic, English, Hebrew), shows the listing, photos and documents, and gets: a property card, a short honest
 talk about doubts and contradictions, three **Kiro Custom Agents** (moisture, energy efficiency, electrical) that run real
-calculations through an **MCP** server, automatic translation for talking to the seller, and a 2-page report (HTML and PDF).
+calculations through an **MCP** server, automatic translation for talking to the seller, a preliminary report on screen and a final report (HTML and PDF), in six steps:
+card, analysis, preparation, inspection (also on the phone), specialists, final report.
 It is a preliminary assessment, not an engineering certificate.
 
-- Live: https://kiro-property-intelligence.vercel.app (open; the button "Try the ready example" needs nothing else).
+- Live: https://property.just2digi.app (open; the button "Try a ready example" needs nothing else). Old alias: https://kiro-property-intelligence.vercel.app.
+- Competition release, freeze and tag: [docs/handover/COMPETITION_RELEASE.md](docs/handover/COMPETITION_RELEASE.md).
 - Demo script and submission notes: [docs/kiroween/](docs/kiroween/).
 
 ### Run it locally
@@ -34,10 +37,10 @@ Without it the app works and simply shows no specialists.
 `.kiro/agents` (three agents with `postToolUse` hooks), `.kiro/skills` (heat loss, heat transfer, dew point, electrical loads,
 photo analysis), `.kiro/steering` (architecture, multilingual, engineer character, UX flow, methodology, change authority),
 `.kiro/specs`, `.kiro/hooks`, `powers/little-engineer`, `mcp/engineering-calc` (the MCP server), `.kiroignore`.
-Details and evidence: [docs/kiroween/SUBMISSION-CHECKLIST.md](docs/kiroween/SUBMISSION-CHECKLIST.md).
+Details: [docs/handover/KIRO_USAGE.md](docs/handover/KIRO_USAGE.md); evidence: [docs/kiroween/SUBMISSION-CHECKLIST.md](docs/kiroween/SUBMISSION-CHECKLIST.md).
 
 ### Licence and third-party material
-Licence: to be chosen by the owner before the repository is made public. Demo photos: see `fixtures/intake/demo-house/LICENSES.md`
+Licence: to be chosen by the owner before the repository is made public (options: [docs/handover/HANDOVER.md](docs/handover/HANDOVER.md) §8). Third-party licences: [docs/handover/THIRD_PARTY_LICENCES.md](docs/handover/THIRD_PARTY_LICENCES.md). Demo photos: see `fixtures/intake/demo-house/LICENSES.md`
 and `fixtures/intake/demo-photos/LICENSES.md`.
 
 A modular AI property intelligence platform that combines property discovery, heterogeneous intake and normalization, persistent Property Memory, field/visual inspection, preliminary assessment, localization, change monitoring, optional preliminary legal screening, and a synthetic cross-border agent cooperation/settlement layer.
