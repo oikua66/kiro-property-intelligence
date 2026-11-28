@@ -15,15 +15,23 @@ Status: K-045, 2026-11-28. Record only; the approved architecture (`docs/archite
 ## 2. Devpost written confirmation on server-side use of Kiro CLI
 | Item | Value |
 |---|---|
-| Status | **NOT IN THE REPOSITORY.** K-045 refers to a confirmation obtained earlier; its text is not present in the repository, the build log or the Crew session records that were searched on 2026-11-28 |
-| To fill in by the OWNER | sender (Devpost / Kiro team member), date, channel (e-mail, Discord, Devpost message), exact quoted text, link if any |
-| Where to store the original | owner's private archive; a copy without personal data may be pasted below |
+| Status | **RECEIVED** (recorded in K-046 from the OWNER's copy; mailbox links and unrelated correspondence left out) |
+| Sender | Sara Sitzer, Head of Operations, Devpost |
+| Date | November 27, 2026, 15:00 CET |
+| Subject | Re: Kiroween 2026 - Kiro Runtime and judging period |
+| Original stored | in the OWNER's mailbox (private) |
 
-Quoted text (owner to paste):
+Original response:
 
-```
-(not yet provided)
-```
+> Hi Oleksandr, thanks for the clear questions and apologies for the auto-reply. Yes, server-side use of Kiro CLI is
+> allowed as long as you have used Kiro to create your project. Please show your app functioning on the device it was
+> built for within your demo video and ensure your code includes everything needed as your app may not be tested by the
+> judges. Note that the rules state "Judges are not required to test the Project and may choose to judge based solely on
+> the text description, images, and video provided in the Submission." No need to ensure the app itself remains
+> functional after your credits expire.
 
-Until this section is filled, `KIRO_USAGE.md` §2.9 keeps the statement "allowed use for a public app is not confirmed in
-Kiro's documentation".
+What follows for the competition version:
+- Server-side use of Kiro CLI in the Kiro Runtime is allowed for this project (Kiro was used to create it, `KIRO_USAGE.md`).
+- The demo video shows the app working (`MATERIALS_ARCHIVE.md`); the repository holds everything needed to run it.
+- Keeping the specialists running after the credits expire is not required.
+- Commercial use outside the competition is not covered by this answer (`COMMERCIAL_RUNTIME_MIGRATION.md`).

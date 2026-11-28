@@ -40,7 +40,7 @@ photo analysis), `.kiro/steering` (architecture, multilingual, engineer characte
 Details: [docs/handover/KIRO_USAGE.md](docs/handover/KIRO_USAGE.md); evidence: [docs/kiroween/SUBMISSION-CHECKLIST.md](docs/kiroween/SUBMISSION-CHECKLIST.md).
 
 ### Licence and third-party material
-Licence: [MIT](LICENSE) for the project's own code and documents (prepared in K-045, applies after the owner's approval). Third-party files keep their own licences: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) (photo credits, fonts, npm packages; photo `h5.jpg` is CC BY-SA 4.0). Research: [docs/handover/THIRD_PARTY_LICENCES.md](docs/handover/THIRD_PARTY_LICENCES.md). Demo photos: see `fixtures/intake/demo-house/LICENSES.md`
+Licence: [MIT](LICENSE) for the project's own code and documents (approved by the owner, K-046). Third-party files keep their own licences: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) (photo credits, fonts, npm packages; photo `h5.jpg` is CC BY-SA 4.0). Research: [docs/handover/THIRD_PARTY_LICENCES.md](docs/handover/THIRD_PARTY_LICENCES.md). Demo photos: see `fixtures/intake/demo-house/LICENSES.md`
 and `fixtures/intake/demo-photos/LICENSES.md`.
 
 A modular AI property intelligence platform that combines property discovery, heterogeneous intake and normalization, persistent Property Memory, field/visual inspection, preliminary assessment, localization, change monitoring, optional preliminary legal screening, and a synthetic cross-border agent cooperation/settlement layer.

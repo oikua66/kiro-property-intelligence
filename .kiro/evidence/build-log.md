@@ -369,3 +369,10 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Base `97a64e5` (K-044, local-only). Commit: the commit that adds this section (local-only until the owner pushes). No push, deploy, DNS, publication or tag.
 - `/api/p0` and `/api/search` retired (410, read no env var); MIT `LICENSE` (owner approval pending) and `THIRD-PARTY-NOTICES.md`; 6 character SVGs in `docs/assets/characters/`; `.gitignore`, `.env.example`, make-docs font path; Kiro Runtime decision record; docs updated. Image review of 131 evidence files and history: OK to publish.
 - `env -i PATH HOME npm test` offline EXIT 0 (332: 314 pass, 0 fail, 18 skipped). Run note `.kiro/evidence/runs/K-045/RUN.md`.
+
+## K-046 — final competition freeze (2026-11-28)
+- Base `e675d61` (K-045, local-only). Commit: the commit that adds this section (local-only until the OWNER pushes). Documentation only; no code change, so no new full test cycle (K-045 `npm test` EXIT 0 stands; `npm run test:docs` run).
+- OWNER: MIT approved; repository name, domain and Production URLs unchanged; commercial work separate; K-045 accepted.
+- Devpost written confirmation (Sara Sitzer, Head of Operations, 2026-11-27 15:00 CET) recorded in `docs/handover/KIRO_RUNTIME_DECISION.md` §2.
+- Old deployment URLs checked: 302 to Vercel sign-in (Deployment Protection). Credential revocation recommended (`COMPETITION_RELEASE.md` §9).
+- Pending OWNER steps: remove 3 obsolete env vars, push, verify `/` 200 and `/api/p0`, `/api/search` 410, tag `kiroween-2026-final`, record the deployment ID.

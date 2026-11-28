@@ -84,3 +84,23 @@ new analysis.
 
 ## 7. Competition materials
 Listed with their storage paths in `MATERIALS_ARCHIVE.md`.
+
+## 8. Final identifiers (K-046, 2026-11-28)
+| Item | Value |
+|---|---|
+| Final competition commit | the K-046 commit on `main` (it contains this section; SHA given to the OWNER in the K-046 report and logged in the build log after the push) |
+| Annotated tag | `kiroween-2026-final` on that commit, created by the OWNER after the deployment check (§9) |
+| Final Production deployment | the deployment Vercel builds from that commit after the push; record its `dpl_…` ID here and in the build log |
+| Licence | MIT (approved by the OWNER, K-046) |
+| URLs kept | `https://property.just2digi.app`, `https://kiro-property-intelligence.vercel.app`, `https://github.com/oikua66/kiro-property-intelligence` |
+
+## 9. Retired legacy routes and old credentials
+- Since K-045 `/api/p0` and `/api/search` answer 410 and read no env var. The obsolete Production variables
+  `DIM_RIA_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` are removed by the OWNER before the final deployment.
+- Older deployments keep the env values they were built with. Checked 2026-11-28: their unique URLs
+  (`kiro-property-intelligence-<hash>-oikua66.vercel.app`) redirect to Vercel sign-in (302, Deployment Protection), so
+  they are not open to the public. They stay reachable for anyone holding a protection bypass secret, and an
+  *Instant Rollback* to one of them would expose the old routes again on the public domains.
+- Recommended (OWNER): revoke or rotate the DIM.RIA API key and the legacy Supabase service-role key at their providers
+  (or pause the unused Supabase project); rotate the Vercel "Protection Bypass for Automation" secret if one exists; do
+  not roll back past the final deployment.
