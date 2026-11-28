@@ -785,7 +785,7 @@ One project with a development branch and a Production branch. `DATABASE_URL` se
 
 ### 11.3 OVHcloud S3
 
-Private bucket, region `eu-west-par`, prefix `kiro-property-intelligence/`; actual object path `…/development/…` (section 4.3). Configured by `EVIDENCE_STORAGE=ovh-s3` and `S3_*`.
+Private bucket in an EU region, prefix `kiro-property-intelligence/`; actual object path `…/development/…` (section 4.3). Configured by `EVIDENCE_STORAGE=ovh-s3` and `S3_*`.
 
 ### 11.4 Kiro Runtime on VPS
 
@@ -861,13 +861,13 @@ Contabo VPS, deployed through Coolify from this Git repository (Dockerfile `serv
 
 | Variable | File | Purpose | Prod |
 |---|---|---|---|
-| `DIM_RIA_API_KEY` | `api/search.ts`, `api/p0.ts`, `apps/demo/*` | DIM.RIA search | no |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | `api/p0.ts`, `storage/supabase.ts` | Legacy Supabase memory | no |
+| `DIM_RIA_API_KEY` | `apps/demo/*` (since K-045 `api/search.ts`, `api/p0.ts` answer 410 and read nothing) | DIM.RIA search | no |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | `storage/supabase.ts` (legacy, not called by any route since K-045) | Legacy Supabase memory | no |
 | `SEARCH_CITY`, `SEARCH_COUNTRY`, `SEARCH_LIMIT` | `apps/demo/*` | Legacy demos | — |
 
 **Scripts and tests only:** `K002_DATABASE_URL`, `PROD_DATABASE_URL`, `K002_CONFIRM_TEST_BRANCH`, `APP`, `APP_URL`, `CASE_ID`, `CASE_TOKEN`, `OUT`, `AI_LANG`, `TEXT_ONLY`, `VERCEL_BYPASS`, `KIROCREW_SCRATCH`, `KIRO_HOOK_LOG`, `PGLITE_PATH`.
 
-`.env.example` lists only the legacy Supabase and DIM.RIA names and the storage names (section 13.1).
+`.env.example` lists the product variables with placeholders (rewritten in K-045).
 
 ### 11.6 CI/CD notes (`docs/architecture/DEVELOPMENT_PIPELINE.md`)
 

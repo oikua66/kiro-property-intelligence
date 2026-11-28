@@ -39,6 +39,8 @@ Where code and approved documents differ, the difference is listed (`TECHNICAL_R
 | [handover/COMMERCIAL_FORK_PLAN.md](handover/COMMERCIAL_FORK_PLAN.md) | how to create the private `your-little-engineer` repository with separate services |
 | [handover/FREEZE_AND_SPLIT_PLAN.md](handover/FREEZE_AND_SPLIT_PLAN.md) | K-044: nine owner decisions, freeze plan, split plan, owner actions, risks to links and infrastructure |
 | [handover/OPERATIONS_RUNBOOK.md](handover/OPERATIONS_RUNBOOK.md) | deploy from zero, infrastructure configuration, AI provider replacement, recovery, tests, switching off competition components, work without Kiro Crew |
+| [handover/KIRO_RUNTIME_DECISION.md](handover/KIRO_RUNTIME_DECISION.md) | K-045: owner decision on the Kiro Runtime; place for the Devpost confirmation |
+| [`../LICENSE`](../LICENSE), [`../THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) | MIT licence (owner approval pending); third-party licences, photo credits, fonts |
 | [handover/MATERIALS_ARCHIVE.md](handover/MATERIALS_ARCHIVE.md) | where the video, subtitles, voiceover, screenshots, SVGs, report examples and recordings are stored |
 | [handover/REPO_PUBLIC_READINESS.md](handover/REPO_PUBLIC_READINESS.md) | audit of the whole Git history and tree for secrets, personal data, private links, licences |
 | [handover/THIRD_PARTY_LICENCES.md](handover/THIRD_PARTY_LICENCES.md) | licences of dependencies and demo photos, service terms (Kiro, Vercel, Neon, AI providers, gateways), runtime comparison |
@@ -86,4 +88,4 @@ Where code and approved documents differ, the difference is listed (`TECHNICAL_R
 
 ## 5. Not in Git
 Video, voiceover, raw recordings and report examples: `.local-evidence/kiroween-2026-materials/` (ignored by Git), see
-`handover/MATERIALS_ARCHIVE.md`. The Claude design package `docs/design/` is untracked (owner decision).
+`handover/MATERIALS_ARCHIVE.md`. The Claude design package `docs/design/` is ignored by Git; its 6 character SVGs are in `docs/assets/characters/`.

@@ -38,7 +38,7 @@ Git (`.local-evidence/` is in `.gitignore`):
 | Checks performed | `npm test` (offline), build-log sections, `docs/handover/REPO_PUBLIC_READINESS.md` |
 | Licences | `docs/handover/THIRD_PARTY_LICENCES.md`, `fixtures/intake/demo-*/LICENSES.md` |
 
-## 3. Not in Git, owner decision
-- `docs/design/claude-v0.1/` (Claude design package, 11 MB, 119 files, untracked; it holds the 6 original character
-  SVGs). Options: commit only `design/character/*.svg`, commit the whole package, or keep it private.
+## 3. Not in Git
+- `docs/design/claude-v0.1/` (Claude design package, 11 MB, 119 files) is ignored by Git (K-045). Its 6 original
+  character SVGs are committed in `docs/assets/characters/`.
 - Session exports of Kiro Crew: not stored (evidence policy: only after sanitization).

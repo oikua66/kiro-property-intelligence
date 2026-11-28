@@ -81,20 +81,21 @@ Full from-zero procedure, recovery, provider replacement and switching off compe
 | Domain `property.just2digi.app` | public address | old Vercel alias still works |
 
 ## 7. Open questions and known gaps
-1. **Licence** of the project: none yet (owner decision; options in §8).
+1. **Licence**: MIT prepared in `LICENSE` (K-045), applies after the owner's approval; `THIRD-PARTY-NOTICES.md` added.
 2. **Repository visibility**: private; Kiroween requires a public repo (owner decision).
 3. **Kiro Runtime in Production** contradicts v0.3 03 ("Kiro only in development") and `.kiro/steering/specialist-calls.md`
-   rule 5 (needs an owner-approved solution); no owner approval of the Runtime is recorded in
-   `docs/architecture/v0.3/APPROVAL.md`. Owner: confirm and record, or treat as known difference.
+   rule 5 (needs an owner-approved solution). Owner decision of 2026-11-24 recorded in `KIRO_RUNTIME_DECISION.md`;
+   not yet in `docs/architecture/v0.3/APPROVAL.md`.
 4. Kiro terms: personal sign-in serving a public app is not confirmed (`THIRD_PARTY_LICENCES.md` B.1).
 5. Legal O6/O7 (controller, regions, DPA, retention) open; Terms and Privacy are drafts, not reviewed by a lawyer.
-6. Demo photo h5 is CC BY-SA 4.0; h1/h6 need visible credits; no `THIRD-PARTY-NOTICES` file.
+6. Demo photo h5 is CC BY-SA 4.0 (stated in `THIRD-PARTY-NOTICES.md`); credits for h1/h6 are in the notices, not on screen.
 7. Build log has no sections for K-023 … K-029 (work is in the Git history: commit messages `K-023` … `K-029`); no Kiro
    spec folders after K-022. Historical records are not rewritten.
 8. Technical debt: `TECHNICAL_REFERENCE.md` §13 (28 items, e.g. legacy public endpoints `api/p0.ts`/`api/search.ts`,
    outdated comments, in-memory limits, `ui.ts` size, no `maxDuration` for `api/evidence.ts`).
 9. Differences between code and documents: `TECHNICAL_REFERENCE.md` §13.5 (14 rows) and `docs/architecture/uml/README.md`.
-10. `docs/design/` (Claude design package with the 6 original character SVGs) is untracked.
+10. `docs/design/` (Claude design package) is ignored by Git; the 6 original character SVGs are in `docs/assets/characters/` (K-045).
+11. Legacy routes `/api/p0` and `/api/search` answer 410 since K-045; the old env vars still exist in Production until the owner removes them (`FREEZE_AND_SPLIT_PLAN.md`).
 
 ## 8. Decisions that need the owner
 | # | Decision | Options |

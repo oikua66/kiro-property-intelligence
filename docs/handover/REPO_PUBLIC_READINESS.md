@@ -40,7 +40,7 @@ Tracked files (647) and untracked docs/design/: no secrets. `scripts/live-otp-sc
 - No presigned URLs, no `?token=`/bypass query strings, no share links with tokens.
 - Public URL kiro-property-intelligence.vercel.app (intended).
 - Preview hosts: yle-k018-preview.vercel.app (9), kiro-property-intelligence-<hash>-oikua66.vercel.app (6), ~40 `dpl_...` deployment IDs in .kiro/evidence. Not secrets; low risk.
-- Infra identifiers: `.env.example` SUPABASE_URL with legacy project ref (`zhld....supabase.co`), OVH S3 endpoint (17 occurrences), bucket `just2digi-...`, Neon `br-*`/`ep-*` names in evidence. Docs reference private repos `oikua66/checkopp-core`, `oikua66/just2digi`.
+- Infra identifiers (not credentials): a legacy Supabase project URL and the S3 endpoint/bucket names in `.env.example` (replaced by placeholders in K-045), the OVH S3 endpoint host in code and evidence, Neon branch/endpoint IDs in code (`modules/storage/endpoint-guard.ts`, needed by the guard) and evidence. Docs mention two other private repositories of the owner by name.
 
 ## 6. Licences of demo materials
 - demo-house/LICENSES.md: h1 CC BY 4.0 (Alexkom000), h2 PD (author unknown, "sors bona" assumed), h3 PD, h4 PD, h5 **CC BY-SA 4.0** (Acabashi), h6 **CC BY 2.0** (Andy Butkaj), h7 PD, h8 CC0; plan.jpg and two PDFs generated/fictional. Every file listed: complete.

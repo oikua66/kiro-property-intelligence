@@ -32,7 +32,7 @@ package "Vercel Functions — api/*.ts" {
   component "/api/report\nhtml | pdf | json" as ApiReport <<implemented>>
   component "/api/materials\nanalyze (new | case_id), list" as ApiMaterials <<migration_pending>>
   component "/api/account\nsend_code, verify_code, me, signout,\nportfolio, portfolio_create, profile, export, delete_request\n(OFF unless AUTH_ENABLED + NEON_AUTH_BASE_URL)" as ApiAccount <<migration_pending>>
-  component "/api/p0  /api/search  /api/inspection\n(P0 listing flow, M1 search, old M5 page)" as ApiLegacy <<legacy>>
+  component "/api/p0  /api/search  /api/inspection\n(P0 listing flow and M1 search retired: 410; old M5 page)" as ApiLegacy <<legacy>>
 }
 
 package "Domain modules (TypeScript, no Kiro runtime)" {

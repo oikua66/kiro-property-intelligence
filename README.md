@@ -24,7 +24,7 @@ It is a preliminary assessment, not an engineering certificate.
 ```bash
 npm install
 npm test                 # typecheck, UML/docs checks and the offline suites (no secrets needed)
-npm run dev:demo         # local server; needs DATABASE_URL-style settings in .env.k002 (see .env.example)
+npm run dev:demo         # local server; needs the settings of .env.example in .env.k002 (ignored by Git)
 ```
 Production settings (Neon, S3, AI key) live in the Vercel project; none is stored in the repository.
 
@@ -40,7 +40,7 @@ photo analysis), `.kiro/steering` (architecture, multilingual, engineer characte
 Details: [docs/handover/KIRO_USAGE.md](docs/handover/KIRO_USAGE.md); evidence: [docs/kiroween/SUBMISSION-CHECKLIST.md](docs/kiroween/SUBMISSION-CHECKLIST.md).
 
 ### Licence and third-party material
-Licence: to be chosen by the owner before the repository is made public (options: [docs/handover/HANDOVER.md](docs/handover/HANDOVER.md) §8). Third-party licences: [docs/handover/THIRD_PARTY_LICENCES.md](docs/handover/THIRD_PARTY_LICENCES.md). Demo photos: see `fixtures/intake/demo-house/LICENSES.md`
+Licence: [MIT](LICENSE) for the project's own code and documents (prepared in K-045, applies after the owner's approval). Third-party files keep their own licences: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) (photo credits, fonts, npm packages; photo `h5.jpg` is CC BY-SA 4.0). Research: [docs/handover/THIRD_PARTY_LICENCES.md](docs/handover/THIRD_PARTY_LICENCES.md). Demo photos: see `fixtures/intake/demo-house/LICENSES.md`
 and `fixtures/intake/demo-photos/LICENSES.md`.
 
 A modular AI property intelligence platform that combines property discovery, heterogeneous intake and normalization, persistent Property Memory, field/visual inspection, preliminary assessment, localization, change monitoring, optional preliminary legal screening, and a synthetic cross-border agent cooperation/settlement layer.

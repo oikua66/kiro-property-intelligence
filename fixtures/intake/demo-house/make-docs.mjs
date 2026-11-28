@@ -2,13 +2,15 @@
 // Usage: node scripts/make-demo-house-docs.mjs <outDir>   (the plan PDF is rendered to PNG separately for the photo set)
 import PDFDocument from 'pdfkit';
 import { createWriteStream } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const dir = process.argv[2] ?? '.';
 const write = (f, opts, draw) => new Promise((res) => {
   const d = new PDFDocument({ margin: 30, ...opts }); const s = createWriteStream(`${dir}/${f}`); d.pipe(s); draw(d); d.end(); s.on('finish', res);
 });
-const font = '/Users/koretskiyoleksandr/kiro-property-intelligence/node_modules/dejavu-fonts-ttf/ttf/DejaVuSans.ttf';
-const bold = '/Users/koretskiyoleksandr/kiro-property-intelligence/node_modules/dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf';
+const fontDir = fileURLToPath(new URL('../../../node_modules/dejavu-fonts-ttf/ttf/', import.meta.url));
+const font = `${fontDir}DejaVuSans.ttf`;
+const bold = `${fontDir}DejaVuSans-Bold.ttf`;
 
 await write('osnova-kuce.pdf', { size: 'A4', layout: 'landscape' }, (d) => {
   d.font(bold).fontSize(15).text('OSNOVA KUĆE — Kragujevac, Vinogradska 14 (izmišljeno, demo)', 30, 22);

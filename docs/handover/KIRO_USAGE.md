@@ -122,8 +122,9 @@ use Kiro: they call the OpenAI API directly (see `TECHNICAL_REFERENCE.md` §5).
   stored in the `/data` volume (no `KIRO_API_KEY`).
 - **Runtime dependency.** Kiro account + credits. Without `KIRO_RUNTIME_URL`/`KIRO_RUNTIME_SECRET` the app works and shows
   no specialists.
-- **Open question.** Whether a personal Kiro sign-in may serve a public app is **not confirmed** in Kiro's documentation
-  (`docs/kiroween/SUBMISSION-CHECKLIST.md`; research of 2026-11-28 in `THIRD_PARTY_LICENCES.md` §2).
+- **Decision.** Owner decision of 2026-11-24 for the competition version: `KIRO_RUNTIME_DECISION.md`. Whether a personal
+  Kiro sign-in may serve a public app is **not confirmed** in Kiro's documentation; the Devpost confirmation mentioned in
+  K-045 is to be pasted by the owner into `KIRO_RUNTIME_DECISION.md` §2.
 
 ### 2.10 Kiro Crew
 1. **Task.** Development orchestration: the owner/MASTER give numbered K-tasks; a Kiro Crew session implements,

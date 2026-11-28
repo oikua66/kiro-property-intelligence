@@ -364,3 +364,8 @@ Use this file to record concrete Kiro usage for the hackathon submission.
 - Base `3ec56c3` (K-043, local-only). Commit: the commit that adds this section (local-only until the owner pushes). Documentation only.
 - New: `docs/handover/FREEZE_AND_SPLIT_PLAN.md` (nine owner decisions, freeze plan, split plan, owner actions, risks), `docs/handover/OPERATIONS_RUNBOOK.md` (deploy from zero, configuration, AI provider replacement, recovery, tests, switching off competition parts, work without Kiro Crew). Updated: fork plan renamed to `your-little-engineer`, index, handover links.
 - Read-only checks: `gh repo view` (PRIVATE, no licence, About homepage = old Vercel URL), `origin/main` = `b15fba6`, no tags, `vercel env ls production` (names only: legacy `DIM_RIA_API_KEY`, `SUPABASE_*` present), `vercel domains ls` (just2digi.app, renewal 2027-11-05). Nothing changed in Production, DNS, GitHub or Vercel.
+
+## K-045 — final pre-publication cleanup (2026-11-28)
+- Base `97a64e5` (K-044, local-only). Commit: the commit that adds this section (local-only until the owner pushes). No push, deploy, DNS, publication or tag.
+- `/api/p0` and `/api/search` retired (410, read no env var); MIT `LICENSE` (owner approval pending) and `THIRD-PARTY-NOTICES.md`; 6 character SVGs in `docs/assets/characters/`; `.gitignore`, `.env.example`, make-docs font path; Kiro Runtime decision record; docs updated. Image review of 131 evidence files and history: OK to publish.
+- `env -i PATH HOME npm test` offline EXIT 0 (332: 314 pass, 0 fail, 18 skipped). Run note `.kiro/evidence/runs/K-045/RUN.md`.

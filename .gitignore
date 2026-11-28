@@ -10,3 +10,5 @@ artifacts/
 .local-report/
 .vercel
 .env*
+!.env.example
+docs/design/
