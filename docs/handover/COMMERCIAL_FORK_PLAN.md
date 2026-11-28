@@ -1,11 +1,13 @@
-# Commercial fork plan: `little-engineer-commercial`
+# Commercial fork plan: `your-little-engineer`
+
+K-044: the repository name is `your-little-engineer` (MASTER order K-044; K-043 used `your-little-engineer`).
 
 Status: K-043, 2026-11-28. Instructions only. **Do not create the repository, projects or accounts until a separate owner
 order.** The competition repository and its Production stay unchanged.
 
 ## 1. Principles
 - Start point: tag `kiroween-2026-final` (after the owner creates it, `COMPETITION_RELEASE.md` §6).
-- New **private** repository `little-engineer-commercial`, one working branch `main`.
+- New **private** repository `your-little-engineer`, one working branch `main`.
 - Nothing is shared with the competition setup: own Vercel project, own environment, own database, own object storage,
   own keys, own Runtime, own domain. No competition Kiro credits.
 - No client data and no secrets are copied. Demo data are fictional and may be copied.
@@ -14,12 +16,12 @@ order.** The competition repository and its Production stay unchanged.
 ```bash
 # on the owner's machine, in an empty folder
 git clone --no-local --single-branch --branch main \
-  https://github.com/oikua66/kiro-property-intelligence.git little-engineer-commercial
-cd little-engineer-commercial
+  https://github.com/oikua66/kiro-property-intelligence.git your-little-engineer
+cd your-little-engineer
 git checkout -B main kiroween-2026-final      # the fork starts exactly at the frozen version
 git remote remove origin
-# create the empty private repo little-engineer-commercial on GitHub (owner), then:
-git remote add origin https://github.com/<owner>/little-engineer-commercial.git
+# create the empty private repo your-little-engineer on GitHub (owner), then:
+git remote add origin https://github.com/<owner>/your-little-engineer.git
 git push -u origin main
 git push origin kiroween-2026-final            # keeps the reference point
 ```
@@ -28,12 +30,14 @@ git push origin kiroween-2026-final            # keeps the reference point
   competition repo as the archive. Owner decision.
 - Delete `feat/k-002-neon` from the fork (not needed).
 - Branch protection on `main`: required checks = `npm test`.
+- First code change in the fork: allow the new Neon endpoint in `modules/storage/endpoint-guard.ts` (IDs are hard-coded;
+  `NEON_ALLOWED_ENDPOINT` only narrows). See `OPERATIONS_RUNBOOK.md` §1.
 
 ## 3. Separate services
 
 | Part | Competition (unchanged) | Commercial (new) |
 |---|---|---|
-| Vercel | project `kiro-property-intelligence`, Hobby/Pro as now | new project `little-engineer-commercial`, **Pro** (Hobby is non-commercial, `THIRD_PARTY_LICENCES.md` B.2) |
+| Vercel | project `kiro-property-intelligence`, Hobby/Pro as now | new project `your-little-engineer`, **Pro** (Hobby is non-commercial, `THIRD_PARTY_LICENCES.md` B.2) |
 | Environments | Production only | Development + Production with CI/CD (v0.3 rev2 R3), each with its own env vars |
 | Database | Neon project of the competition | new Neon project (paid plan with backups and history); run all migrations of `infra/database/` from zero; no data copy |
 | Object storage | OVH bucket and prefix of the competition | new private bucket (OVH or other S3-compatible); new access key with access to this bucket only |
@@ -56,7 +60,7 @@ competition project (`vercel env pull` from the competition project is not allow
 
 ## 5. Keeping the competition Production safe
 - No shared env var, database, bucket, key or Runtime between the two projects.
-- The fork's Vercel project is connected only to `little-engineer-commercial`.
+- The fork's Vercel project is connected only to `your-little-engineer`.
 - No commits to `kiro-property-intelligence` after the freeze, except owner-ordered fixes for judging.
 - Check after setup: the competition deployment ID and its env vars are unchanged (`npx vercel ls`, Vercel dashboard).
 

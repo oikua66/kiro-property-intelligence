@@ -36,7 +36,9 @@ Where code and approved documents differ, the difference is listed (`TECHNICAL_R
 | [handover/KIRO_USAGE.md](handover/KIRO_USAGE.md) | actual use of Specs, Steering, Hooks, Skills, Kiro CLI, Custom Agents, MCP, Power, Kiro Crew, Kiro Runtime; development vs runtime dependencies |
 | [handover/COMMERCIAL_RUNTIME_MIGRATION.md](handover/COMMERCIAL_RUNTIME_MIGRATION.md) | every Kiro dependency with contract, replacement, risk, check; independent AI runtime design; staged plan; demo-house regression tests |
 | [handover/COMPETITION_RELEASE.md](handover/COMPETITION_RELEASE.md) | frozen version: SHA, deployment ID, URL, infrastructure, versions, demo state, scenario, freeze and tag procedure |
-| [handover/COMMERCIAL_FORK_PLAN.md](handover/COMMERCIAL_FORK_PLAN.md) | how to create the private `little-engineer-commercial` repository with separate services |
+| [handover/COMMERCIAL_FORK_PLAN.md](handover/COMMERCIAL_FORK_PLAN.md) | how to create the private `your-little-engineer` repository with separate services |
+| [handover/FREEZE_AND_SPLIT_PLAN.md](handover/FREEZE_AND_SPLIT_PLAN.md) | K-044: nine owner decisions, freeze plan, split plan, owner actions, risks to links and infrastructure |
+| [handover/OPERATIONS_RUNBOOK.md](handover/OPERATIONS_RUNBOOK.md) | deploy from zero, infrastructure configuration, AI provider replacement, recovery, tests, switching off competition components, work without Kiro Crew |
 | [handover/MATERIALS_ARCHIVE.md](handover/MATERIALS_ARCHIVE.md) | where the video, subtitles, voiceover, screenshots, SVGs, report examples and recordings are stored |
 | [handover/REPO_PUBLIC_READINESS.md](handover/REPO_PUBLIC_READINESS.md) | audit of the whole Git history and tree for secrets, personal data, private links, licences |
 | [handover/THIRD_PARTY_LICENCES.md](handover/THIRD_PARTY_LICENCES.md) | licences of dependencies and demo photos, service terms (Kiro, Vercel, Neon, AI providers, gateways), runtime comparison |

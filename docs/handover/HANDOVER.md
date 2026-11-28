@@ -46,6 +46,9 @@ screening, M12 payments.
 | `scripts/` | dev server, live checks, UML check, translation check |
 
 ## 4. How to deploy
+Full from-zero procedure, recovery, provider replacement and switching off competition parts:
+`OPERATIONS_RUNBOOK.md`. Owner decisions and the freeze/split plans: `FREEZE_AND_SPLIT_PLAN.md`.
+
 1. `npm install` (Node 24 used locally; Vercel uses the project's Node setting).
 2. Vercel project linked to the repository, branch `main`, build command from `package.json` `vercel-build`
    (= `npm test` with an empty environment; a failing test blocks the deploy).
